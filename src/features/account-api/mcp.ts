@@ -1,7 +1,9 @@
 import "server-only";
 
 import { errorBody, INTERNAL_ERROR } from "./failures";
+import { NeedsApproval } from "./agent-set/approval";
 import { agentSet, innerCall, type AgentSet } from "./agent-set/sets";
+import { approvalWindow, approvedCode, cacheable, canAskPerson, discovered, refusedVersion, type McpId, type McpMessage } from "./mcp-stateless";
 import { AccountApiError, inputJsonSchema, outputJsonSchema, type AccountContext } from "./tools";
 import { runAccountAction } from "./run";
 import { listWidgetResources, readWidgetResource } from "@/features/mcp-widgets/resources";
@@ -16,8 +18,7 @@ const METHOD_NOT_FOUND = -32601;
 const INVALID_PARAMS = -32602;
 const RESOURCE_NOT_FOUND = -32002;
 
-type McpId = string | number | null | undefined;
-type McpMessage = { jsonrpc?: string; id?: McpId; method?: string; params?: Record<string, unknown> };
+const CAPABILITIES = { tools: { listChanged: false }, resources: { listChanged: false } };
 
 const mcpResult = (id: McpId, result: unknown) => ({ jsonrpc: "2.0", id: id ?? null, result });
 export const mcpError = (id: McpId, code: number, message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
@@ -26,7 +27,7 @@ function initialize(message: McpMessage, set: AgentSet) {
   const requested = String(message.params?.protocolVersion ?? "");
   return mcpResult(message.id, {
     protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
-    capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
+    capabilities: CAPABILITIES,
     serverInfo: SERVER_INFO,
     instructions: set.instructions,
   });
@@ -57,7 +58,7 @@ async function listTools(context: AccountContext, message: McpMessage, set: Agen
     annotations: { readOnlyHint: action.method === "GET", destructiveHint: action.destructive === true, idempotentHint: action.method === "GET" || action.idempotency !== undefined },
     ...toolUi(action.name),
   }));
-  return mcpResult(message.id, { tools });
+  return mcpResult(message.id, { tools, ...cacheable(message) });
 }
 
 function imageBlock(dataUrl: string | null): Array<{ type: "image"; data: string; mimeType: string }> {
@@ -72,11 +73,14 @@ async function callTool(context: AccountContext, message: McpMessage, set: Agent
   try {
     if ("refused" in call) throw new AccountApiError(400, "invalid_params", call.refused);
     const { action, args } = call;
-    const data = await runAccountAction(context, action, await set.prepared(context, args));
+    const approval = approvedCode(message);
+    if (approval === "declined") throw new AccountApiError(409, "declined", "The person declined, so nothing was done. Do not try it again unless they ask.");
+    const data = await runAccountAction({ ...context, approval }, action, await set.prepared(context, args));
     const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data);
     const image = imageBlock(action.image?.(data) ?? null);
     return mcpResult(message.id, { content: [{ type: "text", text }, ...image], structuredContent: data, isError: false, ...(action.card ? { _meta: { [CARD_DATA]: await action.card(context, data) } } : {}) });
   } catch (error) {
+    if (error instanceof NeedsApproval && canAskPerson(message)) return mcpResult(message.id, approvalWindow(error));
     if (!(error instanceof AccountApiError)) console.error("[account-mcp]", error);
     const body = errorBody(error instanceof AccountApiError ? error : INTERNAL_ERROR);
     return mcpResult(message.id, { content: [{ type: "text", text: `${body.code}: ${body.message}` }], _meta: { error: body }, isError: true });
@@ -86,7 +90,7 @@ async function callTool(context: AccountContext, message: McpMessage, set: Agent
 async function readResource(message: McpMessage) {
   const uri = String(message.params?.uri ?? "");
   const resource = await readWidgetResource(uri);
-  return resource ? mcpResult(message.id, resource) : mcpError(message.id, RESOURCE_NOT_FOUND, `Resource not found: ${uri}`);
+  return resource ? mcpResult(message.id, { ...resource, ...cacheable(message) }) : mcpError(message.id, RESOURCE_NOT_FOUND, `Resource not found: ${uri}`);
 }
 
 async function handleMessage(context: AccountContext, message: McpMessage, set: AgentSet): Promise<unknown | null> {
@@ -94,6 +98,8 @@ async function handleMessage(context: AccountContext, message: McpMessage, set: 
   switch (message.method) {
     case "initialize":
       return initialize(message, set);
+    case "server/discover":
+      return mcpResult(message.id, discovered({ capabilities: CAPABILITIES, instructions: set.instructions, serverInfo: SERVER_INFO }));
     case "ping":
       return isNotification ? null : mcpResult(message.id, {});
     case "tools/list":
@@ -101,9 +107,9 @@ async function handleMessage(context: AccountContext, message: McpMessage, set: 
     case "tools/call":
       return callTool(context, message, set);
     case "resources/list":
-      return mcpResult(message.id, { resources: listWidgetResources() });
+      return mcpResult(message.id, { resources: listWidgetResources(), ...cacheable(message) });
     case "resources/templates/list":
-      return mcpResult(message.id, { resourceTemplates: [] });
+      return mcpResult(message.id, { resourceTemplates: [], ...cacheable(message) });
     case "resources/read":
       return readResource(message);
     default:
@@ -112,10 +118,10 @@ async function handleMessage(context: AccountContext, message: McpMessage, set: 
 }
 
 export async function handleMcpMessages(context: AccountContext, messages: unknown[], tools: string | null = null): Promise<unknown[]> {
-  const set = agentSet(tools);
   const replies: unknown[] = [];
-  for (const message of messages) {
-    const reply = await handleMessage(context, message as McpMessage, set);
+  for (const sent of messages) {
+    const message = sent as McpMessage;
+    const reply = refusedVersion(message) ?? (await handleMessage(context, message, agentSet(tools, canAskPerson(message) ? "dialog" : "code")));
     if (reply) replies.push(reply);
   }
   return replies;

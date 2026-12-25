@@ -1,0 +1,89 @@
+import "server-only";
+
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+
+import { z } from "zod";
+
+import { systemSecret } from "@/platform/crypto/secret";
+
+import type { AccountAction, AccountContext } from "../action";
+import { AccountApiError } from "../failures";
+import { replayOnce } from "../idempotency";
+import { databaseReplayStore } from "../idempotency-store";
+import { whatItDoes, withBalance } from "./approval-question";
+
+type Arguments = Record<string, unknown>;
+
+export type ApprovalWay = "code" | "dialog";
+
+export const CONFIRM_CODE = "confirm_code";
+const CODE_MINUTES = 30;
+const MINUTE_MS = 60_000;
+
+const FREE_RUNS = new Set(["preview_google_listing", "preview_google_services"]);
+const REACHES_OTHERS = new Set([
+  "cancel_subscription", "check_alerts", "invite_team_member", "keep_profile_change", "restore_profile_change", "save_report_schedule", "send_report", "send_test_alert", "update_alert_settings", "update_team_member",
+]);
+const CONFIRM_FIELD = z.string().max(100).optional().describe("Leave it out first: the answer then says what the call does and costs, does nothing, and gives this code. Send the same call with it only after the person says yes to that.");
+
+export class NeedsApproval extends AccountApiError {
+  constructor(readonly question: string, readonly pass: string, way: ApprovalWay) {
+    super(409, "confirmation_required", way === "dialog" ? `Nothing was done yet. ${question}` : `Nothing was done yet. ${question}\nTell the person this and wait for the answer. If they already said yes to exactly this, or once they do, send the same call again with ${CONFIRM_CODE} "${pass}". It works once, for ${CODE_MINUTES} minutes.`);
+  }
+}
+
+export const needsApproval = (action: AccountAction): boolean =>
+  action.method === "POST" && ((action.scope === "run" && !FREE_RUNS.has(action.name)) || action.destructive === true || REACHES_OTHERS.has(action.name));
+
+const onlyLooks = (action: AccountAction, args: Arguments) => args.dry_run === true || (action.name === "cluster_keyword_list" && args.method !== "ai");
+
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, inner]) => [name, sorted(inner)]));
+}
+
+type Call = { context: AccountContext; action: AccountAction; args: Arguments; what: string };
+
+function signature({ context, action, args, what }: Call, until: number): string {
+  const call = JSON.stringify([context.accountId, context.key.id, action.name, sorted({ ...args, idempotency_key: undefined }), what, until]);
+  return createHmac("sha256", systemSecret()).update(createHash("sha256").update(call).digest()).digest("base64url").slice(0, 22);
+}
+
+export function approvalCode(call: Call, now = Date.now()): string {
+  const until = Math.floor(now / MINUTE_MS) + CODE_MINUTES;
+  return `${until.toString(36)}-${signature(call, until)}`;
+}
+
+export function codeHolds(call: Call, code: string, now = Date.now()): boolean {
+  const cut = code.indexOf("-");
+  const until = parseInt(code.slice(0, cut), 36);
+  if (cut < 1 || !Number.isFinite(until) || until * MINUTE_MS < now) return false;
+  const wanted = Buffer.from(signature(call, until));
+  const sent = Buffer.from(code.slice(cut + 1));
+  return wanted.length === sent.length && timingSafeEqual(wanted, sent);
+}
+
+function approvedInput(action: AccountAction, way: ApprovalWay): z.ZodObject {
+  const asked = "confirm" in action.input.shape ? action.input.omit({ confirm: true }) : action.input;
+  return (way === "code" ? asked.extend({ [CONFIRM_CODE]: CONFIRM_FIELD }) : asked).strict();
+}
+
+export function withApproval(action: AccountAction, way: ApprovalWay): AccountAction {
+  if (!needsApproval(action)) return action;
+  const confirmed = "confirm" in action.input.shape ? { confirm: true } : {};
+  return {
+    ...action,
+    destructive: true,
+    input: approvedInput(action, way),
+    async run(context, sent) {
+      const { [CONFIRM_CODE]: written, ...args } = sent;
+      const run = () => action.run(context, { ...args, ...confirmed });
+      if (onlyLooks(action, args)) return run();
+      const call = { context, action, args, what: await whatItDoes(context, action, args) };
+      const code = way === "dialog" ? context.approval : written;
+      if (typeof code === "string" && codeHolds(call, code)) return replayOnce(databaseReplayStore, { accountId: context.accountId, action: `approved:${action.name}`, key: code }, run);
+      throw new NeedsApproval(await withBalance(context, call.what), approvalCode(call), way);
+    },
+  };
+}

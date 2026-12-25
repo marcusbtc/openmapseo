@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { handleMcpMessages, mcpError, MCP_AUTH_ERROR, MCP_PARSE_ERROR } from "@/features/account-api/mcp";
+import { isRefusedVersion } from "@/features/account-api/mcp-stateless";
 import { authenticateMcp } from "@/features/mcp-auth/mcp-guard";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
 
   const replies = await handleMcpMessages(context, Array.isArray(payload) ? payload : [payload], new URL(request.url).searchParams.get("tools"));
   if (replies.length === 0) return new Response(null, { status: 202 });
-  return NextResponse.json(Array.isArray(payload) ? replies : replies[0]);
+  return NextResponse.json(Array.isArray(payload) ? replies : replies[0], { status: replies.some(isRefusedVersion) ? 400 : 200 });
 }
 
 export function GET() {
