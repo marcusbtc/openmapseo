@@ -3,10 +3,9 @@ import "server-only";
 import { readOffers } from "@/features/offers/store";
 import { liveDeps as protectionDeps } from "@/features/profile-protection/deps";
 import { measureSpeed } from "@/features/site-audit/speed";
-import type { Lookup } from "@/features/webhooks/address";
-import { systemLookup } from "@/features/webhooks/transport";
 import { db } from "@/platform/db/db";
 import { hourLines } from "@/platform/google-business/location-fields";
+import type { Lookup } from "@/platform/outside/address";
 import { limitExceeded } from "@/platform/rate-limit";
 
 import { analyzeCrawl, diffCrawls, ISSUE_CODES, type CrawlDiff, type CrawlProfile, type CrawlSummary, type Issue } from "./checks";
@@ -124,7 +123,7 @@ export async function startCrawl(accountId: string, rawPages: unknown, profileId
   let site: string;
   try {
     site = new URL(/^https?:\/\//i.test(profile.site.trim()) ? profile.site.trim() : `https://${profile.site.trim()}`).toString();
-    await guardedUrl(site, site, deps.lookup ?? systemLookup);
+    await guardedUrl(site, site, deps.lookup);
   } catch {
     return { ok: false, code: "site_address" };
   }

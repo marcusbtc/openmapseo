@@ -5,8 +5,8 @@ import { db } from "@/platform/db/db";
 import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
-import { urlDirectory } from "./directories";
-import { SEARCH_COST_MICRO_USD, htmlText, verifyNow, type CheckDeps, type NapBase, type CitationsActionResult, type CheckOutcome } from "./check";
+import { SEARCH_COST_MICRO_USD, verifyNow, type CheckDeps, type NapBase, type CitationsActionResult, type CheckOutcome } from "./check";
+import { readListingPage } from "./listing-page";
 
 type CheckView = { feitaEm: Date; result: CheckOutcome };
 
@@ -45,30 +45,12 @@ export async function readCitationsState(accountId: string, profileId: string | 
   };
 }
 
-const PAGE_LIMIT = 600_000;
-
-async function fetchPage(url: string): Promise<string | null> {
-  if (!url.startsWith("https://") || !urlDirectory(url)) return null;
-  try {
-    const r = await fetch(url, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(6_000),
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; OpenMapSEO-citations/1.0)", Accept: "text/html" },
-    });
-    if (!r.ok || !(r.headers.get("content-type") ?? "").includes("text/html")) return null;
-    const body = await r.text();
-    return htmlText(body.slice(0, PAGE_LIMIT)).slice(0, 60_000);
-  } catch {
-    return null;
-  }
-}
-
 function storeDeps(accountId: string): CheckDeps {
   return {
     agora: () => new Date(),
     credentials: () => dataForSeoCredentials() !== null,
     search: (request) => callDataForSeoLogged(accountId, request, SEARCH_COST_MICRO_USD),
-    pagina: fetchPage,
+    pagina: readListingPage,
     async recente(account, profileId, reference, since) {
       const same = await db.citationCheck.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
       if (same) return { consistencia: same.consistency };

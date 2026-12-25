@@ -17,7 +17,7 @@ import {
   type ParsedPage,
   type AuditedProfile,
 } from "./analyze";
-import { blockedIp, allowedUrl } from "./network";
+import { allowedUrl } from "./network";
 import { readPsi, measureSpeed, PSI } from "./speed";
 
 const PROFILE: AuditedProfile = {
@@ -48,12 +48,6 @@ const GOOD = `<!doctype html><html><head>
 const page = (html: string, url = "https://www.sorrisofeliz.com.br/", status = 200, ms = 300): ParsedPage => ({ url, status, html, ms });
 
 describe("site audit: network", () => {
-  it("rejects internal, local and reserved IPs, v4 and v6", () => {
-    for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.0.10", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "::", "fe80::1", "fd00::1", "::ffff:127.0.0.1", "::ffff:7f00:1", "224.0.0.1", "lixo"])
-      assert.equal(blockedIp(ip), true, ip);
-    for (const ip of ["8.8.8.8", "142.250.79.36", "2800:3f0:4001:80c::2004", "172.32.0.1"]) assert.equal(blockedIp(ip), false, ip);
-  });
-
   it("only opens public http/https, on the default port, without a password", () => {
     assert.equal(allowedUrl("sorrisofeliz.com.br")?.toString(), "https://sorrisofeliz.com.br/");
     assert.equal(allowedUrl("http://www.site.com/contato#mapa")?.toString(), "http://www.site.com/contato");
