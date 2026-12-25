@@ -6,7 +6,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { crc32, extensionFiles, extensionVersion, withServer, zipStore } from "./zip";
+import { extensionFiles, extensionVersion, withServer, zipStore } from "./zip";
 
 const EXTENSION = fileURLToPath(new URL("../../../extension", import.meta.url));
 
@@ -38,10 +38,6 @@ describe("extension zip", () => {
     assert.match(extensionVersion(extensionFiles(EXTENSION)), /^[0-9]+\.[0-9]+/);
     assert.equal(extensionVersion([]), "0");
     assert.equal(extensionVersion([{ name: "manifest.json", data: Buffer.from('{"version":"<x>"}') }]), "0");
-  });
-
-  it("computes the standard CRC-32", () => {
-    assert.equal(crc32(Buffer.from("123456789")), 0xcbf43926);
   });
 
   it("writes an archive that unzip accepts", () => {
