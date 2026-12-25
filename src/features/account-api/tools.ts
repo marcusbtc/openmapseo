@@ -98,7 +98,6 @@ const listProfiles = defineAction({
   name: "list_profiles",
   description: "Google Business Profiles linked to this account, with rating and review count. The one marked main is used when an action is called without profile_id.",
   scope: "read",
-  method: "GET",
   path: "/profiles",
   input: z.object({}),
   output: z.object({

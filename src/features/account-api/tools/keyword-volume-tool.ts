@@ -49,7 +49,6 @@ export const getKeywordVolume = defineAction({
   name: "get_keyword_volume",
   description: `Monthly Google Ads search volume and CPC for up to ${VOLUME_KEYWORDS_MAX} keywords, in the city of a profile when Google Ads has it, otherwise the country. Send country, without a profile, to measure a whole country for an online store. One read costs ${priceOf(VOLUME_ITEM)} (keywordVolume in get_credits) whatever the number of keywords; ${PRICE_NOTE} A failed read is refunded and the reads count in the daily keyword limit.`,
   scope: "run",
-  method: "POST",
   path: "/keywords/volume",
   idempotency: "replay",
   input: z.object({ keywords: z.array(keywordText).min(1).max(VOLUME_KEYWORDS_MAX), profile_id: profileId, country: country.optional().describe("Two-letter code, for example BR. Omit to measure the profile's city."), idempotency_key: idempotencyKey }),
