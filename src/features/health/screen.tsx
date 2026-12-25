@@ -200,7 +200,7 @@ export function HealthScreenContent({
         <details className="oml-fold oml-fold-box">
           <summary>{t("manualTitle")}</summary>
           <p className="oml-s health-support">{t("manualLede")}</p>
-          <ChecklistManual storage={storage} items={screen.manual.map((id) => ({ id, titulo: t(`manual.${id}.title`), detalhe: t(`manual.${id}.detail`) }))} />
+          <ChecklistManual storage={storage} items={screen.manual.map((id) => ({ id, title: t(`manual.${id}.title`), detail: t(`manual.${id}.detail`) }))} />
         </details>
         {footer}
       </div>
@@ -219,7 +219,7 @@ export function NoProfile({ t }: { t: Translate }) {
   );
 }
 
-export function NoReading({ name: name, t, reading }: { name: string; t: Translate; reading: ReactNode }) {
+export function NoReading({ name, t, reading }: { name: string; t: Translate; reading: ReactNode }) {
   return (
     <section className="health-hero" aria-labelledby="saude-primeira-titulo" data-health="no-reading">
       <div className="health-hero-text">

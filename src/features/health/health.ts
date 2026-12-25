@@ -297,7 +297,7 @@ export function buildScreen(profile: PublicProfile, progress: readonly ProgressP
     partial: items.filter((item) => item.estado === "parcial").length,
     unknown: audit.noData,
     biggestGains: items.filter((item) => item.pointsLost > 0).slice(0, 3).map((item) => ({ id: item.id, points: item.pointsLost })),
-    origin: origin,
+    origin,
     ask: askRows(audit.items),
   };
 }

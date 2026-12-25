@@ -165,7 +165,7 @@ function build(options: { balance?: number; response?: { ok: boolean; corpo: unk
       state.storedItems.push(l);
     },
   };
-  return { state: state, deps };
+  return { state, deps };
 }
 
 const input = { accountId: "conta1", target, key: "chave-de-clique-0001" };
@@ -232,7 +232,7 @@ describe("read the profile now", () => {
       [{ ok: true, corpo: body({ place_id: "ChIJoutro" }) }, "outro_perfil"],
       [{ ok: true, corpo: body({ title: null }) }, "invalido"],
     ] as const) {
-      const { state, deps } = build({ response: response });
+      const { state, deps } = build({ response });
       assert.deepEqual(await readNow(input, deps), { ok: false, codigo: code });
       assert.equal(state.balance, 10, code);
       assert.equal(state.storedItems.length, 0, code);
