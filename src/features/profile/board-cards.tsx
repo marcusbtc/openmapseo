@@ -5,13 +5,15 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { ITEM_ATTR } from "@/features/health/fixes";
-import { MIN_PHOTOS, type IdItem } from "@/features/health/health";
+import type { IdItem } from "@/features/health/health";
+import { MIN_PHOTOS } from "@/features/health/minimums";
 import { ItemIcon } from "@/features/health/item-icon";
 import { DAYS, DESCRIPTION_MAX } from "@/platform/google-business/listing";
 import type { ProfilePhoto } from "@/platform/google-business/media";
 import { STATE_ATTR, type VisualState } from "@/ui/state/state";
 
-import { isUnread, weekOf, type Board, type Field, type OpeningHours } from "./board";
+import type { Board, Field, OpeningHours } from "./board";
+import { isUnread, weekOf } from "./board-reading";
 import { GOOGLE, type EditableItem } from "./panel";
 import type { BoardEdits } from "./use-board-edits";
 
