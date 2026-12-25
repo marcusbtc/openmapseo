@@ -5,12 +5,8 @@ import { z } from "zod";
 import { roleOf } from "@/features/admin/role";
 import { locationsCsv, sortLocations } from "@/features/agency/locations";
 import { readLocations } from "@/features/agency/locations-store";
-import { purchaseView, readSessionId } from "@/features/billing/purchase";
-import { readPackCheckout } from "@/features/billing/stripe/pack-checkout";
-import { creditedForSession } from "@/features/billing/stripe/subscription-store";
 import { extensionOpen } from "@/features/extension/access";
 import { issueForAccount } from "@/features/extension/connect";
-import { readBalance } from "@/features/gbp/balance";
 import { connectProfile } from "@/features/gbp/charges";
 import { paraCsv } from "@/features/leads/csv";
 import { readSearch } from "@/features/leads/run";
@@ -26,6 +22,7 @@ import { englishTranslator } from "@/platform/i18n/translator";
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { keyOwner } from "@/features/account-api/owner";
 import { fail, idempotencyKey, isoDate } from "@/features/account-api/shared";
+import { CHECKOUT_ACTIONS } from "@/features/account-api/tools/purchase-tools";
 
 const setMainProfile = defineAction({
   name: "set_main_profile",
@@ -125,53 +122,6 @@ const sendBugReportAction = defineAction({
   },
 });
 
-type CheckoutStatus = { status: "open" | "paid" | "expired"; creditsAdded: number; creditsLanded: boolean; expiresAt: string | null };
-
-async function checkoutStatus(accountId: string, sessionId: string): Promise<CheckoutStatus> {
-  const credited = await creditedForSession(prisma, sessionId);
-  if (credited && credited.accountId !== accountId) return fail("nao_achou");
-  const view = purchaseView({ sessionId, accountId, credited, balance: 0, startedAt: null, now: Date.now() });
-  if (view.state === "done") return { status: "paid", creditsAdded: view.credits, creditsLanded: true, expiresAt: null };
-  const remote = await readPackCheckout(sessionId);
-  if (!remote.ok) return fail(remote.code === "chave" ? "sem_cobranca" : "nao_achou");
-  if (remote.accountId !== accountId) return fail("nao_achou");
-  const status = remote.paid ? "paid" : remote.status === "expired" ? "expired" : "open";
-  return { status, creditsAdded: 0, creditsLanded: false, expiresAt: remote.expiresAt.toISOString() };
-}
-
-const WAIT_STEP_MS = 2000;
-
-const getCheckout = defineAction({
-  name: "get_checkout",
-  description: "Status of a checkout from create_checkout: open (not paid yet), paid or expired, the credits it added (for a monthly plan, the first month) and the balance now. Send wait_seconds to wait up to 30 seconds for the payment before answering, instead of polling. Works before the first purchase.",
-  scope: "read",
-  method: "GET",
-  path: "/checkouts/{id}",
-  input: z.object({
-    id: z.string().regex(/^cs_(test|live)_[A-Za-z0-9]{10,200}$/).describe("sessionId from create_checkout."),
-    wait_seconds: z.coerce.number().int().min(0).max(30).default(0).describe("Wait this long for the payment to land while the checkout is open."),
-  }),
-  output: z.object({
-    id: z.string(),
-    status: z.enum(["open", "paid", "expired"]),
-    creditsAdded: z.number().describe("Credits this checkout added. 0 until they land."),
-    creditsLanded: z.boolean().describe("true once the credits are in the balance. A paid checkout lands within seconds."),
-    balance: z.number(),
-    expiresAt: isoDate.nullable().describe("When an open checkout stops working. null once the credits landed."),
-  }),
-  async run({ accountId }, args) {
-    const sessionId = readSessionId(String(args.id));
-    if (!sessionId) return fail("invalido");
-    const deadline = Date.now() + Number(args.wait_seconds) * 1000;
-    let state = await checkoutStatus(accountId, sessionId);
-    while ((state.status === "open" || (state.status === "paid" && !state.creditsLanded)) && Date.now() + WAIT_STEP_MS <= deadline) {
-      await new Promise((resolve) => setTimeout(resolve, WAIT_STEP_MS));
-      state = await checkoutStatus(accountId, sessionId);
-    }
-    return { id: sessionId, ...state, balance: await readBalance(accountId) };
-  },
-});
-
 const csvOutput = z.object({ filename: z.string(), csv: z.string().describe("The CSV text. REST answers it as text/csv; MCP returns it as the tool text.") });
 
 const exportLeadSearchCsv = defineAction({
@@ -207,4 +157,4 @@ const exportLocationsCsv = defineAction({
   },
 });
 
-export const SETUP_ACTIONS: AccountAction[] = [setMainProfile, connectProfileAction, getExtensionCode, sendBugReportAction, getCheckout, exportLeadSearchCsv, exportLocationsCsv];
+export const SETUP_ACTIONS: AccountAction[] = [setMainProfile, connectProfileAction, getExtensionCode, sendBugReportAction, ...CHECKOUT_ACTIONS, exportLeadSearchCsv, exportLocationsCsv];

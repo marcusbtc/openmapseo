@@ -2,24 +2,22 @@ import "server-only";
 
 import { z } from "zod";
 
-import { PURCHASE_PATH } from "@/features/billing/purchase";
-import { createPortalSession } from "@/features/billing/stripe/offer-checkout";
 import { connectNetwork } from "@/features/connections/accounts";
 import { readMonth, readTimeZone } from "@/features/credit-history/model";
 import { creditMovementsCsv } from "@/features/credit-history/store";
 import { activeAgents, grantOwner, revokeGrant } from "@/features/mcp-auth/store";
 import { redirectHost } from "@/features/mcp-auth/redirect-uri";
 import { can, type TeamRole } from "@/features/team/roles";
-import { publicUrl } from "@/platform/config";
 import { prisma } from "@/platform/db/prisma";
 import { englishTranslator } from "@/platform/i18n/translator";
 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
-import { AccountApiError, failure } from "@/features/account-api/failures";
+import { AccountApiError } from "@/features/account-api/failures";
 import { keyOwner, requireKeyOwner, type KeyOwner } from "@/features/account-api/owner";
 import { MOVEMENT_TYPE_LIST, type MovementType } from "@/features/account-api/price-names";
 import { GRANT_SCOPES } from "@/features/account-api/scopes";
 import { fail, flag, isoDate } from "@/features/account-api/shared";
+import { PORTAL_ACTIONS } from "@/features/account-api/tools/purchase-tools";
 
 const ROLE_NAMES = { dono: "owner", gerente: "manager", analista: "analyst", leitor: "viewer" } as const satisfies Record<TeamRole, string>;
 const NO_PERSON = new AccountApiError(403, "no_person", "This key was not created by a person in the app, so it has no personal profile. Use a key that a person created under Connections.");
@@ -136,21 +134,6 @@ const revokeConnectedAgent = defineAction({
   },
 });
 
-const getBillingPortalLink = defineAction({
-  name: "get_billing_portal_link",
-  description: "A Stripe link where a person changes the card, sees invoices or cancels the monthly plan, the same page as Manage subscription in the app. Show it to the person; it works for a short time. Free. Owner or manager key only.",
-  scope: "billing",
-  method: "POST",
-  path: "/subscription/portal",
-  input: z.object({}),
-  output: z.object({ url: z.string().describe("Stripe page for the person to open.") }),
-  async run(context) {
-    const portal = await createPortalSession(context.accountId, `${await publicUrl()}${PURCHASE_PATH}`);
-    if (!portal.ok) throw portal.code === "chave" ? failure({ ok: false, codigo: "sem_cobranca" }) : new AccountApiError(404, "no_customer", "This account has not paid through Stripe yet, so there is nothing to manage. create_checkout starts a payment.");
-    return { url: portal.url };
-  },
-});
-
 const exportCreditMovementsCsv = defineAction({
   name: "export_credit_movements_csv",
   description: "The credit history as CSV, the same file the app downloads under Credits: date, type, what it was for, profile, credits, balance after and the type code (spend, refund, top_up, adjustment, payment_reversal or other), which does not change with the language. Filter by type and month as in list_credit_movements. Owner or manager key only.",
@@ -205,4 +188,4 @@ const connectGoogleWithToken = defineAction({
   },
 });
 
-export const ACCOUNT_SELF_ACTIONS: AccountAction[] = [getMyProfile, updateMyProfile, listConnectedAgents, revokeConnectedAgent, connectGoogleWithToken, getBillingPortalLink, exportCreditMovementsCsv];
+export const ACCOUNT_SELF_ACTIONS: AccountAction[] = [getMyProfile, updateMyProfile, listConnectedAgents, revokeConnectedAgent, connectGoogleWithToken, ...PORTAL_ACTIONS, exportCreditMovementsCsv];
