@@ -17,7 +17,7 @@
         "read": "Ver seus perfis de empresa e os dados lidos de cada um",
         "write": "Mudar o que fica guardado na conta sem gastar créditos, como rascunhos, produtos e relatórios. E-mails de alerta que você ligou continuam gastando créditos",
         "run": "Iniciar leituras que gastam créditos e publicar respostas e posts no Google",
-        "billing": "Comprar créditos pelo chat. Só você pode pagar, na página de pagamento; o agente não consegue cobrar você. Ele também pode cancelar seu plano mensal",
+        "billing": "Nada além disso nesta instalação. Ela não tem ferramentas que compram créditos",
         "install": "Gastar os créditos desta conta em dados de mapa e busca, textos com IA e imagens com IA, pelos preços do openmapseo.com"
       },
       "revokeNote": "Ele age com o seu acesso. Você pode desconectá-lo a qualquer momento em Conexões, na aba API e MCP.",

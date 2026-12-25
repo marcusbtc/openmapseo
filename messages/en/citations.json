@@ -15,7 +15,7 @@
       "checking": "Looking for listings…",
       "cost": "{credits} credits per check",
       "balance": "Balance: {balance, plural, one {# credit} other {# credits}}",
-      "topUp": "See plans and prices",
+      "topUp": "Add credits",
       "done": "Done: {found} listings found, {mismatched} with different details",
       "repeated": "There was already a check in the last {min} minutes. Nothing was charged.",
       "errorBalance": "Not enough credits ({balance})",

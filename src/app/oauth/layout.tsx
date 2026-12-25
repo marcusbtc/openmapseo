@@ -8,7 +8,7 @@ import "@/ui/styles/app.css";
 import "@/ui/styles/panels.css";
 import "@/ui/styles/oml.css";
 import "@/features/onboarding/onboarding.css";
-import "@/features/paywall/paywall.css";
+import "@/ui/app/frame.css";
 import "@/features/mcp-auth/mcp-auth.css";
 
 export const dynamic = "force-dynamic";

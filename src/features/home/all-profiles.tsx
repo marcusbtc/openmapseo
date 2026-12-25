@@ -2,7 +2,7 @@ import { Activity, Plus, Star } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { reconnectHref } from "@/features/businesses/google-accounts-section";
 import { PinPreview } from "@/features/clients/pin-preview";
 import { spendsCredits } from "@/features/gbp/balance";

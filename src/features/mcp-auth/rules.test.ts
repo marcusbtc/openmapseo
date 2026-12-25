@@ -8,7 +8,7 @@ import ptBR from "../../../messages/pt-BR.json";
 
 import { offeredScopes } from "@/features/account-api/scopes";
 
-import { NEW_PERSON_STEPS } from "./instructions";
+import { MCP_INSTRUCTIONS, NEW_PERSON_STEPS } from "./instructions";
 import { withOfflineScope } from "./agent-rules";
 import { OFFLINE_SCOPE, requestedScopes, shownScopes, storedScopes } from "./oauth-scopes";
 import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "./redirect-uri";
@@ -163,8 +163,9 @@ describe("texts", () => {
   });
 
   it("the MCP instructions tell a new person's agent the order of the first steps", () => {
-    const order = ["Sign in", "Buy credits", "Connect Google", "Choose businesses", "use the tools"].map((step) => NEW_PERSON_STEPS.indexOf(step));
+    const order = ["Sign in", "Connect Google", "Choose businesses", "use the tools"].map((step) => NEW_PERSON_STEPS.indexOf(step));
     assert.ok(order.every((position, index) => position >= 0 && (index === 0 || position > order[index - 1]!)), String(order));
-    assert.match(readFileSync(new URL("../account-api/mcp.ts", import.meta.url), "utf8"), /NEW_PERSON_STEPS/);
+    assert.match(readFileSync(new URL("../account-api/mcp.ts", import.meta.url), "utf8"), /instructions: MCP_INSTRUCTIONS/);
+    assert.ok(MCP_INSTRUCTIONS.startsWith(NEW_PERSON_STEPS));
   });
 });

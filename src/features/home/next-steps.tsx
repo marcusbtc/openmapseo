@@ -1,7 +1,7 @@
 import { Coins, MessageSquare, Pencil } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import type { IdItem } from "@/features/health/health";
 import Link from "@/ui/app/link";
 

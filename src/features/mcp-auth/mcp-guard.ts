@@ -2,7 +2,7 @@ import "server-only";
 
 import type { AccountContext } from "@/features/account-api/action";
 import { authenticateAccount } from "@/features/account-api/run";
-import { accountLocked } from "@/features/paywall/store";
+import { accountLocked } from "@/platform/selling/account";
 import type { AccountApiKey } from "@/generated/prisma/client";
 
 import { AGENT_TOKEN_PREFIXES } from "./agent-rules";

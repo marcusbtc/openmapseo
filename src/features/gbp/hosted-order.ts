@@ -1,7 +1,7 @@
 import "server-only";
 
 import { PRICE_NAMES } from "@/features/account-api/price-names";
-import { isBillingOn } from "@/features/billing/mode";
+import { isBillingOn } from "@/platform/credits/mode";
 import { CHARGED_AS, kindOf } from "@/features/gbp/charge-kinds";
 import type { PriceItem } from "@/features/gbp/prices";
 import { randomToken, sha256 } from "@/platform/crypto/crypto";

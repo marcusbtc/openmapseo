@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { deleteAccountAfterPlans } from "@/features/account/delete-account";
-import { stripePlanCanceller } from "@/features/billing/stripe/cancel-plans-stripe";
 import { readRole, can } from "@/features/team/roles";
 import { endSession, signedInUser } from "@/platform/auth/session";
 import { prisma } from "@/platform/db/prisma";
@@ -62,7 +61,7 @@ export async function deleteAccount(form: FormData): Promise<AccountResult> {
   if (!EXCLUDED_WORDS.includes(String(form.get("confirm") ?? "").trim().toUpperCase())) {
     return { ok: false, mensagem: t("digiteConfirmacao"), campo: "confirm" };
   }
-  const outcome = await deleteAccountAfterPlans(user.accountId, stripePlanCanceller(), endSession);
+  const outcome = await deleteAccountAfterPlans(user.accountId, endSession);
   if (outcome === "plan_not_canceled") return { ok: false, mensagem: t("planoNaoCancelado") };
   redirect("/");
 }

@@ -286,9 +286,8 @@ describe("screen and links", () => {
     assert.match(store, /where: \{ accountId, active: true, id: request\.perfilId \}/);
   });
 
-  it("the screen is in the menu, the open routes and the bug report", () => {
+  it("the screen is in the menu and the bug report", () => {
     assert.match(read("src/ui/app/sidebar.tsx"), /href: "\/app\/rankings"/);
-    assert.match(read("src/features/admin/admin.ts"), /"\/app\/rankings"/);
     for (const loc of ["en", "pt-BR", "es"]) {
       const m = JSON.parse(read(`messages/${loc}.json`)) as { app: { nav: Record<string, string>; titles: Record<string, string>; rankings: Record<string, unknown> } };
       assert.ok(m.app.nav.rankings && m.app.titles.rankings && m.app.rankings.title, loc);

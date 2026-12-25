@@ -226,6 +226,10 @@ The person's name at the foot of the navy menu opens it. `src/ui/app/account-men
 - The language row shows the current language and opens the list in the same panel.
 - Opened with the pointer, no row is marked. Opened with the keyboard, the first row takes the focus ring.
 
+## Own credits
+
+- `/app/purchase` on an install that counts credits (`OwnCredits` in `src/features/credits/own-credits.tsx`) shows the balance as its one large number. Below it, an administrator gets the command that adds credits, with a copy button for an install with Docker and one without, and how to stop counting credits. Everyone else reads whom to ask. Nothing on it sells, so it has no pear button.
+
 ## Credits of an openmapseo.com account
 
 On an install with `BILLING=off` nothing has a price, except what runs on a connected openmapseo.com account. `src/features/hosted/` holds these pieces.

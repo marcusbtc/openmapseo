@@ -1,6 +1,5 @@
-import { PAYG_ITEM, planById } from "@/features/billing/offer";
-import { REVERSAL_ITEMS, REVERSAL_MOVEMENT } from "@/features/billing/stripe/reversal";
-import { packById, PRICE_ITEMS, rateInForce, type PriceItem } from "@/features/gbp/prices";
+import { REVERSAL_ITEMS, REVERSAL_MOVEMENT, topUpItemName } from "@/features/credits/movements";
+import { PRICE_ITEMS, rateInForce, type PriceItem } from "@/features/gbp/prices";
 
 export const PRICE_NAMES = {
   conectar: "connectProfile",
@@ -68,9 +67,9 @@ function isPriceItem(item: string): item is PriceItem {
 export function movementItemName(type: string, item: string): string {
   if (isPriceItem(item)) return PRICE_NAMES[item];
   if (Object.hasOwn(ANALYSIS_ITEMS, item)) return ANALYSIS_ITEMS[item]!;
-  if (type === "recarga") return packById(item)?.id ?? planById(item)?.id ?? (item === PAYG_ITEM ? PAYG_ITEM : "creditPack");
+  if (type === "recarga") return topUpItemName(item);
   if (type === "ajuste") return "adjustment";
-  if (type === REVERSAL_MOVEMENT && Object.values<string>(REVERSAL_ITEMS).includes(item)) return item;
+  if (type === REVERSAL_MOVEMENT && (REVERSAL_ITEMS as readonly string[]).includes(item)) return item;
   return "other";
 }
 

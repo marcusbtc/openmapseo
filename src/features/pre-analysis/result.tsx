@@ -2,7 +2,7 @@ import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import { useId, type Ref } from "react";
 
 import Link from "@/ui/app/link";
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { forView, PRE_ANALYSIS_PATH } from "@/features/pre-analysis/address";
 import { FactStrip, GoodItems, LevelItems, ScoreBlock } from "@/features/pre-analysis/scale-parts";
 import { SegmentBlock } from "@/features/pre-analysis/segment-block";

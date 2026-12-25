@@ -15,7 +15,7 @@ describe("account API failures", () => {
     assert.equal(failure({ ok: false, codigo: "sem_perfil" }).status, 404);
     assert.equal(failure({ ok: false, codigo: "api" }).status, 502);
     assert.equal(failure({ ok: false, codigo: "sem_acesso" }).code, "not_configured");
-    assert.equal(failure({ ok: false, codigo: "sem_cobranca" }).code, "billing_off");
+    assert.equal(failure({ ok: false, codigo: "bug_semEmail" }).code, "email_off");
   });
 
   it("never leaks an unknown internal code", () => {

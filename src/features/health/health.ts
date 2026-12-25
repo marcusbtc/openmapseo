@@ -2,6 +2,10 @@ import { z } from "zod";
 
 import { quote } from "@/features/gbp/prices";
 
+import { MIN_DESCRIPTION, MIN_PHOTOS, MIN_SERVICES } from "./minimums";
+
+export { MIN_DESCRIPTION, MIN_PHOTOS, MIN_SERVICES };
+
 export function healthCredits(): number {
   return quote("saude");
 }
@@ -80,9 +84,6 @@ type Rule = {
   rate: (profile: PublicProfile) => Review | null;
 };
 
-export const MIN_DESCRIPTION = 80;
-export const MIN_PHOTOS = 10;
-export const MIN_SERVICES = 3;
 const MIN_HOURS_DAYS = 5;
 
 function text(value: string | null): string {

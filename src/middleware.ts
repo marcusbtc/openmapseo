@@ -4,12 +4,13 @@ import type { NextRequest } from "next/server";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, savedLocale } from "@/platform/i18n/locale";
 import { canonicalAddress } from "@/features/site/canonical-host";
 import { LANGUAGE_HEADER, legacyRedirect, localizedPath, localizedRoute, splitLanguage } from "@/features/site/locale-route";
-import { CHOSEN_PACK_COOKIE, CHOSEN_PACK_SECONDS, SIGNUP_PATH, chosenPackParam } from "@/features/paywall/chosen-pack";
 import { LEGACY_SESSION_COOKIE } from "@/features/access/cookies";
 import { publicOrigin } from "@/features/site/public";
+import { type ScriptPolicy, scriptPolicy, tellBrowser, tellPage } from "@/features/site/script-policy";
 import { laxCookie } from "@/platform/auth/secure-cookies";
 import { SIGNED_IN_COOKIE, SIGNED_IN_SECONDS, hasSessionCookie, signedInHint } from "@/platform/auth/session-cookie";
 import { forwardToSite } from "@/platform/public-site/forward";
+import { rememberChosenOffer } from "@/platform/selling/visit";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
@@ -19,12 +20,6 @@ function redirectTo(request: NextRequest, path: string, status: 301 | 307 | 308)
   return NextResponse.redirect(url, status);
 }
 
-function rememberChosenPack(request: NextRequest, route: string, response: NextResponse): NextResponse {
-  const pack = route === SIGNUP_PATH ? chosenPackParam(request.nextUrl.searchParams.get("pack")) : null;
-  if (pack) response.cookies.set(CHOSEN_PACK_COOKIE, pack, laxCookie(CHOSEN_PACK_SECONDS, { httpOnly: true }));
-  return response;
-}
-
 function canonicalRedirect(request: NextRequest): NextResponse | null {
   const { pathname: path, search } = request.nextUrl;
   if (path.startsWith("/api/")) return null;
@@ -32,10 +27,11 @@ function canonicalRedirect(request: NextRequest): NextResponse | null {
   return address ? NextResponse.redirect(address, 308) : null;
 }
 
-function route(request: NextRequest) {
+function route(request: NextRequest, policy: ScriptPolicy) {
   const path = request.nextUrl.pathname;
   const cabecalhos = new Headers(request.headers);
   cabecalhos.delete(LANGUAGE_HEADER);
+  tellPage(cabecalhos, policy);
   const forward = { path, search: request.nextUrl.search, signedIn: hasSessionCookie((name) => request.cookies.has(name)) };
 
   const saved = savedLocale((name) => request.cookies.get(name)?.value);
@@ -57,7 +53,7 @@ function route(request: NextRequest) {
     if (!isLocale(request.cookies.get(LOCALE_COOKIE)?.value)) {
       response.cookies.set(LOCALE_COOKIE, separated.locale, laxCookie(ONE_YEAR));
     }
-    return rememberChosenPack(request, separated.rest, response);
+    return rememberChosenOffer(request, separated.rest, response);
   }
 
   if (localizedRoute(path)) {
@@ -70,7 +66,7 @@ function route(request: NextRequest) {
     cabecalhos.set(LANGUAGE_HEADER, DEFAULT_LOCALE);
   }
   forwardToSite(cabecalhos, forward);
-  return rememberChosenPack(request, path, NextResponse.next({ request: { headers: cabecalhos } }));
+  return rememberChosenOffer(request, path, NextResponse.next({ request: { headers: cabecalhos } }));
 }
 
 function mirrorSignedIn(request: NextRequest, response: NextResponse) {
@@ -82,12 +78,14 @@ function mirrorSignedIn(request: NextRequest, response: NextResponse) {
 export function middleware(request: NextRequest) {
   const canonical = canonicalRedirect(request);
   if (canonical) return canonical;
-  const response = route(request);
+  const policy = scriptPolicy();
+  const response = route(request, policy);
+  tellBrowser(response.headers, policy);
   mirrorSignedIn(request, response);
   if (request.cookies.has(LEGACY_SESSION_COOKIE)) response.cookies.delete(LEGACY_SESSION_COOKIE);
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)", "/app/:path*"],
 };

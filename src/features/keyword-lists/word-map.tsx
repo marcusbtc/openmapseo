@@ -4,8 +4,8 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { PURCHASE_PATH } from "@/features/billing/purchase";
-import { WhenBilling } from "@/features/billing/when-billing";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { DEFAULT_SIZE, RANK_BAND_ATTR, type RankBand } from "@/features/grid/model";
 import { MapStage } from "@/features/home/map-stage";
 import { stageOf, type StageArea } from "@/features/home/street-map";

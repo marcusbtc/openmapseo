@@ -22,7 +22,7 @@
       "errorOther": "Google devolvió otro perfil. No se cobró nada. Revisa el perfil conectado.",
       "errorInvalid": "La respuesta llegó incompleta. No se cobró nada.",
       "errorNoProfile": "Conecta un perfil antes de leer",
-      "topUp": "Ver planes y precios",
+      "topUp": "Agregar créditos",
       "scoreLabel": "Nota de salud",
       "outOf": "de 100",
       "googleRating": "Nota en Google: {value}, con {total, plural, one {# reseña} other {# reseñas}}. Queda fuera de esta nota.",

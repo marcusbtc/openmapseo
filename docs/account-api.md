@@ -30,7 +30,7 @@ An old key, or one that was not created in the app, can have no person on record
 | `read` | Read stored data and read live data from the connected Google account. Spends nothing and changes nothing. |
 | `write` | Change what is stored in the account without spending credits and without changing anything on Google: drafts, approvals, the post calendar, products, services, reports, alert settings. Also the two free reads that fetch from outside: `sync_reviews` (reads from Google) and `run_site_audit` (reads the profile's website). Alert emails that the account has turned on are still charged, one price per address. |
 | `run` | Anything that spends credits or changes what the public sees on Google, including schedules that spend credits later. |
-| `billing` | Create a checkout link for a monthly plan or a pay-as-you-go amount, read the monthly plan and cancel it. |
+| `billing` | Kept for older keys. No action here uses it. openmapseo.com has more actions, which [buy credits](https://openmapseo.com/docs/buy-credits). |
 
 `get_account` needs no scope and lists the actions that the key can reach. MCP `tools/list` lists the same actions.
 
@@ -41,18 +41,6 @@ An action that works on a profile takes an optional `profile_id`. Omit it for th
 Actions that read from or write to Google work on the one Google business the connection follows, which is the main profile when it is linked to Google. They take `profile_id` as a safety check: a profile that is not that business answers `409 other_business` instead of reaching another business; call `set_main_profile` first. The Google listing, services and performance actions are different: they go to the Google business linked to the profile, and a profile with no Google link answers `409 no_google_link`. The post calendar belongs to the account, and the product and service lists are those of the main profile, so those actions take no `profile_id`.
 
 Reviews of every connected profile live in one list: `sync_reviews` and `list_reviews` with `all_profiles` fetch and read it, each review names its profile, and `draft_review_replies_bulk` and `approve_review_replies_bulk` draft and publish many replies at once, each to its own profile. `schedule_post` and `publish_google_post` take `profile_ids` to publish one post to several connected profiles.
-
-## Buy credits from an agent
-
-A new account opens after its first payment, a monthly plan or pay as you go, and an agent can do the whole purchase:
-
-1. The owner creates a key on the activation page the app shows before the first purchase (or later under **Connections → API and MCP**) and gives it to the agent.
-2. `get_account` answers `locked: true` and lists the next steps. Until the first purchase the key reaches only `get_account`, `list_credit_packs`, `create_checkout`, `get_checkout` and `get_credits`; every other action answers `402 payment_required`.
-3. `list_credit_packs` has the monthly plans and the pay-as-you-go rule. `create_checkout` with a `plan_id` or an `amount_usd` returns the Stripe payment link, a QR code of it (`qrSvg`, and `qrPngDataUrl`, which MCP also sends as an image), the total with the processing fee and when the link expires.
-4. A person opens the link or scans the QR code and pays. The agent never sees card details.
-5. `get_checkout` with the `sessionId` answers `open`, `paid` or `expired`, the credits added and the balance. Send `wait_seconds` (up to 30) to wait for the payment instead of polling.
-6. Once it is paid, the same key reaches every action its scopes allow. No new key is needed.
-7. A monthly plan adds its credits on every paid month, and they add up. `get_subscription` has its status and the end of the paid month; `cancel_subscription` stops it at the end of that month, and credits already added stay. A person can also change the card or cancel in **Manage subscription** in the app.
 
 ## Paying once
 
@@ -114,16 +102,16 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | --- | --- | --- |
 | 400 | `invalid_params`, `invalid_json` | The input is not valid, or it has a field the action does not accept. The message names the field. |
 | 401 | `invalid_key` | The key is missing, wrong or revoked, or the person who created it left the account. |
-| 402 | `insufficient_credits`, `payment_required` | Not enough credits; the message has the balance and the price. Or, on a server that sells credits, the account has not paid for the first time yet: until it does, every action answers `payment_required` except `get_account`, `list_credit_packs`, `create_checkout`, `get_checkout` and `get_credits`. |
+| 402 | `insufficient_credits` | Not enough credits; the message has the balance and the price. |
 | 403 | `missing_scope`, `owner_only`, `manager_only`, `no_person`, `forbidden`, `google_forbidden` | The key lacks the scope of the action, the person who created the key lacks the role or is not on record, or the account or the connected Google account may not do this. |
-| 404 | `not_found`, `no_profile`, `route_not_found`, `unknown_pack`, `unknown_competitor`, `no_subscription` | The item, the profile or the route does not exist in this account. |
+| 404 | `not_found`, `no_profile`, `route_not_found`, `unknown_competitor` | The item, the profile or the route does not exist in this account. |
 | 405 | `method_not_allowed` | The route exists with another method. The `Allow` header names it. |
-| 409 | `wrong_phase`, `duplicate`, `in_progress`, `confirmation_failed`, `already_charged`, `list_full`, `unreadable`, `nothing_changed`, `other_business`, `no_google_link`, `no_recipients`, `already_member`, `email_in_use`, `last_owner`, `own_user`, `already_subscribed` | The step does not fit the current state. |
+| 409 | `wrong_phase`, `duplicate`, `in_progress`, `confirmation_failed`, `already_charged`, `list_full`, `unreadable`, `nothing_changed`, `other_business`, `no_google_link`, `no_recipients`, `already_member`, `email_in_use`, `last_owner`, `own_user` | The step does not fit the current state. |
 | 422 | `no_website`, `no_city`, `no_location`, `no_category`, `no_place_id`, `no_name`, `no_results`, `site_not_allowed`, `profile_mismatch`, `not_editable`, `google_rejected`, `unreadable_image`, `failed` | The profile lacks what the read needs, the read found nothing, or Google refused the content. |
 | 429 | `rate_limited`, `daily_limit`, `too_soon`, `google_rate_limited` | 60 calls per minute per key (on MCP only `tools/call` counts); some actions have their own limit. Wait for `Retry-After`. |
 | 500 | `internal` | Something failed on the server. |
 | 502 | `provider_failed`, `google_unavailable`, `ai_failed`, `site_unreachable`, `email_failed` | An upstream service failed. No credit was spent. |
-| 503 | `not_configured`, `google_not_connected`, `google_api_off`, `billing_off`, `email_off` | The server has no data provider for this read, Google Business Profile is not connected, the server does not sell credits, or it has no email provider. |
+| 503 | `not_configured`, `google_not_connected`, `google_api_off`, `email_off` | The server has no data provider for this read, Google Business Profile is not connected, or the server has no email provider. |
 | 504 | `provider_timeout` | The data provider took too long. No credit was spent. |
 
 Outside `tools/call`, MCP uses JSON-RPC errors: `-32602` for an unknown tool, `-32002` for an unknown resource, `-32601` for a method the server does not have, `-32700` with HTTP 400 for a body that is not JSON, and `-32001` with HTTP 401 for a key that is missing, wrong or no longer works.
@@ -152,7 +140,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-218 actions.
+212 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -171,10 +159,6 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`get_insights_history`](#get_insights_history) | `read` | GET | `/insights/history` |
 | [`get_credits`](#get_credits) | `read` | GET | `/credits` |
 | [`list_credit_movements`](#list_credit_movements) | `read` | GET | `/credit-movements` |
-| [`list_credit_packs`](#list_credit_packs) | `read` | GET | `/credit-packs` |
-| [`create_checkout`](#create_checkout) | `billing` | POST | `/checkouts` |
-| [`get_subscription`](#get_subscription) | `billing` | GET | `/subscription` |
-| [`cancel_subscription`](#cancel_subscription) | `billing` | POST | `/subscription/cancel` |
 | [`list_grids`](#list_grids) | `read` | GET | `/grids` |
 | [`get_grid`](#get_grid) | `read` | GET | `/grids/{id}` |
 | [`get_grid_link`](#get_grid_link) | `read` | GET | `/grids/{id}/link` |
@@ -301,7 +285,6 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`connect_profile`](#connect_profile) | `run` | POST | `/profiles` |
 | [`get_extension_code`](#get_extension_code) | `write` | POST | `/extension/code` |
 | [`send_bug_report`](#send_bug_report) | `write` | POST | `/bug-reports` |
-| [`get_checkout`](#get_checkout) | `read` | GET | `/checkouts/{id}` |
 | [`export_lead_search_csv`](#export_lead_search_csv) | `read` | GET | `/lead-searches/{id}/csv` |
 | [`export_locations_csv`](#export_locations_csv) | `read` | GET | `/locations/csv` |
 | [`get_starter_plan`](#get_starter_plan) | `read` | GET | `/starter-plan` |
@@ -372,12 +355,11 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`list_connected_agents`](#list_connected_agents) | `read` | GET | `/agents` |
 | [`revoke_connected_agent`](#revoke_connected_agent) | `write` | POST | `/agents/{id}/revoke` |
 | [`connect_google_with_token`](#connect_google_with_token) | `write` | POST | `/connections/google/token` |
-| [`get_billing_portal_link`](#get_billing_portal_link) | `billing` | POST | `/subscription/portal` |
 | [`export_credit_movements_csv`](#export_credit_movements_csv) | `read` | GET | `/credit-movements/csv` |
 
 ### `get_account`
 
-Account name, this key's name and scopes, whether the account is locked until its first purchase, what to do next, and the list of actions the key can reach now. Start here.
+Account name, this key's name and scopes, whether the account is locked, what to do next, and the list of actions the key can reach now. Start here.
 
 - Scope: `any`
 - REST: `GET /api/account/v1`
@@ -394,7 +376,7 @@ Returns:
 | `key` | object |  |
 | `key.name` | string |  |
 | `key.scopes` | (read \| write \| run \| billing)[] |  |
-| `locked` | boolean | true until the first payment, a monthly plan or pay as you go. Only the actions listed work until then. |
+| `locked` | boolean | true while only the actions listed work. nextSteps says how to open the account. |
 | `nextSteps` | string[] | What to do now. Empty when the account is open. |
 | `actions` | object[] |  |
 | `actions[].name` | string |  |
@@ -1138,133 +1120,6 @@ Returns:
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/credit-movements"
-```
-
-### `list_credit_packs`
-
-What this server sells: monthly plans, whose credits land on every paid month and add up, and the pay-as-you-go rule, one payment of any whole amount in US dollars. Prices are in US cents; the processing fee in feePercent is added on top at checkout. Credits never expire.
-
-- Scope: `read`
-- REST: `GET /api/account/v1/credit-packs`
-
-Input:
-
-No input.
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `plans` | object[] |  |
-| `plans[].id` | string | Pass it to create_checkout as plan_id. |
-| `plans[].interval` | "month" |  |
-| `plans[].credits` | number | Credits added on every paid month. |
-| `plans[].usdCents` | number | Plan price per month, before the processing fee. |
-| `plans[].totalUsdCents` | number | What the person pays per month, with the processing fee. |
-| `payAsYouGo` | object |  |
-| `payAsYouGo.minUsd` | number | Smallest amount_usd create_checkout accepts. |
-| `payAsYouGo.maxUsd` | number | Largest amount_usd create_checkout accepts. |
-| `payAsYouGo.rateUsdCents` | number |  |
-| `payAsYouGo.rateCredits` | number | credits = floor(amount_usd x 100 x rateCredits / rateUsdCents). |
-| `payAsYouGo.minCredits` | number | Credits that minUsd buys. |
-| `payAsYouGo.minTotalUsdCents` | number | What the person pays for minUsd, with the processing fee. |
-| `feePercent` | number | Processing fee in percent, added to the plan price or the amount at checkout. |
-
-```bash
-curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/credit-packs"
-```
-
-### `create_checkout`
-
-Create a Stripe checkout link, with a QR code of it, for a monthly plan (plan_id) or to pay as you go (amount_usd, whole dollars from 10 to 1000). Send exactly one of the two. Show the link or the QR to a person: they open it and pay. Credits land when Stripe confirms; call get_checkout with sessionId to know when. A plan renews every month until cancel_subscription. Nothing is charged by this call. Works before the first purchase.
-
-- Scope: `billing`
-- REST: `POST /api/account/v1/checkouts`
-- Retry: a repeated `idempotency_key` returns the first answer again and does nothing else.
-
-Input:
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `plan_id` | string | no | Monthly plan id from list_credit_packs. |
-| `amount_usd` | integer | no | Pay as you go: whole US dollars, 10 to 1000. |
-| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `url` | string | Payment page for a person to open. |
-| `sessionId` | string | Pass it to get_checkout. |
-| `kind` | plan \| payg | plan starts a monthly subscription; payg is one payment. |
-| `planId` | string \| null |  |
-| `amountUsd` | number | Plan price per month or the pay-as-you-go amount, before the fee, in US dollars. |
-| `credits` | number | Credits this payment adds; for a plan, every paid month. |
-| `totalUsdCents` | number | What the person pays: the price plus the processing fee. Every month for a plan. |
-| `feeUsdCents` | number |  |
-| `feePercent` | number | Processing fee in percent of the price. |
-| `expiresAt` | string | The link stops working after this. |
-| `qrSvg` | string | QR code of url as an SVG document. |
-| `qrPngDataUrl` | string | QR code of url as a PNG data: URL. On MCP it also comes as an image content block. |
-
-```bash
-curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/checkouts"
-```
-
-### `get_subscription`
-
-The monthly plan of the account: plan, credits per month, Stripe status, whether it was cancelled and when the paid month ends. A person can also change the card or cancel in Manage subscription, in the app.
-
-- Scope: `billing`
-- REST: `GET /api/account/v1/subscription`
-
-Input:
-
-No input.
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `subscription` | object \| null | null when the account never had a monthly plan. |
-| `subscription.id` | string |  |
-| `subscription.planId` | string \| null |  |
-| `subscription.credits` | number \| null | Credits added on every paid month. |
-| `subscription.usdCents` | number \| null | Plan price per month before the processing fee. null when the plan is no longer on sale. |
-| `subscription.status` | string | Stripe status: active, trialing, past_due, unpaid, incomplete, canceled or incomplete_expired. |
-| `subscription.cancelAtPeriodEnd` | boolean | true once cancelled: it ends at currentPeriodEnd and is not charged again. |
-| `subscription.currentPeriodEnd` | string \| null | End of the month already paid: the next renewal, or the end of a cancelled plan. |
-
-```bash
-curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/subscription"
-```
-
-### `cancel_subscription`
-
-Cancel the monthly plan at the end of the month already paid. Nothing else is charged, the plan keeps working until currentPeriodEnd, and credits already added stay. Calling it again changes nothing.
-
-- Scope: `billing`
-- REST: `POST /api/account/v1/subscription/cancel`
-
-Input:
-
-No input.
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `subscription` | object \| null | null when the account never had a monthly plan. |
-| `subscription.id` | string |  |
-| `subscription.planId` | string \| null |  |
-| `subscription.credits` | number \| null | Credits added on every paid month. |
-| `subscription.usdCents` | number \| null | Plan price per month before the processing fee. null when the plan is no longer on sale. |
-| `subscription.status` | string | Stripe status: active, trialing, past_due, unpaid, incomplete, canceled or incomplete_expired. |
-| `subscription.cancelAtPeriodEnd` | boolean | true once cancelled: it ends at currentPeriodEnd and is not charged again. |
-| `subscription.currentPeriodEnd` | string \| null | End of the month already paid: the next renewal, or the end of a cancelled plan. |
-
-```bash
-curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/subscription/cancel"
 ```
 
 ### `list_grids`
@@ -6267,35 +6122,6 @@ Returns:
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"what_happened":"example","where":"dashboard","how_often":"always"}' "https://openmapseo.com/api/account/v1/bug-reports"
 ```
 
-### `get_checkout`
-
-Status of a checkout from create_checkout: open (not paid yet), paid or expired, the credits it added (for a monthly plan, the first month) and the balance now. Send wait_seconds to wait up to 30 seconds for the payment before answering, instead of polling. Works before the first purchase.
-
-- Scope: `read`
-- REST: `GET /api/account/v1/checkouts/{id}`
-
-Input:
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| `id` | string | yes | sessionId from create_checkout. |
-| `wait_seconds` | integer | no | Wait this long for the payment to land while the checkout is open. Default 0. |
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `id` | string |  |
-| `status` | open \| paid \| expired |  |
-| `creditsAdded` | number | Credits this checkout added. 0 until they land. |
-| `creditsLanded` | boolean | true once the credits are in the balance. A paid checkout lands within seconds. |
-| `balance` | number |  |
-| `expiresAt` | string \| null | When an open checkout stops working. null once the credits landed. |
-
-```bash
-curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/checkouts/ID"
-```
-
 ### `export_lead_search_csv`
 
 The businesses of one lead search as CSV, the same file the app downloads: name, category, address, phone, website, rating, reviews, claimed, Place ID and Google Maps link.
@@ -8553,27 +8379,6 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"token":"example","confirm":true}' "https://openmapseo.com/api/account/v1/connections/google/token"
-```
-
-### `get_billing_portal_link`
-
-A Stripe link where a person changes the card, sees invoices or cancels the monthly plan, the same page as Manage subscription in the app. Show it to the person; it works for a short time. Free. Owner or manager key only.
-
-- Scope: `billing`
-- REST: `POST /api/account/v1/subscription/portal`
-
-Input:
-
-No input.
-
-Returns:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `url` | string | Stripe page for the person to open. |
-
-```bash
-curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{}' "https://openmapseo.com/api/account/v1/subscription/portal"
 ```
 
 ### `export_credit_movements_csv`

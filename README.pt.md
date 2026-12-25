@@ -28,7 +28,7 @@
 
 O Open Map SEO é uma alternativa de código aberto ao GBP Check, à BrightLocal e ao Local Falcon. Ele lê dados públicos do Google Maps, avalia um perfil de empresa contra os concorrentes por perto, acompanha posições numa grade no mapa e rascunha o trabalho: respostas a avaliações, posts e relatórios mensais para o cliente. Nada é publicado sem a sua aprovação, exceto respostas a avaliações se você ligar a resposta automática.
 
-O **Open Map SEO Cloud**, em [openmapseo.com](https://openmapseo.com/pt), é a versão hospedada: sem servidor, sem conta em fornecedor de dados, e cada leitura paga com créditos pré-pagos. O mesmo código é aberto sob a AGPL-3.0, então você também pode [rodar no seu próprio servidor](#hospede-você-mesmo) com as suas chaves.
+O **Open Map SEO Cloud**, em [openmapseo.com](https://openmapseo.com/pt), é a versão hospedada: sem servidor, sem conta em fornecedor de dados, e cada leitura paga com créditos pré-pagos. O mesmo app é aberto sob a AGPL-3.0, então você também pode [rodar no seu próprio servidor](#hospede-você-mesmo) com as suas chaves.
 
 O Open Map SEO não tem ligação, endosso ou afiliação com o Google, o GBP Check, a BrightLocal ou o Local Falcon. Os nomes de produtos pertencem aos seus donos.
 
@@ -93,7 +93,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-As ferramentas são as ações da conta que o escopo da chave permite, como `get_account`, `list_profiles`, `get_credits`, `run_grid`, `run_health` e `create_checkout`. A chave tem escopos: `read` para dados salvos, `run` para leituras que gastam créditos, `billing` para criar um link de pagamento. Os mesmos nomes funcionam como API REST em `/api/account/v1`. Uma chave só alcança a própria conta. Numa instalação própria, use o seu domínio no lugar de `openmapseo.com`.
+As ferramentas são as ações da conta que o escopo da chave permite, como `get_account`, `list_profiles`, `get_credits`, `run_grid` e `run_health`. A chave tem escopos: `read` para dados salvos, `write` para mudar esses dados, `run` para leituras que gastam créditos. Os mesmos nomes funcionam como API REST em `/api/account/v1`. Uma chave só alcança a própria conta. No openmapseo.com, um agente também pode [preparar uma compra de créditos](https://openmapseo.com/pt/docs/buy-credits). Numa instalação própria, use o seu domínio no lugar de `openmapseo.com`.
 
 ## Hospede você mesmo
 
@@ -108,7 +108,7 @@ Abra http://localhost:3000 e crie a conta do dono. É só isso: o banco, o segre
 
 Os dados de mapa, posição e palavras vêm da [DataForSEO](https://dataforseo.com), que cobra cada chamada de um saldo pré-pago: crie uma conta, coloque saldo e ponha o login e a senha de API do painel dela em `DATAFORSEO_LOGIN` e `DATAFORSEO_PASSWORD`. Não há assinatura.
 
-Uma instalação própria não precisa de conta no Stripe nem de conta com a gente. O Docker sobe com `BILLING=off`: toda leitura custa 0 créditos, nada é cobrado, e você paga a DataForSEO e o Google direto, com as suas chaves.
+Uma instalação própria não vende nada e não precisa de conta com a gente. O Docker sobe com `BILLING=off`: toda leitura custa 0 créditos, e você paga a DataForSEO e o Google direto, com as suas chaves.
 
 Prefere não abrir conta nos provedores? Conecte uma conta do openmapseo.com em **Configurações → Conta do openmapseo.com** e escolha o que roda nela: dados de mapa e busca, textos com IA ou imagens com IA. Essas leituras gastam os créditos pré-pagos dessa conta pelos preços da nuvem, que aparecem antes de cada clique. O resto continua nas suas chaves. Isso precisa de `BILLING=off`.
 
@@ -128,7 +128,7 @@ npm install
 cp .env.example .env
 ```
 
-Os valores padrão usam um arquivo SQLite em `dados/app.db` e deixam os créditos ligados. Abra o `.env` e defina `BILLING="off"` para toda leitura sair de graça no app, como o Docker faz.
+Os valores padrão usam um arquivo SQLite em `dados/app.db` e [contam créditos](#conte-créditos). Uma conta nova não tem nenhum, então não consegue fazer uma leitura paga. Abra o `.env` e defina `BILLING="off"` para toda leitura sair de graça no app, como o Docker faz.
 
 3. Crie o banco e compile o app.
 
@@ -156,20 +156,34 @@ Todas as variáveis estão explicadas no [`.env.example`](.env.example). As que 
 | `APP_SECRET` | Criptografa as chaves e os tokens salvos. 32 ou mais caracteres aleatórios. Vazio: o app grava um aleatório em `dados/.segredo`. |
 | `APP_URL` | Endereço público, usado nos retornos de OAuth e nos links canônicos |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Dados reais, cobrados por chamada do seu saldo na DataForSEO. Cada chamada registra o custo. |
-| `BILLING` | `off` deixa toda leitura de graça; o app mostra "leituras ilimitadas" em vez do saldo. O Docker usa `off` se você não definir. Só com `off` dá para conectar uma conta do openmapseo.com. |
+| `BILLING` | `off` deixa toda leitura de graça; o app mostra "leituras ilimitadas" em vez do saldo. O Docker usa `off` quando está vazio. Qualquer outro valor, como `on`, ou vazio sem Docker: o app [conta créditos](#conte-créditos). Só com `off` dá para conectar uma conta do openmapseo.com. |
 | `OPENMAPSEO_ADMINS` | E-mails dos admins, separados por vírgula. Eles veem as telas de admin e recebem os relatos de bug. |
 | `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Opcional. Para onde vai o "Relatar um bug": e-mails separados por vírgula (vazio: `OPENMAPSEO_ADMINS`) e um grupo do Telegram. O bot precisa estar no grupo, e o id do grupo começa com `-`. |
 | `CRON_SECRET` | Protege as rotas agendadas abaixo |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | "Continuar com o Google", o único jeito de criar conta e entrar, e "Conectar com o Google" (Perfil da Empresa e Search Console). URIs de redirecionamento: `/api/auth/callback/google` e `/api/app/connect/google-empresa/callback` |
 | `BETTER_AUTH_SECRET` | Assina as sessões de login. 32+ caracteres aleatórios. Vazio: derivado do `APP_SECRET`. |
 | `SOURCE_CODE_URL` | Link para o seu código-fonte no rodapé do site (seção 13 da AGPL) |
+| `SCRIPT_HOSTS` | Endereços dos scripts que o seu proxy acrescenta às páginas, separados por vírgula, como `https://static.cloudflareinsights.com`. O navegador executa só os scripts do app e estes. |
+| `SCRIPT_POLICY` | `report-only` executa também os scripts fora da lista e mostra um aviso no console do navegador para cada um. Use quando o seu proxy acrescenta um script sem endereço. Vazio: eles são bloqueados. |
 | `GOOGLE_MAPS_BROWSER_KEY` | Opcional. Chave da Google Maps JavaScript API para o mapa da pré-análise completa. O navegador vê essa chave, então restrinja-a ao seu endereço e a essa API. Vazia, ou recusada pelo Google: o mapa usa o OpenStreetMap. |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Opcional. Textos com IA: rascunhos de posts, respostas a avaliações, descrições e ideias. Você também pode salvar uma chave do Claude, da OpenAI ou do Gemini em **Configurações → IA**; a chave salva tem prioridade. Modelo padrão: `claude-haiku-5-5`. |
 | `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Opcional. Imagens de post com IA: "Gerar imagem com IA" no editor de posts e em "Preencher o mês". Uma chave do Gemini salva em Configurações também liga as imagens e tem prioridade. Sem chave, a ação fica escondida. Modelo padrão: `gemini-3.1-flash-image`. |
 
+### Conte créditos
+
+Isto é para quem divide uma instalação com outras pessoas. Quando está ligado, cada conta tem um saldo, cada leitura paga tira créditos dele, e no zero o app recusa a leitura. As telas que não custam nada continuam funcionando. Fica ligado quando `BILLING` está vazio. No Docker, escreva `BILLING=on`.
+
+Uma conta nova começa com 0 créditos. Quem cuida do servidor adiciona mais, na pasta do app:
+
+```bash
+npm run credits:adjust -- --email ada@example.com --credits 500 --reason top-up-1
+```
+
+Com Docker, coloque `docker compose exec sistema` na frente dessa linha. Cada motivo (`--reason`) adiciona créditos a uma conta só uma vez, então escreva um novo a cada vez. Para parar de contar, defina `BILLING=off` e suba o app de novo. Os saldos e o histórico ficam.
+
 ### Em produção
 
-**Docker.** `docker compose up -d` primeiro roda o `prepare`, um passo único que cria os segredos gerados e aplica o esquema do banco, e depois sobe o app e a `agenda`, que chama as tarefas agendadas abaixo. Se o `prepare` falhar, por exemplo numa mudança de esquema que perderia dados, o app sobe mesmo assim com o esquema anterior do banco, o `prepare` fica em `Exited (1)` e `docker compose logs prepare` mostra o motivo. Os dados ficam no volume `dados`, junto com o segredo de criptografia gerado; o `CRON_SECRET` gerado fica no volume `segredos`. Os valores do `.env` valem mais que os gerados. Para publicar por um Cloudflare Tunnel, defina `COMPOSE_PROFILES=tunel` e aponte `CLOUDFLARED_TOKEN_FILE` para o arquivo do token; na Cloudflare, ligue o domínio a `http://sistema:3000`. Defina `PORTA_PUBLICA` (por exemplo `127.0.0.1:3015`) para mudar onde o app escuta no servidor. Para usar um Postgres que roda fora deste compose, como um banco criado no seu painel de hospedagem, aponte o `DATABASE_URL` para ele, defina `DATABASE_NETWORK` com a rede Docker dele (por exemplo `shared-db`) e `DATABASE_NETWORK_EXTERNAL=true`. Veja o [`Dockerfile`](Dockerfile) e o [`docker-compose.yml`](docker-compose.yml).
+**Docker.** `docker compose up -d` primeiro roda o `prepare`, um passo único que cria os segredos gerados e aplica o esquema do banco, e depois sobe o app e a `agenda`, que chama as tarefas agendadas abaixo. Se o `prepare` falhar, por exemplo numa mudança de esquema que perderia dados, o app sobe mesmo assim com o esquema anterior do banco, o `prepare` fica em `Exited (1)` e `docker compose logs prepare` mostra o motivo. Os dados ficam no volume `dados`, junto com o segredo de criptografia gerado; o `CRON_SECRET` gerado fica no volume `segredos`. Os valores do `.env` valem mais que os gerados. Para publicar por um Cloudflare Tunnel, defina `COMPOSE_PROFILES=tunel` e aponte `CLOUDFLARED_TOKEN_FILE` para o arquivo do token; na Cloudflare, ligue o domínio a `http://sistema:3000`. Defina `PORTA_PUBLICA` (por exemplo `127.0.0.1:3015`) para mudar onde o app escuta no servidor. Para usar um Postgres que roda fora deste compose, como um banco criado no seu painel de hospedagem, aponte o `DATABASE_URL` para ele, defina `DATABASE_NETWORK` com a rede Docker dele (por exemplo `shared-db`) e `DATABASE_NETWORK_EXTERNAL=true`. O app roda como o usuário `node` (1000:1000), e cada início entrega a ele os arquivos de `dados`. [`docs/architecture.md`](docs/architecture.md) diz o que muda com uma pasta do seu servidor, com `user:` e com um banco em outro lugar. Veja o [`Dockerfile`](Dockerfile) e o [`docker-compose.yml`](docker-compose.yml).
 
 **Tarefas agendadas sem Docker.** Chame estas rotas com `Authorization: Bearer $CRON_SECRET`:
 
@@ -185,6 +199,8 @@ Todas as variáveis estão explicadas no [`.env.example`](.env.example). As que 
 
 **Atualizações.** Faça um backup antes e rode `git pull`. Com Docker, rode `docker compose up -d --build`. Sem Docker, rode `npm install` e `npm run build`, e reinicie o app. Os dois caminhos rodam o `scripts/db.mjs`, que aplica o schema novo do banco.
 
+**Se você vendia créditos com a sua própria chave do Stripe.** O app não recebe mais pagamentos: não há compra, renovação, recibo nem reembolso. Antes de atualizar, cancele todas as assinaturas ativas no painel do Stripe, na hora e não no fim do mês. O Stripe continua cobrando um plano que fica ativo, e o app não soma mais os créditos dele. Cancele antes da atualização, e não depois: uma conta com um plano que o app ainda vê como ativo não pode ser apagada. Depois da atualização, tire as chaves do Stripe do `.env` e apague o webhook no Stripe. Os saldos e o histórico ficam, e as pessoas gastam os créditos como antes. Uma conta não espera mais o primeiro pagamento para abrir. Para continuar vendendo, fique na versão que você tem.
+
 **Saúde.** `GET /api/health` responde 200 quando o banco responde.
 
 **Erros.** Os erros do servidor saem no stderr, uma linha JSON por erro.
@@ -193,13 +209,13 @@ Todas as variáveis estão explicadas no [`.env.example`](.env.example). As que 
 
 ## Código aberto ou nuvem
 
-O Open Map SEO é aberto sob a [AGPL-3.0](LICENSE). As duas versões rodam o mesmo código e têm todas as funções. A nuvem tira das suas mãos a instalação e as contas nos fornecedores.
+O Open Map SEO é aberto sob a [AGPL-3.0](LICENSE). As duas versões são o mesmo app, com todas as funções. A nuvem vende créditos e tira das suas mãos a instalação e as contas nos fornecedores.
 
 | | Nuvem | Instalação própria |
 | --- | --- | --- |
 | Instalação | Crie a conta e use | Docker ou Node.js no seu servidor |
 | Dados de mapa, posição e palavras | Incluídos, pagos por leitura com créditos pré-pagos | A sua conta na DataForSEO, cobrada por chamada, ou uma conta do openmapseo.com |
-| Créditos e cobrança | Pacotes de créditos pré-pagos | Desligados com `BILLING=off` (o padrão do Docker): toda leitura com as suas chaves é grátis no app |
+| Créditos | Pré-pagos, com um plano mensal ou um pagamento único | Nada para comprar. Toda leitura com as suas chaves é grátis no app, ou você [conta créditos](#conte-créditos) para cada conta |
 | Cadastro, e-mail e login com Google | Prontos | Você configura o e-mail e o app OAuth do Google |
 | Rodadas agendadas, alertas e relatórios | Prontos | Incluídos no Docker, ou pelo seu cron |
 | Atualizações e backups | Feitos por nós | Você atualiza e faz backup |
@@ -228,7 +244,7 @@ npx next build
 src/
   app/          só as rotas do Next.js: páginas, layouts e route handlers
   features/     uma pasta por função do produto: telas, server actions, lógica, estilos e testes juntos
-                (health, grid, reviews, posts, competitors, keywords, billing, connections, team, site, ...)
+                (health, grid, reviews, posts, competitors, keywords, credits, connections, team, site, ...)
   platform/     infraestrutura comum: login e sessão, banco, i18n, cifragem de segredos,
                 cliente da API do Google Business, cliente da DataForSEO, e-mail, uploads, config
   ui/           a casca do app (barra lateral, cabeçalhos, ícones), estados comuns e estilos globais
