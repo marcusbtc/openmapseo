@@ -82,7 +82,7 @@ export function listingOf(request: ProfileRequest, body: unknown | null): Extens
   const base = manualIdentity({
     name: " ",
     city: null,
-    linkMaps: null,
+    mapsLink: null,
     mapsHint: { cid: request.cid, placeId: request.placeId, name: null, latitude: request.latitude, longitude: request.longitude },
   });
   const identity = body ? identityFromDataForSeo(body, base) : base;

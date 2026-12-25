@@ -22,7 +22,7 @@ export type ProfileIdentity = {
 export function manualIdentity(input: {
   name: string;
   city: string | null;
-  linkMaps: string | null;
+  mapsLink: string | null;
   mapsHint: MapsHint | null;
 }): ProfileIdentity {
   const name = input.name.trim() || input.mapsHint?.name || "Unnamed profile";
@@ -36,7 +36,7 @@ export function manualIdentity(input: {
     categoriasAdicionais: [],
     placeId: input.mapsHint?.placeId ?? null,
     cid: input.mapsHint?.cid ?? null,
-    linkMaps: input.linkMaps,
+    linkMaps: input.mapsLink,
     reivindicado: null,
     notaCentesimos: null,
     totalAvaliacoes: null,

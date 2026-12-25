@@ -69,7 +69,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const greeting = await greetingAt(now, s.firstName);
 
   if (!c.accountId || !total) {
-    const { comGoogle: googleConnected } = await readHome(c.accountId);
+    const { googleConnected } = await readHome(c.accountId);
     return (
       <GetStarted
         greeting={greeting}

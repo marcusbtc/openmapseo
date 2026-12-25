@@ -152,18 +152,18 @@ const getOverview = defineAction({
   async run({ accountId }) {
     const home = await readHome(accountId);
     return {
-      balance: home.saldo,
-      googleConnected: home.comGoogle,
+      balance: home.balance,
+      googleConnected: home.googleConnected,
       profiles: home.profiles.map((p) => ({
         id: p.id,
-        name: p.nome,
-        city: p.cidade,
-        category: p.categoria,
+        name: p.name,
+        city: p.city,
+        category: p.category,
         main: p.favorite,
         rating: p.rating,
         reviewCount: p.reviewCount,
-        health: p.saude
-          ? { score: p.saude.score, readyItems: p.saude.ready, totalItems: p.saude.total, readAt: p.saude.readAt.toISOString(), groups: p.saude.groups.map((g) => ({ group: HEALTH_GROUP[g.grupo], score: g.nota })) }
+        health: p.health
+          ? { score: p.health.score, readyItems: p.health.ready, totalItems: p.health.total, readAt: p.health.readAt.toISOString(), groups: p.health.groups.map((g) => ({ group: HEALTH_GROUP[g.group], score: g.score })) }
           : null,
       })),
     };

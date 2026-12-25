@@ -8,14 +8,14 @@ type Field<T> = { value: T; source: FieldSource } | null;
 
 export type FieldKey = "endereco" | "categoria" | "telefone" | "site" | "reivindicado" | "nota";
 
-export type CardReading = { readAt: Date; rating: number; profile: PublicProfile };
+export type CardReading = { readAt: Date; score: number; profile: PublicProfile };
 
 export type Card = {
   name: string;
   city: string | null;
   favorite: boolean;
   source: IdentityOrigin;
-  linkMaps: string | null;
+  mapsLink: string | null;
   placeId: string | null;
   cid: string | null;
   address: string | null;
@@ -59,8 +59,8 @@ export function buildCard(profile: ProfileView, reading: CardReading | null): Ca
   const storedCategory = storedPrimary ? { principal: storedPrimary, extras: extrasOf(storedPrimary, profile.categoriasAdicionais) } : null;
   const readCategory = parsedPrimary && read ? { principal: parsedPrimary, extras: extrasOf(parsedPrimary, read.additionalCategories) } : null;
 
-  const storedRating = profile.notaCentesimos === null ? null : { valor: profile.notaCentesimos / 100, total: profile.totalAvaliacoes ?? 0 };
-  const parsedRating = read && read.googleRating !== null ? { valor: read.googleRating, total: read.reviewCount } : null;
+  const storedRating = profile.notaCentesimos === null ? null : { value: profile.notaCentesimos / 100, total: profile.totalAvaliacoes ?? 0 };
+  const parsedRating = read && read.googleRating !== null ? { value: read.googleRating, total: read.reviewCount } : null;
 
   const category = choose(storedCategory, readCategory, newest);
   const phone = choose(text(profile.telefone), text(read?.phone), newest);
@@ -86,7 +86,7 @@ export function buildCard(profile: ProfileView, reading: CardReading | null): Ca
     city: text(profile.cidade),
     favorite: profile.favorite,
     source: profile.origem,
-    linkMaps: text(profile.linkMaps),
+    mapsLink: text(profile.linkMaps),
     placeId: text(profile.placeId),
     cid: text(profile.cid),
     address,
@@ -103,7 +103,7 @@ export function buildCard(profile: ProfileView, reading: CardReading | null): Ca
         ? {
             count: count([...audit.items.map((i): VisualState => i.state), ...audit.noData.map((): VisualState => "desconhecido")]),
             readAt: reading.readAt,
-            healthScore: reading.rating,
+            healthScore: reading.score,
             photos: read.photoCount,
             services: read.services.filter((s) => s.trim()).length,
             attributes: read.attributes.filter((s) => s.trim()).length,

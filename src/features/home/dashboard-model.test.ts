@@ -96,7 +96,7 @@ describe("the health card on the home page", () => {
 
 describe("what comes after that on the home page", () => {
   const item = (id: IdItem, pointsLost: number) => ({ id, pointsLost, weight: 10, state: pointsLost ? "falta" : "ok", detail: { key: "x" } }) as HealthItem;
-  const health = { nota: 76, items: [item("fotos", 4), item("telefone", 0), item("descricao", 10), item("site", 2)] } as unknown as ProfileHealth;
+  const health = { score: 76, items: [item("fotos", 4), item("telefone", 0), item("descricao", 10), item("site", 2)] } as unknown as ProfileHealth;
 
   it("puts the waiting reviews first, then credits and the two fixes worth the most", () => {
     const waiting = { count: 3, oldest: new Date("2026-12-18") };

@@ -34,7 +34,7 @@ function reading() {
   });
   assert.equal(parsed.ok, true);
   if (!parsed.ok) throw new Error("leitura");
-  return { readAt: new Date("2026-12-02T17:20:00Z"), rating: 83, profile: parsed.profile };
+  return { readAt: new Date("2026-12-02T17:20:00Z"), score: 83, profile: parsed.profile };
 }
 
 function leaves(obj: unknown, prefix = ""): string[] {

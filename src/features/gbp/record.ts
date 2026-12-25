@@ -101,7 +101,7 @@ export async function connectProfile(
   let identity = manualIdentity({
     name,
     city: city || null,
-    linkMaps: link || null,
+    mapsLink: link || null,
     mapsHint,
   });
   let costMicroUsd = 0;

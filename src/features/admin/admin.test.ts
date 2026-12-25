@@ -73,7 +73,7 @@ describe("admin gate", () => {
     assert.match(home, /app\.home/);
     assert.match(menu, /href: "\/app\/profile"/);
     assert.match(menu, /href: "\/app\/account"/);
-    assert.doesNotMatch(menu, /rotulo: "Departments"|rotulo: "Agency"/);
+    assert.doesNotMatch(menu, /"Departments"|"Agency"/);
   });
 });
 

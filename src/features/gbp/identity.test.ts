@@ -36,7 +36,7 @@ describe("identity card", () => {
     const card = manualIdentity({
       name: "Pet Shop Exemplo",
       city: "Foz do Iguaçu",
-      linkMaps: null,
+      mapsLink: null,
       mapsHint: null,
     });
     assert.equal(card.nome, "Pet Shop Exemplo");
@@ -45,7 +45,7 @@ describe("identity card", () => {
   });
 
   it("fills the card with the DataForSEO item", () => {
-    const base = manualIdentity({ name: "rascunho", city: "Foz do Iguaçu", linkMaps: null, mapsHint: null });
+    const base = manualIdentity({ name: "rascunho", city: "Foz do Iguaçu", mapsLink: null, mapsHint: null });
     const card = identityFromDataForSeo(body, base);
     assert.equal(card.nome, "Pet Shop Exemplo");
     assert.equal(card.categoria, "Pet shop");
@@ -62,7 +62,7 @@ describe("identity card", () => {
     const base = manualIdentity({
       name: "Pet Shop Exemplo",
       city: null,
-      linkMaps: "https://maps.google.com/maps?cid=4242",
+      mapsLink: "https://maps.google.com/maps?cid=4242",
       mapsHint: { cid: "4242", placeId: null, name: null, latitude: null, longitude: null },
     });
     const card = identityFromDataForSeo(body, base);
@@ -70,7 +70,7 @@ describe("identity card", () => {
   });
 
   it("does not treat the Maps link as a site", () => {
-    const base = manualIdentity({ name: "Pet Shop Exemplo", city: null, linkMaps: null, mapsHint: null });
+    const base = manualIdentity({ name: "Pet Shop Exemplo", city: null, mapsLink: null, mapsHint: null });
     const card = identityFromDataForSeo(
       {
         tasks: [
@@ -90,7 +90,7 @@ describe("identity card", () => {
   });
 
   it("never stores the business website as the Maps link", () => {
-    const base = manualIdentity({ name: "Padaria", city: "São Paulo", linkMaps: null, mapsHint: null });
+    const base = manualIdentity({ name: "Padaria", city: "São Paulo", mapsLink: null, mapsHint: null });
     const body = (item: Record<string, unknown>) => ({ tasks: [{ result: [{ items: [{ title: "Padaria Bela", ...item }] }] }] });
     const withPoint = identityFromDataForSeo(body({ url: "https://padaria.example/", domain: "padaria.example", latitude: -23.5561273, longitude: -46.6601218, place_id: "ChIJabc" }), base);
     assert.equal(withPoint.linkMaps, "https://www.google.com/maps/search/Padaria%20Bela/@-23.5561273,-46.6601218,17z");

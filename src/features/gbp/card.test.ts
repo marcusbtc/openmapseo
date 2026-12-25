@@ -51,7 +51,7 @@ function reading(when: string, partial: Record<string, unknown> = {}): CardReadi
   });
   assert.equal(read.ok, true);
   if (!read.ok) throw new Error("leitura");
-  return { readAt: new Date(when), rating: 80, profile: read.profile };
+  return { readAt: new Date(when), score: 80, profile: read.profile };
 }
 
 describe("profile card", () => {
@@ -69,7 +69,7 @@ describe("profile card", () => {
       null,
     );
     assert.equal(c.source, "manual");
-    for (const field of [c.category, c.phone, c.site, c.claimed, c.rating, c.address, c.placeId, c.linkMaps]) assert.equal(field, null);
+    for (const field of [c.category, c.phone, c.site, c.claimed, c.rating, c.address, c.placeId, c.mapsLink]) assert.equal(field, null);
   });
 
   it("a newer reading beats the stored one and says where it came from", () => {

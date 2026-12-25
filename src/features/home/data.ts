@@ -12,8 +12,8 @@ import { profileState, ratingsByGroup, type HomeProfile, type ProfileHealth } fr
 
 export type HomeData = {
   profiles: HomeProfile[];
-  comGoogle: boolean;
-  saldo: number;
+  googleConnected: boolean;
+  balance: number;
   now: Date;
 };
 
@@ -22,7 +22,7 @@ export async function countHomeProfiles(accountId: string | null): Promise<numbe
 }
 
 export async function readHome(accountId: string | null): Promise<HomeData> {
-  if (!accountId) return { profiles: [], comGoogle: false, saldo: 0, now: new Date() };
+  if (!accountId) return { profiles: [], googleConnected: false, balance: 0, now: new Date() };
   return readAccountHome(accountId, await profilesFilter());
 }
 
@@ -66,17 +66,17 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
       const rating = ownRating(p, read);
       return {
         id: p.id,
-        nome: p.name,
-        cidade: p.city,
-        categoria: p.category,
+        name: p.name,
+        city: p.city,
+        category: p.category,
         favorite: p.favorite,
         rating: rating.rating,
         reviewCount: rating.reviewCount,
-        saude: health,
+        health,
         state: profileState(health),
       };
     }),
   );
 
-  return { profiles, comGoogle: google > 0, saldo: balance, now };
+  return { profiles, googleConnected: google > 0, balance, now };
 }

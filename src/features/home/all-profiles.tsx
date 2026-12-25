@@ -54,14 +54,14 @@ function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { 
         </span>
         <span className="ap-title">
           <span className="cl-name">
-            <strong className="ap-name">{profile.nome}</strong>
+            <strong className="ap-name">{profile.name}</strong>
             {needsYou ? (
               <span className="oml-chip ap-chip" data-tone="warn">
                 {home("needsYou")}
               </span>
             ) : null}
           </span>
-          {profile.cidade ? <span className="oml-s">{profile.cidade}</span> : null}
+          {profile.city ? <span className="oml-s">{profile.city}</span> : null}
         </span>
       </OpenProfile>
       <div className="cl-body ap-body">
@@ -72,12 +72,12 @@ function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { 
           </li>
           <li>
             <Activity size={16} strokeWidth={1.75} aria-hidden="true" />
-            {profile.saude ? clients("healthOf", { n: profile.saude.score }) : clients("noHealth")}
+            {profile.health ? clients("healthOf", { n: profile.health.score }) : clients("noHealth")}
           </li>
         </ul>
         <div className="ap-step">
           <span className={step ? "ap-step-text" : "oml-s"}>{title}</span>
-          <OpenProfile profileId={profile.id} href={href} className={main && step ? "oml-btn" : "oml-btn2"} label={`${action}: ${title}, ${profile.nome}`}>
+          <OpenProfile profileId={profile.id} href={href} className={main && step ? "oml-btn" : "oml-btn2"} label={`${action}: ${title}, ${profile.name}`}>
             {action}
           </OpenProfile>
         </div>
@@ -122,7 +122,7 @@ export async function AllProfiles({ accountId, greeting, viewSwitch }: { account
           </Link>
         ) : null}
       </PageHeader>
-      <AccountNotice connected={data.comGoogle} balance={data.saldo} home={home} />
+      <AccountNotice connected={data.googleConnected} balance={data.balance} home={home} />
       <ul className="cl-cards" aria-label={home("profilesTitle")}>
         {cards.map((card, index) => (
           <ProfileCard key={card.profile.id} card={card} main={index === 0} texts={texts} />

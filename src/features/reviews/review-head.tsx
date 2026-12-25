@@ -18,7 +18,7 @@ export function ReviewHead({ author, stars, starsLabel, meta, lead, children }: 
       <div className={styles.who}>
         <h2 className="oml-h3">{author}</h2>
         <span className={styles.meta}>
-          <Stars score={stars} aria={starsLabel} />
+          <Stars rating={stars} aria={starsLabel} />
           <span className="oml-s">{meta}</span>
         </span>
       </div>

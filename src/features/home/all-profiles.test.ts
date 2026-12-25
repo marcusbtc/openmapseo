@@ -25,7 +25,7 @@ function health(score: number, lost: Partial<Record<IdItem, number>> = {}): Prof
 function readings(id: string, given: { health?: ProfileHealth | null; map?: KeywordMap | null; reviews?: typeof waiting | null } = {}): ProfileReadings {
   const profileHealth = given.health === undefined ? health(90) : given.health;
   return {
-    profile: { id, nome: id, cidade: null, categoria: null, favorite: false, rating: null, reviewCount: null, saude: profileHealth, state: profileState(profileHealth) },
+    profile: { id, name: id, city: null, category: null, favorite: false, rating: null, reviewCount: null, health: profileHealth, state: profileState(profileHealth) },
     map: given.map === undefined ? map : given.map,
     reviews: given.reviews ?? null,
   };
