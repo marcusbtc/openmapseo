@@ -80,7 +80,7 @@ async function awaitTask(deps: DepsPreReal, reading: string, id: string, limit: 
   }
 }
 
-async function faqDoSite(deps: DepsPreReal, site: string | null): Promise<boolean> {
+async function siteHasFaq(deps: DepsPreReal, site: string | null): Promise<boolean> {
   if (!site) return false;
   try {
     const html = await deps.readSite(site);
@@ -134,7 +134,7 @@ async function takeReadings(
     const read = listingFromBody(r.corpo, request.placeId);
     if (!read) return { ok: false, codigo: "nao_achou" };
 
-    const faq = faqDoSite(deps, read.listing.site);
+    const faq = siteHasFaq(deps, read.listing.site);
     let rest: Pick<Readings, "posts" | "avaliacoes" | "concorrentes" | "segment"> = { posts: null, avaliacoes: null, concorrentes: null };
 
     if (request.profundidade === "completa") {

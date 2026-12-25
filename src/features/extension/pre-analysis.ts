@@ -50,10 +50,10 @@ export function summarizePreAnalysis(raw: unknown) {
     price,
     charged: 0,
     view: {
-      name: view.nome,
+      name: view.name,
       category: view.category,
       rating: view.rating,
-      claimed: view.reivindicado,
+      claimed: view.claimedText,
       charge: view.charge,
       notice: view.sampleNotice,
       posts: view.postsSummary,

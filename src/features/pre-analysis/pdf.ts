@@ -128,7 +128,7 @@ function drawReadings(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
   heading(sheet, t("competitors"));
   if (!competitors?.length) sheet.text(t("report.pdfNoCompetitors"), BODY);
   for (const { posicao: rank, nome: name, categoria: category } of competitors ?? []) {
-    sheet.text(t("report.pdfCompetitor", { position: rank, name: name, category: category ?? t("report.noCategory") }), BODY);
+    sheet.text(t("report.pdfCompetitor", { position: rank, name, category: category ?? t("report.noCategory") }), BODY);
   }
 }
 

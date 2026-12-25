@@ -50,7 +50,7 @@ export function mergeReadings(request: Request, read: ReadSource): Readings {
   }
 
   if (!listing) throw new UnexpectedSource("business-info");
-  return filter(request.profundidade, { listing: listing, posts, avaliacoes: reviews, concorrentes: competitors, segment, readAt });
+  return filter(request.profundidade, { listing, posts, avaliacoes: reviews, concorrentes: competitors, segment, readAt });
 }
 
 function filter(depth: Depth, readings: Readings): Readings {
@@ -78,9 +78,9 @@ function deliver(report: Report, copy: PreAnalysisCopy, brand?: PdfBrand) {
 }
 
 export function generate(request: Request, read: ReadSource = readStub, copy: PreAnalysisCopy = preAnalysisCopy()) {
-  return deliver(buildReport({ request: request, readings: mergeReadings(request, read) }), copy);
+  return deliver(buildReport({ request, readings: mergeReadings(request, read) }), copy);
 }
 
 export function generateFromReadings(request: Request, readings: Readings, brand?: PdfBrand, copy: PreAnalysisCopy = preAnalysisCopy()) {
-  return deliver(buildReport({ request: request, readings, origin: "real" }), copy, brand);
+  return deliver(buildReport({ request, readings, origin: "real" }), copy, brand);
 }

@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PENDING_INCREASES, CURRENT_PRICE } from "@/features/gbp/prices";
 import { preAnalysisCopy } from "./copy";
-import { gerarDeLeituras, requestFrom } from "./index";
+import { generateFromReadings, requestOf } from "./index";
 import { printable } from "./pdf-text";
 import { charge } from "./price";
 import { generate, mergeReadings } from "./report";
@@ -22,19 +22,19 @@ const PLACE = "ChIJpetshopdolago";
 
 function pdfText(pdf: Uint8Array): string {
   const temporaryFolder = mkdtempSync(join(tmpdir(), "pre-analise-"));
-  const file = join(temporaryFolder, "relatorio.pdf");
+  const file = join(temporaryFolder, "report.pdf");
   writeFileSync(file, pdf);
   return execFileSync("pdftotext", ["-layout", file, "-"], { encoding: "utf8" });
 }
 
 function real(p: ReturnType<typeof request>) {
-  return gerarDeLeituras(p, mergeReadings(p, readStub));
+  return generateFromReadings(p, mergeReadings(p, readStub));
 }
 
 function request(depth: "rapida" | "completa", hidePending: boolean) {
-  const read = requestFrom({ placeId: PLACE, profundidade: depth, esconderPendencias: hidePending });
+  const read = requestOf({ placeId: PLACE, profundidade: depth, esconderPendencias: hidePending });
   assert.equal(read.ok, true);
-  if (!read.ok) throw new Error("pedido");
+  if (!read.ok) throw new Error("request");
   return read.pedido;
 }
 
@@ -82,16 +82,16 @@ test("the full one reads listing, posts, reviews and competitors", () => {
 });
 
 test("the stub returns Pet Shop do Lago without another source", () => {
-  const listing = readStub("business-info", request("rapida", false).placeId);
-  assert.equal(listing.source, "business-info");
-  if (listing.source !== "business-info") return;
-  assert.equal(listing.listing.nome, "Pet Shop do Lago");
-  assert.equal(listing.listing.faqNoSite, false);
-  assert.equal(listing.listing.atributos.length, 0);
+  const reading = readStub("business-info", request("rapida", false).placeId);
+  assert.equal(reading.source, "business-info");
+  if (reading.source !== "business-info") return;
+  assert.equal(reading.listing.nome, "Pet Shop do Lago");
+  assert.equal(reading.listing.faqNoSite, false);
+  assert.equal(reading.listing.atributos.length, 0);
 });
 
 test("a short Place ID does not become a request", () => {
-  const read = requestFrom({ placeId: "abc", profundidade: "rapida", esconderPendencias: false });
+  const read = requestOf({ placeId: "abc", profundidade: "rapida", esconderPendencias: false });
   assert.equal(read.ok, false);
   if (read.ok) return;
   assert.match(read.message, /Place ID/);
@@ -175,8 +175,8 @@ test("the sample reading result comes with the notice", () => {
   for (const depth of ["rapida", "completa"] as const) {
     const { view } = generate(request(depth, false));
     const html = renderToStaticMarkup(createElement(PreAnalysisResult, { view, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
-    assert.ok(html.includes(view.sampleNotice ?? "sem aviso"));
-    assert.ok(html.includes(view.nome));
+    assert.ok(html.includes(view.sampleNotice ?? "no notice"));
+    assert.ok(html.includes(view.name));
   }
 });
 
@@ -186,7 +186,7 @@ test("the sample reading does not say it charged; the receipt only comes with a 
   for (const depth of ["rapida", "completa"] as const) {
     const { view } = generate(request(depth, false));
     const screen = (v: typeof view) => renderToStaticMarkup(createElement(PreAnalysisResult, { view: v, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
-    assert.ok(view.sampleNotice, "o Place ID de exemplo usa o stub");
+    assert.ok(view.sampleNotice, "the sample Place ID uses the stub");
     assert.doesNotMatch(screen(view), /Charged/);
     assert.doesNotMatch(screen(view), /cx-pre-analysis-receipt/);
     const paid = real(request(depth, false)).view;
@@ -210,7 +210,7 @@ test("the paid PDF shows accents from other languages, curly quotes and ellipses
   const p = request("completa", false);
   const readings = mergeReadings(p, readStub);
   const name = "Peluquería Muñoz Größe";
-  const { pdf, view } = gerarDeLeituras(p, {
+  const { pdf, view } = generateFromReadings(p, {
     ...readings,
     listing: { ...readings.listing, nome: name },
     avaliacoes: [{ data: "2026-12-01", nota: 5, texto: "“Ótimo” — atendimento rápido…", respondida: false }],
@@ -219,7 +219,7 @@ test("the paid PDF shows accents from other languages, curly quotes and ellipses
   assert.match(text, /Peluquería Muñoz Größe/);
   assert.match(text, /“Ótimo” — atendimento rápido…/);
   assert.match(view.fileName, /pre-analysis-full-peluqueria-munoz-gro-e\.pdf/);
-  const nonLatin = gerarDeLeituras(p, { ...readings, listing: { ...readings.listing, nome: "東京ラーメン" } });
+  const nonLatin = generateFromReadings(p, { ...readings, listing: { ...readings.listing, nome: "東京ラーメン" } });
   assert.equal(nonLatin.view.fileName, "pre-analysis-full-chijpetshopdolago.pdf");
 });
 
@@ -232,11 +232,11 @@ for (const [language, expected] of [
   test(`${language}: the paid result and its PDF speak the person's language`, () => {
     const p = request("completa", false);
     const copy = preAnalysisCopy(language);
-    const { view, pdf } = gerarDeLeituras(p, mergeReadings(p, readStub), undefined, copy);
+    const { view, pdf } = generateFromReadings(p, mergeReadings(p, readStub), undefined, copy);
     assert.equal(view.charge, expected.charged);
     assert.equal(view.reviewsSummary, expected.reviews);
     assert.match(view.checklist.find((item) => /Hor/.test(item.label))?.detail ?? "", expected.hours);
-    const shown = [view.category, view.rating, view.reivindicado, view.charge, view.postsSummary, view.reviewsSummary, view.competitorsSummary, view.score.text, view.score.counts, view.segment?.summary, view.segment?.average, view.segment?.barsLabel, ...view.checklist.flatMap((item) => [item.label, item.levelText, item.why, item.detail])].join(" | ");
+    const shown = [view.category, view.rating, view.claimedText, view.charge, view.postsSummary, view.reviewsSummary, view.competitorsSummary, view.score.text, view.score.counts, view.segment?.summary, view.segment?.average, view.segment?.barsLabel, ...view.checklist.flatMap((item) => [item.label, item.levelText, item.why, item.detail])].join(" | ");
     assert.doesNotMatch(shown, ENGLISH);
     const text = pdfText(pdf);
     assert.match(text, expected.pdf);
@@ -255,7 +255,7 @@ test("emoji leave the PDF cleanly instead of printing question marks", () => {
   assert.equal(printable("Café “ótimo” — 5★ ©"), "Café “ótimo” — 5 ©");
   const p = request("completa", false);
   const readings = mergeReadings(p, readStub);
-  const { pdf } = gerarDeLeituras(p, { ...readings, posts: [{ data: null, tipo: null, texto: "🎉 Novidade na clínica 👶" }] }, undefined, preAnalysisCopy("pt-BR"));
+  const { pdf } = generateFromReadings(p, { ...readings, posts: [{ data: null, tipo: null, texto: "🎉 Novidade na clínica 👶" }] }, undefined, preAnalysisCopy("pt-BR"));
   const text = pdfText(pdf);
   assert.match(text, /Sem data\. Novidade\. Novidade na clínica/);
   assert.doesNotMatch(text, /\?/);
@@ -265,7 +265,7 @@ test("known attribute ids are translated and the hint keys exist in every langua
   const p = request("rapida", false);
   const readings = mergeReadings(p, readStub);
   const withAttributes = { ...readings, listing: { ...readings.listing, atributos: ["has_wheelchair_accessible_entrance", "has_some_new_thing"] } };
-  const pt = gerarDeLeituras(p, withAttributes, undefined, preAnalysisCopy("pt-BR")).view;
+  const pt = generateFromReadings(p, withAttributes, undefined, preAnalysisCopy("pt-BR")).view;
   assert.equal(pt.checklist.find((item) => item.label === "Atributos")?.detail, "Entrada acessível para cadeirantes, Some new thing");
   const catalogs = ["en", "pt-BR", "es"].map((language) => JSON.parse(readFileSync(new URL(`../../../messages/${language}.json`, import.meta.url), "utf8")) as { app: { pre: { report: { attribute: Record<string, string> } } } });
   const keys = catalogs.map((m) => Object.keys(m.app.pre.report.attribute).sort().join());

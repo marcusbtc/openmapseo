@@ -18,7 +18,7 @@ export const ENDPOINTS_PRE = {
 
 const REVIEWS_STEP = 10;
 const REVIEWS_MAX = 50;
-const POSTS_NA_PRE = 5;
+const POSTS_READ_MAX = 5;
 const PRE_ANALYSIS_COMPETITORS = 5;
 const SEGMENT_SIZE = 100;
 const TEXT_MAX = 280;
@@ -229,7 +229,7 @@ export function resultPosts(result: unknown): Post[] {
       texto: short(str(i.post_text) ?? str(i.snippet)),
     }))
     .sort((a, b) => (b.data ?? "").localeCompare(a.data ?? ""))
-    .slice(0, POSTS_NA_PRE);
+    .slice(0, POSTS_READ_MAX);
 }
 
 type OwnIds = { placeId: string | null; cid: string | null };

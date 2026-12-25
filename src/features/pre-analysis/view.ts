@@ -17,11 +17,11 @@ type ChecklistItemView = {
 };
 
 export type PreAnalysisView = {
-  nome: string;
+  name: string;
   category: string;
   address: string;
   rating: string;
-  reivindicado: string;
+  claimedText: string;
   claimed: boolean;
   charge: string;
   priceNotice: string | null;
@@ -85,11 +85,11 @@ export function viewOf(report: Report, copy: PreAnalysisCopy = preAnalysisCopy()
   const hide = report.request.esconderPendencias;
   const levels = levelCounts(report.checklist);
   return {
-    nome: listing.nome,
+    name: listing.nome,
     category: listing.categoria ?? copy.t("report.noCategory"),
     address: listing.endereco ?? copy.t("report.noAddress"),
     rating: screenRating(listing.nota, copy),
-    reivindicado: listing.reivindicado ? copy.t("report.claimed") : copy.t("report.notClaimed"),
+    claimedText: listing.reivindicado ? copy.t("report.claimed") : copy.t("report.notClaimed"),
     claimed: listing.reivindicado,
     charge: copy.t("credits", { n: report.charge.credits }),
     priceNotice: null,

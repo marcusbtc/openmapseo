@@ -56,7 +56,7 @@ test("a saved full pre-analysis opens with the same score, items, facts and regi
   assert.ok(opened);
   assert.equal(opened.depth, "completa");
   assert.equal(opened.view.profileOnly, false);
-  for (const field of ["score", "checklist", "facts", "segment", "readAt", "nome"] as const) assert.deepEqual(opened.view[field], fresh[field], field);
+  for (const field of ["score", "checklist", "facts", "segment", "readAt", "name"] as const) assert.deepEqual(opened.view[field], fresh[field], field);
 });
 
 test("a full pre-analysis saved before the readings were kept opens with the profile items and says so", () => {

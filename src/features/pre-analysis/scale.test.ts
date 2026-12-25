@@ -11,8 +11,8 @@ import type { ItemAskId, Listing, PlaceId, Readings, Review } from "./types";
 const REQUEST = { placeId: "ChIJpetshopdolago" as PlaceId, profundidade: "completa", esconderPendencias: false } as const;
 
 function readings(listing: Partial<Listing> = {}, rest: Partial<Readings> = {}): Readings {
-  const { listing: ficha, posts, reviews, competitors, segment, readAt } = FIXTURE;
-  return { listing: { ...ficha, ...listing }, posts, avaliacoes: reviews, concorrentes: competitors, segment, readAt, ...rest };
+  const { listing: sample, posts, reviews, competitors, segment, readAt } = FIXTURE;
+  return { listing: { ...sample, ...listing }, posts, avaliacoes: reviews, concorrentes: competitors, segment, readAt, ...rest };
 }
 
 function levelOf(id: ItemAskId, input: Readings) {

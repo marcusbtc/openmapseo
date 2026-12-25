@@ -13,7 +13,7 @@ export function snapshotFromPreAnalysis(readings: Readings): PreAnalysisData {
   const { listing, ...reading } = readings;
   return {
     version: 1,
-    listing: listing,
+    listing,
     reading,
     answeredPct: reviews.length ? Math.round((reviews.filter((r) => r.respondida).length / reviews.length) * 100) : null,
     competitors: (readings.concorrentes ?? []).slice(0, 10).map((c) => ({ name: c.nome, rank: c.posicao, rating: c.nota })),

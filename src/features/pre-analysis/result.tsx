@@ -106,8 +106,8 @@ export function PreAnalysisResult({
         <div className="cx-pre-analysis-result-title">
           <div className="cx-pre-analysis-result-name">
             <p className="oml-s">{[view.depth === "rapida" ? t("quickResult") : t("fullResult"), view.readAt].filter(Boolean).join(" · ")}</p>
-            <h2 id={titleIdValue} className="oml-h2 oml-h2-lg cx-pre-analysis-name">{view.nome}</h2>
-            <p className="oml-s">{[view.category, view.address, hidden && !view.claimed ? null : view.reivindicado].filter(Boolean).join(" · ")}</p>
+            <h2 id={titleIdValue} className="oml-h2 oml-h2-lg cx-pre-analysis-name">{view.name}</h2>
+            <p className="oml-s">{[view.category, view.address, hidden && !view.claimed ? null : view.claimedText].filter(Boolean).join(" · ")}</p>
             {charged && !view.sampleNotice ? (
               <WhenBilling uses="data">
                 <p className="oml-s cx-pre-analysis-receipt">

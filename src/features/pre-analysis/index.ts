@@ -1,2 +1,2 @@
-export { requestOf as requestFrom } from "./request";
-export { generateFromReadings as gerarDeLeituras } from "./report";
+export { requestOf } from "./request";
+export { generateFromReadings } from "./report";

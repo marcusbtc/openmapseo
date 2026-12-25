@@ -24,7 +24,7 @@ const KEY = "clique-0001";
 
 function request(depth: "rapida" | "completa"): Request {
   const read = requestOf({ placeId: PLACE, profundidade: depth, esconderPendencias: false });
-  if (!read.ok) throw new Error("pedido");
+  if (!read.ok) throw new Error("request");
   return read.pedido;
 }
 

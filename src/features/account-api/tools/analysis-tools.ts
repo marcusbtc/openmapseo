@@ -7,7 +7,7 @@ import type { Status } from "@/features/engines/flow";
 import type { Motor } from "@/features/engines/prices";
 import { listAnalyses } from "@/features/engines/store";
 import { readTarget } from "@/features/extension/target";
-import { gerarDeLeituras, requestFrom } from "@/features/pre-analysis";
+import { generateFromReadings, requestOf } from "@/features/pre-analysis";
 import { BUSINESS_SEARCH_LIMIT } from "@/features/pre-analysis/business-search";
 import { resolvePlace, searchAccountBusinesses, writeAccountPreAnalysis } from "@/features/pre-analysis/store";
 import { documentBrand } from "@/features/reports/brand/brand";
@@ -130,20 +130,20 @@ const runPreAnalysis = defineAction({
     if (!typed) throw new AccountApiError(400, "invalid_params", "Send place: a Google Maps link, a Place ID or a CID.");
     const place = await resolvePlace(typed);
     if (!place.ok) throw PLACE_ERRORS[place.code];
-    const request = requestFrom({ placeId: place.id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
+    const request = requestOf({ placeId: place.id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
     if (!request.ok) throw new AccountApiError(400, "invalid_params", request.message);
     const done = unwrap(
-      await writeAccountPreAnalysis(accountId, request.pedido, keyOf(args), "en", async (readings) => gerarDeLeituras(request.pedido, readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined)),
+      await writeAccountPreAnalysis(accountId, request.pedido, keyOf(args), "en", async (readings) => generateFromReadings(request.pedido, readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined)),
     );
     const view = done.document.view;
     return {
       creditsCharged: done.charged,
       preAnalysisId: done.snapshotId,
-      name: view.nome,
+      name: view.name,
       category: view.category,
       address: view.address,
       rating: view.rating,
-      claimed: view.reivindicado,
+      claimed: view.claimedText,
       score: view.score.value,
       checklist: view.checklist.map((item) => ({ label: item.label, ready: item.state === "pronto", level: item.level, detail: item.detail })),
       posts: view.postsSummary,
