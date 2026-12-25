@@ -20,7 +20,7 @@ export function cardStep({ profile, map, reviews }: ProfileReadings): CardStep |
 
 const isUnread = ({ step }: ProfileCardData) => step?.kind === "map" || step?.kind === "health";
 const urgency = (card: ProfileCardData) => (card.needsYou ? 0 : isUnread(card) ? 1 : 2);
-const score = ({ profile }: ProfileCardData) => profile.saude?.nota ?? -1;
+const score = ({ profile }: ProfileCardData) => profile.saude?.score ?? -1;
 
 export function profilesOverview(readings: readonly ProfileReadings[]): ProfilesOverview {
   const cards = readings

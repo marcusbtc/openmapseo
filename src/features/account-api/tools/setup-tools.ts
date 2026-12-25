@@ -68,8 +68,8 @@ const connectProfileAction = defineAction({
     creditsCharged: z.number(),
   }),
   async run(context, args) {
-    const done = await connectProfile(context.accountId, { nome: String(args.name), cidade: String(args.city), link: String(args.maps_link) }, { makeMain: false });
-    if (!done.ok) return fail(done.codigo === "saldo" ? "saldo" : `conectar_${done.codigo}`);
+    const done = await connectProfile(context.accountId, { name: String(args.name), city: String(args.city), link: String(args.maps_link) }, { makeMain: false });
+    if (!done.ok) return fail(done.code === "saldo" ? "saldo" : `conectar_${done.code}`);
     const p = done.profile;
     return { id: p.id, name: p.nome, city: p.cidade, address: p.endereco, phone: p.telefone, website: p.site, category: p.categoria, placeId: p.placeId, mapsLink: p.linkMaps, main: p.favorite, lookupFailed: done.warningCode !== null, creditsCharged: done.credits };
   },

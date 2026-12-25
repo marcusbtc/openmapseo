@@ -15,7 +15,7 @@ const AWNING = [0, 1, 2, 3, 4, 5];
 const WEEK = [0, 1, 2, 3, 4, 5, 6];
 
 function stateOf(item: HealthItem | undefined): VisualState {
-  return item?.estado ?? "desconhecido";
+  return item?.state ?? "desconhecido";
 }
 
 function present(values: readonly string[]): string[] {
@@ -57,8 +57,8 @@ function Storefront() {
 }
 
 function FieldValue({ id, item, profile, t }: { id: IdItem; item: HealthItem | undefined; profile: PublicProfile; t: Translate }) {
-  const detail = item ? t(`detail.${item.detalhe.chave}`, item.detalhe.values) : t("listing.unknown");
-  if (!item || item.estado === "falta") return <span className="health-slot-value">{detail}</span>;
+  const detail = item ? t(`detail.${item.detail.key}`, item.detail.values) : t("listing.unknown");
+  if (!item || item.state === "falta") return <span className="health-slot-value">{detail}</span>;
   if (id === "descricao") return <span className="health-slot-value health-slot-clamp">{profile.description}</span>;
   if (id === "telefone") return <span className="health-slot-value">{profile.phone}</span>;
   if (id === "site") return <span className="health-slot-value">{hostOf(profile.site ?? "")}</span>;
@@ -99,7 +99,7 @@ export function ListingPreview({ name, profile, items, rating, linked, t }: { na
       <div className="health-listing-face">
         <div className="health-mosaic">
           <Slot id="capa" item={cover} linked={linked} className="health-photo health-photo-cover">
-            {cover?.estado === "ok" ? <Storefront /> : <ItemIcon id="capa" size={22} />}
+            {cover?.state === "ok" ? <Storefront /> : <ItemIcon id="capa" size={22} />}
             <span className="health-photo-name">{t("item.capa")}</span>
             <Gain item={cover} t={t} />
           </Slot>
@@ -117,7 +117,7 @@ export function ListingPreview({ name, profile, items, rating, linked, t }: { na
         {profile ? (
           <Slot id="reivindicado" item={claimed} linked={linked} className="health-claimed">
             <ItemIcon id="reivindicado" size={15} />
-            <span>{claimed ? t(`detail.${claimed.detalhe.chave}`) : `${t("item.reivindicado")}: ${t("listing.unknown")}`}</span>
+            <span>{claimed ? t(`detail.${claimed.detail.key}`) : `${t("item.reivindicado")}: ${t("listing.unknown")}`}</span>
             <Gain item={claimed} t={t} />
           </Slot>
         ) : null}

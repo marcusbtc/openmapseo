@@ -11,7 +11,7 @@ import { parseJson } from "@/platform/json";
 import { profileState, ratingsByGroup, type HomeProfile, type ProfileHealth } from "./model";
 
 export type HomeData = {
-  perfis: HomeProfile[];
+  profiles: HomeProfile[];
   comGoogle: boolean;
   saldo: number;
   now: Date;
@@ -22,7 +22,7 @@ export async function countHomeProfiles(accountId: string | null): Promise<numbe
 }
 
 export async function readHome(accountId: string | null): Promise<HomeData> {
-  if (!accountId) return { perfis: [], comGoogle: false, saldo: 0, now: new Date() };
+  if (!accountId) return { profiles: [], comGoogle: false, saldo: 0, now: new Date() };
   return readAccountHome(accountId, await profilesFilter());
 }
 
@@ -54,10 +54,10 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
         read = { readAt: l.readAt, googleRating: parsed.profile.googleRating, reviewCount: parsed.profile.reviewCount };
         const a = auditProfile(parsed.profile);
         health = {
-          nota: a.nota,
-          prontos: a.items.filter((i) => i.estado === "ok").length,
+          score: a.score,
+          ready: a.items.filter((i) => i.state === "ok").length,
           total: a.items.length,
-          lidaEm: l.readAt,
+          readAt: l.readAt,
           items: a.items,
           groups: ratingsByGroup(a.items),
         };
@@ -70,13 +70,13 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
         cidade: p.city,
         categoria: p.category,
         favorite: p.favorite,
-        nota: rating.rating,
-        avaliacoes: rating.reviewCount,
+        rating: rating.rating,
+        reviewCount: rating.reviewCount,
         saude: health,
         state: profileState(health),
       };
     }),
   );
 
-  return { perfis: profiles, comGoogle: google > 0, saldo: balance, now };
+  return { profiles, comGoogle: google > 0, saldo: balance, now };
 }

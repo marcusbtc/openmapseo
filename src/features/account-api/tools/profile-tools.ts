@@ -72,8 +72,8 @@ const getProfile = defineAction({
       rating: rating(profile.notaCentesimos),
       reviewCount: profile.totalAvaliacoes,
       main: profile.favorite,
-      updatedAt: profile.atualizadaEm.toISOString(),
-      latestHealth: reading ? { readAt: reading.readAt.toISOString(), score: reading.nota, readings: reading.total, data: reading.profile } : null,
+      updatedAt: profile.updatedAt.toISOString(),
+      latestHealth: reading ? { readAt: reading.readAt.toISOString(), score: reading.score, readings: reading.total, data: reading.profile } : null,
     };
   },
 });
@@ -154,16 +154,16 @@ const getOverview = defineAction({
     return {
       balance: home.saldo,
       googleConnected: home.comGoogle,
-      profiles: home.perfis.map((p) => ({
+      profiles: home.profiles.map((p) => ({
         id: p.id,
         name: p.nome,
         city: p.cidade,
         category: p.categoria,
         main: p.favorite,
-        rating: p.nota,
-        reviewCount: p.avaliacoes,
+        rating: p.rating,
+        reviewCount: p.reviewCount,
         health: p.saude
-          ? { score: p.saude.nota, readyItems: p.saude.prontos, totalItems: p.saude.total, readAt: p.saude.lidaEm.toISOString(), groups: p.saude.groups.map((g) => ({ group: HEALTH_GROUP[g.grupo], score: g.nota })) }
+          ? { score: p.saude.score, readyItems: p.saude.ready, totalItems: p.saude.total, readAt: p.saude.readAt.toISOString(), groups: p.saude.groups.map((g) => ({ group: HEALTH_GROUP[g.grupo], score: g.nota })) }
           : null,
       })),
     };

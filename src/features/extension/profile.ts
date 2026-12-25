@@ -80,8 +80,8 @@ export function buildCall(request: ProfileRequest): DataForSeoCall | null {
 
 export function listingOf(request: ProfileRequest, body: unknown | null): ExtensionListing {
   const base = manualIdentity({
-    nome: " ",
-    cidade: null,
+    name: " ",
+    city: null,
     linkMaps: null,
     mapsHint: { cid: request.cid, placeId: request.placeId, name: null, latitude: request.latitude, longitude: request.longitude },
   });

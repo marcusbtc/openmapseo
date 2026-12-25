@@ -127,7 +127,7 @@ async function reportChecks(accountId: string, profileId: string, start: Date, u
 async function healthItems(accountId: string, profileId: string, until: Date): Promise<HealthItemInput[]> {
   const row = await db.healthReading.findFirst({ where: { accountId, profileId, readAt: { lt: until } }, orderBy: { readAt: "desc" }, select: { profileJson: true } });
   const parsed = parseProfile(read<unknown>(row?.profileJson ?? null));
-  return parsed.ok ? auditProfile(parsed.profile).items.map(({ id, estado: state, pointsLost }) => ({ id, state, pointsLost })) : [];
+  return parsed.ok ? auditProfile(parsed.profile).items.map(({ id, state, pointsLost }) => ({ id, state, pointsLost })) : [];
 }
 
 const LOCAL_GOOGLE = /^accounts\/[\w-]+\/locations\/[\w-]+$/;

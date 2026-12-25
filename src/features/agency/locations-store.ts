@@ -53,7 +53,7 @@ export async function readAccountLocations(accountId: string, withTeam: boolean,
     const l = latest.get(p.id);
     const read = l ? parseProfile(parseJson(l.profileJson)) : null;
     const a = read?.ok ? auditProfile(read.profile) : null;
-    const readyItems = a ? a.items.filter((i) => i.estado === "ok").length : null;
+    const readyItems = a ? a.items.filter((i) => i.state === "ok").length : null;
     const rating = ownRating(p, read?.ok && l ? { readAt: l.readAt, googleRating: read.profile.googleRating, reviewCount: read.profile.reviewCount } : null);
     return {
       id: p.id,
@@ -64,11 +64,11 @@ export async function readAccountLocations(accountId: string, withTeam: boolean,
       principal: p.favorite,
       nota: rating.rating,
       avaliacoes: rating.reviewCount,
-      saude: a ? a.nota : null,
+      saude: a ? a.score : null,
       prontos: readyItems,
       total: a ? a.items.length : null,
       lidaEm: a && l ? l.readAt : null,
-      state: a && l ? profileState({ nota: a.nota, prontos: readyItems ?? 0, total: a.items.length, lidaEm: l.readAt, items: a.items, groups: [] }) : "sem_leitura",
+      state: a && l ? profileState({ score: a.score, ready: readyItems ?? 0, total: a.items.length, readAt: l.readAt, items: a.items, groups: [] }) : "sem_leitura",
       owners: owners.get(p.id) ?? [],
     };
   });

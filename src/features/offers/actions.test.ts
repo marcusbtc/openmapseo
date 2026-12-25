@@ -79,7 +79,7 @@ describe("the list the account kept before", () => {
   it("stays with that business when another one is added as the main one before anyone opens the list", async () => {
     const { accountId, main } = await twoBusinesses();
     await db.offerList.create({ data: { accountId, products: [old], services: [] } });
-    const added = await connectProfile(accountId, { nome: "Third shop", cidade: "Austin", link: "" }, { makeMain: true });
+    const added = await connectProfile(accountId, { name: "Third shop", city: "Austin", link: "" }, { makeMain: true });
     assert.ok(added.ok);
     assert.deepEqual(await names(accountId, added.profile.id), []);
     assert.deepEqual(await names(accountId, main), ["Old cake"]);

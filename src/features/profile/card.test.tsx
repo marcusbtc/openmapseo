@@ -23,7 +23,7 @@ function profile(partial: Partial<ProfileView> = {}): ProfileView {
   return {
     id: "p1", nome: "Pet Shop Exemplo", cidade: "Foz do Iguaçu", endereco: "R. Exemplo, 123 - Centro", telefone: "+55 45 99999-0000", site: "petshopexemplo.example",
     categoria: "Pet store", categoriasAdicionais: ["Pet groomer"], placeId: "ChIJexemplo0001", cid: null, linkMaps: "https://www.google.com/maps?cid=1", reivindicado: true,
-    notaCentesimos: 460, totalAvaliacoes: 128, origem: "dataforseo", favorite: true, costMicroUsd: 5400, atualizadaEm: new Date("2026-11-20T12:00:00Z"), ...partial,
+    notaCentesimos: 460, totalAvaliacoes: 128, origem: "dataforseo", favorite: true, costMicroUsd: 5400, updatedAt: new Date("2026-11-20T12:00:00Z"), ...partial,
   };
 }
 
@@ -34,7 +34,7 @@ function reading() {
   });
   assert.equal(parsed.ok, true);
   if (!parsed.ok) throw new Error("leitura");
-  return { lidaEm: new Date("2026-12-02T17:20:00Z"), nota: 83, perfil: parsed.profile };
+  return { readAt: new Date("2026-12-02T17:20:00Z"), rating: 83, profile: parsed.profile };
 }
 
 function leaves(obj: unknown, prefix = ""): string[] {
@@ -65,8 +65,8 @@ describe("profile messages", () => {
 describe("profile states", () => {
   it("a reading completes what the saved profile was missing", () => {
     const card = buildCard(profile({ telefone: null, notaCentesimos: null, totalAvaliacoes: null }), reading());
-    assert.equal(card.telefone?.valor, "+55 45 99999-0000");
-    assert.deepEqual(card.nota?.valor, { valor: 4.6, total: 128 });
+    assert.equal(card.phone?.value, "+55 45 99999-0000");
+    assert.deepEqual(card.rating?.value, { value: 4.6, total: 128 });
   });
 
   it("a profile read on Google says which fields are missing", () => {
@@ -89,11 +89,11 @@ describe("profile states", () => {
   });
 
   it("the reading count keeps unknown apart", () => {
-    assert.deepEqual(buildCard(profile(), reading()).leitura?.count, { ok: 8, parcial: 2, falta: 1, desconhecido: 0 });
+    assert.deepEqual(buildCard(profile(), reading()).reading?.count, { ok: 8, parcial: 2, falta: 1, desconhecido: 0 });
     const read = reading();
-    const without = buildCard(profile(), { ...read, perfil: { ...read.perfil, claimed: null } });
-    assert.equal(without.leitura?.count.desconhecido, 1);
-    assert.equal(without.leitura?.count.falta, 1);
+    const without = buildCard(profile(), { ...read, profile: { ...read.profile, claimed: null } });
+    assert.equal(without.reading?.count.desconhecido, 1);
+    assert.equal(without.reading?.count.falta, 1);
   });
 });
 

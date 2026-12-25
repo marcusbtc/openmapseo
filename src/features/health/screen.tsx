@@ -109,10 +109,10 @@ export function HealthScreenContent({
 }) {
   const chart = points ?? samplePoints(screen.progress, locale);
   const real = screen.origin === "leitura";
-  const tally = count([...screen.items.map((i): VisualState => i.estado), ...screen.unknown.map((): VisualState => "desconhecido")]);
+  const tally = count([...screen.items.map((i): VisualState => i.state), ...screen.unknown.map((): VisualState => "desconhecido")]);
   const googleValue = screen.googleRating === null ? "" : screen.googleRating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const fixes = openFixes(screen.items);
-  const upToDate = screen.items.filter((i) => i.estado === "ok");
+  const upToDate = screen.items.filter((i) => i.state === "ok");
   const closedItems = upToDate.length + screen.unknown.length;
   const change = changeOf(chart, t);
   return (
@@ -166,7 +166,7 @@ export function HealthScreenContent({
           <More resumo={screen.unknown.length > 0 ? ts("showDoneUnknown", { n: closedItems }) : ts("showDone", { n: closedItems })}>
             <ul className="state-list" data-health="closed">
               {upToDate.map((item) => (
-                <HealthRow key={item.id} state="ok" ts={ts} label={t(`item.${item.id}`)} detail={t(`detail.${item.detalhe.chave}`, item.detalhe.values)} item={item.id} />
+                <HealthRow key={item.id} state="ok" ts={ts} label={t(`item.${item.id}`)} detail={t(`detail.${item.detail.key}`, item.detail.values)} item={item.id} />
               ))}
               {screen.unknown.map((id) => (
                 <HealthRow key={id} state="desconhecido" ts={ts} label={t(`item.${id}`)} item={id} />

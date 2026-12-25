@@ -34,8 +34,8 @@ const body = {
 describe("identity card", () => {
   it("builds the card with what the person typed", () => {
     const card = manualIdentity({
-      nome: "Pet Shop Exemplo",
-      cidade: "Foz do Iguaçu",
+      name: "Pet Shop Exemplo",
+      city: "Foz do Iguaçu",
       linkMaps: null,
       mapsHint: null,
     });
@@ -45,7 +45,7 @@ describe("identity card", () => {
   });
 
   it("fills the card with the DataForSEO item", () => {
-    const base = manualIdentity({ nome: "rascunho", cidade: "Foz do Iguaçu", linkMaps: null, mapsHint: null });
+    const base = manualIdentity({ name: "rascunho", city: "Foz do Iguaçu", linkMaps: null, mapsHint: null });
     const card = identityFromDataForSeo(body, base);
     assert.equal(card.nome, "Pet Shop Exemplo");
     assert.equal(card.categoria, "Pet shop");
@@ -60,8 +60,8 @@ describe("identity card", () => {
 
   it("keeps the CID from the link when the lookup returns another one", () => {
     const base = manualIdentity({
-      nome: "Pet Shop Exemplo",
-      cidade: null,
+      name: "Pet Shop Exemplo",
+      city: null,
       linkMaps: "https://maps.google.com/maps?cid=4242",
       mapsHint: { cid: "4242", placeId: null, name: null, latitude: null, longitude: null },
     });
@@ -70,7 +70,7 @@ describe("identity card", () => {
   });
 
   it("does not treat the Maps link as a site", () => {
-    const base = manualIdentity({ nome: "Pet Shop Exemplo", cidade: null, linkMaps: null, mapsHint: null });
+    const base = manualIdentity({ name: "Pet Shop Exemplo", city: null, linkMaps: null, mapsHint: null });
     const card = identityFromDataForSeo(
       {
         tasks: [
@@ -90,7 +90,7 @@ describe("identity card", () => {
   });
 
   it("never stores the business website as the Maps link", () => {
-    const base = manualIdentity({ nome: "Padaria", cidade: "São Paulo", linkMaps: null, mapsHint: null });
+    const base = manualIdentity({ name: "Padaria", city: "São Paulo", linkMaps: null, mapsHint: null });
     const body = (item: Record<string, unknown>) => ({ tasks: [{ result: [{ items: [{ title: "Padaria Bela", ...item }] }] }] });
     const withPoint = identityFromDataForSeo(body({ url: "https://padaria.example/", domain: "padaria.example", latitude: -23.5561273, longitude: -46.6601218, place_id: "ChIJabc" }), base);
     assert.equal(withPoint.linkMaps, "https://www.google.com/maps/search/Padaria%20Bela/@-23.5561273,-46.6601218,17z");

@@ -52,8 +52,8 @@ test("the quick one charges 2 credits and the full one charges 5, with 6 only pe
   assert.equal(fast.credits, CURRENT_PRICE.preAnaliseRapida);
   assert.equal(complete.credits, CURRENT_PRICE.preAnaliseCompleta);
   const increase = PENDING_INCREASES.find((row) => row.item === "preAnaliseCompleta");
-  assert.equal(increase?.proposto, 6);
-  assert.notEqual(complete.credits, increase?.proposto);
+  assert.equal(increase?.proposed, 6);
+  assert.notEqual(complete.credits, increase?.proposed);
 });
 
 test("there is no questions source", () => {

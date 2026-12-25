@@ -18,14 +18,14 @@ const map: KeywordMap = {
 const waiting = { count: 3, oldest: new Date("2026-12-19T12:00:00Z") };
 
 function health(score: number, lost: Partial<Record<IdItem, number>> = {}): ProfileHealth {
-  const items = Object.entries(lost).map(([id, pointsLost]) => ({ id, weight: 20, estado: pointsLost ? "falta" : "ok", pointsLost }) as HealthItem);
-  return { nota: score, prontos: 0, total: items.length, lidaEm: new Date("2026-12-20T12:00:00Z"), items, groups: [] };
+  const items = Object.entries(lost).map(([id, pointsLost]) => ({ id, weight: 20, state: pointsLost ? "falta" : "ok", pointsLost }) as HealthItem);
+  return { score, ready: 0, total: items.length, readAt: new Date("2026-12-20T12:00:00Z"), items, groups: [] };
 }
 
 function readings(id: string, given: { health?: ProfileHealth | null; map?: KeywordMap | null; reviews?: typeof waiting | null } = {}): ProfileReadings {
   const profileHealth = given.health === undefined ? health(90) : given.health;
   return {
-    profile: { id, nome: id, cidade: null, categoria: null, favorite: false, nota: null, avaliacoes: null, saude: profileHealth, state: profileState(profileHealth) },
+    profile: { id, nome: id, cidade: null, categoria: null, favorite: false, rating: null, reviewCount: null, saude: profileHealth, state: profileState(profileHealth) },
     map: given.map === undefined ? map : given.map,
     reviews: given.reviews ?? null,
   };

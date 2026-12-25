@@ -10,10 +10,10 @@ const HEALTH_GROUPS: Record<HealthGroup, readonly IdItem[]> = {
 };
 
 export type ProfileHealth = {
-  nota: number;
-  prontos: number;
+  score: number;
+  ready: number;
   total: number;
-  lidaEm: Date;
+  readAt: Date;
   items: HealthItem[];
   groups: Array<{ grupo: HealthGroup; nota: number }>;
 };
@@ -26,13 +26,13 @@ export type HomeProfile = {
   cidade: string | null;
   categoria: string | null;
   favorite: boolean;
-  nota: number | null;
-  avaliacoes: number | null;
+  rating: number | null;
+  reviewCount: number | null;
   saude: ProfileHealth | null;
   state: ProfileState;
 };
 
-const gain = (item: HealthItem) => (item.estado === "ok" ? item.weight : item.estado === "parcial" ? item.weight / 2 : 0);
+const gain = (item: HealthItem) => (item.state === "ok" ? item.weight : item.state === "parcial" ? item.weight / 2 : 0);
 
 export function ratingsByGroup(items: readonly HealthItem[]): Array<{ grupo: HealthGroup; nota: number }> {
   return (Object.keys(HEALTH_GROUPS) as HealthGroup[]).flatMap((group) => {
@@ -45,8 +45,8 @@ export function ratingsByGroup(items: readonly HealthItem[]): Array<{ grupo: Hea
 
 export function profileState(health: ProfileHealth | null): ProfileState {
   if (!health) return "sem_leitura";
-  if (health.nota < 50) return "ruim";
-  if (health.nota < 80) return "atencao";
+  if (health.score < 50) return "ruim";
+  if (health.score < 80) return "atencao";
   return "ok";
 }
 

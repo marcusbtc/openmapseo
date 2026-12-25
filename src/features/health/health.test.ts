@@ -42,7 +42,7 @@ function profileOf(partial: Record<string, unknown> = {}) {
   return read.profile;
 }
 
-const ratingOf = (partial: Record<string, unknown> = {}) => auditProfile(profileOf(partial)).nota;
+const ratingOf = (partial: Record<string, unknown> = {}) => auditProfile(profileOf(partial)).score;
 
 function item(partial: Record<string, unknown>, id: string) {
   const finding = auditProfile(profileOf(partial)).items.find((i) => i.id === id);
@@ -73,10 +73,10 @@ describe("listing score", () => {
     assert.equal(read.ok, true);
     if (!read.ok) return;
     const audit = auditProfile(read.profile);
-    assert.equal(audit.nota, 74);
-    assert.equal(SAMPLE_HISTORY.at(-1)?.score, audit.nota);
-    assert.equal(audit.items.filter((i) => i.estado === "falta").map((i) => i.id).join(","), "servicos,atributos");
-    assert.equal(audit.items.filter((i) => i.estado === "parcial").map((i) => i.id).join(","), "descricao,fotos");
+    assert.equal(audit.score, 74);
+    assert.equal(SAMPLE_HISTORY.at(-1)?.score, audit.score);
+    assert.equal(audit.items.filter((i) => i.state === "falta").map((i) => i.id).join(","), "servicos,atributos");
+    assert.equal(audit.items.filter((i) => i.state === "parcial").map((i) => i.id).join(","), "descricao,fotos");
   });
 
   it("does not use the Google rating", () => {
@@ -85,55 +85,55 @@ describe("listing score", () => {
   });
 
   it("treats a short description as partial and an empty description as missing", () => {
-    assert.equal(item({ description: "Banho e tosa." }, "descricao").estado, "parcial");
+    assert.equal(item({ description: "Banho e tosa." }, "descricao").state, "parcial");
     assert.equal(ratingOf({ description: "Banho e tosa." }), 95);
-    assert.equal(item({ description: "A".repeat(79) }, "descricao").estado, "parcial");
-    assert.equal(item({ description: "A".repeat(80) }, "descricao").estado, "ok");
-    assert.equal(item({ description: "   " }, "descricao").estado, "falta");
+    assert.equal(item({ description: "A".repeat(79) }, "descricao").state, "parcial");
+    assert.equal(item({ description: "A".repeat(80) }, "descricao").state, "ok");
+    assert.equal(item({ description: "   " }, "descricao").state, "falta");
     assert.equal(ratingOf({ description: null }), 90);
   });
 
   it("treats photos, services and attributes by the limits", () => {
-    assert.equal(item({ photoCount: 0 }, "fotos").estado, "falta");
-    assert.equal(item({ photoCount: 9 }, "fotos").estado, "parcial");
-    assert.equal(item({ photoCount: 10 }, "fotos").estado, "ok");
+    assert.equal(item({ photoCount: 0 }, "fotos").state, "falta");
+    assert.equal(item({ photoCount: 9 }, "fotos").state, "parcial");
+    assert.equal(item({ photoCount: 10 }, "fotos").state, "ok");
     assert.equal(ratingOf({ photoCount: 4 }), 95);
-    assert.equal(item({ services: [] }, "servicos").estado, "falta");
-    assert.equal(item({ services: ["Banho", "Tosa"] }, "servicos").estado, "parcial");
+    assert.equal(item({ services: [] }, "servicos").state, "falta");
+    assert.equal(item({ services: ["Banho", "Tosa"] }, "servicos").state, "parcial");
     assert.equal(ratingOf({ services: ["Banho"] }), 96);
-    assert.equal(item({ services: ["", "  ", "Banho"] }, "servicos").detalhe.values?.n, 1);
-    assert.equal(item({ attributes: [] }, "atributos").estado, "falta");
+    assert.equal(item({ services: ["", "  ", "Banho"] }, "servicos").detail.values?.n, 1);
+    assert.equal(item({ attributes: [] }, "atributos").state, "falta");
     assert.equal(ratingOf({ claimed: false }), 88);
   });
 
   it("hours: one closed day in the week does not lower the score", () => {
-    assert.equal(item({ daysWithHours: 6 }, "horario").estado, "ok");
-    assert.equal(item({ daysWithHours: 5 }, "horario").estado, "ok");
+    assert.equal(item({ daysWithHours: 6 }, "horario").state, "ok");
+    assert.equal(item({ daysWithHours: 5 }, "horario").state, "ok");
     assert.equal(ratingOf({ daysWithHours: 6 }), 100);
-    assert.equal(item({ daysWithHours: 4 }, "horario").estado, "parcial");
-    assert.equal(item({ daysWithHours: 1 }, "horario").estado, "parcial");
-    assert.equal(item({ daysWithHours: 0 }, "horario").estado, "falta");
-    assert.equal(item({ daysWithHours: 4 }, "horario").detalhe.values?.n, 4);
+    assert.equal(item({ daysWithHours: 4 }, "horario").state, "parcial");
+    assert.equal(item({ daysWithHours: 1 }, "horario").state, "parcial");
+    assert.equal(item({ daysWithHours: 0 }, "horario").state, "falta");
+    assert.equal(item({ daysWithHours: 4 }, "horario").detail.values?.n, 4);
   });
 
   it("unknown claimed leaves the score instead of counting as missing", () => {
     const unknownValue = auditProfile(profileOf({ claimed: null }));
     assert.equal(unknownValue.items.some((i) => i.id === "reivindicado"), false);
-    assert.equal(unknownValue.nota, 100);
+    assert.equal(unknownValue.score, 100);
     const withoutDescription = auditProfile(profileOf({ claimed: null, description: null }));
-    assert.equal(withoutDescription.nota, 89);
+    assert.equal(withoutDescription.score, 89);
   });
 
   it("a primary category ok counts the extras without repeating the primary", () => {
-    assert.equal(item({ additionalCategories: ["Pet shop", "Banho e tosa", " "] }, "categoria").detalhe.values?.extras, 1);
-    assert.equal(item({ primaryCategory: "  " }, "categoria").estado, "falta");
+    assert.equal(item({ additionalCategories: ["Pet shop", "Banho e tosa", " "] }, "categoria").detail.values?.extras, 1);
+    assert.equal(item({ primaryCategory: "  " }, "categoria").state, "falta");
   });
 
   it("says how many points each item takes off, on the score scale", () => {
     const read = parseProfile(rawSampleProfile);
     assert.equal(read.ok, true);
     if (!read.ok) return;
-    const { items, nota: score } = auditProfile(read.profile);
+    const { items, score } = auditProfile(read.profile);
     const lost = items.reduce((sum, i) => sum + i.pointsLost, 0);
     assert.ok(Math.abs(lost - (100 - score)) <= 2, `${lost} perdidos para nota ${score}`);
     assert.equal(items.find((i) => i.id === "reivindicado")?.pointsLost, 0);

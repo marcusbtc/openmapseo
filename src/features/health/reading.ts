@@ -143,15 +143,15 @@ export async function readNow(input: { accountId: string; target: ReadingTarget;
           accountId,
           profileId: target.id,
           reference,
-          score: audit.nota,
-          missing: audit.items.filter((i) => i.estado === "falta").length,
-          partial: audit.items.filter((i) => i.estado === "parcial").length,
+          score: audit.score,
+          missing: audit.items.filter((i) => i.state === "falta").length,
+          partial: audit.items.filter((i) => i.state === "parcial").length,
           profile: read.profile,
           credits: charged,
           costMicroUsd: response.costMicroUsd,
           readAt: now,
         });
-        return { ok: true, score: audit.nota, charged, repeated: false };
+        return { ok: true, score: audit.score, charged, repeated: false };
       } catch {
         return { ok: false, codigo: "api" };
       }

@@ -117,9 +117,9 @@ describe("own rating: competitors and the client report read the known rating", 
   it("shows 4.2 and 66 reviews on the Home business list", async () => {
     const { readAccountHome } = await import("@/features/home/data");
     const home = await readAccountHome(account.id, {});
-    const row = home.perfis.find((p) => p.id === profile.id);
-    assert.equal(row?.nota, 4.2);
-    assert.equal(row?.avaliacoes, 66);
+    const row = home.profiles.find((p) => p.id === profile.id);
+    assert.equal(row?.rating, 4.2);
+    assert.equal(row?.reviewCount, 66);
   });
 
   it("keeps a report built before the reading as built, and puts 4.2 and 66 reviews in a rebuilt one", async () => {

@@ -42,7 +42,7 @@ export function ProfileFormFields({ initialName, t, embedded = false }: { initia
       try {
         const r = await connectProfileAction(name, city, link);
         if (!r.ok) {
-          setError(t[CODE_ERROR[r.codigo] ?? "erroGenerico"]);
+          setError(t[CODE_ERROR[r.code] ?? "erroGenerico"]);
           return;
         }
         setNotice(r.warningCode === "consulta_falhou" ? t.lookupNotice : t.connectedOk);

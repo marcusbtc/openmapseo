@@ -76,8 +76,8 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
   }
 
   const [latest, stage] = await Promise.all([readLatestReading(user.accountId, profile.id), businessStage(user.accountId, profile.id)]);
-  const card = buildCard(profile, latest ? { lidaEm: latest.readAt, nota: auditProfile(latest.profile).nota, perfil: latest.profile } : null);
-  const saved = card.categoria?.valor ?? null;
+  const card = buildCard(profile, latest ? { readAt: latest.readAt, rating: auditProfile(latest.profile).score, profile: latest.profile } : null);
+  const saved = card.category?.value ?? null;
   const source = { business, card, reading: latest?.profile ?? null, stage, canEdit: canWrite };
 
   return (
@@ -85,14 +85,14 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
       <PageHeader title={t("title")} lede={t("boardLede")}>
         <BusinessSelect />
         {card.linkMaps ? (
-          <a className="oml-btn2" href={card.linkMaps} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.nome })}>
+          <a className="oml-btn2" href={card.linkMaps} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.name })}>
             <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
             {t("openMapsShort")}
           </a>
         ) : null}
       </PageHeader>
 
-      {card.cidade === null ? (
+      {card.city === null ? (
         <p className="oml-notice" data-tone="warn" data-profile="no-city">
           {t("cityMissing")}
         </p>

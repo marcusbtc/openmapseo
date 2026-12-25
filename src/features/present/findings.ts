@@ -66,7 +66,7 @@ export function findingsFromPreAnalysis(data: PreAnalysisData, placeId: string, 
     business: { name: l.nome, city: cityOf(l.endereco), category: l.categoria },
     source: "pre_analysis",
     readAt: readAt.toISOString(),
-    health: audit ? { score: audit.nota, gaps: gapsOf(audit.items) } : null,
+    health: audit ? { score: audit.score, gaps: gapsOf(audit.items) } : null,
     grids: [],
     reviews: { rating: l.nota, count: l.totalAvaliacoes, answeredPct: data.answeredPct },
     competitors: data.competitors

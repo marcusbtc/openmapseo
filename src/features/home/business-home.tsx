@@ -31,7 +31,7 @@ export async function BusinessHome({ accountId, business, greeting, actions, pla
     hasPermission("escrever"),
     canSchedule(),
   ]);
-  const profile = home.perfis[0];
+  const profile = home.profiles[0];
   if (!profile) return null;
   const connected = home.comGoogle && business.googleLocation !== null;
   const connectHref = connected ? null : home.comGoogle ? "/app/connections/businesses" : reconnectHref();
