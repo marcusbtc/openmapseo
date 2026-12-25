@@ -4,10 +4,12 @@ import type { Chargeable } from "@/features/billing/credits/source";
 import { joinsAsMain } from "@/features/businesses/new-business";
 import { callDataForSeo, businessInfoRequest, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { db, isSqlite } from "@/platform/db/db";
+import { leavesOpenRun } from "@/features/gbp/charge-kinds";
 import type { Credits } from "@/features/gbp/money";
 import { identityFromDataForSeo, manualIdentity, type ProfileIdentity } from "@/features/gbp/identity";
 import { chargeState, decideSpend, decideTopUp, LOCK_BALANCE_ROW, REFUND_REASONS, refundTarget, type LedgerEntry } from "@/features/gbp/ledger";
 import { readMapsLink, queryName } from "@/features/gbp/maps";
+import { closeRun, openRun } from "@/features/gbp/open-runs";
 import { quote, type PriceItem } from "@/features/gbp/prices";
 import { paymentsHeld } from "@/features/billing/stripe/reversal-store";
 
@@ -183,15 +185,14 @@ export async function connectProfile(
   return { ok: true, profile: vista(profile), warning, warningCode, credits: charged };
 }
 
-export async function spendCredits(
-  accountId: string,
-  item: PriceItem,
-  quantity: number,
-  reference: string,
-  charge: Chargeable,
-): Promise<{ ok: true; balance: number; charged: number } | { ok: false; codigo: "insuficiente"; balance: number; requested: number }> {
+export type Spent = { ok: true; balance: number; charged: number } | { ok: false; codigo: "insuficiente"; balance: number; requested: number };
+
+export async function spendCredits(accountId: string, item: PriceItem, quantity: number, reference: string, charge: Chargeable): Promise<Spent> {
   if (charge.source !== "real") throw new TypeError("source");
-  const charged = quote(item, quantity);
+  return bookCharge(accountId, item, quote(item, quantity), reference);
+}
+
+export async function bookCharge(accountId: string, item: string, credits: number, reference: string): Promise<Spent> {
   return db.$transaction(async (tx) => {
     const balanceRow = await tx.creditBalance.upsert({
       where: { accountId },
@@ -199,7 +200,7 @@ export async function spendCredits(
       create: { accountId, balance: 0 },
     });
     const attempt = chargeState(reference, await chargeEntries(tx, accountId, reference));
-    const decision = decideSpend({ balance: balanceRow.balance, referenceExists: attempt.open, credits: charged, held: await paymentsHeld(tx, accountId) });
+    const decision = decideSpend({ balance: balanceRow.balance, referenceExists: attempt.open, credits, held: await paymentsHeld(tx, accountId) });
     if (decision.kind === "insuficiente") return { ok: false as const, codigo: "insuficiente" as const, balance: decision.balance, requested: decision.requested };
     if (decision.kind === "ja_lancado") return { ok: true as const, balance: decision.balance, charged: 0 };
     if (decision.credits > 0) {
@@ -214,6 +215,7 @@ export async function spendCredits(
           balanceAfter: decision.balanceAfter,
         },
       });
+      if (leavesOpenRun(reference)) await openRun(tx, accountId, reference);
     }
     return { ok: true as const, balance: decision.balanceAfter, charged: decision.credits };
   });
@@ -221,7 +223,7 @@ export async function spendCredits(
 
 type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 
-function chargeEntries(tx: Tx, accountId: string, reference: string): Promise<LedgerEntry[]> {
+function chargeEntries(tx: Pick<Tx, "creditMovement">, accountId: string, reference: string): Promise<LedgerEntry[]> {
   const exact = [reference, ...REFUND_REASONS.map((reason) => `${reason}:${reference}`)];
   return tx.creditMovement.findMany({
     where: { accountId, OR: exact.flatMap((r) => [{ reference: r }, { reference: { startsWith: likeLiteral(`${r}#`) } }]) },
@@ -244,6 +246,7 @@ export async function refundCharge(accountId: string, item: string, credits: num
     const after = balanceRow.balance + credits;
     await tx.creditBalance.update({ where: { accountId }, data: { balance: after } });
     await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item, reference, balanceAfter: after } });
+    if (leavesOpenRun(charge)) await closeRun(tx, accountId, charge);
   });
 }
 
@@ -259,6 +262,7 @@ export async function refundUndeliveredCharge(accountId: string, reference: stri
     const after = balanceRow.balance + credits;
     await tx.creditBalance.update({ where: { accountId }, data: { balance: after } });
     await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits, item: charge.item, reference: `${REFUND_REASONS[0]}:${latest}`, balanceAfter: after } });
+    if (leavesOpenRun(reference)) await closeRun(tx, accountId, reference);
     return credits;
   });
 }
