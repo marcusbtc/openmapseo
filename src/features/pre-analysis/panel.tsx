@@ -13,7 +13,7 @@ import { placeOfAddress, type Depth } from "@/features/pre-analysis/types";
 import { presentHref } from "@/features/present/link";
 import type { GoogleMapAccess } from "@/features/pre-analysis/google-maps";
 import type { HistoryEntry, OpenedPreAnalysis } from "@/features/pre-analysis/history";
-import type { Vista } from "@/features/pre-analysis/view";
+import type { PreAnalysisView } from "@/features/pre-analysis/view";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { WhenBilling } from "@/features/credits/when-billing";
 
@@ -23,21 +23,21 @@ import { PreAnalysisHistory } from "./history-list";
 import { PreAnalysisPreview } from "./preview";
 import { PreAnalysisResult, type ResultPdf } from "./result";
 
-const OPTIONS: { id: Depth; titulo: "quick" | "full"; texto: "quickText" | "fullText" }[] = [
-  { id: "rapida", titulo: "quick", texto: "quickText" },
-  { id: "completa", titulo: "full", texto: "fullText" },
+const OPTIONS: { id: Depth; title: "quick" | "full"; text: "quickText" | "fullText" }[] = [
+  { id: "rapida", title: "quick", text: "quickText" },
+  { id: "completa", title: "full", text: "fullText" },
 ];
 
 type Mode = "link" | "name";
 
-type Fresh = { vista: Vista; pdfBase64: string; id: string | null; over: string | null };
+type Fresh = { view: PreAnalysisView; pdfBase64: string; id: string | null; over: string | null };
 
-type Shown = { vista: Vista; id: string | null; pdfBase64: string | null };
+type Shown = { view: PreAnalysisView; id: string | null; pdfBase64: string | null };
 
 function shownReading(fresh: Fresh | null, saved: OpenedPreAnalysis | null): Shown | null {
   const openId = saved?.id ?? null;
   if (fresh && openId === (fresh.id ?? fresh.over)) return fresh;
-  return saved ? { vista: saved.vista, id: saved.id, pdfBase64: null } : null;
+  return saved ? { view: saved.view, id: saved.id, pdfBase64: null } : null;
 }
 
 function downloadPdf(base64: string, name: string) {
@@ -54,9 +54,9 @@ function downloadPdf(base64: string, name: string) {
   URL.revokeObjectURL(url);
 }
 
-function pdfOf({ id, vista, pdfBase64 }: Shown): ResultPdf {
+function pdfOf({ id, view, pdfBase64 }: Shown): ResultPdf {
   if (id) return { href: savedPdfHref(id) };
-  return { download: () => downloadPdf(pdfBase64 ?? "", vista.fileName) };
+  return { download: () => downloadPdf(pdfBase64 ?? "", view.fileName) };
 }
 
 function DepthChoice({ depth, setDepth, prices }: { depth: Depth; setDepth: (depth: Depth) => void; prices: Record<Depth, number> }) {
@@ -76,13 +76,13 @@ function DepthChoice({ depth, setDepth, prices }: { depth: Depth; setDepth: (dep
                   ) : (
                     <FileText size={15} strokeWidth={1.8} className="cx-pre-analysis-option-icon" aria-hidden="true" />
                   )}
-                  <span className="cx-pre-analysis-option-name">{t(option.titulo)}</span>
+                  <span className="cx-pre-analysis-option-name">{t(option.title)}</span>
                 </span>
                 <WhenBilling uses="data">
                   <span className="cx-pre-analysis-price">{t("credits", { n: prices[option.id] })}</span>
                 </WhenBilling>
               </span>
-              <span className="cx-pre-analysis-option-text">{t(option.texto)}</span>
+              <span className="cx-pre-analysis-option-text">{t(option.text)}</span>
             </span>
           </label>
         ))}
@@ -195,13 +195,13 @@ function keepView(clientView: boolean) {
   window.history.replaceState(null, "", address);
 }
 
-function useFocusOnChange(target: RefObject<HTMLElement | null>, vista: Vista | null) {
-  const focused = useRef(vista);
+function useFocusOnChange(target: RefObject<HTMLElement | null>, view: PreAnalysisView | null) {
+  const focused = useRef(view);
   useEffect(() => {
-    if (focused.current === vista) return;
-    focused.current = vista;
-    if (vista) target.current?.focus();
-  }, [target, vista]);
+    if (focused.current === view) return;
+    focused.current = view;
+    if (view) target.current?.focus();
+  }, [target, view]);
 }
 
 export function PreAnalysisPanel({
@@ -244,7 +244,7 @@ export function PreAnalysisPanel({
   const lookup = useBusinessLookup(searchDefaults, setError);
 
   const shown = shownReading(fresh, saved);
-  useFocusOnChange(resultRef, shown?.vista ?? null);
+  useFocusOnChange(resultRef, shown?.view ?? null);
 
   const target = mode === "link" ? place.trim() : (lookup.picked ?? "");
 
@@ -254,12 +254,12 @@ export function PreAnalysisPanel({
       const result = await generatePreAnalysis({ place: target, profundidade: depth, esconderPendencias: false }, key);
       forgetStart();
       if (!result.ok) {
-        setError(result.mensagem);
+        setError(result.message);
         return;
       }
       const id = result.snapshotId ?? null;
       start(() => {
-        setFresh({ vista: result.vista, pdfBase64: result.pdfBase64, id, over: saved?.id ?? null });
+        setFresh({ view: result.view, pdfBase64: result.pdfBase64, id, over: saved?.id ?? null });
         if (id) router.replace(withBusiness(forView(savedHref(id), clientView), parameters.get(BUSINESS_PARAM)));
         router.refresh();
       });
@@ -314,7 +314,7 @@ export function PreAnalysisPanel({
         <PreAnalysisResult
           key={shown.id ?? "unsaved"}
           ref={resultRef}
-          vista={shown.vista}
+          view={shown.view}
           t={t}
           titleIdValue={titleIdValue}
           googleMap={googleMap}

@@ -42,7 +42,7 @@ describe("which business a page or an action works on", () => {
   });
 
   const owner = () => ({ accountId: ids.account, papel: "dono" as const, perfis: null });
-  const member = (papel: "analista" | "leitor", perfis: string[]) => ({ accountId: ids.account, papel, perfis });
+  const member = (role: "analista" | "leitor", profiles: string[]) => ({ accountId: ids.account, papel: role, perfis: profiles });
 
   it("opens the main business only when the page names none", async () => {
     const result = await requestedBusiness(owner(), undefined);

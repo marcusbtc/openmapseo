@@ -55,7 +55,7 @@ describe("sending an invitation again", () => {
     const open = await db.teamInvite.findMany({ where: { accountId } });
     assert.deepEqual(open.map((i) => [i.email, i.role, i.profilesJson]), [[again.email, "analista", JSON.stringify([bakery.id])]]);
     assert.equal(await openInvite(invited.token), null);
-    assert.equal((await openInvite(again.sent.link.split("/").at(-1)!))?.papel, "analista");
+    assert.equal((await openInvite(again.sent.link.split("/").at(-1)!))?.role, "analista");
   });
 
   it("does not touch an invitation of another account", async () => {

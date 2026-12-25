@@ -55,7 +55,7 @@ describe("citations: NAP", () => {
   });
 
   it("the address matches by postal code or by number with the street name, and never diverges", () => {
-    assert.deepEqual(addressParts(NAP.address!), { numero: "1500", cep: "01304001", street: ["augusta"] });
+    assert.deepEqual(addressParts(NAP.address!), { number: "1500", postalCode: "01304001", street: ["augusta"] });
     assert.equal(checkAddress(NAP.address, "R. Augusta 1500, São Paulo"), "confere");
     assert.equal(checkAddress(NAP.address, "CEP 01304-001"), "confere");
     assert.equal(checkAddress(NAP.address, "Rua Augusta, São Paulo"), "ausente");
@@ -98,7 +98,7 @@ describe("citations: directories", () => {
   it("every directory has a unique id and an https signup", () => {
     const all = [...new Set([...countryDirectories("BR"), ...countryDirectories("PY"), ...countryDirectories("US"), ...countryDirectories("PT")])];
     assert.equal(new Set(all.map((d) => d.id)).size, all.length);
-    for (const d of all) assert.match(d.cadastro, /^https:\/\//, d.id);
+    for (const d of all) assert.match(d.signupUrl, /^https:\/\//, d.id);
   });
 });
 
@@ -119,7 +119,7 @@ describe("citations: check", () => {
   it("reads only the organic results from the response", () => {
     const body = organicBody([{ url: "https://a.com", title: "A", description: "a" }]);
     (body.tasks[0].result[0].items as unknown[]).push({ type: "local_pack", url: "https://b.com" });
-    assert.deepEqual(organicFromBody(body), [{ url: "https://a.com", titulo: "A", trecho: "a", host: "a.com" }]);
+    assert.deepEqual(organicFromBody(body), [{ url: "https://a.com", title: "A", snippet: "a", host: "a.com" }]);
     assert.deepEqual(organicFromBody(null), []);
   });
 
@@ -128,7 +128,7 @@ describe("citations: check", () => {
     const body = organicBody([{ url: redirect, domain: "google.com", breadcrumb: "https://www.tripadvisor.com.br › Restaurant_Review...", title: "Padaria Pão Quente", description: "x" }]);
     const found = candidates(organicFromBody(body), "BR");
     assert.equal(found.length, 1);
-    assert.equal(found[0].diretorio.id, "tripadvisor");
+    assert.equal(found[0].directory.id, "tripadvisor");
     assert.equal(found[0].result.url, redirect);
   });
 
@@ -144,7 +144,7 @@ describe("citations: check", () => {
 
   it("consistent, divergent, incomplete listing, and another business's is left out", () => {
     const c = candidates(organicFromBody(LISTINGS), "BR");
-    assert.deepEqual(c.map((x) => x.diretorio.id), ["apontador", "facebook", "guiamais", "solutudo"]);
+    assert.deepEqual(c.map((x) => x.directory.id), ["apontador", "facebook", "guiamais", "solutudo"]);
     const [pointer, facebook, guide, other] = c.map((x) => checkCitation(NAP, x, null));
     assert.equal(pointer?.state, "consistente");
     assert.equal(facebook?.state, "divergente");
@@ -158,9 +158,9 @@ describe("citations: check", () => {
     const confirmed = checkCitation(NAP, guide!, "Padaria Pão Quente. Rua Augusta, 1500. Fone 11 3333-4444");
     assert.equal(confirmed?.state, "consistente");
     assert.equal(confirmed?.source, "pagina");
-    const rodape = checkCitation(NAP, guide!, "Fale com o Guia Mais: (11) 4004-0000");
-    assert.equal(rodape?.phone, "ausente");
-    assert.equal(rodape?.state, "incompleta");
+    const footer = checkCitation(NAP, guide!, "Fale com o Guia Mais: (11) 4004-0000");
+    assert.equal(footer?.phone, "ausente");
+    assert.equal(footer?.state, "incompleta");
   });
 
   it("builds the result: divergent first, one per directory, missing with signup and consistency", () => {
@@ -180,21 +180,21 @@ describe("citations: check", () => {
 });
 
 function deps(over: Partial<CheckDeps> = {}) {
-  const log = { debitos: [] as string[], refunds: [] as Array<[number, string]>, storedItems: [] as StoredCheck[], buscas: [] as SearchRequest[], paginas: [] as string[] };
+  const log = { debits: [] as string[], refunds: [] as Array<[number, string]>, storedItems: [] as StoredCheck[], searches: [] as SearchRequest[], pages: [] as string[] };
   const d: CheckDeps = {
     agora: () => new Date("2026-12-13T12:00:00Z"),
     credentials: () => true,
     search: async (p) => {
-      log.buscas.push(p);
+      log.searches.push(p);
       return { ok: true, corpo: LISTINGS, costMicroUsd: 4000, erro: null };
     },
     pagina: async (url) => {
-      log.paginas.push(url);
+      log.pages.push(url);
       return null;
     },
     recente: async () => null,
     debitar: async (_account, ref) => {
-      log.debitos.push(ref);
+      log.debits.push(ref);
       return { ok: true, charged: quote("citacoes") };
     },
     refund: async (_account, credits, ref) => {
@@ -214,20 +214,20 @@ describe("citations: verifyNow", () => {
   it("charges once, searches twice, stores with the summed cost", async () => {
     const { d, log } = deps();
     const r = await verifyNow(INPUT, d);
-    assert.deepEqual(r, { ok: true, achadas: 3, divergentes: 1, charged: quote("citacoes"), repetida: false });
-    assert.deepEqual(log.debitos, ["citacoes:perfil1:chave-de-teste-123"]);
-    assert.equal(log.buscas.length, 2);
+    assert.deepEqual(r, { ok: true, found: 3, mismatches: 1, charged: quote("citacoes"), repeated: false });
+    assert.deepEqual(log.debits, ["citacoes:perfil1:chave-de-teste-123"]);
+    assert.equal(log.searches.length, 2);
     assert.equal(log.storedItems[0]?.costMicroUsd, 8000);
     assert.equal(log.refunds.length, 0);
-    assert.equal(log.paginas.length, 4);
+    assert.equal(log.pages.length, 4);
   });
 
   it("a recent check or a double click does not charge", async () => {
-    const { d, log } = deps({ recente: async () => ({ consistencia: 80 }) });
+    const { d, log } = deps({ recente: async () => ({ consistency: 80 }) });
     const r = await verifyNow(INPUT, d);
-    assert.equal(r.ok && r.repetida, true);
-    assert.equal(log.debitos.length, 0);
-    assert.equal(log.buscas.length, 0);
+    assert.equal(r.ok && r.repeated, true);
+    assert.equal(log.debits.length, 0);
+    assert.equal(log.searches.length, 0);
   });
 
   it("a failed search refunds the credit", async () => {
@@ -247,7 +247,7 @@ describe("citations: verifyNow", () => {
       assert.equal(log.storedItems.length, 0);
     }
     const nothing = deps({ search: async () => answer(40102) });
-    assert.deepEqual(await verifyNow(INPUT, nothing.d), { ok: true, achadas: 0, divergentes: 0, charged: quote("citacoes"), repetida: false });
+    assert.deepEqual(await verifyNow(INPUT, nothing.d), { ok: true, found: 0, mismatches: 0, charged: quote("citacoes"), repeated: false });
     assert.equal(nothing.log.refunds.length, 0);
   });
 
@@ -268,11 +268,11 @@ describe("citations: verifyNow", () => {
 
   it("no balance, no key, invalid key or no name: does not search", async () => {
     const withoutBalance = deps({ debitar: async () => ({ ok: false, saldo: 1 }) });
-    assert.deepEqual(await verifyNow(INPUT, withoutBalance.d), { ok: false, codigo: "saldo", saldo: 1 });
-    assert.equal(withoutBalance.log.buscas.length, 0);
+    assert.deepEqual(await verifyNow(INPUT, withoutBalance.d), { ok: false, codigo: "saldo", balance: 1 });
+    assert.equal(withoutBalance.log.searches.length, 0);
     const withoutKey = deps({ credentials: () => false });
     assert.deepEqual(await verifyNow(INPUT, withoutKey.d), { ok: false, codigo: "sem_acesso" });
-    assert.equal(withoutKey.log.debitos.length, 0);
+    assert.equal(withoutKey.log.debits.length, 0);
     assert.deepEqual(await verifyNow({ ...INPUT, chave: "x" }, deps().d), { ok: false, codigo: "invalido" });
     assert.deepEqual(await verifyNow({ ...INPUT, nap: { ...NAP, name: " " } }, deps().d), { ok: false, codigo: "sem_nap" });
   });

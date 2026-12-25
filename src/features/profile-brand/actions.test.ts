@@ -115,7 +115,7 @@ describe("reference photos", () => {
 describe("the monthly report of a business", () => {
   it("takes the client's logo and color when asked, and keeps the agency's name and footer", async () => {
     const ids = await twoBusinesses();
-    await storeBrand(ids.accountId, { nome: "Pin Agency", logoUrl: "https://cdn.example.test/pin.png", cor: "#7A1FA2", site: null, email: "hi@pin.test", telefone: null, rodape: null, ocultarOpenMap: true });
+    await storeBrand(ids.accountId, { name: "Pin Agency", logoUrl: "https://cdn.example.test/pin.png", color: "#7A1FA2", site: null, email: "hi@pin.test", telefone: null, rodape: null, hideOpenMap: true });
     const agency = await reportBrand(ids.accountId);
     await saveProfileBrandAction(ids.second, form({ color: "#1F6E8C", logo: image(), onReports: "off" }));
     assert.deepEqual(await reportBrand(ids.accountId, ids.second), agency);

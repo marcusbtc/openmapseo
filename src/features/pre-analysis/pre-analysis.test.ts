@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PENDING_INCREASES, CURRENT_PRICE } from "@/features/gbp/prices";
 import { preAnalysisCopy } from "./copy";
-import { gerarDeLeituras, pedidoDe } from "./index";
+import { generateFromReadings, requestOf } from "./index";
 import { printable } from "./pdf-text";
 import { charge } from "./price";
 import { generate, mergeReadings } from "./report";
@@ -21,39 +21,39 @@ import { SOURCES } from "./types";
 const PLACE = "ChIJpetshopdolago";
 
 function pdfText(pdf: Uint8Array): string {
-  const pasta = mkdtempSync(join(tmpdir(), "pre-analise-"));
-  const file = join(pasta, "relatorio.pdf");
+  const temporaryFolder = mkdtempSync(join(tmpdir(), "pre-analise-"));
+  const file = join(temporaryFolder, "report.pdf");
   writeFileSync(file, pdf);
   return execFileSync("pdftotext", ["-layout", file, "-"], { encoding: "utf8" });
 }
 
 function real(p: ReturnType<typeof request>) {
-  return gerarDeLeituras(p, mergeReadings(p, readStub));
+  return generateFromReadings(p, mergeReadings(p, readStub));
 }
 
 function request(depth: "rapida" | "completa", hidePending: boolean) {
-  const read = pedidoDe({ placeId: PLACE, profundidade: depth, esconderPendencias: hidePending });
+  const read = requestOf({ placeId: PLACE, profundidade: depth, esconderPendencias: hidePending });
   assert.equal(read.ok, true);
-  if (!read.ok) throw new Error("pedido");
+  if (!read.ok) throw new Error("request");
   return read.pedido;
 }
 
 test("the quick one charges 2 credits and the full one charges 5, with 6 only pending", () => {
   const fast = charge("rapida");
-  assert.equal(fast.creditos, 2);
-  assert.equal(fast.aumentoPendente, null);
+  assert.equal(fast.credits, 2);
+  assert.equal(fast.pendingIncrease, null);
 
   const complete = charge("completa");
-  assert.equal(complete.creditos, 5);
-  assert.equal(complete.aumentoPendente?.creditos, 6);
-  assert.equal(complete.aumentoPendente?.charged, false);
-  assert.notEqual(fast.creditos, 6);
-  assert.notEqual(complete.creditos, 6);
-  assert.equal(fast.creditos, CURRENT_PRICE.preAnaliseRapida);
-  assert.equal(complete.creditos, CURRENT_PRICE.preAnaliseCompleta);
+  assert.equal(complete.credits, 5);
+  assert.equal(complete.pendingIncrease?.credits, 6);
+  assert.equal(complete.pendingIncrease?.charged, false);
+  assert.notEqual(fast.credits, 6);
+  assert.notEqual(complete.credits, 6);
+  assert.equal(fast.credits, CURRENT_PRICE.preAnaliseRapida);
+  assert.equal(complete.credits, CURRENT_PRICE.preAnaliseCompleta);
   const increase = PENDING_INCREASES.find((row) => row.item === "preAnaliseCompleta");
   assert.equal(increase?.proposto, 6);
-  assert.notEqual(complete.creditos, increase?.proposto);
+  assert.notEqual(complete.credits, increase?.proposto);
 });
 
 test("there is no questions source", () => {
@@ -82,23 +82,23 @@ test("the full one reads listing, posts, reviews and competitors", () => {
 });
 
 test("the stub returns Pet Shop do Lago without another source", () => {
-  const listing = readStub("business-info", request("rapida", false).placeId);
-  assert.equal(listing.fonte, "business-info");
-  if (listing.fonte !== "business-info") return;
-  assert.equal(listing.ficha.nome, "Pet Shop do Lago");
-  assert.equal(listing.ficha.faqNoSite, false);
-  assert.equal(listing.ficha.atributos.length, 0);
+  const reading = readStub("business-info", request("rapida", false).placeId);
+  assert.equal(reading.source, "business-info");
+  if (reading.source !== "business-info") return;
+  assert.equal(reading.listing.nome, "Pet Shop do Lago");
+  assert.equal(reading.listing.faqNoSite, false);
+  assert.equal(reading.listing.atributos.length, 0);
 });
 
 test("a short Place ID does not become a request", () => {
-  const read = pedidoDe({ placeId: "abc", profundidade: "rapida", esconderPendencias: false });
+  const read = requestOf({ placeId: "abc", profundidade: "rapida", esconderPendencias: false });
   assert.equal(read.ok, false);
   if (read.ok) return;
-  assert.match(read.mensagem, /Place ID/);
+  assert.match(read.message, /Place ID/);
 });
 
 test("the quick PDF charges 2 and does not charge 6", () => {
-  const { pdf, vista, report } = real(request("rapida", false));
+  const { pdf, view, report } = real(request("rapida", false));
   assert.equal(Buffer.from(pdf.subarray(0, 8)).toString("latin1"), "%PDF-1.4");
   const text = pdfText(pdf);
   assert.match(text, /Quick pre-analysis/);
@@ -111,8 +111,8 @@ test("the quick PDF charges 2 and does not charge 6", () => {
   assert.match(text, /Banho, tosa e ração para cães e gatos/);
   assert.match(text, /No attributes on the profile/);
   assert.match(text, /No FAQ on the site/);
-  assert.equal(vista.priceNotice, null);
-  assert.equal(vista.postsSummary, null);
+  assert.equal(view.priceNotice, null);
+  assert.equal(view.postsSummary, null);
   assert.deepEqual(
     report.checklist.map(({ id, level }) => [id, level]),
     [
@@ -135,22 +135,22 @@ test("the quick PDF charges 2 and does not charge 6", () => {
   assert.equal(report.score, 85);
   assert.match(text, /Score: 85 out of 100/);
   assert.match(text, /2 weak, 0 fair, 12 good/);
-  assert.equal(vista.segment, null);
+  assert.equal(view.segment, null);
 });
 
 test("hiding pending items removes the open items only from the PDF", () => {
-  const { pdf, vista } = generate(request("rapida", true));
+  const { pdf, view } = generate(request("rapida", true));
   const text = pdfText(pdf);
   assert.match(text, /Banho, tosa e ração para cães e gatos/);
   assert.doesNotMatch(text, /No attributes on the profile/);
   assert.doesNotMatch(text, /No FAQ on the site/);
   assert.doesNotMatch(text, /2 weak/);
-  assert.equal(vista.checklist.length, 14);
-  assert.equal(vista.checklist.filter((item) => item.noPdf).length, 2);
+  assert.equal(view.checklist.length, 14);
+  assert.equal(view.checklist.filter((item) => item.noPdf).length, 2);
 });
 
 test("the full PDF brings posts, reviews and competitors and charges 5", () => {
-  const { pdf, vista } = real(request("completa", false));
+  const { pdf, view } = real(request("completa", false));
   const text = pdfText(pdf);
   assert.match(text, /Full pre-analysis/);
   assert.match(text, /5 credits/);
@@ -159,24 +159,24 @@ test("the full PDF brings posts, reviews and competitors and charges 5", () => {
   assert.match(text, /Horário especial na semana da ponte/);
   assert.match(text, /Tosa calma com o Thor/);
   assert.match(text, /Pet Center Três Fronteiras/);
-  assert.equal(vista.priceNotice, null);
-  assert.equal(vista.postsSummary, "1 post");
-  assert.equal(vista.reviewsSummary, "Last 2 of 128 reviews, 1 unanswered");
-  assert.match(vista.competitorsSummary ?? "", /Pet Center Três Fronteiras/);
+  assert.equal(view.priceNotice, null);
+  assert.equal(view.postsSummary, "1 post");
+  assert.equal(view.reviewsSummary, "Last 2 of 128 reviews, 1 unanswered");
+  assert.match(view.competitorsSummary ?? "", /Pet Center Três Fronteiras/);
   assert.match(text, /Top 10 most reviewed/);
   assert.match(text, /Position 3 by number of reviews, among 5 businesses/);
   assert.match(text, /4 businesses on Google Maps for “Pet shop”/);
-  assert.match(vista.fileName, /pre-analysis-full-pet-shop-do-lago\.pdf/);
+  assert.match(view.fileName, /pre-analysis-full-pet-shop-do-lago\.pdf/);
 });
 
 test("the sample reading result comes with the notice", () => {
   const messages = JSON.parse(readFileSync(new URL("../../../messages/en.json", import.meta.url), "utf8")) as Messages;
   const t = createTranslator({ locale: "en", messages, namespace: "app.pre" }) as unknown as (key: string, values?: Record<string, string | number>) => string;
   for (const depth of ["rapida", "completa"] as const) {
-    const { vista } = generate(request(depth, false));
-    const html = renderToStaticMarkup(createElement(PreAnalysisResult, { vista, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
-    assert.ok(html.includes(vista.sampleNotice ?? "sem aviso"));
-    assert.ok(html.includes(vista.nome));
+    const { view } = generate(request(depth, false));
+    const html = renderToStaticMarkup(createElement(PreAnalysisResult, { view, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
+    assert.ok(html.includes(view.sampleNotice ?? "no notice"));
+    assert.ok(html.includes(view.name));
   }
 });
 
@@ -184,14 +184,14 @@ test("the sample reading does not say it charged; the receipt only comes with a 
   const messages = JSON.parse(readFileSync(new URL("../../../messages/en.json", import.meta.url), "utf8")) as Messages;
   const t = createTranslator({ locale: "en", messages, namespace: "app.pre" }) as unknown as (key: string, values?: Record<string, string | number>) => string;
   for (const depth of ["rapida", "completa"] as const) {
-    const { vista } = generate(request(depth, false));
-    const screen = (v: typeof vista) => renderToStaticMarkup(createElement(PreAnalysisResult, { vista: v, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
-    assert.ok(vista.sampleNotice, "o Place ID de exemplo usa o stub");
-    assert.doesNotMatch(screen(vista), /Charged/);
-    assert.doesNotMatch(screen(vista), /cx-pre-analysis-receipt/);
-    const paid = real(request(depth, false)).vista;
+    const { view } = generate(request(depth, false));
+    const screen = (v: typeof view) => renderToStaticMarkup(createElement(PreAnalysisResult, { view: v, t, titleIdValue: "titulo", charged: true, pdf: { download: () => {} }, clientView: false, setClientView: () => {} }));
+    assert.ok(view.sampleNotice, "the sample Place ID uses the stub");
+    assert.doesNotMatch(screen(view), /Charged/);
+    assert.doesNotMatch(screen(view), /cx-pre-analysis-receipt/);
+    const paid = real(request(depth, false)).view;
     assert.equal(paid.sampleNotice, null);
-    assert.ok(screen(paid).includes(`Charged: ${paid.cobranca}`));
+    assert.ok(screen(paid).includes(`Charged: ${paid.charge}`));
   }
 });
 
@@ -210,17 +210,17 @@ test("the paid PDF shows accents from other languages, curly quotes and ellipses
   const p = request("completa", false);
   const readings = mergeReadings(p, readStub);
   const name = "Peluquería Muñoz Größe";
-  const { pdf, vista } = gerarDeLeituras(p, {
+  const { pdf, view } = generateFromReadings(p, {
     ...readings,
-    ficha: { ...readings.ficha, nome: name },
+    listing: { ...readings.listing, nome: name },
     avaliacoes: [{ data: "2026-12-01", nota: 5, texto: "“Ótimo” — atendimento rápido…", respondida: false }],
   });
   const text = pdfText(pdf);
   assert.match(text, /Peluquería Muñoz Größe/);
   assert.match(text, /“Ótimo” — atendimento rápido…/);
-  assert.match(vista.fileName, /pre-analysis-full-peluqueria-munoz-gro-e\.pdf/);
-  const nonLatin = gerarDeLeituras(p, { ...readings, ficha: { ...readings.ficha, nome: "東京ラーメン" } });
-  assert.equal(nonLatin.vista.fileName, "pre-analysis-full-chijpetshopdolago.pdf");
+  assert.match(view.fileName, /pre-analysis-full-peluqueria-munoz-gro-e\.pdf/);
+  const nonLatin = generateFromReadings(p, { ...readings, listing: { ...readings.listing, nome: "東京ラーメン" } });
+  assert.equal(nonLatin.view.fileName, "pre-analysis-full-chijpetshopdolago.pdf");
 });
 
 const ENGLISH = /\b(Charged|credits|Rating|Claimed|reviews|unanswered|on the map|First is|Description|Services|Attributes|Hours|No services|No reply|Answered|Phone|Website|Mon|Tue|Sat)\b/;
@@ -232,11 +232,11 @@ for (const [language, expected] of [
   test(`${language}: the paid result and its PDF speak the person's language`, () => {
     const p = request("completa", false);
     const copy = preAnalysisCopy(language);
-    const { vista, pdf } = gerarDeLeituras(p, mergeReadings(p, readStub), undefined, copy);
-    assert.equal(vista.cobranca, expected.charged);
-    assert.equal(vista.reviewsSummary, expected.reviews);
-    assert.match(vista.checklist.find((item) => /Hor/.test(item.rotulo))?.detalhe ?? "", expected.hours);
-    const shown = [vista.categoria, vista.nota, vista.reivindicado, vista.cobranca, vista.postsSummary, vista.reviewsSummary, vista.competitorsSummary, vista.score.text, vista.score.counts, vista.segment?.summary, vista.segment?.average, vista.segment?.barsLabel, ...vista.checklist.flatMap((item) => [item.rotulo, item.levelText, item.why, item.detalhe])].join(" | ");
+    const { view, pdf } = generateFromReadings(p, mergeReadings(p, readStub), undefined, copy);
+    assert.equal(view.charge, expected.charged);
+    assert.equal(view.reviewsSummary, expected.reviews);
+    assert.match(view.checklist.find((item) => /Hor/.test(item.label))?.detail ?? "", expected.hours);
+    const shown = [view.category, view.rating, view.claimedText, view.charge, view.postsSummary, view.reviewsSummary, view.competitorsSummary, view.score.text, view.score.counts, view.segment?.summary, view.segment?.average, view.segment?.barsLabel, ...view.checklist.flatMap((item) => [item.label, item.levelText, item.why, item.detail])].join(" | ");
     assert.doesNotMatch(shown, ENGLISH);
     const text = pdfText(pdf);
     assert.match(text, expected.pdf);
@@ -246,8 +246,8 @@ for (const [language, expected] of [
 }
 
 test("English hours use the English clock and group equal days", () => {
-  const { vista } = real(request("rapida", false));
-  assert.match(vista.checklist.find((item) => item.rotulo === "Hours")?.detalhe ?? "", /^Mon–Sat 8:00\sAM–7:00\sPM$/);
+  const { view } = real(request("rapida", false));
+  assert.match(view.checklist.find((item) => item.label === "Hours")?.detail ?? "", /^Mon–Sat 8:00\sAM–7:00\sPM$/);
 });
 
 test("emoji leave the PDF cleanly instead of printing question marks", () => {
@@ -255,7 +255,7 @@ test("emoji leave the PDF cleanly instead of printing question marks", () => {
   assert.equal(printable("Café “ótimo” — 5★ ©"), "Café “ótimo” — 5 ©");
   const p = request("completa", false);
   const readings = mergeReadings(p, readStub);
-  const { pdf } = gerarDeLeituras(p, { ...readings, posts: [{ data: null, tipo: null, texto: "🎉 Novidade na clínica 👶" }] }, undefined, preAnalysisCopy("pt-BR"));
+  const { pdf } = generateFromReadings(p, { ...readings, posts: [{ data: null, tipo: null, texto: "🎉 Novidade na clínica 👶" }] }, undefined, preAnalysisCopy("pt-BR"));
   const text = pdfText(pdf);
   assert.match(text, /Sem data\. Novidade\. Novidade na clínica/);
   assert.doesNotMatch(text, /\?/);
@@ -264,9 +264,9 @@ test("emoji leave the PDF cleanly instead of printing question marks", () => {
 test("known attribute ids are translated and the hint keys exist in every language", () => {
   const p = request("rapida", false);
   const readings = mergeReadings(p, readStub);
-  const withAttributes = { ...readings, ficha: { ...readings.ficha, atributos: ["has_wheelchair_accessible_entrance", "has_some_new_thing"] } };
-  const pt = gerarDeLeituras(p, withAttributes, undefined, preAnalysisCopy("pt-BR")).vista;
-  assert.equal(pt.checklist.find((item) => item.rotulo === "Atributos")?.detalhe, "Entrada acessível para cadeirantes, Some new thing");
+  const withAttributes = { ...readings, listing: { ...readings.listing, atributos: ["has_wheelchair_accessible_entrance", "has_some_new_thing"] } };
+  const pt = generateFromReadings(p, withAttributes, undefined, preAnalysisCopy("pt-BR")).view;
+  assert.equal(pt.checklist.find((item) => item.label === "Atributos")?.detail, "Entrada acessível para cadeirantes, Some new thing");
   const catalogs = ["en", "pt-BR", "es"].map((language) => JSON.parse(readFileSync(new URL(`../../../messages/${language}.json`, import.meta.url), "utf8")) as { app: { pre: { report: { attribute: Record<string, string> } } } });
   const keys = catalogs.map((m) => Object.keys(m.app.pre.report.attribute).sort().join());
   assert.equal(new Set(keys).size, 1);

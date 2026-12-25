@@ -31,7 +31,7 @@ export async function cityLocationCode(country: string, city: string): Promise<n
   }
   try {
     const found = chooseLocation(await list, city, iso);
-    return found?.nivel === "cidade" ? found.codigo : null;
+    return found?.level === "cidade" ? found.code : null;
   } catch {
     return null;
   }

@@ -26,10 +26,10 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
     setEmailOn(next);
     setProblem(null);
     startSaving(async () => {
-      const result = await savePreferences(form).catch(() => ({ ok: false, mensagem: t("emailError") }));
+      const result = await savePreferences(form).catch(() => ({ ok: false, message: t("emailError") }));
       if (result.ok) return router.refresh();
       setEmailOn(!next);
-      setProblem(result.mensagem);
+      setProblem(result.message);
     });
   }
 

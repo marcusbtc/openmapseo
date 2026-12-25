@@ -38,7 +38,7 @@ const post = (id: string, profileId?: string) => ({ tipo: "criar", id, postType:
 async function posts(accountId: string) {
   const reading = await readAccountSchedule(accountId);
   assert.ok(reading.ok);
-  return reading.agenda.posts.map(({ id, profileId, titulo }) => ({ id, profileId: profileId ?? null, titulo }));
+  return reading.schedule.posts.map(({ id, profileId, titulo: title }) => ({ id, profileId: profileId ?? null, title }));
 }
 
 afterEach(() => {
@@ -57,30 +57,30 @@ after(async () => {
 describe("the post calendar writes to the business on screen", () => {
   it("saves a new post in the business named by the screen", async () => {
     const { accountId, second } = await twoBusinesses();
-    assert.deepEqual(await actions.changePostAction(post("one", second)), { erro: null });
-    assert.deepEqual(await posts(accountId), [{ id: "one", profileId: second, titulo: "Bread" }]);
+    assert.deepEqual(await actions.changePostAction(post("one", second)), { error: null });
+    assert.deepEqual(await posts(accountId), [{ id: "one", profileId: second, title: "Bread" }]);
   });
 
   it("lets an analyst who sees only the second business write there and nowhere else", async () => {
     const { accountId, main, second, foreign } = await twoBusinesses("analista", "second");
-    assert.deepEqual(await actions.changePostAction(post("mine", second)), { erro: null });
-    for (const [id, profileId] of [["on-main", main], ["on-foreign", foreign], ["nowhere", undefined]] as const) assert.notEqual((await actions.changePostAction(post(id, profileId))).erro, null, id);
+    assert.deepEqual(await actions.changePostAction(post("mine", second)), { error: null });
+    for (const [id, profileId] of [["on-main", main], ["on-foreign", foreign], ["nowhere", undefined]] as const) assert.notEqual((await actions.changePostAction(post(id, profileId))).error, null, id);
     assert.deepEqual((await posts(accountId)).map(({ id }) => id), ["mine"]);
   });
 
   it("keeps a post of another business out of reach of who only sees the second one", async () => {
     const { accountId, main, second, userId } = await twoBusinesses();
-    assert.deepEqual(await actions.changePostAction(post("main-post", main)), { erro: null });
+    assert.deepEqual(await actions.changePostAction(post("main-post", main)), { error: null });
     await db.user.update({ where: { id: userId }, data: { role: "analista" } });
     await db.profileAccess.create({ data: { userId, profileId: second } });
-    assert.notEqual((await actions.changePostAction({ tipo: "editar", id: "main-post", titulo: "Changed" })).erro, null);
-    assert.notEqual((await actions.changePostAction({ tipo: "apagar", id: "main-post" })).erro, null);
-    assert.deepEqual(await posts(accountId), [{ id: "main-post", profileId: main, titulo: "Bread" }]);
+    assert.notEqual((await actions.changePostAction({ tipo: "editar", id: "main-post", titulo: "Changed" })).error, null);
+    assert.notEqual((await actions.changePostAction({ tipo: "apagar", id: "main-post" })).error, null);
+    assert.deepEqual(await posts(accountId), [{ id: "main-post", profileId: main, title: "Bread" }]);
   });
 
   it("refuses a reader", async () => {
     const { accountId, second } = await twoBusinesses("leitor");
-    assert.notEqual((await actions.changePostAction(post("one", second))).erro, null);
+    assert.notEqual((await actions.changePostAction(post("one", second))).error, null);
     assert.deepEqual(await posts(accountId), []);
   });
 });

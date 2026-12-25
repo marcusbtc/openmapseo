@@ -43,32 +43,32 @@ const listingOutput = z.object({
   mapsLink: z.string().nullable(),
 });
 
-const servicesView = (items: readonly GoogleService[]) => items.map((s) => ({ name: s.nome, description: s.descricao }));
+const servicesView = (items: readonly GoogleService[]) => items.map((s) => ({ name: s.name, description: s.description }));
 
 function editInput(args: Record<string, unknown>): Edit {
   const edit: Edit = {};
   if (typeof args.description === "string") edit.descricao = args.description;
-  if (Array.isArray(args.hours)) edit.horario = (args.hours as Array<z.infer<typeof hourPeriod>>).map((p) => ({ dia: p.day, abre: p.opens, fecha: p.closes }));
-  if (Array.isArray(args.services)) edit.servicos = (args.services as Array<z.infer<typeof service>>).map((s) => ({ nome: s.name, descricao: s.description }));
+  if (Array.isArray(args.hours)) edit.horario = (args.hours as Array<z.infer<typeof hourPeriod>>).map((p) => ({ day: p.day, opens: p.opens, closes: p.closes }));
+  if (Array.isArray(args.services)) edit.servicos = (args.services as Array<z.infer<typeof service>>).map((s) => ({ name: s.name, description: s.description }));
   return edit;
 }
 
 function editView(edit: Edit) {
   return {
     ...(edit.descricao !== undefined ? { description: edit.descricao } : {}),
-    ...(edit.horario ? { hours: edit.horario.map((p) => ({ day: p.dia, opens: p.abre, closes: p.fecha })) } : {}),
+    ...(edit.horario ? { hours: edit.horario.map((p) => ({ day: p.day, opens: p.opens, closes: p.closes })) } : {}),
     ...(edit.servicos ? { services: servicesView(edit.servicos) } : {}),
   };
 }
 
 function listingView(listing: GoogleListing) {
   return {
-    title: listing.titulo,
-    description: listing.descricao,
-    category: listing.categoria,
-    hours: listing.horario.map((p) => ({ day: p.dia, opens: p.abre, closes: p.fecha })),
-    services: servicesView(listing.servicos),
-    structuredServices: listing.estruturados,
+    title: listing.title,
+    description: listing.description,
+    category: listing.category,
+    hours: listing.hours.map((p) => ({ day: p.day, opens: p.opens, closes: p.closes })),
+    services: servicesView(listing.services),
+    structuredServices: listing.structuredCount,
     servicesEditable: listing.canServices,
     mapsLink: listing.linkMaps,
   };
@@ -88,31 +88,30 @@ async function writerOn(context: AccountContext, args: Record<string, unknown>):
 }
 
 async function requireConnection(accountId: string, business: LinkedBusiness): Promise<void> {
-  if ((await listingConnection(accountId)).tipo !== "conectado") fail("g_token");
+  if ((await listingConnection(accountId)).type !== "conectado") fail("g_token");
   if (!business.googleLocation) fail("sem_vinculo");
 }
 
 async function saveEdit(context: AccountContext, args: Record<string, unknown>, edit: Edit) {
   const business = await writerOn(context, args);
-  const saved = await saveListing(context.accountId, business, String(args.language), { input: edit, assinatura: args.signature, confirmed: args.confirm, local: business.googleLocation });
-  if (!saved.ok && saved.erro === "indisponivel" && (await listingConnection(context.accountId)).tipo !== "conectado") return fail("g_token");
-  if (!saved.ok) return listingFailure(saved.erro);
-  return { listing: listingView(saved.ficha) };
+  const saved = await saveListing(context.accountId, business, String(args.language), { input: edit, signature: args.signature, confirmed: args.confirm, local: business.googleLocation });
+  if (!saved.ok && saved.error === "indisponivel" && (await listingConnection(context.accountId)).type !== "conectado") return fail("g_token");
+  if (!saved.ok) return listingFailure(saved.error);
+  return { listing: listingView(saved.listing) };
 }
 
 const previewGoogleListing = defineAction({
   name: "preview_google_listing",
   description: "Check an edit of the Google listing (description, opening hours, services) and get the signature that save_google_listing needs. Free. Nothing is sent to Google.",
   scope: "run",
-  method: "POST",
   path: "/google-listing/preview",
   input: z.object({ ...editFields, profile_id: listingProfileId }),
   output: z.object({ edit: editOutput.describe("The edit as it will be sent, after clean-up."), signature: z.string().describe("Pass it to save_google_listing with the same edit and the same profile_id.") }),
   async run(context, args) {
     const business = await writerOn(context, args);
     const preview = prepareListing(context.accountId, business, editInput(args));
-    if (!preview.ok) return listingFailure(preview.erro);
-    return { edit: editView(preview.edit), signature: preview.assinatura };
+    if (!preview.ok) return listingFailure(preview.error);
+    return { edit: editView(preview.edit), signature: preview.signature };
   },
 });
 
@@ -120,7 +119,6 @@ const saveGoogleListing = defineAction({
   name: "save_google_listing",
   description: "Save an edit of the Google listing that preview_google_listing checked. Send the same fields and its signature. This changes what the public sees on Google, so confirm must be true. Needs Google Business connected.",
   scope: "run",
-  method: "POST",
   path: "/google-listing",
   idempotency: "replay",
   destructive: true,
@@ -142,7 +140,6 @@ const importGoogleServices = defineAction({
   name: "import_google_services",
   description: "Add the services that are on the Google listing but missing from the app's service list. Free. Nothing changes on Google. Needs Google Business connected.",
   scope: "write",
-  method: "POST",
   path: "/services/import",
   input: z.object({ language, profile_id: listingProfileId }),
   output: z.object({ added: z.number().describe("Services added to the app list."), onGoogle: z.number().describe("Free-form services on the Google listing.") }),
@@ -150,7 +147,7 @@ const importGoogleServices = defineAction({
     const business = await writerOn(context, args);
     await requireConnection(context.accountId, business);
     const done = await readServicesFromGoogle(context.accountId, business, String(args.language), () => randomBytes(8).toString("hex"));
-    if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "cheio" ? done.erro : `g_${done.erro}`);
+    if (!done.ok) return fail(done.error === "ilegivel" || done.error === "cheio" ? done.error : `g_${done.error}`);
     return { added: done.added, onGoogle: done.onGoogle };
   },
 });
@@ -159,7 +156,6 @@ const previewGoogleServices = defineAction({
   name: "preview_google_services",
   description: "Compare the app's service list with the Google listing and get the full list to send, with the signature send_google_services needs. Free. Nothing changes on Google. Answers 409 nothing_changed when every service is already there.",
   scope: "run",
-  method: "POST",
   path: "/services/google/preview",
   input: z.object({ language, profile_id: listingProfileId }),
   output: z.object({
@@ -173,8 +169,8 @@ const previewGoogleServices = defineAction({
     const business = await writerOn(context, args);
     await requireConnection(context.accountId, business);
     const preview = await prepareServicesSubmit(context.accountId, business, String(args.language));
-    if (!preview.ok) return preview.erro === "nada" ? fail("servicos_nada") : listingFailure(preview.erro);
-    return { newServices: servicesView(preview.novos), onGoogle: preview.onGoogle, structuredServices: preview.estruturados, services: servicesView(preview.servicos), signature: preview.assinatura };
+    if (!preview.ok) return preview.error === "nada" ? fail("servicos_nada") : listingFailure(preview.error);
+    return { newServices: servicesView(preview.newServices), onGoogle: preview.onGoogle, structuredServices: preview.structuredCount, services: servicesView(preview.services), signature: preview.signature };
   },
 });
 
@@ -182,7 +178,6 @@ const sendGoogleServices = defineAction({
   name: "send_google_services",
   description: "Send the service list that preview_google_services returned to the Google listing. This changes what the public sees on Google, so confirm must be true. Needs Google Business connected.",
   scope: "run",
-  method: "POST",
   path: "/services/google",
   idempotency: "replay",
   destructive: true,

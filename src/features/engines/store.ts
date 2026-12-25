@@ -8,7 +8,7 @@ import { microUsd } from "@/platform/money";
 import { bookCharge, refundCharge } from "@/features/gbp/charges";
 
 import type { CallFn, FlowDeps, LogEntry, Status } from "./flow";
-import { ehMotor, enginePurchase, type Motor } from "./prices";
+import { isEngine, enginePurchase, type Motor } from "./prices";
 
 type AnalysisRow = Awaited<ReturnType<typeof db.engineAnalysis.findFirst>>;
 
@@ -21,7 +21,7 @@ function fromRow(l: NonNullable<AnalysisRow>): LogEntry {
       return null;
     }
   };
-  if (!ehMotor(l.engine)) throw new Error("motor desconhecido");
+  if (!isEngine(l.engine)) throw new Error("motor desconhecido");
   return {
     id: l.id,
     accountId: l.accountId,
@@ -133,7 +133,7 @@ export async function listAnalyses(accountId: string, limit = 50): Promise<Analy
     take: limit,
     select: { id: true, engine: true, status: true, credits: true, error: true, createdAt: true },
   });
-  return rows.flatMap((l) => (ehMotor(l.engine) ? [{ id: l.id, engine: l.engine, status: l.status as Status, credits: l.credits, error: l.error, createdAt: l.createdAt }] : []));
+  return rows.flatMap((l) => (isEngine(l.engine) ? [{ id: l.id, engine: l.engine, status: l.status as Status, credits: l.credits, error: l.error, createdAt: l.createdAt }] : []));
 }
 
 export async function readyForTargets(accountId: string, engine: Motor, targetKeys: readonly string[], since: Date): Promise<LogEntry[]> {

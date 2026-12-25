@@ -28,7 +28,7 @@ function contrast(ahead: string, background: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-describe("tokens ceu", () => {
+describe("sky tokens", () => {
   it("keeps accent, mist and radius in one place", () => {
     assert.equal(hex("--color-accent", tokens), "#d1e231");
     assert.equal(hex("--color-accent-dark", tokens), "#bccd1c");

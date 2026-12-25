@@ -10,14 +10,14 @@ import {
   runDue,
   addPeriod,
   type Scheduled,
-  type DepsAgenda,
+  type ScheduleDeps,
   type GridHistoryPoint,
   type RunResult,
 } from "./model";
 
 const D = (iso: string) => new Date(iso);
 
-describe("somarPeriodo", () => {
+describe("addPeriod", () => {
   it("a week adds 7 days", () => {
     assert.equal(addPeriod(D("2026-12-13T10:00:00Z"), "semanal").toISOString(), "2026-12-20T10:00:00.000Z");
   });
@@ -30,7 +30,7 @@ describe("somarPeriodo", () => {
   });
 });
 
-describe("proximaDepois", () => {
+describe("nextAfter", () => {
   it("keeps the marked weekday", () => {
     const marked = D("2026-12-01T09:00:00Z");
     assert.equal(nextAfter(marked, "semanal", D("2026-12-01T09:30:00Z")).toISOString(), "2026-12-08T09:00:00.000Z");
@@ -38,14 +38,14 @@ describe("proximaDepois", () => {
   it("a stopped server jumps straight to the next future date", () => {
     const marked = D("2026-10-01T09:00:00Z");
     const now = D("2026-12-13T00:00:00Z");
-    const proxima = nextAfter(marked, "semanal", now);
-    assert.ok(proxima > now);
-    assert.ok(proxima.getTime() - now.getTime() <= 7 * 86_400_000);
-    assert.equal(proxima.getUTCDay(), marked.getUTCDay());
+    const next = nextAfter(marked, "semanal", now);
+    assert.ok(next > now);
+    assert.ok(next.getTime() - now.getTime() <= 7 * 86_400_000);
+    assert.equal(next.getUTCDay(), marked.getUTCDay());
   });
 });
 
-describe("chaveDaExecucao", () => {
+describe("runKey", () => {
   it("passes the reading key rule and is the same for the same date", () => {
     const a = runKey("cmabc123xyz0000def456ghij", D("2026-12-13T10:00:00Z"));
     assert.match(a, /^[A-Za-z0-9_-]{8,64}$/);
@@ -54,7 +54,7 @@ describe("chaveDaExecucao", () => {
   });
 });
 
-describe("lerEscolha", () => {
+describe("readChoice", () => {
   it("accepts only the frequencies and off", () => {
     assert.equal(readChoice("semanal"), "semanal");
     assert.equal(readChoice("desligado"), "desligado");
@@ -64,34 +64,34 @@ describe("lerEscolha", () => {
 });
 
 function item(partial: Partial<Scheduled> = {}): Scheduled {
-  return { id: "a1", accountId: "c1", perfilId: "p1", tipo: "saude", frequencia: "semanal", palavra: "", tamanho: 0, proximaEm: D("2026-12-13T09:00:00Z"), ...partial };
+  return { id: "a1", accountId: "c1", profileId: "p1", type: "saude", frequency: "semanal", keyword: "", size: 0, nextAt: D("2026-12-13T09:00:00Z"), ...partial };
 }
 
 function fake(list: Scheduled[], result: (i: Scheduled) => RunResult | Promise<RunResult>, now = D("2026-12-13T10:00:00Z")) {
-  const markedItems = new Map(list.map((i) => [i.id, i.proximaEm.getTime()]));
-  const entries: Array<{ id: string; status: string; proximaEm?: Date }> = [];
+  const markedItems = new Map(list.map((i) => [i.id, i.nextAt.getTime()]));
+  const entries: Array<{ id: string; status: string; nextAt?: Date }> = [];
   const keys: string[] = [];
-  const deps: DepsAgenda = {
-    agora: () => now,
+  const deps: ScheduleDeps = {
+    now: () => now,
     overdue: async () => list,
-    async reservar(id, de, para) {
-      if (markedItems.get(id) !== de.getTime()) return false;
-      markedItems.set(id, para.getTime());
+    async claim(id, from, to) {
+      if (markedItems.get(id) !== from.getTime()) return false;
+      markedItems.set(id, to.getTime());
       return true;
     },
     async run(i, key) {
       keys.push(key);
       return result(i);
     },
-    async registrar(id, r) {
-      entries.push({ id, status: r.status, proximaEm: r.proximaEm });
-      if (r.proximaEm) markedItems.set(id, r.proximaEm.getTime());
+    async record(id, r) {
+      entries.push({ id, status: r.status, nextAt: r.nextAt });
+      if (r.nextAt) markedItems.set(id, r.nextAt.getTime());
     },
   };
   return { deps, markedItems, entries, keys };
 }
 
-describe("rodarVencidos", () => {
+describe("runDue", () => {
   it("runs, records ok and sets next week", async () => {
     const f = fake([item()], () => ({ ok: true }));
     const r = await runDue(f.deps);
@@ -109,16 +109,16 @@ describe("rodarVencidos", () => {
 
   it("a transient failure retries in a day", async () => {
     const now = D("2026-12-13T10:00:00Z");
-    const f = fake([item()], () => ({ ok: false, codigo: "saldo", retry: true }), now);
+    const f = fake([item()], () => ({ ok: false, code: "saldo", retry: true }), now);
     const r = await runDue(f.deps);
     assert.deepEqual(r.failures, [{ id: "a1", codigo: "saldo" }]);
-    assert.equal(f.entries[0].proximaEm?.getTime(), now.getTime() + RETRY_WAIT_MS);
+    assert.equal(f.entries[0].nextAt?.getTime(), now.getTime() + RETRY_WAIT_MS);
   });
 
   it("a failure that does not pass waits for the next normal date", async () => {
-    const f = fake([item({ frequencia: "mensal" })], () => ({ ok: false, codigo: "sem_perfil", retry: false }));
+    const f = fake([item({ frequency: "mensal" })], () => ({ ok: false, code: "sem_perfil", retry: false }));
     await runDue(f.deps);
-    assert.equal(f.entries[0].proximaEm, undefined);
+    assert.equal(f.entries[0].nextAt, undefined);
     assert.equal(new Date(f.markedItems.get("a1")!).toISOString(), "2027-01-13T09:00:00.000Z");
   });
 
@@ -150,14 +150,14 @@ describe("rodarVencidos", () => {
   });
 });
 
-describe("mudancaGrade", () => {
-  const p = (day: number, nearbyAverage: number, noTopo3: number, size = 7): GridHistoryPoint => ({
+describe("gridChange", () => {
+  const p = (day: number, nearbyAverage: number, inTop3: number, size = 7): GridHistoryPoint => ({
     readAt: D(`2026-12-${String(day).padStart(2, "0")}T10:00:00Z`),
     source: "real",
     size,
     average: nearbyAverage + 2,
     nearAverage: nearbyAverage,
-    inTop3: noTopo3,
+    inTop3,
     inTop20: 40,
     total: size * size,
   });

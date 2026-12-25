@@ -11,5 +11,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<PageQuery> }) {
-  return <OffersPage tipo="services" query={await searchParams} />;
+  return <OffersPage type="services" query={await searchParams} />;
 }

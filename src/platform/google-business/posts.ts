@@ -21,7 +21,7 @@ export type EditState =
 const droppedOnGoogle = (e: unknown) => isTokenFailure(e) || (e instanceof LocalPostsError && e.codigo === "token");
 
 function client(con: Connection, language: string, location?: string | null): LocalPostsClient {
-  return localPostsClient({ token: con.token, local: location ?? con.externalAccountId, idioma: language });
+  return localPostsClient({ token: con.token, local: location ?? con.externalAccountId, language });
 }
 
 export async function editState(accountId: string, language: string, location?: string | null, howMany?: number): Promise<EditState> {
@@ -46,7 +46,7 @@ export async function publishPost(accountId: string, language: string, p: { alvo
   try {
     return await publishConfirmed({
       ...p,
-      segredo: systemSecret(),
+      secret: systemSecret(),
       accountId,
       location: location ?? null,
       use: (fn) => withConnection(accountId, NETWORK, (con) => fn(client(con, language, location)), droppedOnGoogle),

@@ -13,17 +13,17 @@ const searchTotals = z.object({ clicks: z.number(), impressions: z.number(), ctr
 const HIGHLIGHT = { pouco_clique: "few_clicks", perdeu_posicao: "lost_position" } as const;
 
 function searchConsoleView(d: ScData) {
-  const totalsOf = (t: ScData["totals"]) => ({ clicks: t.cliques, impressions: t.impressions, ctr: t.ctr, position: t.posicao });
+  const totalsOf = (t: ScData["totals"]) => ({ clicks: t.clicks, impressions: t.impressions, ctr: t.ctr, position: t.position });
   return {
     property: d.property,
-    period: { from: d.periodo.inicio, to: d.periodo.fim },
+    period: { from: d.period.start, to: d.period.end },
     totals: totalsOf(d.totals),
-    previous: totalsOf(d.anterior),
-    weeks: d.weeks.map((w) => ({ from: w.inicio, clicks: w.cliques, impressions: w.impressions })),
-    searches: d.buscas.map((b) => ({ search: b.busca, clicks: b.cliques, impressions: b.impressions, ctr: b.ctr, position: b.posicao, positionBefore: b.positionBefore })),
-    pages: d.paginas.map((p) => ({ page: p.pagina, clicks: p.cliques, impressions: p.impressions, position: p.posicao })),
+    previous: totalsOf(d.previous),
+    weeks: d.weeks.map((w) => ({ from: w.start, clicks: w.clicks, impressions: w.impressions })),
+    searches: d.searches.map((b) => ({ search: b.query, clicks: b.clicks, impressions: b.impressions, ctr: b.ctr, position: b.position, positionBefore: b.positionBefore })),
+    pages: d.pages.map((p) => ({ page: p.url, clicks: p.clicks, impressions: p.impressions, position: p.position })),
     pagesWithImpressions: d.pagesWithImpressions,
-    highlights: d.highlights.map((h) => ({ search: h.busca, kind: HIGHLIGHT[h.tipo], impressions: h.impressions, ctr: h.ctr, position: h.posicao, positionBefore: h.positionBefore })),
+    highlights: d.highlights.map((h) => ({ search: h.query, kind: HIGHLIGHT[h.type], impressions: h.impressions, ctr: h.ctr, position: h.position, positionBefore: h.positionBefore })),
   };
 }
 
@@ -31,7 +31,6 @@ export const getSearchConsole = defineAction({
   name: "get_search_console",
   description: "Search Console data for a profile's website: clicks, impressions, top searches and pages. Needs Google Business connected with Search Console access.",
   scope: "read",
-  method: "GET",
   path: "/search-console",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -57,7 +56,7 @@ export const getSearchConsole = defineAction({
     const profile = await accountProfile(accountId, args.profile_id);
     const state = await searchConsoleState(accountId, profile.site);
     const connected = googleConnection(state);
-    if (state.tipo === "conectado") return { connection: connected, site: profile.site, data: searchConsoleView(state.dados) };
+    if (state.tipo === "conectado") return { connection: connected, site: profile.site, data: searchConsoleView(state.data) };
     if (state.tipo === "sem_propriedade") return { connection: "no_property" as const, site: state.site, properties: state.properties, data: null };
     return { connection: state.tipo === "sem_site" ? ("no_website" as const) : state.tipo === "sem_escopo" ? ("missing_permission" as const) : connected, site: profile.site, data: null };
   },

@@ -4,11 +4,11 @@ import type { InsightsT } from "./insights-view";
 
 const pctText = (v: number, language: string) => `${Math.abs(v).toLocaleString(language, { maximumFractionDigits: 1 })}%`;
 
-export function Variation({ atual, anterior, t, idioma, shape }: { atual: number; anterior: number; t: InsightsT; idioma: string; shape: "chip" | "texto" | "acento" }) {
-  const v = variation(atual, anterior);
+export function Variation({ current, previous, t, language, shape }: { current: number; previous: number; t: InsightsT; language: string; shape: "chip" | "texto" | "acento" }) {
+  const v = variation(current, previous);
   if (v === null) return null;
-  const text = v === 0 ? t("noChange") : `${v > 0 ? "+" : "−"}${pctText(v, idioma)}`;
-  const aria = v === 0 ? t("same") : t(v > 0 ? "up" : "down", { v: pctText(v, idioma) });
+  const text = v === 0 ? t("noChange") : `${v > 0 ? "+" : "−"}${pctText(v, language)}`;
+  const aria = v === 0 ? t("same") : t(v > 0 ? "up" : "down", { v: pctText(v, language) });
   const className =
     shape === "chip"
       ? "oml-chip ins-var ins-var--chip"

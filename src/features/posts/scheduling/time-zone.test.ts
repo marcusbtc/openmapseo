@@ -39,10 +39,10 @@ describe("time zones", () => {
   });
 });
 
-function post(fase: "rascunho" | "aprovado"): Post {
+function post(phase: "rascunho" | "aprovado"): Post {
   const draft = createDraft({ id: "p-one", tipo: "novidade", titulo: "Title", texto: "Text", dia: "2027-01-05", cta: { tipo: "nenhum" } });
   if (!draft.ok) throw new Error(draft.erro);
-  return fase === "aprovado" ? approve(draft.valor, "2027-01-01T00:00:00.000Z") : draft.valor;
+  return phase === "aprovado" ? approve(draft.value, "2027-01-01T00:00:00.000Z") : draft.value;
 }
 
 function schedule(state: ScheduleView["state"]): ScheduleView {

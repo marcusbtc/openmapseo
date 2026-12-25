@@ -99,7 +99,6 @@ const listSchedules = defineAction({
   name: "list_ai_visibility_schedules",
   description: "Scheduled AI visibility checks of the account: searches, engines, frequency, next run, price per run, monthly estimate and the history of runs with the trend.",
   scope: "read",
-  method: "GET",
   path: "/ai-overview/schedules",
   input: z.object({ profile_id: profileId.describe("Only the schedule of this profile. Omit for every profile.") }),
   output: z.object({ schedules: z.array(schedule) }),
@@ -113,7 +112,6 @@ const saveSchedule = defineAction({
   name: "save_ai_visibility_schedule",
   description: `Create or change the AI visibility schedule of a profile: up to ${MAX_SEARCHES} searches asked weekly or monthly on the chosen engines. One schedule per profile. ${PRICES} A run the balance does not cover is skipped. Changing the day, hour or frequency moves the next run.`,
   scope: "run",
-  method: "POST",
   path: "/ai-overview/schedules",
   idempotency: "replay",
   input: z.object({
@@ -147,7 +145,6 @@ const pauseSchedule = defineAction({
   name: "pause_ai_visibility_schedule",
   description: "Pause the AI visibility schedule of a profile. Nothing more is charged until it is resumed. The history stays.",
   scope: "write",
-  method: "POST",
   path: "/ai-overview/schedules/pause",
   input: z.object({ profile_id: profileId }),
   output: schedule,
@@ -163,7 +160,6 @@ const resumeSchedule = defineAction({
   name: "resume_ai_visibility_schedule",
   description: "Resume a paused AI visibility schedule. The next run is the next chosen weekday and hour; missed runs are not made up.",
   scope: "run",
-  method: "POST",
   path: "/ai-overview/schedules/resume",
   input: z.object({ profile_id: profileId }),
   output: schedule,
@@ -179,7 +175,6 @@ const runNow = defineAction({
   name: "run_ai_visibility_schedule_now",
   description: `Run the AI visibility schedule of a profile now, outside its timing; the next scheduled run stays. ${PRICES} Refused with insufficient_credits when the balance does not cover the run. Send idempotency_key so a retry cannot run it twice.`,
   scope: "run",
-  method: "POST",
   path: "/ai-overview/schedules/run",
   idempotency: "replay",
   input: z.object({ profile_id: profileId, idempotency_key: idempotencyKey }),
@@ -189,11 +184,11 @@ const runNow = defineAction({
     await requireKeyWriter(context, current.profileId);
     const done = await runAiScheduleNow(context.accountId, current.profileId, current.cost.perRun);
     if (!done.ok) {
-      if (done.codigo === "saldo") return fail("saldo");
-      if (done.codigo === "nao_achou" || done.codigo === "sem_perfil") return fail(done.codigo);
-      return fail(done.codigo === "confirmar" ? "api" : done.codigo);
+      if (done.code === "saldo") return fail("saldo");
+      if (done.code === "nao_achou" || done.code === "sem_perfil") return fail(done.code);
+      return fail(done.code === "confirmar" ? "api" : done.code);
     }
-    return { schedule: view(done.schedule), checked: done.result.feitas, failed: done.result.falharam, cited: done.result.citado, creditsCharged: done.result.charged };
+    return { schedule: view(done.schedule), checked: done.result.checked, failed: done.result.failed, cited: done.result.citado, creditsCharged: done.result.charged };
   },
 });
 
@@ -201,7 +196,6 @@ const deleteSchedule = defineAction({
   name: "delete_ai_visibility_schedule",
   description: "Delete the AI visibility schedule of a profile. Checks it already made stay in get_ai_overview.",
   scope: "write",
-  method: "POST",
   path: "/ai-overview/schedules/delete",
   destructive: true,
   input: z.object({ profile_id: profileId }),

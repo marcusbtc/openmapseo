@@ -86,7 +86,7 @@ function savedContact(card: Card): Contact {
 }
 
 function listingOf(listing: GoogleListing | null, reading: PublicProfile | null): Listing {
-  if (listing) return { description: text(listing.descricao), hours: { week: listing.horario }, services: listing.servicos.map((service) => service.nome), suggested: listing.estruturados, unread: [] };
+  if (listing) return { description: text(listing.description), hours: { week: listing.hours }, services: listing.services.map((service) => service.name), suggested: listing.structuredCount, unread: [] };
   if (reading) return { description: text(reading.description), hours: { days: reading.daysWithHours }, services: present(reading.services), suggested: 0, unread: [] };
   return NO_LISTING;
 }
@@ -122,7 +122,7 @@ export function buildBoard({ card, reading, live, labelsOf }: { card: Card; read
     placeId: NO_PLACE,
     fullAddress: contact.place !== null,
     description: listing.description,
-    daysWithHours: "week" in listing.hours ? new Set(listing.hours.week.map((period) => period.dia)).size : listing.hours.days,
+    daysWithHours: "week" in listing.hours ? new Set(listing.hours.week.map((period) => period.day)).size : listing.hours.days,
     googleRating: rating?.value ?? null,
     reviewCount: rating?.total ?? 0,
     services: [...listing.services, ...Array.from({ length: listing.suggested }, () => "suggested")],

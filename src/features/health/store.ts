@@ -12,7 +12,7 @@ import { parseProfile, type PublicProfile } from "./health";
 
 type AccountProfile = ReadingTarget & { favorite: boolean };
 
-type ReadingView = { readAt: Date; nota: number; profile: PublicProfile | null };
+type ReadingView = { readAt: Date; score: number; profile: PublicProfile | null };
 
 export type HealthState = {
   profile: AccountProfile | null;
@@ -35,7 +35,7 @@ export async function readHealthState(accountId: string, profileId: string | nul
       raw = null;
     }
     const stored = parseProfile(raw);
-    return { readAt: l.readAt, nota: l.score, profile: stored.ok ? stored.profile : null };
+    return { readAt: l.readAt, score: l.score, profile: stored.ok ? stored.profile : null };
   });
   return {
     profile: { id: profileRow.id, name: profileRow.name, city: profileRow.city, placeId: profileRow.placeId, cid: profileRow.cid, favorite: profileRow.favorite },
@@ -51,9 +51,9 @@ function storeDeps(accountId: string): ReadingDeps {
     call: (requested) => callDataForSeoLogged(accountId, requested, 5_400),
     async recente(account, profileId, reference, since) {
       const same = await db.healthReading.findUnique({ where: { accountId_reference: { accountId: account, reference } } });
-      if (same) return { nota: same.score };
+      if (same) return { score: same.score };
       const latest = await db.healthReading.findFirst({ where: { accountId: account, profileId, readAt: { gte: since } }, orderBy: { readAt: "desc" } });
-      return latest ? { nota: latest.score } : null;
+      return latest ? { score: latest.score } : null;
     },
     async debit(account, credits, reference) {
       const r = await spendCredits(account, "saude", 1, reference, { source: "real" });
@@ -67,9 +67,9 @@ function storeDeps(accountId: string): ReadingDeps {
             accountId: l.accountId,
             profileId: l.profileId,
             reference: l.reference,
-            score: l.nota,
-            missing: l.faltas,
-            partial: l.parciais,
+            score: l.score,
+            missing: l.missing,
+            partial: l.partial,
             profileJson: JSON.stringify(l.profile),
             credits: l.credits,
             costMicroUsd: l.costMicroUsd,

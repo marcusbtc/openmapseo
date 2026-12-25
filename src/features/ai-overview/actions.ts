@@ -8,17 +8,17 @@ import type { VerifyResult } from "@/features/ai-overview/check";
 
 export type VerifyActionResult = VerifyResult | { ok: false; codigo: "sem_perfil" };
 
-export async function verifyAiOverviewAction(request: { profileId: string; buscas: string[]; motores: string[]; pais: string; chave: string; confirmedCost: number }): Promise<VerifyActionResult> {
+export async function verifyAiOverviewAction(request: { profileId: string; searches: string[]; engines: string[]; country: string; key: string; confirmedCost: number }): Promise<VerifyActionResult> {
   const { accountId, business } = await businessForAction(request?.profileId);
-  const searches = Array.isArray(request?.buscas) ? request.buscas.map(String) : [];
-  const engines = Array.isArray(request?.motores) ? request.motores.map(String) : [];
+  const searches = Array.isArray(request?.searches) ? request.searches.map(String) : [];
+  const engines = Array.isArray(request?.engines) ? request.engines.map(String) : [];
   const result = await verifyAccount(
     accountId,
     {
       buscas: searches,
       motores: engines,
-      pais: String(request?.pais ?? ""),
-      chave: String(request?.chave ?? ""),
+      pais: String(request?.country ?? ""),
+      chave: String(request?.key ?? ""),
       confirmedCost: Number(request?.confirmedCost),
     },
     business.id,

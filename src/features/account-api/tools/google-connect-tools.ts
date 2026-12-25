@@ -33,7 +33,6 @@ const connectGoogleBusiness = defineAction({
   description:
     "Start connecting the account's Google Business Profile. Returns a link, and a QR code of it, for a person of this account to open in a browser: they sign in to Open Map SEO if needed, Google asks them to allow access, and the page then says they can go back to you. The link works for one hour. Then call get_google_connection until connected is true. Owner or manager only. Free.",
   scope: "write",
-  method: "POST",
   path: "/connections/google/connect",
   input: z.object({}),
   output: z.object({
@@ -57,7 +56,6 @@ const getGoogleConnection = defineAction({
   description:
     "Whether the account's Google Business Profile is connected, the Google account it uses, how many businesses Google listed and which of them are in use as profiles. Call it after connect_google_business until connected is true; a person picks the businesses to use at chooseUrl.",
   scope: "read",
-  method: "GET",
   path: "/connections/google",
   input: z.object({}),
   output: z.object({

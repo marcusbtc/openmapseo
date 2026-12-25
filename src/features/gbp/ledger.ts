@@ -50,20 +50,4 @@ export function chargeState(reference: string, entries: readonly LedgerEntry[]):
   return { open, left, latest: attemptReference(reference, latest), next: attemptReference(reference, open ? latest : latest + 1) };
 }
 
-export type TopUpDecision =
-  | { kind: "ausente" }
-  | { kind: "ja_confirmada"; balance: number }
-  | { kind: "confirmar"; balanceAfter: number; credits: number };
-
-export function decideTopUp(input: {
-  exists: boolean;
-  confirmed: boolean;
-  balance: number;
-  credits: number;
-}): TopUpDecision {
-  if (!input.exists) return { kind: "ausente" };
-  if (input.confirmed) return { kind: "ja_confirmada", balance: input.balance };
-  return { kind: "confirmar", balanceAfter: input.balance + input.credits, credits: input.credits };
-}
-
 export const LOCK_BALANCE_ROW = { balance: { increment: 0 } } as const;

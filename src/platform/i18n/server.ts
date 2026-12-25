@@ -22,6 +22,6 @@ export async function serverTranslation(namespace: string): Promise<Translate> {
 }
 
 export async function errorText(e: unknown): Promise<string | null> {
-  if (e instanceof TranslatableError) return e.traduzido(await serverTranslation(e.ns));
+  if (e instanceof TranslatableError) return e.translated(await serverTranslation(e.ns));
   return e instanceof Error ? e.message : null;
 }

@@ -64,7 +64,7 @@ type AiCta = { tipo: "nenhum" } | { tipo: "ligar" } | { tipo: "saber_mais" | "re
 
 export type AiPost = { titulo: string; texto: string; cta: AiCta };
 
-export type AiReading = { ok: true; post: AiPost } | { ok: false; erro: "refused" | "invalid" };
+export type AiReading = { ok: true; post: AiPost } | { ok: false; error: "refused" | "invalid" };
 
 export function isTone(value: unknown): value is Tone {
   return typeof value === "string" && (TONES as readonly string[]).includes(value);
@@ -83,19 +83,19 @@ export function writingLanguageOf(locale: string | null | undefined): WritingLan
   return "en";
 }
 
-export function checkTopic(raw: string, optional = false): { ok: true; topic: string } | { ok: false; erro: TopicProblem } {
+export function checkTopic(raw: string, optional = false): { ok: true; topic: string } | { ok: false; error: TopicProblem } {
   const topic = raw.replace(/\s+/g, " ").trim();
   if (!topic && optional) return { ok: true, topic: "" };
-  if ([...topic].length < TOPIC_MIN) return { ok: false, erro: "short" };
-  if ([...topic].length > TOPIC_MAX) return { ok: false, erro: "long" };
+  if ([...topic].length < TOPIC_MIN) return { ok: false, error: "short" };
+  if ([...topic].length > TOPIC_MAX) return { ok: false, error: "long" };
   const letters = topic.match(/\p{L}/gu) ?? [];
   const words = topic.match(/\p{L}{2,}/gu) ?? [];
-  if (letters.length < TOPIC_MIN || words.length === 0) return { ok: false, erro: "nonsense" };
-  if (/(.)\1{5,}/u.test(topic)) return { ok: false, erro: "nonsense" };
+  if (letters.length < TOPIC_MIN || words.length === 0) return { ok: false, error: "nonsense" };
+  if (/(.)\1{5,}/u.test(topic)) return { ok: false, error: "nonsense" };
   const longest = Math.max(...words.map((word) => word.length));
-  if (longest > 30) return { ok: false, erro: "nonsense" };
+  if (longest > 30) return { ok: false, error: "nonsense" };
   const lower = letters.join("").toLowerCase();
-  if (lower.length >= 8 && !/[aeiouyáéíóúàâêôãõü]/u.test(lower)) return { ok: false, erro: "nonsense" };
+  if (lower.length >= 8 && !/[aeiouyáéíóúàâêôãõü]/u.test(lower)) return { ok: false, error: "nonsense" };
   return { ok: true, topic };
 }
 
@@ -195,15 +195,15 @@ function ctaOf(button: unknown, facts: BusinessFacts): AiCta {
 
 export function readAiPost(raw: string, facts: BusinessFacts, kind: PostKind): AiReading {
   const value = jsonObject(raw);
-  if (!value) return { ok: false, erro: "invalid" };
-  if (value.refused === true) return { ok: false, erro: "refused" };
-  if (typeof value.title !== "string" || typeof value.text !== "string") return { ok: false, erro: "invalid" };
-  const titulo = fitTitle(cleanLine(value.title));
+  if (!value) return { ok: false, error: "invalid" };
+  if (value.refused === true) return { ok: false, error: "refused" };
+  if (typeof value.title !== "string" || typeof value.text !== "string") return { ok: false, error: "invalid" };
+  const title = fitTitle(cleanLine(value.title));
   const body = cleanText(value.text);
-  if ([...titulo].length < 2 || [...body].length < 40) return { ok: false, erro: "invalid" };
-  const room = kind === "novidade" ? TEXT_LIMIT : TEXT_LIMIT - [...titulo].length - 2;
-  const texto = fitText(body, Math.min(room, TEXT_LIMIT));
-  return { ok: true, post: { titulo, texto, cta: ctaOf(value.button, facts) } };
+  if ([...title].length < 2 || [...body].length < 40) return { ok: false, error: "invalid" };
+  const room = kind === "novidade" ? TEXT_LIMIT : TEXT_LIMIT - [...title].length - 2;
+  const text = fitText(body, Math.min(room, TEXT_LIMIT));
+  return { ok: true, post: { titulo: title, texto: text, cta: ctaOf(value.button, facts) } };
 }
 
 export function fillDays(start: string, weekdays: readonly number[], count: number, taken: ReadonlySet<string> = new Set()): string[] {

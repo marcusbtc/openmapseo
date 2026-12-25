@@ -22,18 +22,18 @@ export function restricted(role: TeamRole): boolean {
   return !can(role, "verTodos");
 }
 
-const ROUTES: Array<{ prefix: string; permissao: Permission }> = [
-  { prefix: "/app/team", permissao: "gerirEquipe" },
-  { prefix: "/app/brand", permissao: "gerirConta" },
-  { prefix: "/app/clients", permissao: "gerirConta" },
-  { prefix: "/app/connections", permissao: "gerirConta" },
-  { prefix: "/app/alerts", permissao: "gerirConta" },
-  { prefix: "/app/credits", permissao: "gerirConta" },
+const ROUTES: Array<{ prefix: string; permission: Permission }> = [
+  { prefix: "/app/team", permission: "gerirEquipe" },
+  { prefix: "/app/brand", permission: "gerirConta" },
+  { prefix: "/app/clients", permission: "gerirConta" },
+  { prefix: "/app/connections", permission: "gerirConta" },
+  { prefix: "/app/alerts", permission: "gerirConta" },
+  { prefix: "/app/credits", permission: "gerirConta" },
 ];
 
 export function routePermission(path: string): Permission | null {
   const clean = path.split(/[?#]/)[0] ?? path;
-  return ROUTES.find((r) => clean === r.prefix || clean.startsWith(`${r.prefix}/`))?.permissao ?? null;
+  return ROUTES.find((r) => clean === r.prefix || clean.startsWith(`${r.prefix}/`))?.permission ?? null;
 }
 
 export function allowedRoute(role: TeamRole, path: string): boolean {
@@ -51,7 +51,7 @@ export function sees(profiles: readonly string[] | null, profileId: string): boo
   return profiles === null || profiles.includes(profileId);
 }
 
-export type MemberSummary = { id: string; papel: TeamRole };
+export type MemberSummary = { id: string; role: TeamRole };
 
 export type RejectionReason = "ultimo_dono" | "a_si_mesmo";
 
@@ -60,7 +60,7 @@ export function rejectChange(team: readonly MemberSummary[], who: string, target
   const current = team.find((m) => m.id === target);
   if (!current) return null;
   const staysOwner = newItem === "dono";
-  if (current.papel === "dono" && !staysOwner && team.filter((m) => m.papel === "dono").length <= 1) return "ultimo_dono";
+  if (current.role === "dono" && !staysOwner && team.filter((m) => m.role === "dono").length <= 1) return "ultimo_dono";
   return null;
 }
 

@@ -3,7 +3,7 @@ import type { Translate } from "@/features/health/types";
 import type { ReviewsContext } from "@/features/reviews/account";
 import { approveAction, publishGoogleAction, rejectAction, requestDraftAction } from "@/features/reviews/actions";
 import type { Review } from "@/features/reviews/machine";
-import estilos from "@/features/reviews/reviews.module.css";
+import styles from "@/features/reviews/reviews.module.css";
 import { ReviewHead } from "@/features/reviews/review-head";
 import { reviewStatus, type ReviewStatus } from "@/features/reviews/summary";
 import { whenLabel } from "@/features/reviews/ui";
@@ -33,7 +33,7 @@ export function ProfileReviewItem({
   starLabel: (n: number) => string;
   locale: string;
   now: Date;
-  ctx: Pick<ReviewsContext, "preco">;
+  ctx: Pick<ReviewsContext, "price">;
   businessId: string;
   back: string;
   canPublish: boolean;
@@ -41,7 +41,7 @@ export function ProfileReviewItem({
   const text = originalReviewText(a.texto);
   const status = reviewStatus(a);
   return (
-    <li className={estilos.item} data-status={status}>
+    <li className={styles.item} data-status={status}>
       <ReviewHead author={a.autor} stars={a.estrelas} starsLabel={starLabel(a.estrelas)} meta={whenLabel(a.criadaEm, now, locale)}>
         {a.sinal === "nova" ? <span className="oml-chip">{t("signalNew")}</span> : null}
         {a.sinal === "mudou" ? <span className="oml-chip">{t("signalChanged")}</span> : null}
@@ -50,29 +50,29 @@ export function ProfileReviewItem({
           {t(`status.${status}`)}
         </span>
       </ReviewHead>
-      <div className={estilos.body}>
-        <p className={text ? estilos.text : "oml-s"}>{text || t("noText")}</p>
+      <div className={styles.body}>
+        <p className={text ? styles.text : "oml-s"}>{text || t("noText")}</p>
         {a.fase.tipo !== "sem_rascunho" ? (
-          <div className={`oml-soft ${estilos.reply}`}>
-            <span className={estilos.replyLabel}>{a.fase.tipo === "aguardando" ? t("draftReply") : a.fase.tipo === "aprovada" ? t("approvedReply") : t("publishedReply")}</span>
-            <p className={estilos.draft}>{a.fase.texto}</p>
+          <div className={`oml-soft ${styles.reply}`}>
+            <span className={styles.replyLabel}>{a.fase.tipo === "aguardando" ? t("draftReply") : a.fase.tipo === "aprovada" ? t("approvedReply") : t("publishedReply")}</span>
+            <p className={styles.draft}>{a.fase.texto}</p>
           </div>
         ) : null}
         {a.respostaGoogle && a.fase.tipo !== "publicada" ? (
-          <div className={`oml-soft ${estilos.reply}`}>
-            <span className={estilos.replyLabel}>{t("googleReply")}</span>
-            <p className={estilos.draft}>{a.respostaGoogle}</p>
+          <div className={`oml-soft ${styles.reply}`}>
+            <span className={styles.replyLabel}>{t("googleReply")}</span>
+            <p className={styles.draft}>{a.respostaGoogle}</p>
           </div>
         ) : null}
         {auto ? <AutoReplyNote auto={auto} shown={a.respostaGoogle ?? (a.fase.tipo === "publicada" ? a.fase.texto : null)} t={inboxT} /> : null}
-        <div className={`oml-row ${estilos.actions}`}>
+        <div className={`oml-row ${styles.actions}`}>
           {a.fase.tipo === "sem_rascunho" ? (
             <form action={requestDraftAction}>
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="volta" value={back} />
               <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
               <button className={`${status === "answered" ? "oml-btn3" : "oml-btn2"} oml-sm`} type="submit">
-                {t("draftButton", { credits: ctx.preco })}
+                {t("draftButton", { credits: ctx.price })}
               </button>
             </form>
           ) : null}

@@ -71,7 +71,6 @@ const getDomain = defineAction({
   name: "get_domain",
   description: "The latest domain analysis: organic traffic and keywords, top pages, authority and backlinks, plus the history and the domains analysed recently. Omit domain for the latest one.",
   scope: "read",
-  method: "GET",
   path: "/domain",
   input: z.object({ domain: z.string().min(1).max(200).optional().describe("A domain analysed before, for example example.com."), profile_id: profileId }),
   output: z.object({
@@ -85,15 +84,15 @@ const getDomain = defineAction({
   }),
   async run({ accountId }, args) {
     const state = await readDomainState(accountId, typeof args.domain === "string" ? args.domain : null, await profileOrMain(accountId, args));
-    const current = state.atual;
+    const current = state.current;
     return {
       profileDomain: state.profileDomain,
       profileCountry: state.profileCountry,
       configured: state.configured,
       credits: analysisCost(),
-      current: current ? { domain: current.dominio, country: current.pais, readAt: iso(current.feitaEm), overview: overviewView(current.visao), backlinks: backlinksView(current.backlinks), backlinksUnavailable: current.withoutSignature } : null,
-      history: state.history.map((h) => ({ readAt: iso(h.feitaEm), traffic: h.trafego, keywords: h.palavras, authority: h.autoridade, referringDomains: h.dominios })),
-      recent: state.recentes.map((r) => ({ domain: r.dominio, readAt: iso(r.feitaEm) })),
+      current: current ? { domain: current.domain, country: current.country, readAt: iso(current.checkedAt), overview: overviewView(current.overview), backlinks: backlinksView(current.backlinks), backlinksUnavailable: current.withoutSignature } : null,
+      history: state.history.map((h) => ({ readAt: iso(h.checkedAt), traffic: h.traffic, keywords: h.keywords, authority: h.authority, referringDomains: h.domains })),
+      recent: state.recent.map((r) => ({ domain: r.domain, readAt: iso(r.checkedAt) })),
     };
   },
 });
@@ -102,7 +101,6 @@ const runDomainAnalysis = defineAction({
   name: "run_domain_analysis",
   description: `Analyse any domain: organic overview (${priceOf("dominioVisao")}) and backlinks (${priceOf("dominioBacklinks")}). ${PRICE_NOTE} A part that cannot be read is not charged: overviewRead and backlinksRead say which parts were read. The analysis is stored under the profile; read it with get_domain.`,
   scope: "run",
-  method: "POST",
   path: "/domain",
   idempotency: "native",
   input: z.object({ domain: z.string().min(1).max(200).describe("Domain or address, for example example.com."), country, profile_id: profileId, idempotency_key: idempotencyKey }),
@@ -115,7 +113,7 @@ const runDomainAnalysis = defineAction({
   }),
   async run({ accountId }, args) {
     const done = unwrap(await analyzeAccountDomain(accountId, { dominio: args.domain, pais: upper(args.country), chave: keyOf(args) }, await profileOrMain(accountId, args)));
-    return { domain: done.dominio, overviewRead: done.visao, backlinksRead: done.backlinks, backlinksUnavailable: done.withoutSignature, creditsCharged: done.charged, repeated: done.repetida };
+    return { domain: done.domain, overviewRead: done.overview, backlinksRead: done.backlinks, backlinksUnavailable: done.withoutSignature, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
 
@@ -143,7 +141,6 @@ const getKeywordGap = defineAction({
   name: "get_keyword_gap",
   description: "The latest keyword gap of a profile: keywords a competitor's website ranks for and the profile's website does not. Also lists the competitors that can be compared, taken from the latest competitor read.",
   scope: "read",
-  method: "GET",
   path: "/keyword-gap",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -159,10 +156,10 @@ const getKeywordGap = defineAction({
     const state = await readGapState(accountId, competitors.alvo.id, competitors.alvo.site, competitors.ultima?.leitura ?? null);
     return {
       available: state.available,
-      credits: state.preco,
-      yourDomain: state.dominioVoce,
-      competitors: state.options.map((c) => ({ placeId: c.placeId, name: c.nome, rank: c.posicao, domain: c.dominio })),
-      latest: state.ultima ? { readAt: iso(state.ultima.lidaEm), ...gapView(state.ultima.leitura) } : null,
+      credits: state.price,
+      yourDomain: state.yourDomain,
+      competitors: state.options.map((c) => ({ placeId: c.placeId, name: c.name, rank: c.rank, domain: c.domain })),
+      latest: state.last ? { readAt: iso(state.last.readAt), ...gapView(state.last.reading) } : null,
     };
   },
 });
@@ -171,14 +168,13 @@ const runKeywordGap = defineAction({
   name: "run_keyword_gap",
   description: `Compare a profile's website with one competitor's website and list the keywords the competitor ranks for. Costs ${priceOf("lacunaPalavras")}. ${PRICE_NOTE} Run run_competitors first; get_keyword_gap lists the competitors.`,
   scope: "run",
-  method: "POST",
   path: "/keyword-gap",
   idempotency: "native",
   input: z.object({ competitor_place_id: z.string().min(1).max(200).describe("placeId of a competitor from get_keyword_gap."), profile_id: profileId, idempotency_key: idempotencyKey }),
   output: z.object({ ...charge, ...gapRead }),
   async run({ accountId }, args) {
     const done = unwrap(await searchAccountGap(accountId, String(args.competitor_place_id), keyOf(args), await profileOrMain(accountId, args)));
-    return { creditsCharged: done.charged, repeated: done.repetida, ...gapView(done.leitura) };
+    return { creditsCharged: done.charged, repeated: done.repeated, ...gapView(done.reading) };
   },
 });
 

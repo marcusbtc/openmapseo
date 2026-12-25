@@ -7,7 +7,7 @@ import type { Status } from "@/features/engines/flow";
 import type { Motor } from "@/features/engines/prices";
 import { listAnalyses } from "@/features/engines/store";
 import { readTarget } from "@/features/extension/target";
-import { gerarDeLeituras, pedidoDe } from "@/features/pre-analysis";
+import { generateFromReadings, requestOf } from "@/features/pre-analysis";
 import { BUSINESS_SEARCH_LIMIT } from "@/features/pre-analysis/business-search";
 import { resolvePlace, searchAccountBusinesses, writeAccountPreAnalysis } from "@/features/pre-analysis/store";
 import { documentBrand } from "@/features/reports/brand/brand";
@@ -22,7 +22,7 @@ import { accountProfile, fail, flag, idempotencyKey, isoDate, isOn, keyOf, profi
 const ENGINES = { reviews: "avaliacoes", posts: "postagens", hotel: "hotel", categories_keyword: "categorias-palavra", categories_profile: "categorias-perfil" } as const satisfies Record<string, Motor>;
 type EngineName = keyof typeof ENGINES;
 const ENGINE_NAMES = Object.keys(ENGINES) as [EngineName, ...EngineName[]];
-const ENGINE_NAME = Object.fromEntries(Object.entries(ENGINES).map(([name, motor]) => [motor, name])) as Record<Motor, EngineName>;
+const ENGINE_NAME = Object.fromEntries(Object.entries(ENGINES).map(([name, engine]) => [engine, name])) as Record<Motor, EngineName>;
 const STATUS = { rodando: "running", pronta: "ready", falhou: "failed" } as const satisfies Record<Status, string>;
 const STATUS_NAMES = ["running", "ready", "failed"] as const;
 
@@ -32,7 +32,6 @@ const listAnalysesAction = defineAction({
   name: "list_analyses",
   description: "The latest analyses of the account: review analysis, post analysis, category analysis and hotel reviews, with their status.",
   scope: "read",
-  method: "GET",
   path: "/analyses",
   input: z.object({}),
   output: z.object({ analyses: z.array(z.object(analysisSummary)) }),
@@ -46,7 +45,6 @@ const getAnalysis = defineAction({
   name: "get_analysis",
   description: "One analysis with its result. While the status is running, call again every few seconds: each call checks whether the data is ready. A failed analysis gives its credits back.",
   scope: "read",
-  method: "GET",
   path: "/analyses/{id}",
   input: z.object({ id: z.string().min(1).max(64).describe("Analysis id from run_analysis or list_analyses.") }),
   output: z.object({ ...analysisSummary, result: analysisResult }),
@@ -62,7 +60,6 @@ const runAnalysis = defineAction({
   description:
     `Analyse any business from its Google Maps link. reviews reads up to limit reviews (${priceOf("avaliacoesPor100")} per 100); posts reads its Google posts (${priceOf("posts")}); categories_profile compares its categories with the businesses around it and categories_keyword does it for a keyword (${priceOf("categoriasPalavra")}); hotel reads hotel reviews (${priceOf("hotelAvaliacoes")}). ${PRICE_NOTE} A result newer than 7 days is reused at no cost. Returns an id; read it with get_analysis.`,
   scope: "run",
-  method: "POST",
   path: "/analyses",
   idempotency: "native",
   input: z.object({
@@ -75,7 +72,7 @@ const runAnalysis = defineAction({
   output: z.object({ id: z.string().describe("Analysis id for get_analysis."), status: z.enum(STATUS_NAMES), creditsCharged: z.number(), fromCache: z.boolean().describe("true when a result newer than 7 days was reused at no cost.") }),
   async run({ accountId }, args) {
     const kind = args.kind as EngineName;
-    const motor = ENGINES[kind];
+    const engine = ENGINES[kind];
     const target = readTarget({
       link: String(args.maps_link),
       ...(typeof args.keyword === "string" ? { q: args.keyword } : {}),
@@ -83,7 +80,7 @@ const runAnalysis = defineAction({
       ...(kind === "hotel" ? { hotel: "1" } : {}),
       ...(kind === "categories_keyword" ? { mode: "keyword" } : kind === "categories_profile" ? { mode: "profile" } : {}),
     });
-    const done = unwrap(await startAccountEngine(accountId, motor, target, keyOf(args), quotedEngineCost(motor, target)));
+    const done = unwrap(await startAccountEngine(accountId, engine, target, keyOf(args), quotedEngineCost(engine, target)));
     return { id: done.id, status: STATUS[done.status], creditsCharged: done.charged, fromCache: done.doCache };
   },
 });
@@ -98,7 +95,6 @@ const runPreAnalysis = defineAction({
   name: "run_pre_analysis",
   description: `Read any business and return a pre-sale score with each profile item rated weak, fair or good. Pass place: a Google Maps link (short maps.app.goo.gl links too), a Place ID or a CID. To start from a business name and city, call find_business first and pass the id of the match you pick. quick costs ${priceOf("preAnaliseRapida")} and reads the listing; full costs ${priceOf("preAnaliseCompleta")} and adds posts, reviews and a comparison with the businesses around it. ${PRICE_NOTE} Set include_pdf to get the PDF as base64.`,
   scope: "run",
-  method: "POST",
   path: "/pre-analyses",
   idempotency: "native",
   input: z.object({
@@ -130,22 +126,22 @@ const runPreAnalysis = defineAction({
     if (!typed) throw new AccountApiError(400, "invalid_params", "Send place: a Google Maps link, a Place ID or a CID.");
     const place = await resolvePlace(typed);
     if (!place.ok) throw PLACE_ERRORS[place.code];
-    const request = pedidoDe({ placeId: place.id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
-    if (!request.ok) throw new AccountApiError(400, "invalid_params", request.mensagem);
+    const request = requestOf({ placeId: place.id, profundidade: args.depth === "full" ? "completa" : "rapida", esconderPendencias: isOn(args.hide_pending) });
+    if (!request.ok) throw new AccountApiError(400, "invalid_params", request.message);
     const done = unwrap(
-      await writeAccountPreAnalysis(accountId, request.pedido, keyOf(args), "en", async (readings) => gerarDeLeituras(request.pedido, readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined)),
+      await writeAccountPreAnalysis(accountId, request.pedido, keyOf(args), "en", async (readings) => generateFromReadings(request.pedido, readings, isOn(args.include_pdf) ? await documentBrand(accountId) : undefined)),
     );
-    const view = done.document.vista;
+    const view = done.document.view;
     return {
       creditsCharged: done.charged,
       preAnalysisId: done.snapshotId,
-      name: view.nome,
-      category: view.categoria,
-      address: view.endereco,
-      rating: view.nota,
-      claimed: view.reivindicado,
+      name: view.name,
+      category: view.category,
+      address: view.address,
+      rating: view.rating,
+      claimed: view.claimedText,
       score: view.score.value,
-      checklist: view.checklist.map((item) => ({ label: item.rotulo, ready: item.estado === "pronto", level: item.level, detail: item.detalhe })),
+      checklist: view.checklist.map((item) => ({ label: item.label, ready: item.state === "pronto", level: item.level, detail: item.detail })),
       posts: view.postsSummary,
       reviews: view.reviewsSummary,
       competitors: view.competitorsSummary,
@@ -159,7 +155,6 @@ const findBusiness = defineAction({
   name: "find_business",
   description: `Find a business on Google Maps by name and city, to pick the one to pass to run_pre_analysis as place. Returns up to ${BUSINESS_SEARCH_LIMIT} matches. Costs ${priceOf("businessSearch")} when it finds at least one match; an empty search is free. ${PRICE_NOTE}`,
   scope: "run",
-  method: "POST",
   path: "/businesses/find",
   idempotency: "native",
   input: z.object({
@@ -195,7 +190,6 @@ const getSiteAudit = defineAction({
   name: "get_site_audit",
   description: "The latest audit of a profile's website: score from 0 to 100 and each check with what to fix.",
   scope: "read",
-  method: "GET",
   path: "/site-audit",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -214,7 +208,6 @@ const runSiteAudit = defineAction({
   name: "run_site_audit",
   description: "Audit a profile's website now: reads the home page and a few inner pages and checks them against the profile. Also checks product pages when the site sells online. Free. Once every two minutes.",
   scope: "write",
-  method: "POST",
   path: "/site-audit",
   input: z.object({ profile_id: profileId }),
   output: z.object(auditFields),

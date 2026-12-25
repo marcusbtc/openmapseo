@@ -41,7 +41,7 @@ async function calendarAfter(change: (accountId: string) => Promise<Array<{ ok: 
   const answers = await change(account.id);
   const stored = await readAccountSchedule(account.id);
   assert.ok(stored.ok);
-  return { answers: answers.map(({ ok }) => ok), posts: stored.agenda.posts.map((post) => [post.id, post.titulo, post.dia]).sort() };
+  return { answers: answers.map(({ ok }) => ok), posts: stored.schedule.posts.map((post) => [post.id, post.titulo, post.dia]).sort() };
 }
 
 describe("a calendar changed by several requests at once", () => {

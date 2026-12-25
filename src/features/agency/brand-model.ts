@@ -4,14 +4,14 @@ export const DEFAULT_COLOR = "#1F6FEB";
 export const DEFAULT_NAME = "Open Map SEO";
 
 export type SavedBrand = {
-  nome: string;
+  name: string;
   logoUrl: string | null;
-  cor: string;
+  color: string;
   site: string | null;
   email: string | null;
   telefone: string | null;
   rodape: string | null;
-  ocultarOpenMap: boolean;
+  hideOpenMap: boolean;
 };
 
 export type ReportBrand = {
@@ -51,37 +51,37 @@ export function validSite(v: string | null | undefined): string | null {
   }
 }
 
-export type BrandInput = { nome?: unknown; cor?: unknown; site?: unknown; email?: unknown; telefone?: unknown; rodape?: unknown; ocultarOpenMap?: unknown };
+export type BrandInput = { name?: unknown; color?: unknown; site?: unknown; email?: unknown; phone?: unknown; footer?: unknown; hideOpenMap?: unknown };
 
 export type BrandError = "nome" | "cor" | "site" | "email";
 
-export function validateBrand(e: BrandInput): { ok: true; dados: Omit<SavedBrand, "logoUrl"> } | { ok: false; campo: BrandError } {
-  const name = clean(typeof e.nome === "string" ? e.nome : null, 80);
-  if (!name || name.length < 2) return { ok: false, campo: "nome" };
-  const color = validColor(typeof e.cor === "string" ? e.cor : null);
-  if (!color) return { ok: false, campo: "cor" };
+export function validateBrand(e: BrandInput): { ok: true; data: Omit<SavedBrand, "logoUrl"> } | { ok: false; field: BrandError } {
+  const name = clean(typeof e.name === "string" ? e.name : null, 80);
+  if (!name || name.length < 2) return { ok: false, field: "nome" };
+  const color = validColor(typeof e.color === "string" ? e.color : null);
+  if (!color) return { ok: false, field: "cor" };
   const rawSite = typeof e.site === "string" ? e.site : "";
   const site = validSite(rawSite);
-  if (rawSite.trim() && !site) return { ok: false, campo: "site" };
+  if (rawSite.trim() && !site) return { ok: false, field: "site" };
   const email = clean(typeof e.email === "string" ? e.email.toLowerCase() : null, 200);
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, campo: "email" };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, field: "email" };
   return {
     ok: true,
-    dados: {
-      nome: name,
-      cor: color,
+    data: {
+      name,
+      color,
       site,
       email,
-      telefone: clean(typeof e.telefone === "string" ? e.telefone : null, 40),
-      rodape: clean(typeof e.rodape === "string" ? e.rodape : null, 200),
-      ocultarOpenMap: e.ocultarOpenMap === true || e.ocultarOpenMap === "on" || e.ocultarOpenMap === "true",
+      telefone: clean(typeof e.phone === "string" ? e.phone : null, 40),
+      rodape: clean(typeof e.footer === "string" ? e.footer : null, 200),
+      hideOpenMap: e.hideOpenMap === true || e.hideOpenMap === "on" || e.hideOpenMap === "true",
     },
   };
 }
 
 export function brandForReport(saved: SavedBrand | null, accountName: string | null): ReportBrand {
-  const name = saved?.nome || accountName?.trim() || DEFAULT_NAME;
-  const color = validColor(saved?.cor) ?? DEFAULT_COLOR;
+  const name = saved?.name || accountName?.trim() || DEFAULT_NAME;
+  const color = validColor(saved?.color) ?? DEFAULT_COLOR;
   const adjustment = accessibleColor(color, "#FFFFFF", { fallback: DEFAULT_COLOR });
   const site = saved?.site ?? null;
   const email = saved?.email ?? null;
@@ -97,7 +97,7 @@ export function brandForReport(saved: SavedBrand | null, accountName: string | n
     email,
     telefone: phone,
     rodape: saved?.rodape || contact,
-    showOpenMap: !(saved?.ocultarOpenMap ?? false),
+    showOpenMap: !(saved?.hideOpenMap ?? false),
     defaultValue: !saved,
   };
 }

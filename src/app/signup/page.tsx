@@ -35,8 +35,8 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
   const plan = await chosenOfferText(typeof query.pack === "string" ? query.pack : undefined);
   return (
     <AccessScreen
-      titulo={t("signupTitle")}
-      rodape={
+      title={t("signupTitle")}
+      footer={
         <p className="ac-footer">
           {t("signupHaveAccount")}{" "}
           <Link href={localizedPath("/login", locale)} className="ac-back">

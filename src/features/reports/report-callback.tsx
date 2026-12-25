@@ -9,7 +9,7 @@ export function ReportCallback({ result }: { result: ReportResult | null }) {
   if (!result) return null;
   return result.ok ? (
     <p className="oml-s oml-ok" role="status">
-      {t(`done.${result.acao}`, { n: result.n ?? 0 })}
+      {t(`done.${result.action}`, { n: result.n ?? 0 })}
     </p>
   ) : (
     <p className="oml-s oml-bad" role="alert">

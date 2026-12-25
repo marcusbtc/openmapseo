@@ -20,18 +20,18 @@ export type MoreOffer = { related: RelatedKeywords | null; failure: MoreFailure 
 
 export function KeywordsScreen({
   market = "local",
-  cidade,
+  city,
   country = "BR",
   countries = [],
   starters = [],
   service,
   synonyms,
   neighborhoods,
-  termos,
+  terms,
   texts: t,
   locale,
-  origem = "cidade",
-  falha = null,
+  level = "cidade",
+  failure = null,
   credits = 0,
   balance = 0,
   waiting = false,
@@ -41,18 +41,18 @@ export function KeywordsScreen({
   businessId,
 }: {
   market?: SearchMarket;
-  cidade: string | null;
+  city: string | null;
   country?: string;
   countries?: readonly CountryChoice[];
   starters?: readonly string[];
   service: string;
   synonyms: string;
   neighborhoods: string;
-  termos: readonly SearchTerm[] | null;
+  terms: readonly SearchTerm[] | null;
   texts: KeywordTexts;
   locale: string;
-  origem?: "cidade" | "pais";
-  falha?: Failure | null;
+  level?: "cidade" | "pais";
+  failure?: Failure | null;
   credits?: number;
   balance?: number;
   waiting?: boolean;
@@ -62,9 +62,9 @@ export function KeywordsScreen({
   businessId: string | null;
 }) {
   const online = market === "online";
-  const place = (online ? countries.find((choice) => choice.id === country)?.name : cidade) ?? country;
-  const source = online ? fill(t.realOnline, { country: place }) : origem === "pais" ? t.realCountry : t.realCity;
-  const values = { market, cidade, country, service, synonyms, neighborhoods };
+  const place = (online ? countries.find((choice) => choice.id === country)?.name : city) ?? country;
+  const source = online ? fill(t.realOnline, { country: place }) : level === "pais" ? t.realCountry : t.realCity;
+  const values = { market, city, country, service, synonyms, neighborhoods };
 
   return (
     <div className="keywords">
@@ -75,13 +75,13 @@ export function KeywordsScreen({
           {t.notRun}
         </p>
       ) : null}
-      {falha ? (
+      {failure ? (
         <p className="oml-notice" data-tone="bad" data-keywords="failed" role="alert">
-          {t[FAILURE_TEXT[falha]]}
+          {t[FAILURE_TEXT[failure]]}
         </p>
-      ) : termos ? (
-        <div className="keywords-result" data-keywords="result" data-origin={ORIGIN_ATTR[origem]}>
-          <KeywordList termos={termos} market={market} title={fill(t.resultTitle, { service: service.trim(), place })} place={place} source={source} canTrack={businessId !== null} t={t} locale={locale} more={more ? <MoreKeywords {...more} values={values} balance={balance} texts={t} locale={locale} businessId={businessId} /> : null} save={save} />
+      ) : terms ? (
+        <div className="keywords-result" data-keywords="result" data-origin={ORIGIN_ATTR[level]}>
+          <KeywordList terms={terms} market={market} title={fill(t.resultTitle, { service: service.trim(), place })} place={place} source={source} canTrack={businessId !== null} t={t} locale={locale} more={more ? <MoreKeywords {...more} values={values} balance={balance} texts={t} locale={locale} businessId={businessId} /> : null} save={save} />
           <details className="oml-fold">
             <summary>{t.notesTitle}</summary>
             <ul className="oml-s pk-notes">

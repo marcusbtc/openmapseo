@@ -66,7 +66,6 @@ const getCitationTracker = defineAction({
   description:
     "The citation building tracker of a profile: the details to copy into each directory (name, address, phone, website, categories, hours, description), each directory with its add-listing link, status (todo, submitted, live, needs_fix), listing link, notes and last check, and the progress. Open Map SEO does not submit listings: the owner adds them in each directory and marks them here.",
   scope: "read",
-  method: "GET",
   path: "/citation-tracker",
   input: z.object({ profile_id: profileId }),
   output: z.object({
@@ -87,7 +86,6 @@ const updateCitationListing = defineAction({
   name: "update_citation_listing",
   description: "Set the status, the listing link or the notes of one directory in the citation building tracker. Free. Only changes the tracker, never the directory.",
   scope: "write",
-  method: "POST",
   path: "/citation-tracker/listing",
   input: z.object({
     profile_id: profileId,
@@ -109,7 +107,6 @@ const addCitationDirectory = defineAction({
   name: "add_citation_directory",
   description: "Add a directory of your own to the citation building tracker, with the page where a business adds its listing. Adding the same name again returns the existing one.",
   scope: "write",
-  method: "POST",
   path: "/citation-tracker/directories",
   input: z.object({ profile_id: profileId, name: z.string().min(2).max(CUSTOM_NAME_MAX), add_listing_url: z.string().max(URL_MAX).describe("http or https address.") }),
   output: z.object({ directory: z.string() }),
@@ -125,7 +122,6 @@ const removeCitationDirectory = defineAction({
   name: "remove_citation_directory",
   description: "Remove a directory you added to the citation building tracker, with its status and notes. The 22 built-in directories cannot be removed.",
   scope: "write",
-  method: "POST",
   path: "/citation-tracker/directories/remove",
   destructive: true,
   input: z.object({ profile_id: profileId, directory: directoryId }),
@@ -140,7 +136,6 @@ const checkCitationListing = defineAction({
   name: "check_citation_listing",
   description: `Open the saved listing link of one directory and compare its name, address and phone with the profile, the same comparison run_citations makes. Free. ${RECHECKS_PER_HOUR} checks per account an hour. Some directories block automated reads; the result is then unreadable.`,
   scope: "write",
-  method: "POST",
   path: "/citation-tracker/check",
   input: z.object({ profile_id: profileId, directory: directoryId }),
   output: recheckOut.unwrap(),
@@ -157,7 +152,6 @@ const exportCitationTrackerCsv = defineAction({
   name: "export_citation_tracker_csv",
   description: "The citation building tracker as CSV, the same file the app downloads: directory, status, listing link, add-listing link, last check, checked on and notes.",
   scope: "read",
-  method: "GET",
   path: "/citation-tracker/csv",
   format: "csv",
   input: z.object({ profile_id: profileId }),

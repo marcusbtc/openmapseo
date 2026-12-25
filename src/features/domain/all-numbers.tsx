@@ -1,11 +1,11 @@
-import { dataDaApi } from "./read";
+import { apiDate } from "./read";
 import type { AnalysisView, DomainState } from "./store";
 import type { DomainTexts } from "./texts";
 
 export function AllNumbers({ analysis, number, usd, day, t }: { analysis: AnalysisView; number: Intl.NumberFormat; usd: Intl.NumberFormat; day: Intl.DateTimeFormat; t: DomainTexts }) {
-  const organic = analysis.visao?.organic;
+  const organic = analysis.overview?.organic;
   const links = analysis.backlinks;
-  const since = dataDaApi(links?.since ?? null);
+  const since = apiDate(links?.since ?? null);
   const facts: Array<[string, string]> = [];
   if (organic) {
     facts.push(
@@ -57,12 +57,12 @@ export function EarlierAnalyses({ history, number, day, t }: { history: DomainSt
           </thead>
           <tbody>
             {history.map((reading) => (
-              <tr key={reading.feitaEm.toISOString()}>
-                <th scope="row">{day.format(reading.feitaEm)}</th>
-                <td>{shown(reading.autoridade)}</td>
-                <td>{shown(reading.dominios)}</td>
-                <td>{shown(reading.trafego)}</td>
-                <td>{shown(reading.palavras)}</td>
+              <tr key={reading.checkedAt.toISOString()}>
+                <th scope="row">{day.format(reading.checkedAt)}</th>
+                <td>{shown(reading.authority)}</td>
+                <td>{shown(reading.domains)}</td>
+                <td>{shown(reading.traffic)}</td>
+                <td>{shown(reading.keywords)}</td>
               </tr>
             ))}
           </tbody>

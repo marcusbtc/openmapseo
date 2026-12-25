@@ -20,7 +20,7 @@ import { dateFormatter } from "@/platform/i18n/dates";
 export async function readGridTracking(accountId: string, profileId: string, keyword: string) {
   const [schedules, points, edit] = await Promise.all([keywordSchedules(accountId, profileId), gridHistory(accountId, profileId, keyword), canSchedule()]);
   const asked = keyword.toLocaleLowerCase();
-  const others = new Map(schedules.filter((s) => s.active && s.keyword.toLocaleLowerCase() !== asked).map((s) => [s.keyword.toLocaleLowerCase(), { palavra: s.keyword, tamanho: s.size }]));
+  const others = new Map(schedules.filter((s) => s.active && s.keyword.toLocaleLowerCase() !== asked).map((s) => [s.keyword.toLocaleLowerCase(), { keyword: s.keyword, size: s.size }]));
   return { keyword, edit, points, mine: schedules.filter((s) => s.keyword.toLocaleLowerCase() === asked), others: [...others.values()] };
 }
 
@@ -76,15 +76,15 @@ export async function GridOverTime({ tracking: { keyword, points, others } }: { 
   );
 }
 
-export async function HealthTracking({ accountId, perfilId }: { accountId: string; perfilId: string }) {
-  const [list, edit, tt, locale] = await Promise.all([listTrackings(accountId, perfilId, "saude"), canSchedule(), getTranslations("app.tracking"), getLocale()]);
+export async function HealthTracking({ accountId, perfilId: profileId }: { accountId: string; perfilId: string }) {
+  const [list, edit, tt, locale] = await Promise.all([listTrackings(accountId, profileId, "saude"), canSchedule(), getTranslations("app.tracking"), getLocale()]);
   const t = tt as unknown as Translate;
   const current = list[0] ?? null;
-  const texts = scheduleTexts(t, { lede: t("healthLede"), creditos: healthCredits(), atual: current, locale });
+  const texts = scheduleTexts(t, { lede: t("healthLede"), credits: healthCredits(), current, locale });
   return (
     <details className="oml-fold oml-fold-box">
-      <summary>{texts.titulo}</summary>
-      <TrackingSchedule key={perfilId} profileId={perfilId} t={texts} tipo="saude" atual={currentChoice(current)} podeEditar={edit} />
+      <summary>{texts.title}</summary>
+      <TrackingSchedule key={profileId} profileId={profileId} t={texts} type="saude" current={currentChoice(current)} canEdit={edit} />
     </details>
   );
 }

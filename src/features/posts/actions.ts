@@ -40,18 +40,18 @@ function creates(change: unknown): boolean {
   return Boolean(change) && typeof change === "object" && (change as { tipo?: unknown }).tipo === "criar";
 }
 
-export async function changePostAction(change: unknown): Promise<{ erro: string | null }> {
+export async function changePostAction(change: unknown): Promise<{ error: string | null }> {
   const t = await getTranslations("app.calendario.err");
   try {
     const scope = await requirePermission("escrever");
     const business = namedBusiness(change);
     if (creates(change) || business !== null) await businessToWriteFor(business);
     const result = await changeCalendar(scope.accountId, change, await postReach(scope));
-    if (!result.ok) return { erro: result.erro === "ilegivel" || result.erro === "conta" ? t("save") : t(result.erro, { max: result.erro === "titulo" ? TITLE_LIMIT : TEXT_LIMIT }) };
+    if (!result.ok) return { error: result.error === "ilegivel" || result.error === "conta" ? t("save") : t(result.error, { max: result.error === "titulo" ? TITLE_LIMIT : TEXT_LIMIT }) };
     revalidatePath(ROUTE);
-    return { erro: null };
+    return { error: null };
   } catch (error) {
-    return { erro: t(actionError(error)) };
+    return { error: t(actionError(error)) };
   }
 }
 
@@ -71,36 +71,36 @@ async function aiError(code: AiFailure | "input" | "noAccess"): Promise<string> 
   return t(code, { max: TOPIC_MAX });
 }
 
-export async function writePostDraftAction(input: AiInput): Promise<{ ok: true; draft: AiPost; charged: number } | { ok: false; erro: string }> {
+export async function writePostDraftAction(input: AiInput): Promise<{ ok: true; draft: AiPost; charged: number } | { ok: false; error: string }> {
   let writing: { accountId: string; profileId: string | null };
   try {
     writing = await businessToWriteFor(input.profileId);
   } catch {
-    return { ok: false, erro: await aiError("noAccess") };
+    return { ok: false, error: await aiError("noAccess") };
   }
   const fields = aiFields(input);
-  if (!fields) return { ok: false, erro: await aiError("input") };
+  if (!fields) return { ok: false, error: await aiError("input") };
   const result = await writePostDraft(writing.accountId, writing.profileId, fields, randomUUID());
-  if (!result.ok) return { ok: false, erro: await aiError(result.erro) };
+  if (!result.ok) return { ok: false, error: await aiError(result.error) };
   return result;
 }
 
 type MonthInput = AiInput & { count?: unknown; weekdays?: unknown; timeZone?: unknown; withImage?: unknown };
 
-export async function fillMonthAction(input: MonthInput): Promise<{ ok: true; created: number; failed: number; imagesFailed: number; charged: number } | { ok: false; erro: string }> {
+export async function fillMonthAction(input: MonthInput): Promise<{ ok: true; created: number; failed: number; imagesFailed: number; charged: number } | { ok: false; error: string }> {
   let writing: { accountId: string; profileId: string | null };
   try {
     writing = await businessToWriteFor(input.profileId);
   } catch {
-    return { ok: false, erro: await aiError("noAccess") };
+    return { ok: false, error: await aiError("noAccess") };
   }
   const fields = aiFields(input);
   const count = typeof input.count === "number" && Number.isInteger(input.count) ? input.count : 0;
   const weekdays = Array.isArray(input.weekdays) ? input.weekdays.filter((day): day is number => typeof day === "number" && Number.isInteger(day) && day >= 0 && day <= 6) : [];
-  if (!fields || count < 1 || count > FILL_MONTH_MAX || !weekdays.length) return { ok: false, erro: await aiError("input") };
+  if (!fields || count < 1 || count > FILL_MONTH_MAX || !weekdays.length) return { ok: false, error: await aiError("input") };
   const timeZone = isTimeZone(input.timeZone) ? input.timeZone : "UTC";
   const result = await fillMonth(writing.accountId, writing.profileId, { ...fields, count, weekdays, timeZone, withImage: input.withImage === true }, randomUUID());
-  if (!result.ok) return { ok: false, erro: await aiError(result.erro) };
+  if (!result.ok) return { ok: false, error: await aiError(result.error) };
   revalidatePath(ROUTE);
   return { ok: true, created: result.created.length, failed: result.failed, imagesFailed: result.imagesFailed, charged: result.charged };
 }
@@ -118,21 +118,21 @@ function imageFields({ subject, language, recipe, references, logo }: ImageInput
   return urls.length > IMAGE_REFERENCES_MAX ? null : { subject: subject.trim(), language, recipe, references: urls, logo: logo === true };
 }
 
-export async function generatePostImageAction(input: ImageInput): Promise<{ ok: true; url: string; charged: number } | { ok: false; erro: string }> {
+export async function generatePostImageAction(input: ImageInput): Promise<{ ok: true; url: string; charged: number } | { ok: false; error: string }> {
   let writing: { accountId: string; profileId: string | null };
   try {
     writing = await businessToWriteFor(input.profileId);
   } catch {
-    return { ok: false, erro: await imageError("noAccess") };
+    return { ok: false, error: await imageError("noAccess") };
   }
   const fields = imageFields(input);
-  if (!fields) return { ok: false, erro: await imageError("input") };
+  if (!fields) return { ok: false, error: await imageError("input") };
   const { subject, language, recipe, references, logo } = fields;
-  if ([...subject].length > IMAGE_SUBJECT_MAX) return { ok: false, erro: await imageError("long") };
-  if (recipe !== PHOTO_RECIPE && !(subject.match(/\p{L}{2,}/gu)?.length ?? 0)) return { ok: false, erro: await imageError("short") };
+  if ([...subject].length > IMAGE_SUBJECT_MAX) return { ok: false, error: await imageError("long") };
+  if (recipe !== PHOTO_RECIPE && !(subject.match(/\p{L}{2,}/gu)?.length ?? 0)) return { ok: false, error: await imageError("short") };
   const prompt = await orderPrompt(writing.accountId, writing.profileId, language, recipe, subject);
   const result = await generatePostImage(writing.accountId, writing.profileId, { prompt, recipe, references, logo }, randomUUID());
-  if (!result.ok) return { ok: false, erro: await imageError(result.erro) };
+  if (!result.ok) return { ok: false, error: await imageError(result.error) };
   return { ok: true, url: result.url, charged: result.charged };
 }
 
@@ -140,7 +140,7 @@ async function postInScope(accountId: string, id: string): Promise<boolean> {
   const scope = await currentScope();
   if (!scope) return false;
   const reading = await readAccountSchedule(accountId);
-  const post = reading.ok ? reading.agenda.posts.find((item) => item.id === id) : undefined;
+  const post = reading.ok ? reading.schedule.posts.find((item) => item.id === id) : undefined;
   return !post || postVisible(post, await postReach(scope));
 }
 
@@ -161,13 +161,13 @@ async function chosenBusiness(profileId: unknown): Promise<string | undefined | 
   }
 }
 
-export async function schedulePostAction(input: { id?: unknown; time?: unknown; timeZone?: unknown; day?: unknown; profileId?: unknown }): Promise<{ ok: true } | { ok: false; erro: string }> {
+export async function schedulePostAction(input: { id?: unknown; time?: unknown; timeZone?: unknown; day?: unknown; profileId?: unknown }): Promise<{ ok: true } | { ok: false; error: string }> {
   const owner = await googleOwner();
-  if ("erro" in owner) return { ok: false, erro: await scheduleError("noAccess") };
-  if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, erro: await scheduleError("save") };
-  if (!(await postInScope(owner.accountId, input.id))) return { ok: false, erro: await scheduleError("fora") };
+  if ("erro" in owner) return { ok: false, error: await scheduleError("noAccess") };
+  if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, error: await scheduleError("save") };
+  if (!(await postInScope(owner.accountId, input.id))) return { ok: false, error: await scheduleError("fora") };
   const profileId = await chosenBusiness(input.profileId);
-  if (profileId === null) return { ok: false, erro: await scheduleError("perfil") };
+  if (profileId === null) return { ok: false, error: await scheduleError("perfil") };
   try {
     const scope = await currentScope();
     const result = await schedulePost(owner.accountId, {
@@ -179,20 +179,20 @@ export async function schedulePostAction(input: { id?: unknown; time?: unknown; 
       profileId,
       allowed: scope?.perfis ?? null,
     });
-    if (!result.ok) return { ok: false, erro: await scheduleError(result.erro) };
+    if (!result.ok) return { ok: false, error: await scheduleError(result.error) };
   } catch {
-    return { ok: false, erro: await scheduleError("save") };
+    return { ok: false, error: await scheduleError("save") };
   }
   revalidatePath(ROUTE);
   return { ok: true };
 }
 
-export async function cancelScheduleAction(id: unknown): Promise<{ ok: true } | { ok: false; erro: string }> {
+export async function cancelScheduleAction(id: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
   const owner = await googleOwner();
-  if ("erro" in owner) return { ok: false, erro: await scheduleError("noAccess") };
-  if (typeof id !== "string" || !(await postInScope(owner.accountId, id))) return { ok: false, erro: await scheduleError("fora") };
+  if ("erro" in owner) return { ok: false, error: await scheduleError("noAccess") };
+  if (typeof id !== "string" || !(await postInScope(owner.accountId, id))) return { ok: false, error: await scheduleError("fora") };
   const result = await cancelSchedule(owner.accountId, id);
-  if (!result.ok) return { ok: false, erro: await scheduleError(result.erro) };
+  if (!result.ok) return { ok: false, error: await scheduleError(result.error) };
   revalidatePath(ROUTE);
   return { ok: true };
 }
@@ -206,11 +206,11 @@ function targetsOf(raw: unknown): Array<{ profileId: string; title: string | nul
   );
 }
 
-export async function scheduleProfilesAction(input: { id?: unknown; time?: unknown; timeZone?: unknown; day?: unknown; targets?: unknown }): Promise<{ ok: true; count: number; failures: Array<{ profileId: string; reason: string }> } | { ok: false; erro: string }> {
+export async function scheduleProfilesAction(input: { id?: unknown; time?: unknown; timeZone?: unknown; day?: unknown; targets?: unknown }): Promise<{ ok: true; count: number; failures: Array<{ profileId: string; reason: string }> } | { ok: false; error: string }> {
   const owner = await googleOwner();
-  if ("erro" in owner) return { ok: false, erro: await scheduleError("noAccess") };
-  if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, erro: await scheduleError("save") };
-  if (!(await postInScope(owner.accountId, input.id))) return { ok: false, erro: await scheduleError("fora") };
+  if ("erro" in owner) return { ok: false, error: await scheduleError("noAccess") };
+  if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, error: await scheduleError("save") };
+  if (!(await postInScope(owner.accountId, input.id))) return { ok: false, error: await scheduleError("fora") };
   try {
     const scope = await currentScope();
     const result = await scheduleForProfiles(owner.accountId, {
@@ -222,11 +222,11 @@ export async function scheduleProfilesAction(input: { id?: unknown; time?: unkno
       targets: targetsOf(input.targets),
       allowed: scope?.perfis ?? null,
     });
-    if (!result.ok) return { ok: false, erro: await scheduleError(result.erro) };
-    const failures = await Promise.all(result.results.filter((item) => !item.ok).map(async (item) => ({ profileId: item.profileId, reason: await scheduleError(item.erro ?? "save") })));
+    if (!result.ok) return { ok: false, error: await scheduleError(result.erro) };
+    const failures = await Promise.all(result.results.filter((item) => !item.ok).map(async (item) => ({ profileId: item.profileId, reason: await scheduleError(item.error ?? "save") })));
     revalidatePath(ROUTE);
     return { ok: true, count: result.results.filter((item) => item.ok).length, failures };
   } catch {
-    return { ok: false, erro: await scheduleError("save") };
+    return { ok: false, error: await scheduleError("save") };
   }
 }

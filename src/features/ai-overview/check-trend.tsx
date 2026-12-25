@@ -19,14 +19,14 @@ export function CheckTrend({ runs, shortDay, t, children }: { runs: Run[]; short
       {checks.length ? (
         <ol className="ai-trend">
           {checks.map((run) => (
-            <li key={run.run} title={t("trendBar", { n: run.citado, total: run.answered })}>
+            <li key={run.run} title={t("trendBar", { n: run.cited, total: run.answered })}>
               <span className="ai-trend-count">
-                <strong>{run.citado}</strong> {t("scoreOf", { total: run.answered })}
+                <strong>{run.cited}</strong> {t("scoreOf", { total: run.answered })}
               </span>
               <span className="ai-trend-bar">
-                <i style={{ height: `${(run.citado / run.answered) * 100}%` }} />
+                <i style={{ height: `${(run.cited / run.answered) * 100}%` }} />
               </span>
-              <span className="oml-s">{shortDay.format(run.feitaEm)}</span>
+              <span className="oml-s">{shortDay.format(run.checkedAt)}</span>
             </li>
           ))}
           {checks.length === 1 ? WAITING.map((check) => <li key={check} className="ai-trend-waiting" aria-hidden="true" />) : null}

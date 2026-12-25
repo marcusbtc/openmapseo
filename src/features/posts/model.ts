@@ -18,10 +18,10 @@ type Cta =
 
 export type PostTexts = {
   locale: string;
-  tipo: Record<PostKind, string>;
+  type: Record<PostKind, string>;
   cta: Record<Cta["tipo"], string>;
-  aprovado: string;
-  rascunho: string;
+  approved: string;
+  draft: string;
 };
 
 type SampleText = { titulo: string; texto: string };
@@ -55,7 +55,7 @@ type Body = {
 
 export type Post = (Body & { fase: "rascunho" }) | (Body & { fase: "aprovado"; aprovadoEm: string });
 
-export type Agenda = {
+export type PostSchedule = {
   posts: Post[];
   timeZone?: string;
 };
@@ -75,19 +75,19 @@ export type Command =
   | ({ tipo: "criar"; postType: string } & Omit<PostInput, "tipo">)
   | { tipo: "editar"; id: string; postType?: string; titulo?: string; texto?: string; dia?: string; cta?: PostInput["cta"]; imageUrl?: string | null }
   | { tipo: "mover"; id: string; dia: string }
-  | { tipo: "aprovar"; id: string; agora: string }
+  | { tipo: "aprovar"; id: string; now: string }
   | { tipo: "reabrir"; id: string }
   | { tipo: "fuso"; timeZone: string }
   | { tipo: "apagar"; id: string };
 
-export type Ok<T> = { ok: true; valor: T };
+export type Ok<T> = { ok: true; value: T };
 export const POST_ERRORS = ["id", "tipo", "titulo", "texto", "dia", "cta", "aprovarAntes", "idRepetido", "fora", "hora", "reabrirAntes", "fuso", "image"] as const;
 export type PostErrorCode = (typeof POST_ERRORS)[number];
 export type PostError = { ok: false; erro: PostErrorCode };
-export type AgendaOk = { ok: true; agenda: Agenda };
+export type ScheduleOk = { ok: true; schedule: PostSchedule };
 
 const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-const MES = /^\d{4}-(0[1-9]|1[0-2])$/;
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const HOUR = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const URL = /^https:\/\/\S{3,300}$/;
@@ -110,9 +110,9 @@ export function validTimeZone(value: unknown): value is string {
 
 function isDay(value: string): value is Day {
   if (!DAY.test(value)) return false;
-  const [year, mes, day] = value.split("-").map(Number);
-  const data = new Date(Date.UTC(year, mes - 1, day));
-  return data.getUTCFullYear() === year && data.getUTCMonth() === mes - 1 && data.getUTCDate() === day;
+  const [year, month, day] = value.split("-").map(Number);
+  const data = new Date(Date.UTC(year, month - 1, day));
+  return data.getUTCFullYear() === year && data.getUTCMonth() === month - 1 && data.getUTCDate() === day;
 }
 
 export function dayOf(raw: string): Day | null {
@@ -127,7 +127,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function ctaDe(raw: { tipo: string; url?: string }): Cta | null {
+function ctaOf(raw: { tipo: string; url?: string }): Cta | null {
   if (raw.tipo === "nenhum" || raw.tipo === "ligar") return { tipo: raw.tipo };
   if (raw.tipo !== "saber_mais" && raw.tipo !== "reservar" && raw.tipo !== "pedir") return null;
   const url = (raw.url ?? "").trim();
@@ -145,12 +145,12 @@ function bodyOf(input: PostInput): Ok<Body> | PostError {
   if (!text || text.length > TEXT_LIMIT) return { ok: false, erro: "texto" };
   const day = dayOf(input.dia);
   if (!day) return { ok: false, erro: "dia" };
-  const cta = ctaDe(input.cta);
+  const cta = ctaOf(input.cta);
   if (!cta) return { ok: false, erro: "cta" };
   if (input.profileId !== undefined && !isProfileId(input.profileId)) return { ok: false, erro: "id" };
   const imageUrl = input.imageUrl?.trim();
   if (imageUrl !== undefined && imageUrl !== "" && !isImageUrl(imageUrl)) return { ok: false, erro: "image" };
-  return { ok: true, valor: { id, tipo: input.tipo, titulo: title, texto: text, dia: day, cta, ...(input.profileId ? { profileId: input.profileId } : {}), ...(imageUrl ? { imageUrl } : {}) } };
+  return { ok: true, value: { id, tipo: input.tipo, titulo: title, texto: text, dia: day, cta, ...(input.profileId ? { profileId: input.profileId } : {}), ...(imageUrl ? { imageUrl } : {}) } };
 }
 
 function isImageUrl(value: unknown): value is string {
@@ -165,7 +165,7 @@ function isImageUrl(value: unknown): value is string {
 export function createDraft(input: PostInput): Ok<Post> | PostError {
   const body = bodyOf(input);
   if (!body.ok) return body;
-  return { ok: true, valor: { ...body.valor, fase: "rascunho" } };
+  return { ok: true, value: { ...body.value, fase: "rascunho" } };
 }
 
 export function approve(post: Post, nowIso: string): Post {
@@ -188,61 +188,61 @@ export function reopen(post: Post): Post {
   };
 }
 
-export function postsDoMes(posts: readonly Post[], mes: string): Post[] {
+export function postsOfMonth(posts: readonly Post[], month: string): Post[] {
   return posts
-    .filter((post) => post.dia.startsWith(`${mes}-`))
+    .filter((post) => post.dia.startsWith(`${month}-`))
     .slice()
     .sort((a, b) => a.dia.localeCompare(b.dia) || a.titulo.localeCompare(b.titulo, "en"));
 }
 
-export function gradeDoMes(mes: string): { empty: number; dias: Day[] } | null {
-  if (!MES.test(mes)) return null;
-  const [year, monthNumber] = mes.split("-").map(Number);
+export function monthGrid(month: string): { empty: number; days: Day[] } | null {
+  if (!MONTH.test(month)) return null;
+  const [year, monthNumber] = month.split("-").map(Number);
   const total = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const days: Day[] = [];
   for (let day = 1; day <= total; day += 1) {
-    const value = dayOf(`${mes}-${String(day).padStart(2, "0")}`);
+    const value = dayOf(`${month}-${String(day).padStart(2, "0")}`);
     if (value) days.push(value);
   }
-  return { empty: new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay(), dias: days };
+  return { empty: new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay(), days };
 }
 
 function requirePost(result: Ok<Post> | PostError): Post {
   if (!result.ok) throw new Error(result.erro);
-  return result.valor;
+  return result.value;
 }
 
 export function fictionalPosts(today: Day, sample: PostSample = SAMPLE_POSTS_EN): Post[] {
-  const mes = today.slice(0, 7);
+  const month = today.slice(0, 7);
   const news = requirePost(createDraft({
     id: "ex-banho",
     tipo: "novidade",
     ...sample.banho,
-    dia: `${mes}-04`,
+    dia: `${month}-04`,
     cta: { tipo: "reservar", url: "https://petdoiguacu.example/bath" },
   }));
   const offer = approve(requirePost(createDraft({
     id: "ex-tosa",
     tipo: "oferta",
     ...sample.tosa,
-    dia: `${mes}-10`,
+    dia: `${month}-10`,
     cta: { tipo: "reservar", url: "https://petdoiguacu.example/groom" },
-  })), `${mes}-01T15:00:00.000Z`);
+  })), `${month}-01T15:00:00.000Z`);
   const event = requirePost(createDraft({
     id: "ex-adocao",
     tipo: "evento",
     ...sample.adoption,
-    dia: `${mes}-21`,
+    dia: `${month}-21`,
     cta: { tipo: "saber_mais", url: "https://petdoiguacu.example/adoption" },
   }));
   return [news, offer, event];
 }
 
-export function sampleSchedule(today: Day, sample: PostSample = SAMPLE_POSTS_EN): Agenda {
+export function sampleSchedule(today: Day, sample: PostSample = SAMPLE_POSTS_EN): PostSchedule {
   return { posts: fictionalPosts(today, sample) };
 }
 
-function postDe(raw: unknown): Post | null {
+function postOf(raw: unknown): Post | null {
   if (!isRecord(raw)) return null;
   if (typeof raw.id !== "string" || typeof raw.tipo !== "string" || typeof raw.titulo !== "string") return null;
   if (typeof raw.texto !== "string" || typeof raw.dia !== "string" || !isRecord(raw.cta) || typeof raw.cta.tipo !== "string") return null;
@@ -257,24 +257,24 @@ function postDe(raw: unknown): Post | null {
     ...(typeof raw.imageUrl === "string" ? { imageUrl: raw.imageUrl } : {}),
   });
   if (!created.ok) return null;
-  if (raw.fase === "rascunho" || raw.fase === undefined) return created.valor;
+  if (raw.fase === "rascunho" || raw.fase === undefined) return created.value;
   if (raw.fase !== "aprovado" || typeof raw.aprovadoEm !== "string" || !HOUR.test(raw.aprovadoEm)) return null;
-  return approve(created.valor, raw.aprovadoEm);
+  return approve(created.value, raw.aprovadoEm);
 }
 
-export function agendaDe(raw: unknown): Agenda | null {
+export function scheduleOf(raw: unknown): PostSchedule | null {
   if (!isRecord(raw) || !Array.isArray(raw.posts)) return null;
   const posts: Post[] = [];
   for (const item of raw.posts) {
-    const post = postDe(item);
+    const post = postOf(item);
     if (!post || posts.some((current) => current.id === post.id)) return null;
     posts.push(post);
   }
   return validTimeZone(raw.timeZone) ? { posts, timeZone: raw.timeZone } : { posts };
 }
 
-function swap(agenda: Agenda, id: string, post: Post): Agenda {
-  return { ...agenda, posts: agenda.posts.map((current) => (current.id === id ? post : current)) };
+function swap(schedule: PostSchedule, id: string, post: Post): PostSchedule {
+  return { ...schedule, posts: schedule.posts.map((current) => (current.id === id ? post : current)) };
 }
 
 function imageOf(command: Command, current: Post): { imageUrl?: string } {
@@ -282,30 +282,30 @@ function imageOf(command: Command, current: Post): { imageUrl?: string } {
   return current.imageUrl ? { imageUrl: current.imageUrl } : {};
 }
 
-export function apply(agenda: Agenda, command: Command): AgendaOk | PostError {
+export function apply(schedule: PostSchedule, command: Command): ScheduleOk | PostError {
   if (command.tipo === "fuso") {
     if (!validTimeZone(command.timeZone)) return { ok: false, erro: "fuso" };
-    return { ok: true, agenda: { ...agenda, timeZone: command.timeZone } };
+    return { ok: true, schedule: { ...schedule, timeZone: command.timeZone } };
   }
   if (command.tipo === "criar") {
-    if (agenda.posts.some((post) => post.id === command.id.trim())) return { ok: false, erro: "idRepetido" };
+    if (schedule.posts.some((post) => post.id === command.id.trim())) return { ok: false, erro: "idRepetido" };
     const created = createDraft({ ...command, tipo: command.postType });
     if (!created.ok) return created;
-    return { ok: true, agenda: { ...agenda, posts: [...agenda.posts, created.valor] } };
+    return { ok: true, schedule: { ...schedule, posts: [...schedule.posts, created.value] } };
   }
   if (command.tipo === "apagar") {
-    return { ok: true, agenda: { ...agenda, posts: agenda.posts.filter((post) => post.id !== command.id) } };
+    return { ok: true, schedule: { ...schedule, posts: schedule.posts.filter((post) => post.id !== command.id) } };
   }
 
-  const current = agenda.posts.find((post) => post.id === command.id);
+  const current = schedule.posts.find((post) => post.id === command.id);
   if (!current) return { ok: false, erro: "fora" };
 
   if (command.tipo === "aprovar") {
-    if (!HOUR.test(command.agora)) return { ok: false, erro: "hora" };
-    return { ok: true, agenda: swap(agenda, current.id, approve(current, command.agora)) };
+    if (!HOUR.test(command.now)) return { ok: false, erro: "hora" };
+    return { ok: true, schedule: swap(schedule, current.id, approve(current, command.now)) };
   }
   if (command.tipo === "reabrir") {
-    return { ok: true, agenda: swap(agenda, current.id, reopen(current)) };
+    return { ok: true, schedule: swap(schedule, current.id, reopen(current)) };
   }
   if (current.fase !== "rascunho") return { ok: false, erro: "reabrirAntes" };
 
@@ -321,5 +321,5 @@ export function apply(agenda: Agenda, command: Command): AgendaOk | PostError {
   };
   const edited = createDraft(input);
   if (!edited.ok) return edited;
-  return { ok: true, agenda: swap(agenda, current.id, edited.valor) };
+  return { ok: true, schedule: swap(schedule, current.id, edited.value) };
 }

@@ -8,23 +8,23 @@ import { withBusiness } from "@/ui/app/business-address";
 
 import { changePostAction } from "../actions";
 import type { WritingLanguage } from "../ai-writer";
-import { calendarHref, hrefVista, shortDay, type CalendarView, type Vista } from "./calendar-views";
+import { calendarHref, viewHref, shortDay, type CalendarView, type PostsView } from "./calendar-views";
 import type { LibraryImage } from "../images/image-library";
-import { apply, TEXT_LIMIT, TITLE_LIMIT, type Agenda, type Command, type Post, type PostErrorCode, type PostTexts } from "../model";
+import { apply, TEXT_LIMIT, TITLE_LIMIT, type PostSchedule, type Command, type Post, type PostErrorCode, type PostTexts } from "../model";
 import { ctaFromFields, fieldsOf, newId, type Fields } from "../post-fields";
 import { statusOf, type PostStatus, type Publication, type ScheduleView } from "../schedule-rules";
 
 export type ImageStudioSetup = { price: number; logoUrl: string | null; references: string[]; library: LibraryImage[] };
 
 export type CalendarSetup = {
-  initialSchedule: Agenda;
+  initialSchedule: PostSchedule;
   canStore: boolean;
-  mes: string;
-  hoje: string;
+  month: string;
+  today: string;
   businessId: string | null;
   business: string;
-  aviso: string | null;
-  initialView: Vista;
+  notice: string | null;
+  initialView: PostsView;
   initialId: string | null;
   schedules: Record<string, ScheduleView>;
   publications: Record<string, Publication>;
@@ -41,23 +41,23 @@ export type CalendarSetup = {
 
 export type PostCalendarState = ReturnType<typeof usePostCalendar>;
 
-export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialView, initialId, businessId, schedules, publications, calendarView, focusDay }: CalendarSetup) {
+export function usePostCalendar({ initialSchedule, canStore, month, today, initialView, initialId, businessId, schedules, publications, calendarView, focusDay }: CalendarSetup) {
   const router = useRouter();
   const t = useTranslations("app.calendario");
   const locale = useLocale();
   const texts: PostTexts = {
     locale,
-    tipo: { novidade: t("type.novidade"), oferta: t("type.oferta"), evento: t("type.evento") },
+    type: { novidade: t("type.novidade"), oferta: t("type.oferta"), evento: t("type.evento") },
     cta: { nenhum: t("cta.nenhum"), ligar: t("cta.ligar"), saber_mais: t("cta.saber_mais"), reservar: t("cta.reservar"), pedir: t("cta.pedir") },
-    aprovado: t("a11yApproved"),
-    rascunho: t("a11yDraft"),
+    approved: t("a11yApproved"),
+    draft: t("a11yDraft"),
   };
   const messageOf = (code: PostErrorCode) => t(`err.${code}`, { max: code === "titulo" ? TITLE_LIMIT : TEXT_LIMIT });
-  const defaultDay = hoje.startsWith(mes) ? hoje : `${mes}-01`;
+  const defaultDay = today.startsWith(month) ? today : `${month}-01`;
   const initialPost = initialId ? initialSchedule.posts.find((item) => item.id === initialId) ?? null : null;
-  const [agenda, setAgenda] = useState(initialSchedule);
+  const [schedule, setSchedule] = useState(initialSchedule);
   const [base, setBase] = useState(initialSchedule);
-  const [vista, setVista] = useState<Vista>(initialView);
+  const [view, setView] = useState<PostsView>(initialView);
   const [dropDay, setDropDay] = useState<string | null>(null);
   const [chosen, setPreferred] = useState<string | null>(initialPost?.id ?? null);
   const [fields, setFields] = useState<Fields>(() => fieldsOf(initialPost, defaultDay));
@@ -68,19 +68,19 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
   const [pending, start] = useTransition();
   if (base !== initialSchedule) {
     setBase(initialSchedule);
-    setAgenda(initialSchedule);
+    setSchedule(initialSchedule);
   }
 
-  const currentPosts = useRef(agenda.posts);
+  const currentPosts = useRef(schedule.posts);
   useEffect(() => {
-    currentPosts.current = agenda.posts;
-  }, [agenda.posts]);
+    currentPosts.current = schedule.posts;
+  }, [schedule.posts]);
   useEffect(() => {
     function onBack() {
       const q = new URLSearchParams(window.location.search);
       const id = q.get("id");
       const target = id ? currentPosts.current.find((item) => item.id === id) ?? null : null;
-      setVista(q.get("ver") === "escrever" ? "escrever" : "calendario");
+      setView(q.get("ver") === "escrever" ? "escrever" : "calendario");
       setPreferred(target?.id ?? null);
       setFields(fieldsOf(target, defaultDay));
       setError(null);
@@ -89,24 +89,24 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     return () => window.removeEventListener("popstate", onBack);
   }, [defaultDay]);
 
-  const post = agenda.posts.find((item) => item.id === chosen) ?? null;
+  const post = schedule.posts.find((item) => item.id === chosen) ?? null;
   const locked = post?.fase === "aprovado";
   const statusFor = (item: Post): PostStatus => statusOf(item, schedules[item.id] ?? null, publications[item.id] ?? null);
   const statusLabel = (status: PostStatus) => t(`status.${status}`);
-  const pieceName = (item: Post) => `${item.titulo}. ${texts.tipo[item.tipo]}, ${statusLabel(statusFor(item))}, ${shortDay(item.dia, locale)}`;
-  const empty = agenda.posts.length === 0;
-  const savedZone = agenda.timeZone ?? null;
+  const pieceName = (item: Post) => `${item.titulo}. ${texts.type[item.tipo]}, ${statusLabel(statusFor(item))}, ${shortDay(item.dia, locale)}`;
+  const empty = schedule.posts.length === 0;
+  const savedZone = schedule.timeZone ?? null;
 
-  function irPara(proxima: Vista, id: string | null, { ai = false, image = false, day }: { ai?: boolean; image?: boolean; day?: string } = {}) {
-    const target = id ? agenda.posts.find((item) => item.id === id) ?? null : null;
-    setVista(proxima);
+  function goTo(next: PostsView, id: string | null, { ai = false, image = false, day }: { ai?: boolean; image?: boolean; day?: string } = {}) {
+    const target = id ? schedule.posts.find((item) => item.id === id) ?? null : null;
+    setView(next);
     setPreferred(target?.id ?? null);
     setFields(fieldsOf(target, day ?? defaultDay));
     setError(null);
     setNotice(null);
     setAiOpen(ai);
     setStudioOpen(image);
-    const href = proxima === "calendario" && calendarView !== "month" ? calendarHref(calendarView, focusDay ?? defaultDay) : hrefVista(proxima, mes, target?.id ?? null);
+    const href = next === "calendario" && calendarView !== "month" ? calendarHref(calendarView, focusDay ?? defaultDay) : viewHref(next, month, target?.id ?? null);
     window.history.pushState(null, "", withBusiness(href, businessId));
     window.scrollTo({ top: 0 });
   }
@@ -115,21 +115,21 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     if (!canStore) return;
     start(async () => {
       const stored = await changePostAction(command);
-      if (stored.erro) setError(stored.erro);
+      if (stored.error) setError(stored.error);
       router.refresh();
     });
   }
 
-  function applyCommand(command: Command): Agenda | null {
-    const result = apply(agenda, command);
+  function applyCommand(command: Command): PostSchedule | null {
+    const result = apply(schedule, command);
     if (!result.ok) {
       setError(messageOf(result.erro));
       return null;
     }
-    setAgenda(result.agenda);
+    setSchedule(result.schedule);
     setError(null);
     persist(command);
-    return result.agenda;
+    return result.schedule;
   }
 
   function keep(event: FormEvent) {
@@ -137,41 +137,41 @@ export function usePostCalendar({ initialSchedule, canStore, mes, hoje, initialV
     const cta = ctaFromFields(fields);
     if (!post) {
       const id = newId();
-      const proxima = applyCommand({
+      const next = applyCommand({
         tipo: "criar",
         id,
-        postType: fields.tipo,
-        titulo: fields.titulo,
-        texto: fields.texto,
-        dia: fields.dia,
+        postType: fields.type,
+        titulo: fields.title,
+        texto: fields.text,
+        dia: fields.day,
         cta,
         ...(businessId ? { profileId: businessId } : {}),
         ...(fields.imageUrl ? { imageUrl: fields.imageUrl } : {}),
       });
-      if (!proxima) return;
+      if (!next) return;
       setPreferred(id);
-      window.history.replaceState(null, "", withBusiness(hrefVista("escrever", mes, id), businessId));
+      window.history.replaceState(null, "", withBusiness(viewHref("escrever", month, id), businessId));
       return;
     }
     applyCommand({
       tipo: "editar",
       id: post.id,
-      postType: fields.tipo,
-      titulo: fields.titulo,
-      texto: fields.texto,
-      dia: fields.dia,
+      postType: fields.type,
+      titulo: fields.title,
+      texto: fields.text,
+      dia: fields.day,
       cta,
       imageUrl: fields.imageUrl,
     });
   }
 
   function remove(id: string) {
-    const proxima = applyCommand({ tipo: "apagar", id });
-    if (!proxima) return;
+    const next = applyCommand({ tipo: "apagar", id });
+    if (!next) return;
     setPreferred(null);
     setFields(fieldsOf(null, defaultDay));
-    window.history.replaceState(null, "", withBusiness(hrefVista("escrever", mes, null), businessId));
+    window.history.replaceState(null, "", withBusiness(viewHref("escrever", month, null), businessId));
   }
 
-  return { texts, defaultDay, agenda, vista, dropDay, setDropDay, post, locked, empty, savedZone, fields, setFields, error, setError, notice, setNotice, aiOpen, studioOpen, pending, start, messageOf, statusFor, statusLabel, pieceName, irPara, applyCommand, keep, remove };
+  return { texts, defaultDay, schedule, view, dropDay, setDropDay, post, locked, empty, savedZone, fields, setFields, error, setError, notice, setNotice, aiOpen, studioOpen, pending, start, messageOf, statusFor, statusLabel, pieceName, goTo, applyCommand, keep, remove };
 }

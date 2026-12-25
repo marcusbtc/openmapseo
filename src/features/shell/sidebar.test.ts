@@ -30,10 +30,10 @@ describe("sidebar: texts", () => {
   });
 
   it("no hard-coded English text in the bar components", () => {
-    const ingles = /Open menu|Close menu|Collapse the menu|Open the menu|My account|Preferences|Sign out|Signing out|Use dark theme|Use light theme|Open account menu|Open Map SEO, home|\d waiting/;
+    const english = /Open menu|Close menu|Collapse the menu|Open the menu|My account|Preferences|Sign out|Signing out|Use dark theme|Use light theme|Open account menu|Open Map SEO, home|\d waiting/;
     for (const f of ["src/features/shell/sidebar.tsx", "src/features/shell/account-menu.tsx"]) {
       const without = read(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
-      assert.doesNotMatch(without, ingles, f);
+      assert.doesNotMatch(without, english, f);
       assert.doesNotMatch(without, /lang="en"/, f);
     }
   });

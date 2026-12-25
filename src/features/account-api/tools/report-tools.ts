@@ -43,7 +43,6 @@ const listReports = defineAction({
   name: "list_reports",
   description: "Monthly client reports built so far, newest first, with the public page and PDF links, when each was sent and how many times it was opened.",
   scope: "read",
-  method: "GET",
   path: "/reports",
   input: z.object({ profile_id: z.string().min(1).max(64).optional().describe("Only reports of this profile. Omit for every profile.") }),
   output: z.object({ reports: z.array(report) }),
@@ -57,7 +56,6 @@ const buildReportAction = defineAction({
   name: "build_report",
   description: "Build or rebuild the monthly client report of a profile from the data already stored. Free. Building the same month again replaces the report and keeps its id and links. Returns the public page and PDF links; nothing is emailed.",
   scope: "write",
-  method: "POST",
   path: "/reports",
   idempotency: "replay",
   input: z.object({
@@ -88,7 +86,6 @@ const getReportLink = defineAction({
   name: "get_report_link",
   description: "The public share link of one report: the page a client opens without signing in, and its PDF.",
   scope: "read",
-  method: "GET",
   path: "/reports/{id}/link",
   input: z.object({ id: reportId }),
   output: reportLink,
@@ -103,7 +100,6 @@ const setReportPasswordAction = defineAction({
   name: "set_report_password",
   description: "Put a password on the public link of one report, or change it. The page and the PDF then ask for it before showing anything. Only a hash is stored, so the password cannot be read back. Free.",
   scope: "write",
-  method: "POST",
   path: "/reports/{id}/password",
   input: z.object({ id: reportId, password: z.string().min(PASSWORD_MIN).max(PASSWORD_MAX).describe("What the client types to open the report.") }),
   output: reportLink,
@@ -120,7 +116,6 @@ const clearReportPasswordAction = defineAction({
   name: "clear_report_password",
   description: "Remove the password from the public link of one report, so anyone with the link opens it again. Does nothing when the report has no password. Free.",
   scope: "write",
-  method: "POST",
   path: "/reports/{id}/password/clear",
   input: z.object({ id: reportId }),
   output: reportLink,
@@ -149,7 +144,6 @@ const listAlertsAction = defineAction({
   name: "list_alerts",
   description: "Alerts raised for the account, newest first: negative or new reviews, listing changes, rank drops and suspensions, with where each was sent.",
   scope: "read",
-  method: "GET",
   path: "/alerts",
   input: z.object({ limit: pageLimit }),
   output: z.object({
@@ -201,7 +195,6 @@ const getAlertSettings = defineAction({
   name: "get_alert_settings",
   description: "Alert settings of the account: channels, recipients, which kinds are on, the rating that counts as negative and the rank drop that raises an alert.",
   scope: "read",
-  method: "GET",
   path: "/alerts/settings",
   input: z.object({}),
   output: alertSettings,
@@ -214,7 +207,6 @@ const updateAlertSettings = defineAction({
   name: "update_alert_settings",
   description: "Change alert settings. Only the fields sent change. Free.",
   scope: "write",
-  method: "POST",
   path: "/alerts/settings",
   input: z.object({
     email_enabled: z.boolean().optional(),
@@ -254,7 +246,6 @@ const markAlertsRead = defineAction({
   name: "mark_alerts_read",
   description: "Mark every alert of the account as read. Free.",
   scope: "write",
-  method: "POST",
   path: "/alerts/read",
   input: z.object({}),
   output: z.object({ ok: z.literal(true) }),
@@ -288,14 +279,13 @@ async function gridSchedules(accountId: string, profileId: string) {
 }
 
 function trackingView(t: TrackingView) {
-  return { id: t.id, kind: t.tipo === "grade" ? ("grid" as const) : ("health" as const), frequency: t.frequencia === "semanal" ? ("weekly" as const) : ("monthly" as const), keyword: t.palavra || null, size: t.tamanho || null, active: t.active, nextAt: iso(t.proximaEm), lastAt: iso(t.lastAt), lastOk: t.lastStatus === null ? null : t.lastStatus === "ok" };
+  return { id: t.id, kind: t.type === "grade" ? ("grid" as const) : ("health" as const), frequency: t.frequency === "semanal" ? ("weekly" as const) : ("monthly" as const), keyword: t.keyword || null, size: t.size || null, active: t.active, nextAt: iso(t.nextAt), lastAt: iso(t.lastAt), lastOk: t.lastStatus === null ? null : t.lastStatus === "ok" };
 }
 
 const listTrackingSchedules = defineAction({
   name: "list_tracking_schedules",
   description: "Tracking schedules of a profile: health readings, and one entry per keyword of each grid campaign (id is the campaign id; list_campaigns has the shape, level and credits). They run by themselves and spend credits each time.",
   scope: "read",
-  method: "GET",
   path: "/tracking",
   input: z.object({ profile_id: profileId }),
   output: z.object({ profile: z.object({ id: z.string(), name: z.string() }), schedules: z.array(schedule) }),
@@ -311,7 +301,6 @@ const setTrackingSchedule = defineAction({
   description: "Turn a tracking schedule on, change it or turn it off for a profile. Each scheduled run spends credits like run_grid or run_health, starting with a first run right away. kind grid saves a campaign with that one keyword at the standard level; use create_campaign for several keywords, another level, spacing or pins. Send frequency off to stop it. Send idempotency_key so a retry cannot start it twice.",
   idempotency: "replay",
   scope: "run",
-  method: "POST",
   path: "/tracking",
   input: z.object({
     kind: z.enum(["grid", "health"]),
@@ -328,7 +317,7 @@ const setTrackingSchedule = defineAction({
     if (kind === "grade" && args.frequency !== "off" && typeof args.size !== "number") throw new AccountApiError(400, "invalid_params", "size: Required to turn a grid schedule on.");
     const profile = await accountProfile(accountId, args.profile_id);
     const keyword = kind === "grade" ? readKeyword(String(args.keyword)) : "";
-    unwrap(await saveTracking(accountId, profile.id, { type: kind, choice: FREQUENCIES[args.frequency as keyof typeof FREQUENCIES], palavra: keyword, tamanho: typeof args.size === "number" ? args.size : 0 }));
+    unwrap(await saveTracking(accountId, profile.id, { type: kind, choice: FREQUENCIES[args.frequency as keyof typeof FREQUENCIES], keyword, size: typeof args.size === "number" ? args.size : 0 }));
     const schedules = kind === "grade" ? await gridSchedules(accountId, profile.id) : (await listTrackings(accountId, profile.id, kind)).map(trackingView);
     return { profile: { id: profile.id, name: profile.name }, schedules };
   },

@@ -67,7 +67,7 @@ test("ideas that share a word with the product come before the others", () => {
 
 test("a product Google Ads cannot measure stops before any call", async () => {
   const sent: Sent[] = [];
-  assert.deepEqual(await runOnlineResearch({ product: "???", country: "BR", synonyms: [] }, "pt", countrySource(recorder(sent), { location: 2076, language: "pt" })), { ok: false, motivo: "servico_vazio" });
+  assert.deepEqual(await runOnlineResearch({ product: "???", country: "BR", synonyms: [] }, "pt", countrySource(recorder(sent), { location: 2076, language: "pt" })), { ok: false, reason: "servico_vazio" });
   assert.deepEqual(sent, []);
 });
 

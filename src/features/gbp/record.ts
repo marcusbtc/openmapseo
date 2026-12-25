@@ -7,7 +7,7 @@ import { db, isSqlite } from "@/platform/db/db";
 import type { ChargeReference, DirectReference } from "@/features/gbp/charge-kinds";
 import type { Credits } from "@/platform/money";
 import { identityFromDataForSeo, manualIdentity, type ProfileIdentity } from "@/features/gbp/identity";
-import { chargeState, decideSpend, decideTopUp, LOCK_BALANCE_ROW, REFUND_REASONS, refundTarget, type LedgerEntry } from "@/features/gbp/ledger";
+import { chargeState, decideSpend, LOCK_BALANCE_ROW, REFUND_REASONS, refundTarget, type LedgerEntry } from "@/features/gbp/ledger";
 import { readMapsLink, queryName } from "@/features/gbp/maps";
 import { closeRun, openRun } from "@/features/gbp/open-runs";
 import { quote, type PriceItem } from "@/features/gbp/prices";
@@ -25,9 +25,9 @@ export type WarningCode = "consulta_falhou";
 
 export type ConnectResult =
   | { ok: true; profile: ProfileView; warning: string | null; warningCode: WarningCode | null; credits: Credits }
-  | { ok: false; mensagem: string; codigo: ConnectCode };
+  | { ok: false; message: string; codigo: ConnectCode };
 
-function vista(row: {
+function profileView(row: {
   id: string;
   name: string;
   city: string | null;
@@ -83,7 +83,7 @@ async function currentBalance(accountId: string): Promise<number> {
 
 export async function readPanel(accountId: string, profileId: string | null): Promise<{ balance: number; profile: ProfileView | null }> {
   const [balance, row] = await Promise.all([currentBalance(accountId), profileId ? db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true } }) : null]);
-  return { balance, profile: row ? vista(row) : null };
+  return { balance, profile: row ? profileView(row) : null };
 }
 
 export async function connectProfile(
@@ -94,9 +94,9 @@ export async function connectProfile(
   const name = input.nome.trim();
   const city = input.cidade.trim();
   const link = input.link.trim();
-  if (name.length < 2 && !link) return { ok: false, mensagem: "Enter a name or paste a Maps link.", codigo: "vazio" };
+  if (name.length < 2 && !link) return { ok: false, message: "Enter a name or paste a Maps link.", codigo: "vazio" };
   const mapsHint = link ? readMapsLink(link) : null;
-  if (link && !mapsHint) return { ok: false, mensagem: "That link is not a Google Maps link.", codigo: "link" };
+  if (link && !mapsHint) return { ok: false, message: "That link is not a Google Maps link.", codigo: "link" };
 
   let identity = manualIdentity({
     nome: name,
@@ -181,8 +181,8 @@ export async function connectProfile(
     });
   });
 
-  if (!profile) return { ok: false, mensagem: "Not enough credits.", codigo: "saldo" };
-  return { ok: true, profile: vista(profile), warning, warningCode, credits: charged };
+  if (!profile) return { ok: false, message: "Not enough credits.", codigo: "saldo" };
+  return { ok: true, profile: profileView(profile), warning, warningCode, credits: charged };
 }
 
 export type Spent = { ok: true; balance: number; charged: number } | { ok: false; codigo: "insuficiente"; balance: number; requested: number };
@@ -266,48 +266,4 @@ export async function refundUndeliveredCharge(accountId: string, reference: stri
     await tx.creditMovement.create({ data: { accountId, type: "reembolso", credits: left, item: charge.item, reference: `${reason}:${latest}`, balanceAfter: after } });
     return left;
   });
-}
-
-export async function confirmTopUp(topUpId: string): Promise<{ ok: true; balance: number; alreadyConfirmed: boolean } | { ok: false; mensagem: string }> {
-  try {
-    return await db.$transaction(async (tx) => {
-      const topUp = await tx.creditTopUp.findUnique({ where: { id: topUpId } });
-      const balanceRow = topUp
-        ? await tx.creditBalance.upsert({
-            where: { accountId: topUp.accountId },
-            update: LOCK_BALANCE_ROW,
-            create: { accountId: topUp.accountId, balance: 0 },
-          })
-        : null;
-      const decision = decideTopUp({
-        exists: Boolean(topUp),
-        confirmed: topUp?.status === "confirmada",
-        balance: balanceRow?.balance ?? 0,
-        credits: topUp?.credits ?? 0,
-      });
-      if (decision.kind === "ausente" || !topUp) return { ok: false as const, mensagem: "Recarga não encontrada." };
-      if (decision.kind === "ja_confirmada") return { ok: true as const, balance: decision.balance, alreadyConfirmed: true };
-      await tx.creditBalance.update({ where: { accountId: topUp.accountId }, data: { balance: decision.balanceAfter } });
-      await tx.creditMovement.create({
-        data: {
-          accountId: topUp.accountId,
-          type: "recarga",
-          credits: decision.credits,
-          item: topUp.packId,
-          reference: `recarga:${topUp.id}`,
-          balanceAfter: decision.balanceAfter,
-        },
-      });
-      await tx.creditTopUp.update({ where: { id: topUp.id }, data: { status: "confirmada", confirmedAt: new Date() } });
-      return { ok: true as const, balance: decision.balanceAfter, alreadyConfirmed: false };
-    });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : "";
-    if (msg.includes("Unique constraint") || msg.includes("unique")) {
-      const topUp = await db.creditTopUp.findUnique({ where: { id: topUpId } });
-      if (!topUp) return { ok: false, mensagem: "Recarga não encontrada." };
-      return { ok: true, balance: await currentBalance(topUp.accountId), alreadyConfirmed: true };
-    }
-    throw e;
-  }
 }

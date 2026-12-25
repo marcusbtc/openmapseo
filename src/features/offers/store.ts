@@ -8,7 +8,7 @@ import { offersOf, removeItem, saveItem, type Input, type OfferItem, type Offers
 
 type Tx = Pick<typeof prisma, "businessOffers" | "offerList">;
 
-export type OffersReading = { ok: true; offers: Offers; existe: boolean } | { ok: false; erro: "ilegivel" };
+export type OffersReading = { ok: true; offers: Offers; exists: boolean } | { ok: false; erro: "ilegivel" };
 
 async function savedOffers(accountId: string, profileId: string) {
   return prisma.businessOffers.findFirst({ where: { profileId, accountId }, select: { products: true, services: true } });
@@ -32,7 +32,7 @@ export async function giveAccountListToMain(accountId: string): Promise<void> {
 
 export async function copyOffers(accountId: string, from: string, to: string): Promise<void> {
   const reading = await readOffers(accountId, from);
-  if (!reading.ok || !reading.existe) return;
+  if (!reading.ok || !reading.exists) return;
   await keepOffers(prisma, accountId, to, reading.offers);
 }
 
@@ -42,9 +42,9 @@ export async function readOffers(accountId: string, profileId: string | null): P
     await giveAccountListToMain(accountId);
     row = await savedOffers(accountId, profileId);
   }
-  if (!row) return { ok: true, offers: { products: [], services: [] }, existe: false };
+  if (!row) return { ok: true, offers: { products: [], services: [] }, exists: false };
   const offers = offersOf({ products: row.products, services: row.services });
-  return offers ? { ok: true, offers, existe: true } : { ok: false, erro: "ilegivel" };
+  return offers ? { ok: true, offers, exists: true } : { ok: false, erro: "ilegivel" };
 }
 
 export async function storeList(accountId: string, profileId: string, kind: OfferKind, items: OfferItem[]): Promise<void> {

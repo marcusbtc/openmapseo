@@ -30,7 +30,6 @@ const inviteTeamMember = defineAction({
   description: "Invite a person to the account by email with a role. The invite link is emailed when the server can send email, and returned here either way. It works for 7 days. Owner key only.",
   scope: "write",
   permission: "gerirEquipe",
-  method: "POST",
   path: "/team/invites",
   idempotency: "replay",
   input: z.object({ email: z.string().trim().toLowerCase().email().max(200), role, profile_ids: profileIds, language: z.enum(["en", "pt-BR", "es"]).default("en").describe("Language of the invite email."), idempotency_key: idempotencyKey }),
@@ -49,7 +48,6 @@ const revokeTeamInvite = defineAction({
   description: "Cancel an invite that was not accepted yet. Owner key only.",
   scope: "write",
   permission: "gerirEquipe",
-  method: "POST",
   path: "/team/invites/{id}/revoke",
   destructive: true,
   input: z.object({ id: z.string().min(1).max(64).describe("Invite id from list_team_members.") }),
@@ -69,7 +67,6 @@ const updateTeamMember = defineAction({
   description: "Change the role of a team member and, for analyst and viewer, the profiles they see. The API keys a person created do not work while that person is an analyst or viewer. The account always keeps one owner, and a key cannot change the person who created it. Owner key only.",
   scope: "write",
   permission: "gerirEquipe",
-  method: "POST",
   path: "/team/members/{id}",
   input: z.object({ id: memberId, role, profile_ids: profileIds }),
   output: z.object({ id: z.string(), role: z.enum(ROLE_NAMES), profileIds: z.array(z.string()) }),
@@ -87,7 +84,6 @@ const removeTeamMember = defineAction({
   description: "Remove a person from the account and revoke the API keys they created. The account always keeps one owner, and a key cannot remove the person who created it. Owner key only.",
   scope: "write",
   permission: "gerirEquipe",
-  method: "POST",
   path: "/team/members/{id}/remove",
   destructive: true,
   input: z.object({ id: memberId }),
@@ -114,7 +110,6 @@ const saveBrandAction = defineAction({
   name: "save_brand",
   description: "Change the brand used on client reports: name, logo, colour, contact details and footer. Only the fields sent change. Free. Owner or manager key only.",
   scope: "write",
-  method: "POST",
   path: "/brand",
   input: z.object({
     name: z.string().max(80).optional(),
@@ -137,17 +132,17 @@ const saveBrandAction = defineAction({
     const saved = await saveBrand(
       context.accountId,
       {
-        nome: pick(args.name, current.nome),
-        cor: pick(args.color, current.cor),
+        name: pick(args.name, current.nome),
+        color: pick(args.color, current.cor),
         site: pick(args.site, current.site),
         email: pick(args.email, current.email),
-        telefone: pick(args.phone, current.telefone),
-        rodape: pick(args.footer, stored?.rodape ?? null),
-        ocultarOpenMap: typeof args.hide_open_map_seo === "boolean" ? args.hide_open_map_seo : !current.showOpenMap,
+        phone: pick(args.phone, current.telefone),
+        footer: pick(args.footer, stored?.rodape ?? null),
+        hideOpenMap: typeof args.hide_open_map_seo === "boolean" ? args.hide_open_map_seo : !current.showOpenMap,
       },
       logoChange(args),
     );
-    if (!saved.ok) return "campo" in saved ? fail(`marca_${saved.campo}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.chave] ?? "logo_formato") : "logo_formato");
+    if (!saved.ok) return "field" in saved ? fail(`marca_${saved.field}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.chave] ?? "logo_formato") : "logo_formato");
     const brand = brandForReport(saved.brand, account?.name ?? null);
     return { name: brand.nome, logoUrl: brand.logoUrl, color: brand.cor, site: brand.site, email: brand.email, phone: brand.telefone, footer: brand.rodape, showsOpenMapSeo: brand.showOpenMap };
   },

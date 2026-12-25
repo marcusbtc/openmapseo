@@ -43,10 +43,10 @@ export const realPublishDeps = (): PublishDeps => ({ open: realSyncDeps().open, 
 
 type TextProblem = "vazio" | "longo";
 
-function cleanReply(text: string): { ok: true; text: string } | { ok: false; codigo: TextProblem } {
+function cleanReply(text: string): { ok: true; text: string } | { ok: false; code: TextProblem } {
   const clean = text.replace(/\r\n/g, "\n").trim();
-  if (!clean) return { ok: false, codigo: "vazio" };
-  if (Buffer.byteLength(clean, "utf8") > RESPONSE_MAX_BYTES) return { ok: false, codigo: "longo" };
+  if (!clean) return { ok: false, code: "vazio" };
+  if (Buffer.byteLength(clean, "utf8") > RESPONSE_MAX_BYTES) return { ok: false, code: "longo" };
   return { ok: true, text: clean };
 }
 
@@ -66,7 +66,7 @@ async function approveOne(accountId: string, locations: readonly string[], item:
   if (row.state !== "awaiting" && row.state !== "approved" && row.state !== "failed") return result(item.id, "skipped", { code: "fase" });
   const source = typeof item.text === "string" ? item.text : (row.draft ?? "");
   const text = cleanReply(source);
-  if (!text.ok) return result(item.id, "skipped", { code: `texto_${text.codigo}` });
+  if (!text.ok) return result(item.id, "skipped", { code: `texto_${text.code}` });
   const done = await db.profileReview.updateMany({
     where: { id: row.id, state: { in: ["awaiting", "approved", "failed"] }, googleReply: null, ...owns },
     data: { state: "approved", draft: text.text },

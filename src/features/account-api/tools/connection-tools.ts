@@ -19,7 +19,6 @@ const testConnectionAction = defineAction({
   name: "test_connection",
   description: "Check a Google Business access or refresh token before connecting it, and say which Google account it belongs to. Nothing is stored. Owner or manager key only.",
   scope: "write",
-  method: "POST",
   path: "/connections/test",
   input: z.object({
     token: z.string().min(1).max(4000).describe("Access or refresh token."),
@@ -38,7 +37,6 @@ const disconnectGoogle = defineAction({
   name: "disconnect_google",
   description: "Remove the Google Business connection of the account and the list of its businesses. Profiles linked to Google stop being active. Owner or manager key only. Connecting again needs a person in the app, so confirm must be true.",
   scope: "write",
-  method: "POST",
   path: "/connections/google/disconnect",
   destructive: true,
   input: z.object({ confirm: z.literal(true).describe("Must be true.") }),
@@ -56,7 +54,6 @@ const listApiKeys = defineAction({
   name: "list_api_keys",
   description: "The active API keys of the account: id, name, visible prefix, scopes, when each was created and last used. Never returns a key. Owner or manager key only.",
   scope: "read",
-  method: "GET",
   path: "/keys",
   input: z.object({}),
   output: z.object({
@@ -73,7 +70,6 @@ const revokeApiKey = defineAction({
   name: "revoke_api_key",
   description: "Revoke an API key by id. A key may always revoke itself; revoking another key needs an owner or manager key. The revoked key stops working at once.",
   scope: "write",
-  method: "POST",
   path: "/keys/{id}/revoke",
   destructive: true,
   input: z.object({ id: z.string().min(1).max(64).describe("Key id from list_api_keys.") }),
@@ -103,7 +99,7 @@ async function businessesView(accountId: string) {
   return {
     listedAt: list.listedAt?.toISOString() ?? null,
     inUse: list.usedItems,
-    businesses: list.locais.map((l) => ({ id: l.id, title: l.title, address: l.endereco, city: l.city, category: l.category, googleAccount: l.contaNome, verified: l.verificada, closed: l.fechada, inUse: l.selecionada })),
+    businesses: list.locations.map((l) => ({ id: l.id, title: l.title, address: l.address, city: l.city, category: l.category, googleAccount: l.accountName, verified: l.verified, closed: l.closed, inUse: l.selected })),
   };
 }
 
@@ -113,7 +109,6 @@ const listGoogleBusinesses = defineAction({
   name: "list_google_businesses",
   description: "The businesses of the connected Google account, and which of them are in use as profiles of this account. Owner or manager key only.",
   scope: "read",
-  method: "GET",
   path: "/connections/google/businesses",
   input: z.object({}),
   output: businessesOutput,
@@ -127,14 +122,13 @@ const saveGoogleBusinesses = defineAction({
   name: "save_google_businesses",
   description: "Choose which Google businesses are in use. Send every id that should be in use; the others stop being active profiles. Free. Owner or manager key only.",
   scope: "write",
-  method: "POST",
   path: "/connections/google/businesses",
   input: z.object({ ids: z.array(z.string().min(1).max(64)).max(5000).describe("Ids from list_google_businesses.") }),
   output: businessesOutput,
   async run(context, args) {
     await requireKeyOwner(context, "gerirConta");
     const saved = await saveSelection(context.accountId, args.ids as string[]);
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return businessesView(context.accountId);
   },
 });
@@ -143,7 +137,6 @@ const refreshGoogleBusinesses = defineAction({
   name: "refresh_google_businesses",
   description: "Read the business list from the connected Google account again. Free. Owner or manager key only. Once every 90 seconds.",
   scope: "write",
-  method: "POST",
   path: "/connections/google/businesses/refresh",
   input: z.object({}),
   output: businessesOutput.extend({ withError: z.number().describe("Google accounts whose businesses could not be read.") }),
@@ -151,7 +144,7 @@ const refreshGoogleBusinesses = defineAction({
     await requireKeyOwner(context, "gerirConta");
     const done = await refreshList(context.accountId);
     if (!done.ok) {
-      if (done.mensagem === "wait") return fail("lista_espere");
+      if (done.message === "wait") return fail("lista_espere");
       const connected = await prisma.connectedAccount.count({ where: { accountId: context.accountId, network: NETWORK } });
       return fail(connected ? "lista_falhou" : "sem_conexao");
     }

@@ -27,17 +27,17 @@ export async function saveBrandAction(form: FormData): Promise<BrandResult> {
   const saved = await saveBrand(
     accountId,
     {
-      nome: form.get("nome"),
-      cor: form.get("cor"),
+      name: form.get("nome"),
+      color: form.get("cor"),
       site: form.get("site"),
       email: form.get("email"),
-      telefone: form.get("telefone"),
-      rodape: form.get("rodape"),
-      ocultarOpenMap: form.get("ocultarOpenMap"),
+      phone: form.get("telefone"),
+      footer: form.get("rodape"),
+      hideOpenMap: form.get("ocultarOpenMap"),
     },
     logoChange(form),
   );
-  if (!saved.ok) return { ok: false, message: "campo" in saved ? t(`agency.errors.${saved.campo}`) : ((await errorText(saved.logo)) ?? t("logoFailed")) };
+  if (!saved.ok) return { ok: false, message: "field" in saved ? t(`agency.errors.${saved.field}`) : ((await errorText(saved.logo)) ?? t("logoFailed")) };
   revalidatePath("/app/brand", "layout");
   return { ok: true, message: t("saved") };
 }

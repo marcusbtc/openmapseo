@@ -34,8 +34,8 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const demo = sitePath("/demo");
   return (
     <AccessScreen
-      titulo={t("loginTitle")}
-      rodape={
+      title={t("loginTitle")}
+      footer={
         signupOpen() ? (
           <p className="ac-footer">
             {t("loginNoAccount")}{" "}

@@ -11,9 +11,9 @@ import type { AiConfig } from "@/platform/ai/text";
 
 export type ReviewsContext = {
   accountId: string;
-  origem: AiOrigin;
+  origin: AiOrigin;
   writer: Writer;
-  preco: 0 | 1;
+  price: 0 | 1;
   ai: AiConfig | null;
   language: string;
 };
@@ -28,8 +28,8 @@ export async function accountReviewsContext(accountId: string, language: string)
   const origin: AiOrigin = "nossa";
   const ai = await textAi();
   const sample = sampleWriter(language);
-  const writer: Writer = ai ? { source: "real", escrever: sample.escrever } : sample;
-  return { accountId, origem: origin, writer, preco: draftCost(origin, writer), ai, language };
+  const writer: Writer = ai ? { source: "real", write: sample.write } : sample;
+  return { accountId, origin, writer, price: draftCost(origin, writer), ai, language };
 }
 
 export async function readAccount(accountId: string): Promise<State> {

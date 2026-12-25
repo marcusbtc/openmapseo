@@ -47,8 +47,7 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
     name: `list_${many}`,
     description: `The ${many} the main business lists in the app, with description, price and whether each is on Google.`,
     scope: "read",
-    method: "GET",
-    path: `/${many}`,
+      path: `/${many}`,
     input: z.object({}),
     output: many === "products" ? z.object({ summary, products: z.array(offer) }) : z.object({ summary, services: z.array(offer) }),
     async run({ accountId }) {
@@ -122,8 +121,8 @@ const listTeamMembers = defineAction({
   async run({ accountId }) {
     const team = await readTeam(accountId);
     return {
-      members: team.membros.map((m) => ({ id: m.id, name: m.name, email: m.email, role: ROLE[m.papel], profileIds: m.perfis, since: m.desde.toISOString() })),
-      invites: team.invites.map((i) => ({ id: i.id, email: i.email, role: ROLE[i.papel], profileIds: i.perfis, state: INVITE_STATE[i.estado], expiresAt: i.expiresAt.toISOString() })),
+      members: team.members.map((m) => ({ id: m.id, name: m.name, email: m.email, role: ROLE[m.role], profileIds: m.profiles, since: m.since.toISOString() })),
+      invites: team.invites.map((i) => ({ id: i.id, email: i.email, role: ROLE[i.role], profileIds: i.profiles, state: INVITE_STATE[i.state], expiresAt: i.expiresAt.toISOString() })),
     };
   },
 });
@@ -132,7 +131,6 @@ const getBrand = defineAction({
   name: "get_brand",
   description: "Brand used on client reports: name, logo, colour, contact details and footer. Read only.",
   scope: "read",
-  method: "GET",
   path: "/brand",
   input: z.object({}),
   output: z.object({

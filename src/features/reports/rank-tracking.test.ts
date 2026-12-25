@@ -66,12 +66,12 @@ describe("rank tracking in the monthly report", () => {
 });
 
 const BASE: ReportInput = {
-  periodo: "2027-01",
-  agora: at("2027-02-02T12:00:00Z"),
-  perfil: { name: "Bakery Bella", city: "Lisbon", category: null, site: null, ratingHundredths: null, reviewCount: null },
+  period: "2027-01",
+  now: at("2027-02-02T12:00:00Z"),
+  profile: { name: "Bakery Bella", city: "Lisbon", category: null, site: null, ratingHundredths: null, reviewCount: null },
   readings: [],
-  avaliacoes: null,
-  postagens: null,
+  reviews: null,
+  posts: null,
 };
 
 function textOf(bytes: Uint8Array): string {
