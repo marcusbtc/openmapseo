@@ -3,99 +3,32 @@
   display: block;
 }
 
-:host([data-place="edge"]) {
-  position: fixed;
-  top: 50%;
-  right: 12px;
-  z-index: 2147483646;
-  width: 216px;
-  transform: translateY(-50%);
+:host([data-where="maps"]) {
+  margin: 12px 24px 4px;
 }
 
-:host([data-place="side"]) {
-  margin: 0 0 16px;
+:host([data-where="search"]) {
+  margin: 0 0 12px;
 }
 
 .panel {
-  box-sizing: border-box;
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid #dde2e0;
-  border-radius: 16px;
-  background: #fefffa;
-  color: #092742;
-  font: 14px/1.4 Geist, Inter, system-ui, sans-serif;
-}
-
-:host([data-place="side"]) .panel {
-  grid-template-columns: 1fr 1fr;
-}
-
-:host([data-place="side"]) .brand {
-  grid-column: 1 / -1;
-}
-
-:host([data-place="side"]) .business {
-  display: none;
-}
-
-:host([data-place="side"]) button {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
-  min-height: 52px;
-}
-
-:host([data-place="edge"]) .panel {
-  box-shadow: 0 4px 16px rgba(9, 39, 66, 0.18);
-}
-
-p {
-  margin: 0;
-}
-
-.brand {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  font-weight: 500;
-}
-
-.business {
-  overflow: hidden;
-  color: #33495e;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pin {
-  fill: #092742;
-}
-
-.hole {
-  fill: #fefffa;
-}
-
-.dot {
-  fill: #d1e231;
 }
 
 button {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 12px;
+  gap: 6px;
+  min-height: 36px;
+  padding: 3px 12px 3px 8px;
   border: 1px solid #b8c3c9;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #fefffa;
   color: #092742;
-  font: 500 14px/1.2 Geist, Inter, system-ui, sans-serif;
+  font: 500 13px/1.15 Geist, Inter, system-ui, sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -119,10 +52,29 @@ button:disabled {
   cursor: progress;
 }
 
+svg {
+  flex: none;
+}
+
+.words {
+  display: grid;
+}
+
 .price {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
-  white-space: nowrap;
+}
+
+.pin {
+  fill: #092742;
+}
+
+.hole {
+  fill: #fefffa;
+}
+
+.dot {
+  fill: #d1e231;
 }
 
 :focus-visible {
