@@ -19,7 +19,7 @@ async function sendOrFail(previous: BugResult | null, data: FormData): Promise<B
   try {
     return await sendBugReport(previous, data);
   } catch {
-    return { ok: false, codigo: "falhou" };
+    return { ok: false, code: "falhou" };
   }
 }
 
@@ -55,7 +55,7 @@ function Form({ email, details, origin, lockout, again }: BugReportProps & { aga
 
   if (r?.ok) return <Sent email={email} origin={origin} again={again} />;
 
-  const failed = shotError ?? (r && !r.ok ? r.codigo : null);
+  const failed = shotError ?? (r && !r.ok ? r.code : null);
   const error = failed ? t(`errors.${failed}`, { min: MIN_TEXT, max: MAX_BUG_REPORTS_PER_HOUR }) : null;
 
   return (

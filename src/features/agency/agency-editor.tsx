@@ -12,11 +12,11 @@ import { SaveLine } from "./save-line";
 import { Switch } from "./switch";
 import { useLogoColors } from "./use-logo-colors";
 
-const NEW_BRAND: SavedBrand = { nome: "", logoUrl: null, cor: DEFAULT_COLOR, site: null, email: null, telefone: null, rodape: null, ocultarOpenMap: false };
+const NEW_BRAND: SavedBrand = { name: "", logoUrl: null, color: DEFAULT_COLOR, site: null, email: null, telefone: null, rodape: null, hideOpenMap: false };
 
 export function AgencyEditor({ save, initial, accountName, clientName }: { save: (form: FormData) => Promise<BrandResult>; initial: SavedBrand | null; accountName: string | null; clientName: string | null }) {
   const t = useTranslations("app.brand");
-  const [brand, setBrand] = useState<SavedBrand>(initial ?? { ...NEW_BRAND, nome: accountName ?? "" });
+  const [brand, setBrand] = useState<SavedBrand>(initial ?? { ...NEW_BRAND, name: accountName ?? "" });
   const [details, setDetails] = useState(false);
   const { logo, pick, remove, stored } = useLogo(initial?.logoUrl ?? null);
   const fromLogo = useLogoColors();
@@ -31,7 +31,7 @@ export function AgencyEditor({ save, initial, accountName, clientName }: { save:
     pick(file);
     setResult(null);
     const [main] = await fromLogo.read(file);
-    if (main) setBrand((current) => (current.cor === DEFAULT_COLOR ? { ...current, cor: main } : current));
+    if (main) setBrand((current) => (current.color === DEFAULT_COLOR ? { ...current, color: main } : current));
   };
   const removeLogo = () => {
     remove();
@@ -39,13 +39,13 @@ export function AgencyEditor({ save, initial, accountName, clientName }: { save:
     setResult(null);
   };
   const text = (key: "site" | "email" | "telefone" | "rodape") => ({ name: key, value: brand[key] ?? "", onChange: (event: ChangeEvent<HTMLInputElement>) => change({ [key]: event.currentTarget.value || null }) });
-  const shown = brandForReport({ ...brand, logoUrl: logo.url, cor: validColor(brand.cor) ?? DEFAULT_COLOR }, accountName);
+  const shown = brandForReport({ ...brand, logoUrl: logo.url, color: validColor(brand.color) ?? DEFAULT_COLOR }, accountName);
   const [logoColor] = fromLogo.colors;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    form.set("cor", brand.cor);
+    form.set("cor", brand.color);
     logoFields(form, logo);
     startSaving(async () => {
       const answer = await save(form).catch((): BrandResult => ({ ok: false, message: t("failed") }));
@@ -60,9 +60,9 @@ export function AgencyEditor({ save, initial, accountName, clientName }: { save:
         <h2 id="brand-agency" className="oml-h2">{t("agency.title")}</h2>
         <LogoInput logo={logo} name={shown.nome} onPick={pickLogo} onRemove={removeLogo} />
         <div className="br-colors">
-          <ColorInput label={t("color")} value={brand.cor} unset={DEFAULT_COLOR} onChange={(cor) => change({ cor })} />
-          {logoColor && logoColor !== brand.cor ? (
-            <button type="button" className="oml-btn3 oml-sm" onClick={() => change({ cor: logoColor })}>
+          <ColorInput label={t("color")} value={brand.color} unset={DEFAULT_COLOR} onChange={(color) => change({ color })} />
+          {logoColor && logoColor !== brand.color ? (
+            <button type="button" className="oml-btn3 oml-sm" onClick={() => change({ color: logoColor })}>
               {t("useLogoColor")}
             </button>
           ) : null}
@@ -72,7 +72,7 @@ export function AgencyEditor({ save, initial, accountName, clientName }: { save:
           <div className="br-more">
             <label className="oml-lb">
               {t("agency.name")}
-              <input className="oml-in" name="nome" required minLength={2} maxLength={80} value={brand.nome} onChange={(event) => change({ nome: event.currentTarget.value })} />
+              <input className="oml-in" name="nome" required minLength={2} maxLength={80} value={brand.name} onChange={(event) => change({ name: event.currentTarget.value })} />
             </label>
             <label className="oml-lb">
               {t("agency.site")}
@@ -91,7 +91,7 @@ export function AgencyEditor({ save, initial, accountName, clientName }: { save:
               <input className="oml-in" maxLength={200} placeholder={t("agency.footerPlaceholder")} {...text("rodape")} />
               <span className="oml-hint">{t("agency.footerHint")}</span>
             </label>
-            <Switch name="ocultarOpenMap" label={t("agency.hidePowered")} hint={t("agency.hidePoweredHint")} checked={brand.ocultarOpenMap} onChange={(ocultarOpenMap) => change({ ocultarOpenMap })} />
+            <Switch name="ocultarOpenMap" label={t("agency.hidePowered")} hint={t("agency.hidePoweredHint")} checked={brand.hideOpenMap} onChange={(hideOpenMap) => change({ hideOpenMap })} />
           </div>
         </details>
         <SaveLine saving={saving} result={result} />

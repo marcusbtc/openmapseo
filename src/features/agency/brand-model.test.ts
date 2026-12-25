@@ -17,7 +17,7 @@ describe("agency brand (white-label)", () => {
 
   it("uses the saved brand and builds the footer with the contact", () => {
     const m = brandForReport(
-      { nome: "Pin Digital", logoUrl: "/api/uploads/marca/logo-1.webp", cor: "#FFD400", site: "https://pin.com.br", email: "oi@pin.com.br", telefone: "11 9999-0000", rodape: null, ocultarOpenMap: true },
+      { name: "Pin Digital", logoUrl: "/api/uploads/marca/logo-1.webp", color: "#FFD400", site: "https://pin.com.br", email: "oi@pin.com.br", telefone: "11 9999-0000", rodape: null, hideOpenMap: true },
       "Conta",
     );
     assert.equal(m.nome, "Pin Digital");
@@ -34,17 +34,17 @@ describe("agency brand (white-label)", () => {
     assert.equal(validSite("pin.com.br"), "https://pin.com.br");
     assert.equal(validSite("nada"), null);
     assert.equal(validSite(""), null);
-    assert.deepEqual(validateBrand({ nome: "A", cor: "#000000" }), { ok: false, campo: "nome" });
-    assert.deepEqual(validateBrand({ nome: "Pin", cor: "azul" }), { ok: false, campo: "cor" });
-    assert.deepEqual(validateBrand({ nome: "Pin", cor: "#000000", site: "não é site" }), { ok: false, campo: "site" });
-    assert.deepEqual(validateBrand({ nome: "Pin", cor: "#000000", email: "x@" }), { ok: false, campo: "email" });
-    const ok = validateBrand({ nome: " Pin ", cor: "#00aa55", site: "", email: "OI@PIN.COM", ocultarOpenMap: "on" });
+    assert.deepEqual(validateBrand({ name: "A", color: "#000000" }), { ok: false, field: "nome" });
+    assert.deepEqual(validateBrand({ name: "Pin", color: "azul" }), { ok: false, field: "cor" });
+    assert.deepEqual(validateBrand({ name: "Pin", color: "#000000", site: "não é site" }), { ok: false, field: "site" });
+    assert.deepEqual(validateBrand({ name: "Pin", color: "#000000", email: "x@" }), { ok: false, field: "email" });
+    const ok = validateBrand({ name: " Pin ", color: "#00aa55", site: "", email: "OI@PIN.COM", hideOpenMap: "on" });
     assert.ok(ok.ok);
     if (ok.ok) {
-      assert.equal(ok.dados.nome, "Pin");
-      assert.equal(ok.dados.email, "oi@pin.com");
-      assert.equal(ok.dados.site, null);
-      assert.equal(ok.dados.ocultarOpenMap, true);
+      assert.equal(ok.data.name, "Pin");
+      assert.equal(ok.data.email, "oi@pin.com");
+      assert.equal(ok.data.site, null);
+      assert.equal(ok.data.hideOpenMap, true);
     }
   });
 

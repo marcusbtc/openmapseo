@@ -20,7 +20,7 @@ const text = (f: FormData, name: string) => {
   return typeof v === "string" ? v : "";
 };
 
-export function readBugReport(f: FormData): { ok: true; bugReport: BugReport } | { ok: false; erro: BugReportError } {
+export function readBugReport(f: FormData): { ok: true; bugReport: BugReport } | { ok: false; error: BugReportError } {
   return readBugReportFields({
     oQue: text(f, "oQue"),
     onde: text(f, "onde"),
@@ -31,14 +31,14 @@ export function readBugReport(f: FormData): { ok: true; bugReport: BugReport } |
   });
 }
 
-export function readBugReportFields(fields: Record<keyof BugReport, unknown>): { ok: true; bugReport: BugReport } | { ok: false; erro: BugReportError } {
+export function readBugReportFields(fields: Record<keyof BugReport, unknown>): { ok: true; bugReport: BugReport } | { ok: false; error: BugReportError } {
   const r = schema.safeParse(fields);
   if (r.success) return { ok: true, bugReport: r.data };
   const msg = r.error.issues[0]?.message;
-  return { ok: false, erro: msg === "curto" || msg === "longo" ? msg : "invalido" };
+  return { ok: false, error: msg === "curto" || msg === "longo" ? msg : "invalido" };
 }
 
-export function emailsDeAdmin(value: string | undefined): string[] {
+export function readAdminEmails(value: string | undefined): string[] {
   const list = (value ?? "")
     .split(",")
     .map((item) => item.trim().toLowerCase())
@@ -52,27 +52,27 @@ export function escapeHtml(s: string): string {
 
 export type BugReportContext = {
   email: string;
-  nome: string | null;
+  name: string | null;
   business: string | null;
-  versao: string;
+  version: string;
   browser: string | null;
-  onde: string;
-  frequencia: string;
+  where: string;
+  frequency: string;
 };
 
 const TELEGRAM_CHUNK = /[\s\S]{1,2048}(?=\s|$)|[\s\S]{1,2048}/gu;
 
 function technicalDetails(c: BugReportContext, browser: string | null): string {
-  return [`Version ${c.versao}`, browser ? `Browser ${browser}` : null, c.business ? `Profile ${c.business}` : null].filter(Boolean).join(" · ");
+  return [`Version ${c.version}`, browser ? `Browser ${browser}` : null, c.business ? `Profile ${c.business}` : null].filter(Boolean).join(" · ");
 }
 
 function senderName(c: BugReportContext): string {
-  return c.nome ? `${c.nome} <${c.email}>` : c.email;
+  return c.name ? `${c.name} <${c.email}>` : c.email;
 }
 
 export function bugReportTelegramTexts(r: BugReport, c: BugReportContext): string[] {
   const text = [
-    `🐞 Bug report: ${c.onde} · ${c.frequencia}`,
+    `🐞 Bug report: ${c.where} · ${c.frequency}`,
     r.oQue,
     r.esperado ? `Expected\n${r.esperado}` : null,
     r.passos ? `Steps\n${r.passos}` : null,
@@ -90,7 +90,7 @@ export function buildBugReportEmail(r: BugReport, c: BugReportContext): { subjec
   const subject = `Bug report: ${summary}${r.oQue.length > 70 ? "…" : ""}`;
   const rows = [
     `<p><strong>From:</strong> ${escapeHtml(senderName(c))}</p>`,
-    `<p><strong>Where:</strong> ${escapeHtml(c.onde)} · <strong>How often:</strong> ${escapeHtml(c.frequencia)}</p>`,
+    `<p><strong>Where:</strong> ${escapeHtml(c.where)} · <strong>How often:</strong> ${escapeHtml(c.frequency)}</p>`,
     `<p><strong>What happened</strong><br>${paragraph(r.oQue)}</p>`,
   ];
   if (r.esperado) rows.push(`<p><strong>What they expected</strong><br>${paragraph(r.esperado)}</p>`);

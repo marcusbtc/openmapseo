@@ -68,7 +68,7 @@ export async function readAccountLocations(accountId: string, withTeam: boolean,
       prontos: readyItems,
       total: a ? a.items.length : null,
       lidaEm: a && l ? l.readAt : null,
-      estado: a && l ? profileState({ nota: a.nota, prontos: readyItems ?? 0, total: a.items.length, lidaEm: l.readAt, items: a.items, groups: [] }) : "sem_leitura",
+      state: a && l ? profileState({ nota: a.nota, prontos: readyItems ?? 0, total: a.items.length, lidaEm: l.readAt, items: a.items, groups: [] }) : "sem_leitura",
       owners: owners.get(p.id) ?? [],
     };
   });
