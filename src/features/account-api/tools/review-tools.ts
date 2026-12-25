@@ -94,7 +94,7 @@ const listReviews = defineAction({
     const phase = typeof args.phase === "string" && args.phase in PHASES ? PHASES[args.phase as PhaseName] : null;
     const found = filter(state.avaliacoes, {
       stars: typeof args.stars === "number" ? [args.stars as Stars] : null,
-      phase: phase,
+      phase,
       changeOnly: isOn(args.changed),
       onlyUnansweredGoogle: isOn(args.unanswered),
     });

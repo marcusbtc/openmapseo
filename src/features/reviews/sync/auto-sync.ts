@@ -91,8 +91,8 @@ export async function runReviewAutoSync(deps: SyncDeps = realSyncDeps(), options
         out.locations += done.synced;
         out.reviews += done.reviews;
         finished = !leftForNextRun(done, now);
-      } else if (done.code !== "sem_perfil") {
-        lastError = done.code;
+      } else if (done.codigo !== "sem_perfil") {
+        lastError = done.codigo;
         out.errors += 1;
       }
     } catch (error) {

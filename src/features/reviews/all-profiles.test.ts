@@ -164,7 +164,7 @@ describe("all-profiles reviews sync", () => {
     assert.equal(done.synced, 2);
     const other = await account();
     const dropped = mockGoogle(DATA, { failList: { [LOCATIONS[0]!]: new LocalPostsError("token") } });
-    assert.deepEqual(await syncInbox(other.accountId, {}, syncDeps(dropped.open)), { ok: false, code: "g_token" });
+    assert.deepEqual(await syncInbox(other.accountId, {}, syncDeps(dropped.open)), { ok: false, codigo: "g_token" });
   });
 
   it("fetches only the profiles a restricted role may see", async () => {
@@ -226,7 +226,7 @@ describe("bulk AI drafts", () => {
   it("refuses to run when the cost shown before the run does not match", async () => {
     const { accountId, all } = await syncedAccount(10);
     const ai = aiDeps(() => answer("Thanks a lot for coming by, see you soon."));
-    assert.deepEqual(await draftMany(accountId, all, { names: [name(0, "c1"), name(1, "n1")], language: "en", expectedCredits: 1 }, "bulk-key-2", ai.deps), { ok: false, code: "confirmar" });
+    assert.deepEqual(await draftMany(accountId, all, { names: [name(0, "c1"), name(1, "n1")], language: "en", expectedCredits: 1 }, "bulk-key-2", ai.deps), { ok: false, codigo: "confirmar" });
     assert.equal(ai.calls.length, 0);
     assert.equal(await balanceOf(accountId), 10);
   });

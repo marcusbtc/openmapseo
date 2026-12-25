@@ -10,7 +10,7 @@ import {
   htmlEmail,
   listingChanges,
   nextSnapshot,
-  rankDropAlerts as rankDropsAt,
+  rankDropAlerts as rankDropAlertsIn,
   type Listing,
   type Snapshot,
   type StoredSnapshot,
@@ -26,7 +26,7 @@ import {
 
 const pt = translator("pt-BR", "alertas");
 const compareSnapshots = (...a: Parameters<typeof compareSnapshotsIn>) => compareSnapshotsIn(a[0], a[1], a[2], a[3], a[4], a[5], pt);
-const rankDrops = (...a: Parameters<typeof rankDropsAt>) => rankDropsAt(a[0], a[1], a[2], a[3], a[4], pt);
+const rankDrops = (...a: Parameters<typeof rankDropAlertsIn>) => rankDropAlertsIn(a[0], a[1], a[2], a[3], a[4], pt);
 
 const listing = (m: Partial<Listing> = {}): Listing => ({
   title: "Pet Shop do Largo",

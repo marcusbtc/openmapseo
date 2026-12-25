@@ -113,28 +113,28 @@ export function ingest(state: State, inputs: readonly ReviewInput[]): Result {
   const reviews = state.avaliacoes.slice();
   const byId = new Map(reviews.map((a, i) => [a.id, i]));
   for (const raw of inputs) {
-    const updated = validInput(raw);
-    if (!updated) continue;
-    const index = byId.get(updated.id);
+    const incoming = validInput(raw);
+    if (!incoming) continue;
+    const index = byId.get(incoming.id);
     if (index === undefined) {
-      byId.set(updated.id, reviews.length);
-      reviews.push(updated);
+      byId.set(incoming.id, reviews.length);
+      reviews.push(incoming);
       continue;
     }
     const current = reviews[index];
     if (!current) continue;
-    if (print(current) === print(updated)) {
-      reviews[index] = { ...current, autor: updated.autor, criadaEm: updated.criadaEm };
+    if (print(current) === print(incoming)) {
+      reviews[index] = { ...current, autor: incoming.autor, criadaEm: incoming.criadaEm };
       continue;
     }
     const phase = current.fase.tipo === "publicada" ? ({ tipo: "sem_rascunho" } as const) : current.fase;
     reviews[index] = {
       ...current,
-      autor: updated.autor,
-      estrelas: updated.estrelas,
-      texto: updated.texto,
-      criadaEm: updated.criadaEm,
-      respostaGoogle: updated.respostaGoogle,
+      autor: incoming.autor,
+      estrelas: incoming.estrelas,
+      texto: incoming.texto,
+      criadaEm: incoming.criadaEm,
+      respostaGoogle: incoming.respostaGoogle,
       sinal: "mudou",
       fase: phase,
     };

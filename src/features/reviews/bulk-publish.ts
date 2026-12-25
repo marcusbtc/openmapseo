@@ -25,7 +25,7 @@ export type PublishItemResult = { id: string; status: PublishStatus; text: strin
 
 export type ApproveResult =
   | { ok: true; results: PublishItemResult[]; published: number; failed: number; skipped: number; queued: number }
-  | { ok: false; code: "vazio" | "muitos" | `g_${GoogleErrorCode}` };
+  | { ok: false; codigo: "vazio" | "muitos" | `g_${GoogleErrorCode}` };
 
 export type PublishDeps = { open: OpenGoogle; pace: Pacer; now: () => Date; perRun: number };
 
@@ -83,8 +83,8 @@ async function claim(id: string, now: Date, owns: PublishGuard["owns"]): Promise
 
 export async function approveMany(accountId: string, profiles: readonly InboxProfile[], items: readonly ApproveItem[], deps: PublishDeps = realPublishDeps(), guard?: PublishGuard): Promise<ApproveResult> {
   const unique = [...new Map(items.filter((item) => typeof item.id === "string" && item.id.length > 0 && item.id.length <= 300).map((item) => [item.id, item])).values()];
-  if (!unique.length) return { ok: false, code: "vazio" };
-  if (unique.length > APPROVE_MAX) return { ok: false, code: "muitos" };
+  if (!unique.length) return { ok: false, codigo: "vazio" };
+  if (unique.length > APPROVE_MAX) return { ok: false, codigo: "muitos" };
   await releaseStale(accountId, deps.now());
   const owns = guard?.owns ?? {};
   const locations = locationsOf(profiles, { profileId: null });
@@ -146,7 +146,7 @@ export async function approveMany(accountId: string, profiles: readonly InboxPro
     } catch (error) {
       const failure = googleFailure(error);
       for (const name of batch) if (!results.has(name)) results.set(name, result(name, "queued", { code: failure.code }));
-      if (![...results.values()].some((item) => item.status === "published" || item.status === "failed")) return { ok: false, code: `g_${failure.code}` };
+      if (![...results.values()].some((item) => item.status === "published" || item.status === "failed")) return { ok: false, codigo: `g_${failure.code}` };
     }
   }
   const ordered = unique.map((item) => results.get(item.id) ?? result(item.id, "queued"));

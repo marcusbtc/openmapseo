@@ -27,16 +27,16 @@ export function isInFlight(state: string): boolean {
 }
 
 function storedPhase(review: Review, row: StoredStage): Phase | null {
-  const source = review.fase.tipo === "sem_rascunho" ? "nossa" : review.fase.origem;
+  const origin = review.fase.tipo === "sem_rascunho" ? "nossa" : review.fase.origem;
   const credits: 0 | 1 = row.draftCredits > 0 ? 1 : 0;
   if (row.state === "none") return { tipo: "sem_rascunho" };
-  if (row.state === "awaiting") return row.draft ? { tipo: "aguardando", texto: row.draft, creditos: credits, origem: source } : null;
-  if (row.state === "approved" || row.state === "failed" || row.state === "publishing") return row.draft ? { tipo: "aprovada", texto: row.draft, creditos: credits, origem: source } : null;
+  if (row.state === "awaiting") return row.draft ? { tipo: "aguardando", texto: row.draft, creditos: credits, origem: origin } : null;
+  if (row.state === "approved" || row.state === "failed" || row.state === "publishing") return row.draft ? { tipo: "aprovada", texto: row.draft, creditos: credits, origem: origin } : null;
   if (row.state !== "published") return null;
   const text = row.googleReply ?? row.draft;
   if (!text) return null;
   const at = row.publishedAt?.toISOString() ?? (review.fase.tipo === "publicada" ? review.fase.em : new Date(0).toISOString());
-  return { tipo: "publicada", texto: text, creditos: credits, origem: source, em: at };
+  return { tipo: "publicada", texto: text, creditos: credits, origem: origin, em: at };
 }
 
 function withText(phase: Phase, text: string): Phase {

@@ -182,8 +182,8 @@ describe("review auto-sync", () => {
     const fresh = review(profile.location, "Xy9", 2, new Date(clock).toISOString());
     const first = await alertNewReviews(shop.accountId, [{ profile, reviews: [fresh] }]);
     const again = await alertNewReviews(shop.accountId, [{ profile, reviews: [fresh] }]);
-    assert.equal(first.created, 1);
-    assert.equal(again.created, 0);
+    assert.equal(first.newAlerts, 1);
+    assert.equal(again.newAlerts, 0);
     const stored = await db.profileAlert.findMany({ where: { accountId: shop.accountId } });
     assert.deepEqual(
       stored.map((a) => [a.type, a.key, a.profileId]),

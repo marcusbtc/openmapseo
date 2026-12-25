@@ -40,7 +40,7 @@ export async function reviewsInEveryStage(world: Pick<TwoBusinesses, "accountId"
     savedReview(reviewId(id, "new"), `New client of ${id}`),
     savedReview(reviewId(id, "waiting"), `Waiting client of ${id}`, waiting(`Waiting reply of ${id}`)),
     savedReview(reviewId(id, "approved"), `Approved client of ${id}`, approved(`Approved reply of ${id}`)),
-    { ...savedReview(reviewId(id, "published"), `Published client of ${id}`, published(`Published reply of ${id}`)), googleReply: `Published reply of ${id}` },
+    { ...savedReview(reviewId(id, "published"), `Published client of ${id}`, published(`Published reply of ${id}`)), respostaGoogle: `Published reply of ${id}` },
   ];
   saveReviews(world.accountId, [...of(world.main), ...of(world.second)]);
   await copyFromAccountReviews(world.accountId);

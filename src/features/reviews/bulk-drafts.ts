@@ -39,7 +39,7 @@ export function bulkDraftCost(count: number, aiOn: boolean): number {
 
 type DraftItemResult = { id: string; status: "drafted" | "skipped" | "failed"; text: string | null; charged: number; code: string | null };
 
-export type BulkDraftResult = { ok: true; results: DraftItemResult[]; drafted: number; failed: number; skipped: number; charged: number; refunded: number } | { ok: false; code: "vazio" | "muitos" | "confirmar" };
+export type BulkDraftResult = { ok: true; results: DraftItemResult[]; drafted: number; failed: number; skipped: number; charged: number; refunded: number } | { ok: false; codigo: "vazio" | "muitos" | "confirmar" };
 
 async function inPool<T, R>(items: readonly T[], size: number, run: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
@@ -118,10 +118,10 @@ export type BulkDraftRequest = { names: readonly string[]; language: string; exp
 
 export async function draftMany(accountId: string, profiles: readonly InboxProfile[], request: BulkDraftRequest, key: string, given?: DraftDeps): Promise<BulkDraftResult> {
   const names = [...new Set(request.names.filter((name) => typeof name === "string" && name.length > 0 && name.length <= 300))];
-  if (!names.length) return { ok: false, code: "vazio" };
-  if (names.length > BULK_DRAFT_MAX) return { ok: false, code: "muitos" };
+  if (!names.length) return { ok: false, codigo: "vazio" };
+  if (names.length > BULK_DRAFT_MAX) return { ok: false, codigo: "muitos" };
   const deps = given ?? (await realDraftDeps());
-  if (typeof request.expectedCredits === "number" && request.expectedCredits !== bulkDraftCost(names.length, Boolean(deps.config))) return { ok: false, code: "confirmar" };
+  if (typeof request.expectedCredits === "number" && request.expectedCredits !== bulkDraftCost(names.length, Boolean(deps.config))) return { ok: false, codigo: "confirmar" };
   await releaseStale(accountId, deps.now());
   const chosen = { reviewName: { in: names }, location: { in: locationsOf(profiles, { profileId: null }) } };
   await takeOver(accountId, { ...chosen, state: "none" }, deps.now());

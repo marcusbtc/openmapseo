@@ -21,7 +21,7 @@ export function hoursAsText(regular: unknown): string | null {
   const periods = list(field(regular, "periods"))
     .map((p) => {
       const day = str(field(p, "openDay")) ?? "";
-      return { day: day, order: days.indexOf(day), line: `${day} ${hour(field(p, "openTime"))}-${hour(field(p, "closeTime"))}` };
+      return { day, order: days.indexOf(day), line: `${day} ${hour(field(p, "openTime"))}-${hour(field(p, "closeTime"))}` };
     })
     .filter((p) => p.day)
     .sort((a, b) => a.order - b.order || a.line.localeCompare(b.line));

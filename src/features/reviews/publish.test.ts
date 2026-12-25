@@ -45,7 +45,7 @@ test("only publishes the approved text, and the reply on Google becomes that tex
 });
 
 test("a reply stored in the old WhatsApp stage loads as approved and can still be published", () => {
-  const stored = { credits: 1, reviews: [{ id: NAME, author: "Bruno", stars: 2, text: "Demorou.", createdAt: AT, googleReply: null, signal: "visto", phase: { type: "entregue", text: "Sorry, Bruno.", credits: 1, source: "nossa", link: "https://wa.me/5541999990000?text=Sorry" } }] };
+  const stored = { creditos: 1, avaliacoes: [{ id: NAME, autor: "Bruno", estrelas: 2, texto: "Demorou.", criadaEm: AT, respostaGoogle: null, sinal: "visto", fase: { tipo: "entregue", texto: "Sorry, Bruno.", creditos: 1, origem: "nossa", link: "https://wa.me/5541999990000?text=Sorry" } }] };
   let e = analyzeState(stored);
   assert.deepEqual(e.avaliacoes[0]!.fase, { tipo: "aprovada", texto: "Sorry, Bruno.", creditos: 1, origem: "nossa" });
   e = after(publish(e, NAME, publishableText(e.avaliacoes[0]!)!, AT));

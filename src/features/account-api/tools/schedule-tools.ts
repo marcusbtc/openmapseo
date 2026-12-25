@@ -123,7 +123,7 @@ const checkAlerts = defineAction({
     const done = await checkAlertsNow(context.accountId);
     if (!done.ok) return fail(done.code);
     const w = done.watch;
-    return { profiles: w.profiles, attempted: w.attempted, checked: w.readCount, newAlerts: w.created, sentBy: w.sent, errors: w.errors };
+    return { profiles: w.profiles, attempted: w.attempted, checked: w.checked, newAlerts: w.newAlerts, sentBy: w.sent, errors: w.errors };
   },
 });
 

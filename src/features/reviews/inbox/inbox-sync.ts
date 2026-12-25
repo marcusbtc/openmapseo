@@ -34,7 +34,7 @@ type LocationOutcome = {
   until: string | null;
 };
 
-export type SyncSummary = { ok: true; synced: number; reviews: number; locations: LocationOutcome[] } | { ok: false; code: "sem_perfil" | `g_${GoogleErrorCode}` };
+export type SyncSummary = { ok: true; synced: number; reviews: number; locations: LocationOutcome[] } | { ok: false; codigo: "sem_perfil" | `g_${GoogleErrorCode}` };
 
 class StopRun extends Error {
   constructor(readonly code: GoogleErrorCode) {
@@ -70,7 +70,7 @@ async function announce(deps: SyncDeps, accountId: string, found: ProfileReviews
 export async function syncInbox(accountId: string, options: SyncOptions = {}, deps: SyncDeps = realSyncDeps()): Promise<SyncSummary> {
   const visible = await inboxProfiles(accountId, options.allowed ?? null);
   const profiles = options.profileId ? visible.filter((profile) => profile.id === options.profileId) : visible;
-  if (!profiles.length) return { ok: false, code: "sem_perfil" };
+  if (!profiles.length) return { ok: false, codigo: "sem_perfil" };
   const byLocation = new Map<string, InboxProfile>();
   for (const profile of profiles) if (!byLocation.has(profile.location)) byLocation.set(profile.location, profile);
   const targets = [...byLocation.values()];
@@ -110,7 +110,7 @@ export async function syncInbox(accountId: string, options: SyncOptions = {}, de
       });
     } catch (error) {
       if (unexpected(error)) await reportJobError(options.job ?? "review-sync", error, { accountId });
-      return { ok: false, code: `g_${error instanceof StopRun ? error.code : googleCode(error)}` };
+      return { ok: false, codigo: `g_${error instanceof StopRun ? error.code : googleCode(error)}` };
     } finally {
       await announce(deps, accountId, found);
     }

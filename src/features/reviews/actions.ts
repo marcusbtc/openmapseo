@@ -59,7 +59,7 @@ function ownReview(form: FormData, work: Work): string {
 export async function requestDraftAction(form: FormData) {
   const work = await openWork(form);
   const r = await draftReply(work, ownReview(form, work));
-  goBack(work, r.ok, r.ok ? undefined : r.code);
+  goBack(work, r.ok, r.ok ? undefined : r.codigo);
 }
 
 export async function approveAction(form: FormData) {
@@ -77,7 +77,7 @@ export async function rejectAction(form: FormData) {
 export async function searchGoogleAction(form: FormData) {
   const work = await openGoogleWork(form);
   const r = await syncGoogleReviews(work.accountId, work.business.googleLocation);
-  if (!r.ok) return goBack(work, false, r.code);
+  if (!r.ok) return goBack(work, false, r.codigo);
   revalidateReviews();
   redirect(fetchedDestination(work.back, r.fetched));
 }
@@ -86,7 +86,7 @@ export async function publishGoogleAction(form: FormData) {
   const work = await openGoogleWork(form);
   const seen = String(form.get("texto") ?? "").replace(/\r\n/g, "\n");
   const r = await publishReply(work.accountId, work.business.googleLocation, ownReview(form, work), seen);
-  goBack(work, r.ok, r.ok ? undefined : r.code);
+  goBack(work, r.ok, r.ok ? undefined : r.codigo);
 }
 
 export async function markSeenAction(form: FormData) {

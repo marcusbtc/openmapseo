@@ -90,9 +90,9 @@ export async function readAutoReplies(accountId: string, profiles: readonly Inbo
 
 export type TurnOnRequest = { language: string; expectedCredits: number };
 
-export async function turnOnAutoReply(accountId: string, profile: InboxProfile, request: TurnOnRequest, now: Date = new Date()): Promise<{ ok: true } | { ok: false; code: "confirmar" }> {
+export async function turnOnAutoReply(accountId: string, profile: InboxProfile, request: TurnOnRequest, now: Date = new Date()): Promise<{ ok: true } | { ok: false; codigo: "confirmar" }> {
   const credits = bulkDraftPrice();
-  if (request.expectedCredits !== credits) return { ok: false, code: "confirmar" };
+  if (request.expectedCredits !== credits) return { ok: false, codigo: "confirmar" };
   const agreed = { credits, language: request.language, problem: null };
   await db.reviewAutoReply.upsert({ where: { accountId_profileId: { accountId, profileId: profile.id } }, create: { accountId, profileId: profile.id, enabledAt: now }, update: { profileId: profile.id } });
   await db.reviewAutoReply.updateMany({ where: { accountId, profileId: profile.id, status: "off" }, data: { status: "on", enabledAt: now, ...agreed } });

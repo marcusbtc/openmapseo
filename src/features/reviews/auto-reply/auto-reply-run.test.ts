@@ -173,7 +173,7 @@ describe("automatic replies", () => {
 
   it("refuses to start with another price and stops when the price goes up", async () => {
     const place = await shop();
-    assert.deepEqual(await turnOnAutoReply(place.accountId, place.profile, { language: "en", expectedCredits: 0 }, now()), { ok: false, code: "confirmar" });
+    assert.deepEqual(await turnOnAutoReply(place.accountId, place.profile, { language: "en", expectedCredits: 0 }, now()), { ok: false, codigo: "confirmar" });
     assert.equal(await db.reviewAutoReply.count(), 0);
     await place.turnOn();
     await db.reviewAutoReply.updateMany({ data: { credits: 0 } });

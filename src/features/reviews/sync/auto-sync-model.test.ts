@@ -65,7 +65,7 @@ describe("review auto-sync setting", () => {
 });
 
 describe("which new reviews raise an alert", () => {
-  const review = (id: string, day: string) => ({ id: `accounts/1/locations/2/reviews/${id}`, author: "Ana", stars: 5, text: "", createdAt: `${day}T10:00:00Z`, googleReply: null });
+  const review = (id: string, day: string) => ({ id: `accounts/1/locations/2/reviews/${id}`, autor: "Ana", estrelas: 5, texto: "", criadaEm: `${day}T10:00:00Z`, respostaGoogle: null });
 
   it("raises none on the first fetch of a location, so an old backlog does not flood the alerts", () => {
     assert.deepEqual(reviewsToAlert([review("r1", "2027-01-10")], null), []);

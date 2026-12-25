@@ -58,9 +58,9 @@ export async function checkNowAction(_: SettingsResult, _f: FormData): Promise<S
     const r = checked.watch;
     revalidatePath(ALERTS_ROUTE);
     if (!r.profiles) return { ok: false, message: t("semEmpresa") };
-    if (!r.readCount) return { ok: false, message: r.errors[0] ?? t("googleFalhou") };
+    if (!r.checked) return { ok: false, message: r.errors[0] ?? t("googleFalhou") };
     const queue = r.profiles > r.attempted ? ` ${t("fila", { n: r.profiles - r.attempted })}` : "";
-    const base = `${t("conferido", { checked: r.readCount, attempted: r.attempted, added: r.created })}${queue}`;
+    const base = `${t("conferido", { checked: r.checked, attempted: r.attempted, added: r.newAlerts })}${queue}`;
     const delivery = r.sent.length ? ` ${t("enviadoPor", { channels: await list(r.sent) })}` : "";
     const spent = r.charged ? ` ${t("creditsUsed", { n: r.charged })}` : "";
     const notice = r.errors.length ? ` ${r.errors[0] === NO_CREDITS ? t("semSaldo") : t("atencao", { error: r.errors[0] })}` : "";

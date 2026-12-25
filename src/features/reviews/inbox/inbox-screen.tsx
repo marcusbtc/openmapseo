@@ -186,7 +186,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
   const pages = Math.max(1, Math.ceil(inbox.total / INBOX_PAGE));
   const back = inboxHref(sp, {});
   const now = new Date();
-  const errorKey = inboxErrorKey(one(sp.error));
+  const errorKey = inboxErrorKey(one(sp.erro));
   const savedReply = one(sp.reply);
   const automationSaved = one(sp.auto) === "saved" || savedReply === "on" || savedReply === "off";
   const repliesOn = autoReplies.settings.filter((setting) => setting.state.status !== "off").length;
