@@ -1,9 +1,8 @@
+import type { Fetch } from "./google-request";
 import { list, obj } from "./json";
-import { LocalPostsError, localPostsBase, requestGoogle } from "./local-posts-api";
+import { LocalPostsError, localPostsBase, myBusinessCaller } from "./local-posts-api";
 
 export type ProfilePhoto = { name: string; url: string; thumbnailUrl: string; category: string | null };
-
-type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 const LOCATION = /^accounts\/[\w-]+\/locations\/[\w-]+$/;
 
@@ -26,7 +25,7 @@ export function readProfilePhotos(body: unknown): ProfilePhoto[] {
   });
 }
 
-export async function listProfilePhotos({ token, location, fetch: fetchImpl = fetch, base = localPostsBase() }: { token: string; location: string; fetch?: Fetch; base?: string }): Promise<ProfilePhoto[]> {
+export async function listProfilePhotos({ token, location, fetch, base = localPostsBase() }: { token: string; location: string; fetch?: Fetch; base?: string }): Promise<ProfilePhoto[]> {
   if (!LOCATION.test(location)) throw new LocalPostsError("nao_encontrado", "connection without the business");
-  return readProfilePhotos(await requestGoogle(fetchImpl, token, "GET", `${base}/${location}/media?pageSize=100`));
+  return readProfilePhotos(await myBusinessCaller({ token, fetch })("GET", `${base}/${location}/media?pageSize=100`));
 }

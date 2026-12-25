@@ -1,10 +1,11 @@
 import { createHmac, timingSafeEqual } from "crypto";
 
+import { googleCaller, loopbackBase, refusalWithReasons, type Fetch, type GoogleFailureCode } from "./google-request";
 import { editBody, newBody, readLocalPost, readDraft, type DraftError, type GooglePost, type Draft } from "./local-posts";
 
 export const V4 = "https://mybusiness.googleapis.com/v4";
 
-export type GoogleErrorCode = "token" | "permissao" | "api_desligada" | "limite" | "recusado" | "nao_encontrado" | "indisponivel" | "nada_mudou" | "nao_editavel";
+export type GoogleErrorCode = GoogleFailureCode | "nada_mudou" | "nao_editavel";
 
 export class LocalPostsError extends Error {
   constructor(
@@ -15,84 +16,21 @@ export class LocalPostsError extends Error {
   }
 }
 
-type Fetch = (url: string, init: RequestInit) => Promise<Response>;
+export function myBusinessCaller(access: { token: string; fetch?: Fetch }) {
+  return googleCaller({ ...access, failed: (failure) => new LocalPostsError(failure.code, refusalWithReasons(failure)) });
+}
 
-const TIMEOUT_MS = 15_000;
 const POSTS_PER_PAGE = 20;
 export const MAX_POSTS_PER_PAGE = 100;
-
-export function codeOf(status: number, body: unknown): GoogleErrorCode {
-  const t = JSON.stringify(body ?? "");
-  if (status === 401) return "token";
-  if (status === 403 && /SERVICE_DISABLED|accessNotConfigured|has not been used/.test(t)) return "api_desligada";
-  if (status === 403) return "permissao";
-  if (status === 404) return "nao_encontrado";
-  if (status === 429 || /RESOURCE_EXHAUSTED|RATE_LIMIT/.test(t)) return "limite";
-  if (status >= 400 && status < 500) return "recusado";
-  return "indisponivel";
-}
-
-function googleReasons(body: unknown): string[] {
-  const details = (body as { error?: { details?: unknown } } | null)?.error?.details;
-  if (!Array.isArray(details)) return [];
-  return details.flatMap((d) => {
-    const reason = (d as { reason?: unknown } | null)?.reason;
-    const violations = (d as { fieldViolations?: unknown } | null)?.fieldViolations;
-    const fromViolations = Array.isArray(violations) ? violations.map((v) => (v as { reason?: unknown } | null)?.reason) : [];
-    return [reason, ...fromViolations].filter((r): r is string => typeof r === "string" && /^[A-Z0-9_]{3,80}$/.test(r));
-  });
-}
-
-function googleMessage(body: unknown): string | null {
-  const m = (body as { error?: { message?: unknown } } | null)?.error?.message;
-  const text = typeof m === "string" && m.trim() ? m.replace(/\s+/g, " ").trim().slice(0, 200) : null;
-  const reasons = [...new Set(googleReasons(body))].slice(0, 3);
-  if (!reasons.length) return text;
-  return `${text ?? "Refused"} (${reasons.join(", ")})`;
-}
-
-export async function requestGoogle(fetchImpl: Fetch, token: string, method: "GET" | "POST" | "PATCH" | "PUT", url: string, body?: unknown): Promise<unknown> {
-  let response: Response;
-  try {
-    response = await fetchImpl(url, {
-      method,
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      cache: "no-store",
-    });
-  } catch {
-    throw new LocalPostsError("indisponivel");
-  }
-  const text = await response.text();
-  let json: unknown = null;
-  try {
-    json = text ? JSON.parse(text) : null;
-  } catch {
-    json = null;
-  }
-  if (!response.ok) {
-    const code = codeOf(response.status, json);
-    throw new LocalPostsError(code, code === "recusado" ? googleMessage(json) : null);
-  }
-  return json;
-}
-
-const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost)(:\d{2,5})?(\/[\w/-]*)?$/;
-
-export function loopbackBase(override: string | undefined, fallback: string): string {
-  const value = override?.trim();
-  return value && LOOPBACK.test(value) ? value.replace(/\/$/, "") : fallback;
-}
 
 export function localPostsBase(override: string | undefined = process.env.GOOGLE_POSTS_API_URL): string {
   return loopbackBase(override, V4);
 }
 
-export function localPostsClient({ token, local, idioma = "pt-BR", fetch: f = fetch, base = localPostsBase() }: { token: string; local: string; idioma?: string; fetch?: Fetch; base?: string }) {
+export function localPostsClient({ token, local, idioma = "pt-BR", fetch, base = localPostsBase() }: { token: string; local: string; idioma?: string; fetch?: Fetch; base?: string }) {
   if (!/^accounts\/[\w-]+\/locations\/[\w-]+$/.test(local)) throw new LocalPostsError("nao_encontrado", "connection without the business");
 
-  const ask = (metodo: "GET" | "POST" | "PATCH", url: string, body?: unknown) => requestGoogle(f, token, metodo, url, body);
+  const ask = myBusinessCaller({ token, fetch });
 
   const read = (v: unknown): GooglePost => {
     const p = readLocalPost(v);

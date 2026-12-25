@@ -1,9 +1,8 @@
 import type { ReviewInput } from "@/features/reviews/machine";
 
+import { loopbackBase, type Fetch } from "./google-request";
 import { list, obj, str } from "./json";
-import { LocalPostsError, loopbackBase, requestGoogle, V4 } from "./local-posts-api";
-
-type Fetch = (url: string, init: RequestInit) => Promise<Response>;
+import { LocalPostsError, myBusinessCaller, V4 } from "./local-posts-api";
 
 export const RESPONSE_MAX_BYTES = 4096;
 const PAGES_MAX = 4;
@@ -37,10 +36,10 @@ export function reviewsBase(override: string | undefined = process.env.GOOGLE_RE
   return loopbackBase(override, V4);
 }
 
-export function reviewsClient({ token, local, fetch: f = fetch, base = reviewsBase() }: { token: string; local: string; fetch?: Fetch; base?: string }) {
+export function reviewsClient({ token, local, fetch, base = reviewsBase() }: { token: string; local: string; fetch?: Fetch; base?: string }) {
   if (!LOCAL.test(local)) throw new LocalPostsError("nao_encontrado", "connection without the business");
 
-  const ask = (metodo: "GET" | "PUT", url: string, body?: unknown) => requestGoogle(f, token, metodo, url, body);
+  const ask = myBusinessCaller({ token, fetch });
   const requireOwnReview = (name: string) => {
     if (!isGoogleReview(name) || !name.startsWith(`${local}/reviews/`)) throw new LocalPostsError("nao_encontrado");
   };
