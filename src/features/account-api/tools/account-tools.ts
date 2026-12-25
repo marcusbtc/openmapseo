@@ -16,7 +16,7 @@ import { englishTranslator } from "@/platform/i18n/translator";
 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
 import { AccountApiError, failure } from "@/features/account-api/failures";
-import { keyOwner, requireAccountManager, requireKeyOwner, type KeyOwner } from "@/features/account-api/owner";
+import { keyOwner, requireKeyOwner, type KeyOwner } from "@/features/account-api/owner";
 import { MOVEMENT_TYPE_LIST, type MovementType } from "@/features/account-api/price-names";
 import { ACCOUNT_SCOPES } from "@/features/account-api/scopes";
 import { fail, flag, isoDate } from "@/features/account-api/shared";
@@ -145,7 +145,6 @@ const getBillingPortalLink = defineAction({
   input: z.object({}),
   output: z.object({ url: z.string().describe("Stripe page for the person to open.") }),
   async run(context) {
-    await requireAccountManager(context);
     const portal = await createPortalSession(context.accountId, `${await publicUrl()}${PURCHASE_PATH}`);
     if (!portal.ok) throw portal.code === "chave" ? failure({ ok: false, codigo: "sem_cobranca" }) : new AccountApiError(404, "no_customer", "This account has not paid through Stripe yet, so there is nothing to manage. create_checkout starts a payment.");
     return { url: portal.url };

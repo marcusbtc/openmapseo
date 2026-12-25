@@ -49,6 +49,12 @@ async function call(name: string, args: Json = {}, key = keys.owner!): Promise<J
   return (await runAccountAction({ accountId: key.accountId, key: { ...key, id: `${key.id}:${name}:${JSON.stringify(args)}` }, locked: false }, action, args)) as Json;
 }
 
+async function runTool(name: string, key: Key): Promise<Json> {
+  const action = actionByName(name);
+  assert.ok(action, name);
+  return (await action.run({ accountId: key.accountId, key, locked: false }, action.input.parse({}))) as Json;
+}
+
 async function failure(run: Promise<unknown>): Promise<[number, string]> {
   try {
     await run;
@@ -98,14 +104,15 @@ describe("review auto-sync over the API", () => {
     assert.equal((await call("set_review_auto_sync", { frequency: "off" })).nextRunAt, null);
   });
 
-  it("refuses an unknown frequency, a read-only key and a key whose creator may not change the account", async () => {
+  it("refuses an unknown frequency, a read-only key and the key of a reader", async () => {
     assert.deepEqual(await failure(call("set_review_auto_sync", { frequency: "hourly" })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("set_review_auto_sync", { frequency: "daily" }, keys.readOnly)), [403, "missing_scope"]);
-    assert.deepEqual(await failure(call("set_review_auto_sync", { frequency: "daily" }, keys.reader)), [403, "forbidden"]);
+    assert.deepEqual(await failure(call("set_review_auto_sync", { frequency: "daily" }, keys.reader)), [403, "manager_only"]);
   });
 
-  it("gives a restricted key the last fetch of its own profiles only", async () => {
-    assert.equal((await call("get_review_auto_sync", {}, keys.analyst)).lastSyncedAt, null);
+  it("refuses the key of an analyst, and itself gives the last fetch of that person's profiles only", async () => {
+    assert.deepEqual(await failure(call("get_review_auto_sync", {}, keys.analyst)), [403, "manager_only"]);
+    assert.equal((await runTool("get_review_auto_sync", keys.analyst!)).lastSyncedAt, null);
   });
 });
 
@@ -139,8 +146,9 @@ describe("credit movements over the API", () => {
     assert.deepEqual(await failure(call("list_credit_movements", { month: "2027-13" })), [400, "invalid_params"]);
   });
 
-  it("hides the profile a restricted key cannot see", async () => {
-    const movements = (await call("list_credit_movements", {}, keys.analyst)).movements as Json[];
+  it("refuses the key of an analyst, and itself hides the profile that person cannot see", async () => {
+    assert.deepEqual(await failure(call("list_credit_movements", {}, keys.analyst)), [403, "manager_only"]);
+    const movements = (await runTool("list_credit_movements", keys.analyst!)).movements as Json[];
     assert.deepEqual(movements.map((m) => (m.profile as Json | null)?.name ?? null), [null, "Bakery Bella", null]);
   });
 

@@ -493,6 +493,11 @@ describe("profile protection: account API and roles", () => {
     return "ok";
   }
 
+  async function runTool(accountId: string, key: Awaited<ReturnType<typeof keyFor>>, name: string, args: Json = {}) {
+    const action = actionByName(name)!;
+    return (await action.run({ accountId, key, locked: false }, action.input.parse(args))) as Json;
+  }
+
   it("lists, turns on, finds differences, restores and keeps through the API", async () => {
     clock = new Date();
     const { accountId, profileId } = await account(100);
@@ -525,7 +530,7 @@ describe("profile protection: account API and roles", () => {
     assert.equal((off.protection as Json).status, "off");
   });
 
-  it("enforces roles: only owners and managers turn it on, readers cannot keep or restore", async () => {
+  it("works with the key of an owner or manager, and each tool keeps to what its person may see and change", async () => {
     clock = new Date();
     const { accountId, profileId } = await account(100);
     const analyst = await keyFor(accountId, "analista", [profileId]);
@@ -534,17 +539,19 @@ describe("profile protection: account API and roles", () => {
     const manager = await keyFor(accountId, "gerente");
     assert.equal(await failure(call(accountId, analyst, "enable_protection", { profile_id: profileId })), "403 manager_only");
     assert.equal(await failure(call(accountId, reader, "disable_protection", { profile_id: profileId })), "403 manager_only");
+    for (const name of ["enable_protection", "disable_protection", "check_protection"]) assert.equal(await failure(runTool(accountId, outsider, name, { profile_id: profileId })), "403 forbidden", name);
     await call(accountId, manager, "enable_protection", { profile_id: profileId });
     google.state.location.title = "Changed";
     await db.profileProtection.updateMany({ where: { accountId }, data: { checkedAt: new Date(Date.now() - 2 * 3_600_000) } });
     await checks.runProtectionChecks({ ...liveDeps(), notify: async () => {} });
-    const [change] = (await call(accountId, reader, "list_profile_changes", {})).changes as Json[];
-    assert.equal(await failure(call(accountId, reader, "restore_profile_change", { change_id: change!.id })), "403 forbidden");
-    assert.equal(await failure(call(accountId, reader, "keep_profile_change", { change_id: change!.id })), "403 forbidden");
-    assert.equal((await call(accountId, analyst, "restore_profile_change", { change_id: change!.id })).status, "restored");
-    assert.equal(await failure(call(accountId, analyst, "restore_profile_change", { change_id: "nope" })), "404 not_found");
-    assert.deepEqual((await call(accountId, outsider, "list_protection")).profiles, []);
-    assert.equal(await failure(call(accountId, outsider, "list_profile_changes", { profile_id: profileId })), "403 forbidden");
+    const [change] = (await runTool(accountId, reader, "list_profile_changes")).changes as Json[];
+    assert.equal(await failure(call(accountId, analyst, "restore_profile_change", { change_id: change!.id })), "403 manager_only");
+    assert.equal(await failure(runTool(accountId, reader, "restore_profile_change", { change_id: change!.id })), "403 forbidden");
+    assert.equal(await failure(runTool(accountId, reader, "keep_profile_change", { change_id: change!.id })), "403 forbidden");
+    assert.equal((await runTool(accountId, analyst, "restore_profile_change", { change_id: change!.id })).status, "restored");
+    assert.equal(await failure(call(accountId, manager, "restore_profile_change", { change_id: "nope" })), "404 not_found");
+    assert.deepEqual((await runTool(accountId, outsider, "list_protection")).profiles, []);
+    assert.equal(await failure(runTool(accountId, outsider, "list_profile_changes", { profile_id: profileId })), "403 forbidden");
     const poor = await account(3);
     const poorOwner = await keyFor(poor.accountId, "dono");
     assert.equal(await failure(call(poor.accountId, poorOwner, "enable_protection", { profile_id: poor.profileId })), "402 insufficient_credits");

@@ -109,8 +109,9 @@ const INVITE_STATE = { pendente: "pending", aceito: "accepted", vencido: "expire
 
 const listTeamMembers = defineAction({
   name: "list_team_members",
-  description: "People with access to the account, their role (owner, manager, analyst or viewer), the profiles a restricted role can see, and open invites. Read only.",
+  description: "People with access to the account, their role (owner, manager, analyst or viewer), the profiles a restricted role can see, and open invites. Read only. Owner key only.",
   scope: "read",
+  permission: "gerirEquipe",
   method: "GET",
   path: "/team",
   input: z.object({}),

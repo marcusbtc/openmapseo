@@ -76,6 +76,7 @@
       "sending": "Enviando…",
       "revokeEmail": "Cancelar o convite de {email}",
       "editName": "Editar {name}",
+      "keysStop": "{name} criou {n, plural, one {# chave de API. Ela para} other {# chaves de API. Elas param}} de funcionar se você remover a pessoa ou mudar o papel para Analista ou Leitor.",
       "close": "Fechar",
       "errInviteGone": "Esse convite não está mais aberto",
       "clientsCount": "{n, plural, =0 {Nenhum cliente} one {# cliente} other {# clientes}}",

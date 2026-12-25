@@ -32,6 +32,11 @@ async function call(key: Key, name: string, args: Json = {}): Promise<Json> {
   return (await runAccountAction({ accountId: key.accountId, key, locked: false }, actionByName(name)!, args)) as Json;
 }
 
+async function runTool(key: Key, name: string, args: Json = {}): Promise<Json> {
+  const action = actionByName(name)!;
+  return (await action.run({ accountId: key.accountId, key, locked: false }, action.input.parse(args))) as Json;
+}
+
 async function refusal(run: Promise<unknown>): Promise<{ status: number; code: string; message: string }> {
   try {
     await run;
@@ -82,12 +87,11 @@ describe("automatic replies over the API", () => {
     const publish = actionByName("approve_review_replies_bulk")!;
     const set = actionByName("set_review_auto_reply")!;
     assert.deepEqual([set.scope, set.destructive], [publish.scope, publish.destructive]);
-    const other = await db.googleProfile.create({ data: { accountId: place.accountId, name: "Hidden", source: "google_empresa", googleLocation: `${place.location}-2` } });
     const on = { profile_id: place.profile.id, status: "on", confirm: true };
     const keys: Array<[Key, Json, number, string]> = [
       [await keyOf(place, { scopes: ["read", "write"] }), on, 403, "missing_scope"],
-      [await keyOf(place, { role: "leitor" }), on, 403, "forbidden"],
-      [await keyOf(place, { role: "analista", sees: [other.id] }), on, 403, "forbidden"],
+      [await keyOf(place, { role: "leitor" }), on, 403, "manager_only"],
+      [await keyOf(place, { role: "analista", sees: [place.profile.id] }), on, 403, "manager_only"],
       [await keyOf(place), { ...on, profile_id: "not-here" }, 404, "no_profile"],
     ];
     for (const [key, args, status, code] of keys) {
@@ -95,9 +99,17 @@ describe("automatic replies over the API", () => {
       assert.deepEqual([refused.status, refused.code], [status, code]);
     }
     assert.equal(await db.reviewAutoReply.count({ where: { accountId: place.accountId } }), 0);
+  });
+
+  it("keeps to the profiles that the person behind the key sees", async () => {
+    const place = await shop();
+    const other = await db.googleProfile.create({ data: { accountId: place.accountId, name: "Released", source: "google_empresa", googleLocation: `${place.location}-2` } });
     const analyst = await keyOf(place, { role: "analista", sees: [other.id] });
-    assert.deepEqual((await call(analyst, "get_review_auto_reply")).profiles, [{ profileId: other.id, name: "Hidden", status: "off", reason: null, since: null, acceptedCredits: null, waiting: 0 }]);
-    assert.equal(only(await call(analyst, "set_review_auto_reply", { ...on, profile_id: other.id })).status, "on");
+    const on = { status: "on", confirm: true };
+    const refused = await refusal(runTool(analyst, "set_review_auto_reply", { ...on, profile_id: place.profile.id }));
+    assert.deepEqual([refused.status, refused.code], [403, "forbidden"]);
+    assert.deepEqual((await runTool(analyst, "get_review_auto_reply")).profiles, [{ profileId: other.id, name: "Released", status: "off", reason: null, since: null, acceptedCredits: null, waiting: 0 }]);
+    assert.equal(only(await runTool(analyst, "set_review_auto_reply", { ...on, profile_id: other.id })).status, "on");
   });
 
   it("shows each automatic reply with its text and time, and one left for a person with the reason", async () => {

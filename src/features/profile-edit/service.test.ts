@@ -401,7 +401,7 @@ describe("profile edit: account API", () => {
     const { accountId, profileId } = await account();
     const reader = await keyFor(accountId, "leitor");
     const owner = await keyFor(accountId, "dono", "dono2");
-    assert.equal(await failure(call(accountId, reader, "update_profile_fields", { profile_id: profileId, name: "X Y", dry_run: true })), "403 forbidden");
+    assert.equal(await failure(call(accountId, reader, "update_profile_fields", { profile_id: profileId, name: "X Y", dry_run: true })), "403 manager_only");
     assert.equal(await failure(call(accountId, owner, "update_profile_fields", { profile_id: profileId, name: "Padaria Bella", dry_run: true })), "409 nothing_changed");
     assert.equal(await failure(call(accountId, owner, "update_profile_fields", { profile_id: profileId, phone: "call me", dry_run: true })), "400 invalid_params");
   });

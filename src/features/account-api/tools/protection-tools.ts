@@ -7,7 +7,7 @@ import { AUTO_RESTORE_DAILY_CAP, CHANGE_SOURCES, CHANGE_STATUSES, PERIOD_DAYS } 
 import { disableProtection, enableProtection, keepChange, restoreChange, type EnableResult } from "@/features/profile-protection/service";
 import { checkProtectionNow } from "@/features/profile-protection/checks";
 import { listChanges, protectionOverview, type ChangeView } from "@/features/profile-protection/overview";
-import { can, sees } from "@/features/team/roles";
+import { sees } from "@/features/team/roles";
 import { PROTECTED_FIELDS, displayLines } from "@/platform/google-business/location-fields";
 import { prisma } from "@/platform/db/prisma";
 
@@ -41,13 +41,6 @@ function enableFailure(r: Extract<EnableResult, { ok: false }>): never {
   if (r.code === "no_google") throw new AccountApiError(503, "google_not_connected", "Google Business Profile is not connected to this account. Connect it in the app under Connections.");
   if (r.code === "balance") throw new AccountApiError(402, "insufficient_credits", `Not enough credits: protection needs ${"needed" in r ? r.needed : "more"} credits and the balance is ${"balance" in r ? r.balance : 0}.`);
   googleFailure(r.code, "detail" in r ? r.detail : null);
-}
-
-async function requireManager(context: AccountContext, profileId: string): Promise<void> {
-  const owner = await keyOwner(context);
-  if (!context.key.createdById) return;
-  if (!owner || !can(owner.role, "gerirConta")) throw new AccountApiError(403, "manager_only", "Only an account owner or manager may turn profile protection on or off. Use a key that an owner or manager created in the app.");
-  if (!sees(owner.profiles, profileId)) throw new AccountApiError(403, "forbidden", "The person who created this key may not see this profile.");
 }
 
 async function visibleProfiles(context: AccountContext): Promise<string[] | null> {
@@ -164,7 +157,7 @@ const enableProtectionAction = defineAction({
   output: z.object({ charged: z.number().describe("Credits charged by this call. 0 when the period was already paid."), protection: protectionView }),
   async run(context, args) {
     const profileId = String(args.profile_id);
-    await requireManager(context, profileId);
+    await requireKeyWriter(context, profileId);
     const r = await enableProtection(context.accountId, profileId, { autoRestore: args.auto_restore === true });
     if (!r.ok) enableFailure(r);
     return { charged: r.charged, protection: await protectionOf(context.accountId, profileId) };
@@ -181,7 +174,7 @@ const disableProtectionAction = defineAction({
   output: z.object({ protection: protectionView }),
   async run(context, args) {
     const profileId = String(args.profile_id);
-    await requireManager(context, profileId);
+    await requireKeyWriter(context, profileId);
     const r = await disableProtection(context.accountId, profileId);
     if (!r.ok) throw new AccountApiError(404, "no_profile", "Protection was never turned on for this profile.");
     return { protection: await protectionOf(context.accountId, profileId) };
@@ -256,13 +249,6 @@ const restoreProfileChange = defineAction({
   },
 });
 
-async function requireCheckManager(context: AccountContext): Promise<string[] | null> {
-  if (!context.key.createdById) return null;
-  const owner = await keyOwner(context);
-  if (!owner || !can(owner.role, "gerirConta")) throw new AccountApiError(403, "manager_only", "Only an account owner or manager may check profile protection now. Use a key that an owner or manager created in the app.");
-  return owner.profiles;
-}
-
 const CHECK_REFUSALS: Record<string, AccountApiError> = {
   off: new AccountApiError(409, "protection_off", "Protection is not on for this profile. enable_protection turns it on."),
   no_profile: new AccountApiError(404, "no_profile", "Protection was never turned on for this profile. list_protection has the ids."),
@@ -283,7 +269,7 @@ const checkProtectionAction = defineAction({
     errors: z.array(z.object({ profileId: z.string(), code: z.string() })).describe("Profiles that could not be checked, with the reason code."),
   }),
   async run(context, args) {
-    const visible = await requireCheckManager(context);
+    const visible = await visibleProfiles(context);
     const one = typeof args.profile_id === "string" ? args.profile_id : null;
     if (one && !sees(visible, one)) throw new AccountApiError(403, "forbidden", "The person who created this key may not see this profile.");
     const ids = one ? [one] : (await prisma.profileProtection.findMany({ where: { accountId: context.accountId, status: "on" }, select: { profileId: true } })).map((row) => row.profileId).filter((id) => sees(visible, id));

@@ -14,7 +14,7 @@ import { editState, preparePost, profileLocation, profilePhotos, publishPost } f
 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
 import { AccountApiError } from "@/features/account-api/failures";
-import { requireKeyWriter } from "@/features/account-api/owner";
+import { keyOwner } from "@/features/account-api/owner";
 import { checkGoogleProfile, CONNECTION_STATES, fail, googleConnection, googleProfileId, idempotencyKey, language } from "@/features/account-api/shared";
 import { findPost, postId, profileIds } from "./calendar-post";
 
@@ -137,7 +137,7 @@ async function publishToProfiles(context: AccountContext, args: Record<string, u
     throw new AccountApiError(400, "invalid_params", "profile_ids: send text, cta and cta_url without post_id, post_name or profile_id.");
   }
   if (typeof args.text !== "string") throw new AccountApiError(400, "invalid_params", "text: send text with profile_ids.");
-  const owner = await requireKeyWriter(context);
+  const owner = await keyOwner(context);
   const input = { texto: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, imagem: args.image_url };
   const preview = preparePost(accountId, "novo", input);
   if (!preview.ok) return fail(preview.erro);

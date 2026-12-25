@@ -11,13 +11,13 @@ import { hasPermission } from "@/features/team/scope";
 export type NewKeyResult = { ok: true; key: string; prefix: string } | { ok: false; message: string };
 export type RevokeResult = { ok: boolean; message?: string };
 
-async function keyManager(): Promise<{ accountId: string; userId: string | null } | { ok: false; message: string }> {
+async function keyManager(): Promise<{ accountId: string; userId: string } | { ok: false; message: string }> {
   const [appSession, session] = await Promise.all([getAppSession(), auth()]);
   if (!appSession.accountId) return { ok: false, message: await accessText("semConta") };
-  const role = session?.user?.role;
-  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") return { ok: false, message: await accessText("soDonoChaves") };
+  const user = session?.user;
+  if (user?.role !== "CLIENT_ADMIN" && user?.role !== "SUPER_ADMIN") return { ok: false, message: await accessText("soDonoChaves") };
   if (!(await hasPermission("gerirConta"))) return { ok: false, message: await accessText("soGerenteChaves") };
-  return { accountId: appSession.accountId, userId: session?.user?.id ?? null };
+  return { accountId: appSession.accountId, userId: user.id };
 }
 
 export async function createAccountKeyAction(form: FormData): Promise<NewKeyResult> {
