@@ -28,6 +28,7 @@ async function callProvider(accountId: string, endpoint: string, body: unknown[]
         provider: "dataforseo",
         endpoint: endpoint.split("/task_get/")[0],
         costMicroUsd: r.registro.costMicroUsd,
+        durationMs: r.registro.durationMs,
         credits: 0,
         httpStatus: r.registro.statusHttp,
         taskId: r.registro.taskId,
@@ -63,7 +64,7 @@ function storeDeps(accountId: string): DepsPreReal {
 
 async function saveSnapshot(accountId: string, request: Request, readings: Readings): Promise<string> {
   const row = await db.preAnalysisSnapshot.create({
-    data: { accountId, placeId: request.placeId, name: readings.ficha.nome.slice(0, 200), depth: request.profundidade, dataJson: JSON.stringify(snapshotFromPreAnalysis(readings)) },
+    data: { accountId, placeId: request.placeId, name: readings.listing.nome.slice(0, 200), depth: request.profundidade, dataJson: JSON.stringify(snapshotFromPreAnalysis(readings)) },
   });
   return row.id;
 }
@@ -75,7 +76,7 @@ export async function writeAccountPreAnalysis<Document extends object>(accountId
     DEPTH_PRICE_ITEM[request.profundidade],
     preAnalysisReference(request, key),
     () => paidPreAnalysis(input, storeDeps(accountId), async (readings) => ({ readings, document: await write(readings) })),
-    (saldo): LivePreAnalysisFailure => ({ ok: false, codigo: "saldo", saldo, preco: charge(request.profundidade).creditos }),
+    (balance): LivePreAnalysisFailure => ({ ok: false, codigo: "saldo", saldo: balance, preco: charge(request.profundidade).credits }),
   );
   if (!result.ok) return result;
   const snapshotId = await saveSnapshot(accountId, request, result.readings).catch(() => null);

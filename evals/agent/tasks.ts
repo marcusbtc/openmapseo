@@ -72,7 +72,7 @@ function moversRight(answer: string): boolean {
 async function postsOf(accountId: string) {
   const { dirPosts, readScheduleFrom } = await import("@/features/posts/archive");
   const read = await readScheduleFrom(dirPosts(), accountId);
-  return read.ok ? read.agenda.posts : [];
+  return read.ok ? read.schedule.posts : [];
 }
 
 const more = process.env.EVAL_MORE_TASKS ? ((await import(process.env.EVAL_MORE_TASKS)) as { TASKS: Task[] }).TASKS : [];

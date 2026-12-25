@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash } from "crypto";
 
+import { parseJson } from "@/platform/json";
 import type { ConnectableNetwork } from "./network";
 import { ConnectionError } from "./types";
 
@@ -21,15 +22,6 @@ export function redactTokens(text: unknown, secrets: Array<string | null | undef
 
 export function tokenFingerprint(token: string): string {
   return createHash("sha256").update(token).digest("hex").slice(0, 16);
-}
-
-function parseJson(text: string): unknown {
-  if (!text) return null;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
 }
 
 export async function requestJson(

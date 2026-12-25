@@ -11,6 +11,7 @@ import {
   type ProtectedField,
   type ServiceArea,
 } from "@/platform/google-business/location-fields";
+import { list, obj, type Obj } from "@/platform/json";
 
 import { liveCategories } from "./live-categories";
 
@@ -70,9 +71,6 @@ export type FieldDiff = { field: EditableField; before: unknown; after: unknown 
 const EDIT_PROBLEMS = ["area_needed", "area_unknown", "attribute_unknown", "attribute_value", "attribute_url", "attributes_unreadable", "address_empty"] as const;
 export type EditProblem = (typeof EDIT_PROBLEMS)[number];
 
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const squash = (v: string) => v.replace(/\s+/g, " ").trim();
 
 class Refused extends Error {

@@ -16,8 +16,8 @@ import type { AccountRead, BusinessList } from "./locations-api";
 
 const idToken = (claims: Record<string, unknown>) => `header.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.signature`;
 
-const list = (contas: AccountRead[], invitations: BusinessList["invitations"] = []): BusinessList => ({ contas, total: 0, calls: 1, invitations, invitationsReadFor: [] });
-const account = (id: string, nome: string, extra: Partial<AccountRead> = {}): AccountRead => ({ id, nome, tipo: "LOCATION_GROUP", locais: [], erro: null, count: 0, shared: 0, sharedLocations: [], ...extra });
+const list = (accounts: AccountRead[], invitations: BusinessList["invitations"] = []): BusinessList => ({ accounts, total: 0, calls: 1, invitations, invitationsReadFor: [] });
+const account = (id: string, name: string, extra: Partial<AccountRead> = {}): AccountRead => ({ id, name, type: "LOCATION_GROUP", locations: [], error: null, count: 0, shared: 0, sharedLocations: [], ...extra });
 const keyOf = (error: unknown) => (error as { chave?: string }).chave;
 const valuesOf = (error: unknown) => (error as { valores?: Record<string, string> }).valores;
 
@@ -41,7 +41,7 @@ describe("what a connection says when no business was read", () => {
   const t = translator("en", "app.empresas");
 
   it("says Google did not answer and which account, never that there are no businesses", () => {
-    const failed = list([account("accounts/4", "Holding", { erro: { code: "forbidden", status: 403 } }), account("accounts/6", "Broken", { erro: { code: "unavailable", status: 500 } })]);
+    const failed = list([account("accounts/4", "Holding", { error: { code: "forbidden", status: 403 } }), account("accounts/6", "Broken", { error: { code: "unavailable", status: 500 } })]);
     assert.throws(() => firstBusiness(failed, t), (e) => keyOf(e) === "gbpContasSemResposta" && /Holding: .*403.*Broken: .*500/.test(valuesOf(e)?.names ?? ""));
   });
 

@@ -17,19 +17,19 @@ after(async () => {
 
 describe("schedule file", () => {
   it("stores and reads the same schedule, and rejects an account with a slash", async () => {
-    const agenda = sampleSchedule(today);
+    const schedule = sampleSchedule(today);
     assert.equal((await readScheduleFrom(dir, "conta1234abcd")).ok, false);
-    await storeScheduleIn(dir, "conta1234abcd", agenda);
+    await storeScheduleIn(dir, "conta1234abcd", schedule);
     const read = await readScheduleFrom(dir, "conta1234abcd");
     assert.equal(read.ok, true);
     if (!read.ok) return;
-    assert.equal(read.agenda.posts.length, 3);
-    assert.equal(read.agenda.posts.find((post) => post.id === "ex-tosa")?.fase, "aprovado");
+    assert.equal(read.schedule.posts.length, 3);
+    assert.equal(read.schedule.posts.find((post) => post.id === "ex-tosa")?.fase, "aprovado");
     const names = await readdir(dir);
     assert.deepEqual(names, ["conta1234abcd.json"]);
-    await assert.rejects(() => storeScheduleIn(dir, "../segredo", agenda));
+    await assert.rejects(() => storeScheduleIn(dir, "../segredo", schedule));
     const rejection = await readScheduleFrom(dir, "../segredo");
     assert.equal(rejection.ok, false);
-    if (!rejection.ok) assert.equal(rejection.erro, "conta");
+    if (!rejection.ok) assert.equal(rejection.error, "conta");
   });
 });

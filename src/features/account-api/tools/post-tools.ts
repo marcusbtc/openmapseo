@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import { dirPosts } from "@/features/posts/archive";
-import { postsDoMes } from "@/features/posts/model";
+import { postsOfMonth } from "@/features/posts/model";
 import { forgetPublication } from "@/features/posts/published";
 import { changeAccountSchedule, readAccountSchedule } from "@/features/posts/scheduling/schedule";
 import { MAX_ATTEMPTS, POST_STATUSES } from "@/features/posts/schedule-rules";
@@ -16,7 +16,7 @@ import { defineAction, type AccountAction } from "@/features/account-api/action"
 import { AccountApiError } from "@/features/account-api/failures";
 import { keyOwner } from "@/features/account-api/owner";
 import { fail, idempotencyKey, language, profileIdOf } from "@/features/account-api/shared";
-import { agendaOf, change, CTA_NAMES, type CtaName, CTAS, day, findPost, KIND_NAMES, type KindName, KINDS, post, postId, profileIds, viewsOf } from "./calendar-post";
+import { scheduleOrFail, change, CTA_NAMES, type CtaName, CTAS, day, findPost, KIND_NAMES, type KindName, KINDS, post, postId, profileIds, viewsOf } from "./calendar-post";
 import { POST_AI_ACTIONS } from "./post-ai-tools";
 
 const ctaKind = z.enum(CTA_NAMES).describe("Button under the post.");
@@ -36,7 +36,6 @@ const listPosts = defineAction({
   name: "list_posts",
   description: "The post calendar of the account: drafts, approved, scheduled, published, failed and paused posts with the day of each one and its schedule. schedule_post sends an approved post to Google at a set time; publish_google_post with post_id sends one now.",
   scope: "read",
-  method: "GET",
   path: "/posts",
   input: z.object({
     month: z.string().regex(/^\d{4}-\d{2}$/).optional().describe("Only posts of this month, YYYY-MM."),
@@ -44,9 +43,9 @@ const listPosts = defineAction({
   }),
   output: z.object({ posts: z.array(post), timeZone: z.string().nullable().describe("Time zone the calendar schedules in. null until a post is scheduled.") }),
   async run({ accountId }, args) {
-    const [agenda, toView] = await Promise.all([readAccountSchedule(accountId).then(agendaOf), viewsOf(accountId)]);
-    const posts = (typeof args.month === "string" ? postsDoMes(agenda.posts, args.month) : agenda.posts).map(toView);
-    return { posts: typeof args.status === "string" ? posts.filter((item) => item.status === args.status) : posts, timeZone: agenda.timeZone ?? null };
+    const [schedule, toView] = await Promise.all([readAccountSchedule(accountId).then(scheduleOrFail), viewsOf(accountId)]);
+    const posts = (typeof args.month === "string" ? postsOfMonth(schedule.posts, args.month) : schedule.posts).map(toView);
+    return { posts: typeof args.status === "string" ? posts.filter((item) => item.status === args.status) : posts, timeZone: schedule.timeZone ?? null };
   },
 });
 
@@ -54,7 +53,6 @@ const getPost = defineAction({
   name: "get_post",
   description: "One post of the calendar with its status, its schedule and whether it was published on Google.",
   scope: "read",
-  method: "GET",
   path: "/posts/{id}",
   input: z.object({ id: postId }),
   output: post,
@@ -67,7 +65,6 @@ const createPostDraft = defineAction({
   name: "create_post_draft",
   description: "Add a post draft to the calendar on a given day. Free. Nothing is sent to Google.",
   scope: "write",
-  method: "POST",
   path: "/posts",
   idempotency: "replay",
   input: z.object({
@@ -95,7 +92,6 @@ const updatePostDraft = defineAction({
   name: "update_post_draft",
   description: "Change a post draft: kind, title, text, day, button or photo. Only the fields sent change; image_url null removes the photo. Free. An approved post answers 409 wrong_phase: call reopen_post first.",
   scope: "write",
-  method: "POST",
   path: "/posts/{id}",
   input: z.object({
     id: postId,
@@ -130,7 +126,6 @@ const schedulePost = defineAction({
   name: "schedule_post",
   description: `Schedule a calendar post to go to the connected Google Business Profile at a local day and time. A draft is approved by this call. To move a post that is already scheduled and still waiting, call it again with the new day and time. Send profile_ids to publish it to several connected profiles: the post goes to the first one and a copy is scheduled for each other one, one scheduled post per profile. The scheduler publishes each once, retries up to ${MAX_ATTEMPTS} times when Google does not answer, then marks it failed and sends an alert. Publishing is free. It goes out only while Google stays connected.`,
   scope: "run",
-  method: "POST",
   path: "/posts/{id}/schedule",
   input: z.object({
     id: postId,
@@ -156,10 +151,10 @@ const schedulePost = defineAction({
       const done = await scheduleForProfiles(accountId, { ...request, targets: (args.profile_ids as string[]).map((profileId) => ({ profileId })) });
       if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : done.erro === "perfil" ? "sem_perfil" : `post_${done.erro}`);
       const item = await findPost(accountId, id);
-      return { ...(await viewsOf(accountId))(item), copies: done.results.map((result) => ({ profileId: result.profileId, postId: result.postId, scheduled: result.ok, error: result.erro })) };
+      return { ...(await viewsOf(accountId))(item), copies: done.results.map((result) => ({ profileId: result.profileId, postId: result.postId, scheduled: result.ok, error: result.error })) };
     }
     const done = await scheduleCalendarPost(accountId, request);
-    if (!done.ok) return fail(done.erro === "ilegivel" || done.erro === "conta" ? done.erro : done.erro === "perfil" ? "sem_perfil" : `post_${done.erro}`);
+    if (!done.ok) return fail(done.error === "ilegivel" || done.error === "conta" ? done.error : done.error === "perfil" ? "sem_perfil" : `post_${done.error}`);
     return { ...(await viewsOf(accountId))(done.post), copies: [] };
   },
 });
@@ -168,7 +163,6 @@ const cancelScheduledPost = defineAction({
   name: "cancel_scheduled_post",
   description: "Stop the automatic publication of a scheduled, failed or paused post. The post stays approved in the calendar. Free. A post that is already on Google stays there.",
   scope: "write",
-  method: "POST",
   path: "/posts/{id}/cancel-schedule",
   input: z.object({ id: postId }),
   output: post,
@@ -176,7 +170,7 @@ const cancelScheduledPost = defineAction({
     const id = String(args.id);
     const item = await findPost(accountId, id);
     const done = await cancelSchedule(accountId, id);
-    if (!done.ok) return fail(done.erro === "fora" ? "post_sem_agendamento" : "post_ocupado");
+    if (!done.ok) return fail(done.error === "fora" ? "post_sem_agendamento" : "post_ocupado");
     return (await viewsOf(accountId))(item);
   },
 });
@@ -185,12 +179,11 @@ const approvePost = defineAction({
   name: "approve_post",
   description: "Approve a post draft of the calendar. Free. Approving an approved post changes nothing.",
   scope: "write",
-  method: "POST",
   path: "/posts/{id}/approve",
   input: z.object({ id: postId }),
   output: post,
   async run({ accountId }, args) {
-    return change(accountId, { tipo: "aprovar", id: String(args.id), agora: new Date().toISOString() }, String(args.id));
+    return change(accountId, { tipo: "aprovar", id: String(args.id), now: new Date().toISOString() }, String(args.id));
   },
 });
 
@@ -198,7 +191,6 @@ const reopenPost = defineAction({
   name: "reopen_post",
   description: "Take an approved post back to draft so it can be changed or moved. This also stops its schedule. Free. Reopening a draft changes nothing. A post that is already on Google stays there.",
   scope: "write",
-  method: "POST",
   path: "/posts/{id}/reopen",
   input: z.object({ id: postId }),
   output: post,
@@ -211,7 +203,6 @@ const deletePost = defineAction({
   name: "delete_post",
   description: "Remove a post from the calendar, draft or approved, and stop its schedule. Free. A post that is already on Google stays there.",
   scope: "write",
-  method: "POST",
   path: "/posts/{id}/delete",
   destructive: true,
   input: z.object({ id: postId }),
@@ -219,9 +210,9 @@ const deletePost = defineAction({
   async run({ accountId }, args) {
     const id = String(args.id);
     await findPost(accountId, id);
-    const agenda = agendaOf(await changeAccountSchedule(accountId, { tipo: "apagar", id }));
+    const schedule = scheduleOrFail(await changeAccountSchedule(accountId, { tipo: "apagar", id }));
     await forgetPublication(dirPosts(), accountId, id);
-    return { deleted: true as const, remaining: agenda.posts.length };
+    return { deleted: true as const, remaining: schedule.posts.length };
   },
 });
 

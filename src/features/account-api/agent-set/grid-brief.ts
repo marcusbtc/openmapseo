@@ -2,7 +2,7 @@ import { gridMetrics, roundMetric } from "@/features/grid/metrics";
 import { LEVEL_DEPTH } from "@/features/grid/model";
 import type { GridReadingView } from "@/features/grid/store";
 
-type Reading = Pick<GridReadingView, "id" | "tamanho" | "level" | "pins" | "spacing" | "pontos" | "concorrentes" | "lidaEm">;
+type Reading = Pick<GridReadingView, "id" | "size" | "level" | "pins" | "spacing" | "pontos" | "concorrentes" | "lidaEm">;
 type Rival = Reading["concorrentes"][number];
 
 const TOP = 3;
@@ -23,7 +23,7 @@ const top3 = (ranks: ReadonlyArray<number | null>) => ranks.filter((rank) => ran
 const pick = <T>(values: readonly T[], pins: readonly number[]) => pins.map((pin) => values[pin]!);
 
 function pinsOf(reading: Reading, side: Side): number[] {
-  const middle = (reading.tamanho - 1) / 2;
+  const middle = (reading.size - 1) / 2;
   return reading.pontos.flatMap((point, pin) => (SIDES[side](point.row - middle, point.column - middle) ? [pin] : []));
 }
 
@@ -83,8 +83,8 @@ function rivalsOf(reading: Reading, before: Reading | null) {
 }
 
 function mapRows(reading: Reading): string[] {
-  return Array.from({ length: reading.tamanho }, (_, row) =>
-    Array.from({ length: reading.tamanho }, (_, column) => {
+  return Array.from({ length: reading.size }, (_, row) =>
+    Array.from({ length: reading.size }, (_, column) => {
       const point = reading.pontos.find((candidate) => candidate.row === row && candidate.column === column);
       return point ? String(point.rank ?? NOT_FOUND) : "x";
     }).join(" "),

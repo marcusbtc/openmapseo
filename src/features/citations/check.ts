@@ -1,6 +1,7 @@
 import { chargedWork } from "@/features/gbp/charged-work";
 import { taskFailed } from "@/platform/dataforseo/queue";
 import { resultHost } from "@/platform/dataforseo/serp-item";
+import { list, obj } from "@/platform/json";
 
 import { urlDirectory, countryDirectories, type Directory, type Country } from "./directories";
 import { checkAddress, checkPhone, firstPhone, nameMatches, businessCountry, nationalPhone, type AddressState, type PhoneState } from "./nap";
@@ -11,37 +12,34 @@ export const SEARCH_COST_MICRO_USD = 4_000;
 export const CHECK_TTL_MIN = 10;
 const MAX_PAGES = 10;
 
-const LOCATIONS: Record<Country, { codigo: number; language: string }> = {
-  BR: { codigo: 2076, language: "pt" },
-  PY: { codigo: 2600, language: "es" },
-  AR: { codigo: 2032, language: "es" },
-  UY: { codigo: 2858, language: "es" },
-  CL: { codigo: 2152, language: "es" },
-  MX: { codigo: 2484, language: "es" },
-  CO: { codigo: 2170, language: "es" },
-  PT: { codigo: 2620, language: "pt" },
-  ES: { codigo: 2724, language: "es" },
-  US: { codigo: 2840, language: "en" },
+const LOCATIONS: Record<Country, { code: number; language: string }> = {
+  BR: { code: 2076, language: "pt" },
+  PY: { code: 2600, language: "es" },
+  AR: { code: 2032, language: "es" },
+  UY: { code: 2858, language: "es" },
+  CL: { code: 2152, language: "es" },
+  MX: { code: 2484, language: "es" },
+  CO: { code: 2170, language: "es" },
+  PT: { code: 2620, language: "pt" },
+  ES: { code: 2724, language: "es" },
+  US: { code: 2840, language: "en" },
 };
 
 export type NapBase = { name: string; address: string | null; phone: string | null; city: string | null };
 
-export type SearchRequest = { tipo: "nome" | "telefone"; endpoint: string; corpo: unknown };
+export type SearchRequest = { type: "nome" | "telefone"; endpoint: string; corpo: unknown };
 
 export function checkRequests(nap: NapBase, country: Country): SearchRequest[] {
   const local = LOCATIONS[country];
-  const base = { location_code: local.codigo, language_code: local.language, depth: DEPTH };
+  const base = { location_code: local.code, language_code: local.language, depth: DEPTH };
   const name = [nap.name, nap.city && !nap.name.toLowerCase().includes(nap.city.toLowerCase()) ? nap.city : null].filter(Boolean).join(" ");
-  const requests: SearchRequest[] = [{ tipo: "nome", endpoint: ORGANIC_LIVE, corpo: [{ ...base, keyword: name }] }];
-  if (nap.phone) requests.push({ tipo: "telefone", endpoint: ORGANIC_LIVE, corpo: [{ ...base, keyword: nationalPhone(nap.phone, country) }] });
+  const requests: SearchRequest[] = [{ type: "nome", endpoint: ORGANIC_LIVE, corpo: [{ ...base, keyword: name }] }];
+  if (nap.phone) requests.push({ type: "telefone", endpoint: ORGANIC_LIVE, corpo: [{ ...base, keyword: nationalPhone(nap.phone, country) }] });
   return requests;
 }
 
-export type OrganicResult = { url: string; titulo: string; trecho: string; host?: string | null };
+export type OrganicResult = { url: string; title: string; snippet: string; host?: string | null };
 
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
 export function organicFromBody(body: unknown): OrganicResult[] {
@@ -50,7 +48,7 @@ export function organicFromBody(body: unknown): OrganicResult[] {
   return list(result.items)
     .map(obj)
     .filter((i) => i.type === "organic" && str(i.url))
-    .map((i) => ({ url: str(i.url), titulo: str(i.title), trecho: str(i.description), host: resultHost(i) }));
+    .map((i) => ({ url: str(i.url), title: str(i.title), snippet: str(i.description), host: resultHost(i) }));
 }
 
 export type CitationState = "consistente" | "divergente" | "incompleta";
@@ -79,24 +77,24 @@ export type CheckOutcome = {
   consistency: number | null;
 };
 
-export type Candidate = { diretorio: Directory; result: OrganicResult };
+export type Candidate = { directory: Directory; result: OrganicResult };
 
 export function candidates(results: OrganicResult[], country: Country): Candidate[] {
-  const diretorios = countryDirectories(country);
+  const directories = countryDirectories(country);
   const views = new Set<string>();
   const output: Candidate[] = [];
   for (const r of results) {
-    const d = urlDirectory(r.host ? `https://${r.host}/` : r.url, diretorios);
+    const d = urlDirectory(r.host ? `https://${r.host}/` : r.url, directories);
     const key = r.url.replace(/[#?].*$/, "").replace(/\/$/, "");
     if (!d || views.has(key)) continue;
     views.add(key);
-    output.push({ diretorio: d, result: r });
+    output.push({ directory: d, result: r });
   }
   return output;
 }
 
 export function checkCitation(nap: NapBase, c: Candidate, page: string | null): Citation | null {
-  const snippet = `${c.result.titulo}\n${c.result.trecho}`;
+  const snippet = `${c.result.title}\n${c.result.snippet}`;
   const text = `${snippet}\n${page ?? ""}`;
   const name = nameMatches(nap.name, text);
   const phone: PhoneState = checkPhone(nap.phone, text) === "confere" ? "confere" : checkPhone(nap.phone, snippet);
@@ -107,10 +105,10 @@ export function checkCitation(nap: NapBase, c: Candidate, page: string | null): 
   else if ((phone === "confere" || !nap.phone) && (address === "confere" || !nap.address)) state = "consistente";
   else state = "incompleta";
   return {
-    directory: c.diretorio.id,
-    directoryName: c.diretorio.nome,
+    directory: c.directory.id,
+    directoryName: c.directory.name,
     url: c.result.url,
-    title: c.result.titulo,
+    title: c.result.title,
     name: name,
     phone: phone,
     otherPhone: phone === "diferente" ? firstPhone(snippet) : null,
@@ -132,19 +130,19 @@ function bestPerDirectory(citations: Citation[]): Citation[] {
 }
 
 export function buildResult(nap: NapBase, country: Country, checkedOnes: Array<Citation | null>): CheckOutcome {
-  const diretorios = countryDirectories(country);
+  const directories = countryDirectories(country);
   const citations = bestPerDirectory(checkedOnes.filter((c): c is Citation => c !== null)).sort(
     (a, b) => WEIGHT[b.state] - WEIGHT[a.state] || a.directoryName.localeCompare(b.directoryName),
   );
   const findings = new Set(citations.map((c) => c.directory));
-  const missing = diretorios.filter((d) => !findings.has(d.id)).map((d) => ({ directory: d.id, name: d.nome, signupUrl: d.cadastro }));
+  const missing = directories.filter((d) => !findings.has(d.id)).map((d) => ({ directory: d.id, name: d.name, signupUrl: d.signupUrl }));
   const points = citations.reduce((s, c) => s + (c.state === "consistente" ? 1 : c.state === "incompleta" ? 0.5 : 0), 0);
   return {
     country,
     nap,
     citations,
     missing,
-    totalDirectories: diretorios.length,
+    totalDirectories: directories.length,
     consistency: citations.length > 0 ? Math.round((points / citations.length) * 100) : null,
   };
 }
@@ -162,12 +160,12 @@ export function htmlText(html: string): string {
 
 export type StoredCheck = {
   accountId: string;
-  perfilId: string;
+  profileId: string;
   reference: string;
   result: CheckOutcome;
-  creditos: number;
+  credits: number;
   costMicroUsd: number;
-  feitaEm: Date;
+  checkedAt: Date;
 };
 
 type SearchResponse = { ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null };
@@ -179,31 +177,31 @@ export type CheckDeps = {
   credentials: () => boolean;
   search: (request: SearchRequest) => Promise<SearchResponse>;
   pagina: (url: string) => Promise<string | null>;
-  recente: (accountId: string, profileId: string, reference: string, since: Date) => Promise<{ consistencia: number | null } | null>;
+  recente: (accountId: string, profileId: string, reference: string, since: Date) => Promise<{ consistency: number | null } | null>;
   debitar: (accountId: string, reference: CitationsReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
   refund: (accountId: string, credits: number, reference: string) => Promise<void>;
   gravar: (v: StoredCheck) => Promise<void>;
 };
 
 export type CitationsActionResult =
-  | { ok: true; achadas: number; divergentes: number; charged: number; repetida: boolean }
-  | { ok: false; codigo: "saldo"; saldo: number }
+  | { ok: true; found: number; mismatches: number; charged: number; repeated: boolean }
+  | { ok: false; codigo: "saldo"; balance: number }
   | { ok: false; codigo: "sem_acesso" | "api" | "invalido" | "sem_nap" };
 
 export async function verifyNow(input: { accountId: string; perfilId: string; nap: NapBase; chave: string }, deps: CheckDeps): Promise<CitationsActionResult> {
-  const { accountId, perfilId, nap, chave } = input;
-  if (!/^[A-Za-z0-9_-]{8,64}$/.test(chave)) return { ok: false, codigo: "invalido" };
+  const { accountId, perfilId: profileId, nap, chave: key } = input;
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(key)) return { ok: false, codigo: "invalido" };
   if (!nap.name.trim()) return { ok: false, codigo: "sem_nap" };
-  const reference: CitationsReference = `citacoes:${perfilId}:${chave}`;
+  const reference: CitationsReference = `citacoes:${profileId}:${key}`;
   const now = deps.agora();
   const since = new Date(now.getTime() - CHECK_TTL_MIN * 60_000);
-  const recent = await deps.recente(accountId, perfilId, reference, since);
-  if (recent) return { ok: true, achadas: 0, divergentes: 0, charged: 0, repetida: true };
+  const recent = await deps.recente(accountId, profileId, reference, since);
+  if (recent) return { ok: true, found: 0, mismatches: 0, charged: 0, repeated: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
   return chargedWork(
     { reference, book: () => deps.debitar(accountId, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
-    ({ saldo }): CitationsActionResult => ({ ok: false, codigo: "saldo", saldo }),
+    ({ saldo: balance }): CitationsActionResult => ({ ok: false, codigo: "saldo", balance }),
     async ({ charged }): Promise<CitationsActionResult> => {
       try {
         const country = businessCountry(nap.phone, nap.address);
@@ -212,8 +210,8 @@ export async function verifyNow(input: { accountId: string; perfilId: string; na
         const found = candidates(responses.flatMap((r) => organicFromBody(r.corpo)), country);
         const pages = await Promise.all(found.map((c, i) => (i < MAX_PAGES ? deps.pagina(c.result.url).catch(() => null) : Promise.resolve(null))));
         const result = buildResult(nap, country, found.map((c, i) => checkCitation(nap, c, pages[i] ?? null)));
-        await deps.gravar({ accountId, perfilId, reference, result, creditos: charged, costMicroUsd: responses.reduce((s, r) => s + r.costMicroUsd, 0), feitaEm: now });
-        return { ok: true, achadas: result.citations.length, divergentes: result.citations.filter((c) => c.state === "divergente").length, charged, repetida: false };
+        await deps.gravar({ accountId, profileId, reference, result, credits: charged, costMicroUsd: responses.reduce((s, r) => s + r.costMicroUsd, 0), checkedAt: now });
+        return { ok: true, found: result.citations.length, mismatches: result.citations.filter((c) => c.state === "divergente").length, charged, repeated: false };
       } catch {
         return { ok: false, codigo: "api" };
       }

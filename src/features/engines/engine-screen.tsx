@@ -23,20 +23,20 @@ type ScreenEngine = Exclude<Motor, "categorias-palavra" | "categorias-perfil" | 
 
 const LIMITS = [100, 300, 500, 1000];
 
-async function TargetForm({ motor, alvo, businessId, other = false }: { motor: ScreenEngine; alvo: Target | null; businessId: string | null; other?: boolean }) {
+async function TargetForm({ engine, target, businessId, other = false }: { engine: ScreenEngine; target: Target | null; businessId: string | null; other?: boolean }) {
   const t = await getTranslations("app.motores");
-  const notice = motor === "hotel" ? t("missingHotel") : t("missing");
+  const notice = engine === "hotel" ? t("missingHotel") : t("missing");
   return (
     <form method="get" className="oml-card" data-engine-form="">
       <div className="cx-engine-fields">
         <label className="oml-lb">
           <span>{t(other ? "otherLinkLabel" : "linkLabel")}</span>
           <input className="oml-in" name="link" type="url" required maxLength={2000} placeholder="https://www.google.com/maps/place/…" />
-          <span className={alvo ? "oml-hint oml-bad" : "oml-hint"}>{alvo ? notice : t("needLinkHint")}</span>
+          <span className={target ? "oml-hint oml-bad" : "oml-hint"}>{target ? notice : t("needLinkHint")}</span>
         </label>
       </div>
       {businessId ? <input type="hidden" name={BUSINESS_PARAM} value={businessId} /> : null}
-      {motor === "hotel" ? <input type="hidden" name="hotel" value="1" /> : null}
+      {engine === "hotel" ? <input type="hidden" name="hotel" value="1" /> : null}
       <button type="submit" className="oml-btn cx-engine-open">
         {t("open")}
       </button>
@@ -44,49 +44,49 @@ async function TargetForm({ motor, alvo, businessId, other = false }: { motor: S
   );
 }
 
-function Result({ motor, result }: { motor: ScreenEngine; result: unknown }) {
-  if (motor === "avaliacoes") return <ReviewsResultView r={result as ReviewsResult} />;
+function Result({ engine, result }: { engine: ScreenEngine; result: unknown }) {
+  if (engine === "avaliacoes") return <ReviewsResultView r={result as ReviewsResult} />;
   return <HotelResultView r={result as HotelResult} />;
 }
 
 type Props = { motor: ScreenEngine; alvo: Target | null; doLink?: boolean; businessId?: string | null; own?: boolean; withoutResult?: ReactNode };
 
-export async function EngineScreen({ motor, alvo, doLink = false, businessId = null, own = false, withoutResult: withoutResultData }: Props) {
+export async function EngineScreen({ motor: engine, alvo: target, doLink = false, businessId = null, own = false, withoutResult: withoutResultData }: Props) {
   const user = await requireUser();
   const [t, ta, locale] = await Promise.all([getTranslations("app.motores"), getTranslations("app.alvo"), getLocale()]);
-  if (!targetMatches(motor, alvo)) {
+  if (!targetMatches(engine, target)) {
     const withoutResult = withoutResultData ?? null;
-    const otherCost = alvo ? engineCost(motor, alvo) : 0;
+    const otherCost = target ? engineCost(engine, target) : 0;
     return (
       <>
-        {alvo ? <ExtensionTarget alvo={alvo} doLink={doLink} own={own} custo={otherCost > 0 ? ta("cost", { n: otherCost }) : undefined} /> : null}
-        <TargetForm motor={motor} alvo={alvo} businessId={businessId} />
+        {target ? <ExtensionTarget alvo={target} doLink={doLink} own={own} custo={otherCost > 0 ? ta("cost", { n: otherCost }) : undefined} /> : null}
+        <TargetForm engine={engine} target={target} businessId={businessId} />
         {withoutResult}
       </>
     );
   }
-  const cost = engineCost(motor, alvo);
+  const cost = engineCost(engine, target);
   const now = new Date();
   const [entry, balance] = await Promise.all([
-    latestForTarget(user.accountId, motor, targetKey(motor, alvo), new Date(now.getTime() - CACHE_TTL_DAYS * DAY)),
+    latestForTarget(user.accountId, engine, targetKey(engine, target), new Date(now.getTime() - CACHE_TTL_DAYS * DAY)),
     readBalance(user.accountId),
   ]);
   const ready = entry?.status === "pronta" ? entry : null;
   const withoutResult = withoutResultData ?? null;
-  const params = targetParams(alvo);
-  const address = { ...(own ? (alvo.hotel ? { hotel: "1" } : {}) : params), ...(businessId ? { [BUSINESS_PARAM]: businessId } : {}) };
+  const params = targetParams(target);
+  const address = { ...(own ? (target.hotel ? { hotel: "1" } : {}) : params), ...(businessId ? { [BUSINESS_PARAM]: businessId } : {}) };
   return (
     <>
-      <ExtensionTarget alvo={alvo} doLink={doLink} own={own}>
-        <div className="cx-engine" data-engine={motor}>
-          {motor === "avaliacoes" && !ready ? (
+      <ExtensionTarget alvo={target} doLink={doLink} own={own}>
+        <div className="cx-engine" data-engine={engine}>
+          {engine === "avaliacoes" && !ready ? (
             <div className="cx-engine-limit">
               <span className="oml-s" id="motor-limite">
                 {t("limitLabel")}
               </span>
               <nav className="oml-seg" aria-labelledby="motor-limite">
                 {LIMITS.map((n) => (
-                  <a key={n} aria-current={reviewsLimit(alvo) === n ? "true" : undefined} href={`?${new URLSearchParams({ ...address, limit: String(n) })}`}>
+                  <a key={n} aria-current={reviewsLimit(target) === n ? "true" : undefined} href={`?${new URLSearchParams({ ...address, limit: String(n) })}`}>
                     {n.toLocaleString(locale)}
                   </a>
                 ))}
@@ -95,25 +95,25 @@ export async function EngineScreen({ motor, alvo, doLink = false, businessId = n
           ) : null}
           {ready ? (
             <SavedAt
-              modelo={t.raw("saved") as string}
-              criadaEm={ready.createdAt.toISOString()}
-              ate={new Date(ready.createdAt.getTime() + CACHE_TTL_DAYS * DAY).toISOString()}
+              model={t.raw("saved") as string}
+              createdAt={ready.createdAt.toISOString()}
+              until={new Date(ready.createdAt.getTime() + CACHE_TTL_DAYS * DAY).toISOString()}
             />
           ) : (
             <EnginePanel
-                key={`${motor}:${targetKey(motor, alvo)}`}
-                motor={motor}
+                key={`${engine}:${targetKey(engine, target)}`}
+                engine={engine}
                 params={params}
-                custo={cost}
-                saldo={balance}
-                rodando={entry?.status === "rodando" ? entry.id : null}
+                cost={cost}
+                balance={balance}
+                running={entry?.status === "rodando" ? entry.id : null}
                 texts={await panelTexts(cost, balance)}
               />
           )}
         </div>
       </ExtensionTarget>
-      {ready ? <Result motor={motor} result={ready.result} /> : withoutResult}
-      {own ? <TargetForm motor={motor} alvo={null} businessId={businessId} other /> : null}
+      {ready ? <Result engine={engine} result={ready.result} /> : withoutResult}
+      {own ? <TargetForm engine={engine} target={null} businessId={businessId} other /> : null}
     </>
   );
 }

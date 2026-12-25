@@ -41,19 +41,19 @@ describe("competitors Maps search on DataForSEO", () => {
     assert.equal(places.length, 2);
     assert.deepEqual(places[0], {
       placeId: "ChIJ1",
-      nome: "Barbearia Centro",
-      endereco: "Rua A, 1",
-      nota: 4.7,
-      totalAvaliacoes: 210,
+      name: "Barbearia Centro",
+      address: "Rua A, 1",
+      rating: 4.7,
+      reviewCount: 210,
       site: "https://centro.example",
-      telefone: "+55 11 0000-0000",
+      phone: "+55 11 0000-0000",
       linkMaps: "https://www.google.com/maps/search/?api=1&query=Barbearia%20Centro&query_place_id=ChIJ1",
-      categoria: "Barber shop",
+      category: "Barber shop",
       latitude: -23.55,
       longitude: -46.63,
     });
     assert.equal(places[1].placeId, "cid:22");
-    assert.equal(places[1].nota, null);
+    assert.equal(places[1].rating, null);
     assert.equal(places[1].site, null);
     assert.equal(places[1].linkMaps, "https://www.google.com/maps?cid=22");
   });

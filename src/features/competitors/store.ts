@@ -20,9 +20,9 @@ import { addressCity, PLACES_IN_SEARCH, readReadingJson, type CompetitorsReading
 
 export type CompetitorsState = {
   alvo: CompetitorsTarget | null;
-  saldo: number;
-  preco: number;
-  ultima: { lidaEm: Date; leitura: CompetitorsReading } | null;
+  balance: number;
+  price: number;
+  ultima: { readAt: Date; leitura: CompetitorsReading } | null;
 };
 
 async function accountTarget(accountId: string, profileId: string | null): Promise<CompetitorsTarget | null> {
@@ -49,7 +49,7 @@ async function accountTarget(accountId: string, profileId: string | null): Promi
 export async function readCompetitorsState(accountId: string, profileId: string | null): Promise<CompetitorsState> {
   const [target, balance] = await Promise.all([accountTarget(accountId, profileId), readBalance(accountId)]);
   const price = quote("concorrentes");
-  if (!target) return { alvo: target, saldo: balance, preco: price, ultima: null };
+  if (!target) return { alvo: target, balance, price, ultima: null };
   const rows = await db.competitorReading.findMany({
     where: { accountId, profileId: target.id },
     orderBy: { readAt: "desc" },
@@ -60,11 +60,11 @@ export async function readCompetitorsState(accountId: string, profileId: string 
   for (const l of rows) {
     const reading = readReadingJson(l.dataJson);
     if (reading) {
-      latest = { lidaEm: l.readAt, leitura: { ...reading, you: fillOwnRating(reading.you, { rating: target.nota, reviewCount: target.totalAvaliacoes }) } };
+      latest = { readAt: l.readAt, leitura: { ...reading, you: fillOwnRating(reading.you, { rating: target.nota, reviewCount: target.totalAvaliacoes }) } };
       break;
     }
   }
-  return { alvo: target, saldo: balance, preco: price, ultima: latest };
+  return { alvo: target, balance, price, ultima: latest };
 }
 
 async function searchMaps(search: { accountId: string; term: string; city: string; center: Center | null }): Promise<MapsPlace[]> {
@@ -83,6 +83,7 @@ async function searchMaps(search: { accountId: string; term: string; city: strin
       provider: "dataforseo",
       endpoint: request.endpoint,
       costMicroUsd: response.registro.costMicroUsd,
+      durationMs: response.registro.durationMs,
       credits: 0,
       httpStatus: response.registro.statusHttp,
       taskId: response.registro.taskId,
@@ -111,12 +112,12 @@ const storeDeps = (): CompetitorsDeps => ({
       db.competitorReading.create({
         data: {
           accountId: l.accountId,
-          profileId: l.perfilId,
+          profileId: l.profileId,
           reference: l.reference,
-          term: l.leitura.term,
-          city: l.leitura.city,
-          dataJson: JSON.stringify(l.leitura),
-          credits: l.creditos,
+          term: l.reading.term,
+          city: l.reading.city,
+          dataJson: JSON.stringify(l.reading),
+          credits: l.credits,
         },
       }),
     ),
@@ -130,6 +131,6 @@ export async function searchAccountCompetitors(accountId: string, key: string, p
     "concorrentes",
     keyReference(key),
     () => searchCompetitors({ accountId, alvo: target, chave: key }, deps),
-    (saldo) => ({ ok: false, codigo: "saldo", saldo, preco: deps.preco }),
+    (balance) => ({ ok: false, codigo: "saldo", saldo: balance, preco: deps.preco }),
   );
 }

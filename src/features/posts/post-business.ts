@@ -4,7 +4,7 @@ import { mainBusinessId } from "@/features/businesses/main-id";
 import type { Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 
-import type { Agenda, Post } from "./model";
+import type { PostSchedule, Post } from "./model";
 import type { PostHomes, PostReach } from "./post-scope";
 import { changeAccountScheduleWith, readAccountSchedule } from "./scheduling/schedule";
 import type { BusinessPause } from "./schedule-rules";
@@ -33,26 +33,26 @@ export async function soleLinkedBusiness(accountId: string): Promise<string | nu
   return linked.length === 1 ? linked[0]!.id : null;
 }
 
-function withBusiness(agenda: Agenda, profileId: string, only: string | null): Agenda | null {
+function withBusiness(schedule: PostSchedule, profileId: string, only: string | null): PostSchedule | null {
   let changed = false;
-  const posts = agenda.posts.map((post) => {
+  const posts = schedule.posts.map((post) => {
     if (post.profileId || (only !== null && post.id !== only)) return post;
     changed = true;
     return { ...post, profileId };
   });
-  return changed ? { ...agenda, posts } : null;
+  return changed ? { ...schedule, posts } : null;
 }
 
 async function givePostBusiness(accountId: string, profileId: string, only: string | null): Promise<void> {
-  await changeAccountScheduleWith(accountId, (agenda) => withBusiness(agenda, profileId, only));
+  await changeAccountScheduleWith(accountId, (schedule) => withBusiness(schedule, profileId, only));
 }
 
 export async function settleLegacyBusinesses(accountId: string): Promise<void> {
   const reading = await readAccountSchedule(accountId);
   if (!reading.ok) return;
-  const businessOf = new Map(reading.agenda.posts.map((post) => [post.id, post.profileId ?? null]));
+  const businessOf = new Map(reading.schedule.posts.map((post) => [post.id, post.profileId ?? null]));
   const rows = await db.scheduledPost.findMany({ where: { accountId, profileId: null }, select: { id: true, postId: true, status: true } });
-  if (!rows.length && reading.agenda.posts.every((post) => post.profileId)) return;
+  if (!rows.length && reading.schedule.posts.every((post) => post.profileId)) return;
   const sole = await soleLinkedBusiness(accountId);
   if (sole) await givePostBusiness(accountId, sole, null);
   for (const row of rows) {

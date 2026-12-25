@@ -7,7 +7,7 @@ export class TranslatableError extends Error {
   readonly chave: string;
   readonly valores: Values;
   readonly prefix: string;
-  readonly sufixo: string;
+  readonly suffix: string;
 
   constructor(ns: string, key: string, values: Values = {}, prefix = "", suffix = "") {
     super(`${prefix}${englishTranslator(ns)(key, values)}${suffix}`);
@@ -16,10 +16,10 @@ export class TranslatableError extends Error {
     this.chave = key;
     this.valores = values;
     this.prefix = prefix;
-    this.sufixo = suffix;
+    this.suffix = suffix;
   }
 
-  traduzido(t: Translate): string {
-    return `${this.prefix}${t(this.chave, this.valores)}${this.sufixo}`;
+  translated(t: Translate): string {
+    return `${this.prefix}${t(this.chave, this.valores)}${this.suffix}`;
   }
 }

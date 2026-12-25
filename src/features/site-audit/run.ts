@@ -27,16 +27,16 @@ export async function latestAudit(accountId: string, profileId: string): Promise
   });
   const usable = rows.flatMap((row) => {
     const result = resultOf(row.result);
-    return result && !homeUnread(result) ? [{ em: row.createdAt, result, score: row.score }] : [];
+    return result && !homeUnread(result) ? [{ at: row.createdAt, result, score: row.score }] : [];
   });
   if (!usable[0]) return null;
   const oldestFirst = [...usable].reverse();
   return {
-    em: usable[0].em,
+    em: usable[0].at,
     result: usable[0].result,
     anterior: usable[1]?.score ?? null,
-    history: oldestFirst.map((row) => ({ at: row.em, score: row.score })),
-    shopHistory: oldestFirst.flatMap((row) => (row.result.shop ? [{ at: row.em, score: row.result.shop.score }] : [])),
+    history: oldestFirst.map((row) => ({ at: row.at, score: row.score })),
+    shopHistory: oldestFirst.flatMap((row) => (row.result.shop ? [{ at: row.at, score: row.result.shop.score }] : [])),
   };
 }
 
@@ -78,11 +78,11 @@ export async function runAudit(accountId: string, profileId: string): Promise<{ 
   const result: AuditResult = {
     ...audit({
       site: initial.url,
-      perfil: { nome: profile.name, telefone: profile.phone, endereco: profile.address, cidade: profile.city, placeId: profile.placeId, cid: profile.cid },
-      servicos: services,
-      paginas: pages.map(({ url: address, status, html, ms }) => ({ url: address, status, html, ms })),
-      velocidade: speed,
-      indexadas: indexed,
+      profile: { name: profile.name, phone: profile.phone, address: profile.address, city: profile.city, placeId: profile.placeId, cid: profile.cid },
+      services,
+      pages: pages.map(({ url: address, status, html, ms }) => ({ url: address, status, html, ms })),
+      speed,
+      indexed,
     }),
     shop: auditShop({ pages, products, speed }),
   };

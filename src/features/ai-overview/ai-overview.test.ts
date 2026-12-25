@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { CURRENT_PRICE } from "@/features/gbp/prices";
-import { mentionsName, nameForms, readAssistant, readGoogle, clearSearches, sameSite, negritos, parseReading, aiRequest, suggestSearches } from "./read";
+import { mentionsName, nameForms, readAssistant, readGoogle, clearSearches, sameSite, boldPhrases, parseReading, aiRequest, suggestSearches } from "./read";
 import { runCost, verify, type VerifyDeps, type StoredRow } from "./check";
 
 const profile = { id: "p1", name: "Clínica Sorriso Feliz - Dentista em Curitiba", site: "https://www.sorrisofeliz.com.br/contato" };
 
-const serpComAio = {
+const serpWithAio = {
   status_code: 20000,
   cost: 0.004,
   tasks: [
@@ -78,7 +78,7 @@ describe("AI overview: reading", () => {
   });
 
   it("reads Google's AI answer: text, sources, cited, site and others in bold", () => {
-    const l = readGoogle(serpComAio, profile)!;
+    const l = readGoogle(serpWithAio, profile)!;
     assert.equal(l.hasAnswer, true);
     assert.equal(l.cited, true);
     assert.equal(l.siteIsSource, true);
@@ -100,7 +100,7 @@ describe("AI overview: reading", () => {
   });
 
   it("bold that is a label or a long phrase does not become a name", () => {
-    assert.deepEqual(negritos("**Preço:** x **Odonto Prime** **muito barato** **Uma frase longa demais para ser nome aqui**"), ["Odonto Prime"]);
+    assert.deepEqual(boldPhrases("**Preço:** x **Odonto Prime** **muito barato** **Uma frase longa demais para ser nome aqui**"), ["Odonto Prime"]);
   });
 
   it("searches: no empty ones, no repeats and five at most", () => {
@@ -122,13 +122,13 @@ describe("AI overview: reading", () => {
 
   it("what comes back from the database is checked", () => {
     assert.equal(parseReading({ text: "x" }), null);
-    const good = readGoogle(serpComAio, profile)!;
+    const good = readGoogle(serpWithAio, profile)!;
     assert.deepEqual(parseReading(JSON.parse(JSON.stringify(good))), good);
   });
 });
 
 function deps(responses: Record<string, unknown>, balance = 100) {
-  const state = { saldo: balance, debitos: [] as Array<{ q: number; ref: string }>, refunds: [] as Array<{ c: number; ref: string }>, storedItems: [] as StoredRow[], calls: 0 };
+  const state = { balance, debits: [] as Array<{ q: number; ref: string }>, refunds: [] as Array<{ c: number; ref: string }>, storedItems: [] as StoredRow[], calls: 0 };
   const d: VerifyDeps = {
     agora: () => new Date("2026-12-13T00:00:00Z"),
     credentials: () => true,
@@ -143,22 +143,22 @@ function deps(responses: Record<string, unknown>, balance = 100) {
     },
     async debitar(_c, item, q, ref) {
       const cost = q * CURRENT_PRICE[item];
-      if (state.debitos.some((x) => x.ref === ref)) return { ok: true, charged: 0 };
-      if (cost > state.saldo) return { ok: false, saldo: state.saldo };
-      state.saldo -= cost;
-      state.debitos.push({ q, ref });
+      if (state.debits.some((x) => x.ref === ref)) return { ok: true, charged: 0 };
+      if (cost > state.balance) return { ok: false, saldo: state.balance };
+      state.balance -= cost;
+      state.debits.push({ q, ref });
       return { ok: true, charged: cost };
     },
     async refund(_c, c, ref) {
       if (state.refunds.some((x) => x.ref === ref)) return;
-      state.saldo += c;
+      state.balance += c;
       state.refunds.push({ c, ref });
     },
     async gravar(l) {
       state.storedItems.push(...l);
     },
   };
-  return { d, estado: state };
+  return { d, state };
 }
 
 const INPUT = { accountId: "c1", perfil: profile, buscas: ["dentista em Curitiba", "melhor dentista"], motores: ["google", "chatgpt", "gemini"], pais: "BR" as const, chave: "chave-12345" };
@@ -173,69 +173,69 @@ describe("AI overview: run", () => {
   });
 
   it("charges once, stores one row per search and place and does not charge again with the same key", async () => {
-    const { d, estado } = deps({
-      "serp/google/organic/live/advanced": serpComAio,
+    const { d, state } = deps({
+      "serp/google/organic/live/advanced": serpWithAio,
       "ai_optimization/chat_gpt/llm_scraper/live/advanced": chatgpt,
       "ai_optimization/gemini/llm_scraper/live/advanced": chatgpt,
     });
     const r = await verify({ ...INPUT, confirmedCost: cost }, d);
-    assert.deepEqual(r, { ok: true, feitas: 6, falharam: 0, citado: 6, charged: 12, repetida: false });
-    assert.equal(estado.saldo, 88);
-    assert.equal(estado.storedItems.length, 6);
-    assert.ok(estado.storedItems.every((g) => g.creditos === 2 && g.run === "p1:chave-12345"));
+    assert.deepEqual(r, { ok: true, checked: 6, failed: 0, citado: 6, charged: 12, repeated: false });
+    assert.equal(state.balance, 88);
+    assert.equal(state.storedItems.length, 6);
+    assert.ok(state.storedItems.every((g) => g.credits === 2 && g.run === "p1:chave-12345"));
     const again = await verify({ ...INPUT, confirmedCost: cost }, d);
-    assert.equal(again.ok && again.repetida, true);
-    assert.equal(estado.saldo, 88);
-    assert.equal(estado.calls, 6);
+    assert.equal(again.ok && again.repeated, true);
+    assert.equal(state.balance, 88);
+    assert.equal(state.calls, 6);
   });
 
   it("refunds the credit only for the failed calls", async () => {
-    const { d, estado } = deps({
+    const { d, state } = deps({
       "serp/google/organic/live/advanced": serpWithoutAio,
       "ai_optimization/chat_gpt/llm_scraper/live/advanced": chatgpt,
       "ai_optimization/gemini/llm_scraper/live/advanced": "erro",
     });
     const r = await verify({ ...INPUT, confirmedCost: cost }, d);
-    assert.deepEqual(r, { ok: true, feitas: 4, falharam: 2, citado: 2, charged: 8, repetida: false });
-    assert.equal(estado.saldo, 92);
-    assert.deepEqual(estado.refunds, [{ c: 4, ref: "reembolso:visao-ia:p1:chave-12345" }]);
-    assert.equal(estado.storedItems.filter((g) => !g.ok).length, 2);
+    assert.deepEqual(r, { ok: true, checked: 4, failed: 2, citado: 2, charged: 8, repeated: false });
+    assert.equal(state.balance, 92);
+    assert.deepEqual(state.refunds, [{ c: 4, ref: "reembolso:visao-ia:p1:chave-12345" }]);
+    assert.equal(state.storedItems.filter((g) => !g.ok).length, 2);
   });
 
   it("a task with an error status counts as a failure; all failing refunds everything", async () => {
-    const { d, estado } = deps({
+    const { d, state } = deps({
       "serp/google/organic/live/advanced": { tasks: [{ status_code: 40501, result: null }] },
       "ai_optimization/chat_gpt/llm_scraper/live/advanced": "erro",
       "ai_optimization/gemini/llm_scraper/live/advanced": "erro",
     });
     const r = await verify({ ...INPUT, confirmedCost: cost }, d);
     assert.deepEqual(r, { ok: false, codigo: "api" });
-    assert.equal(estado.saldo, 100);
+    assert.equal(state.balance, 100);
   });
 
   it("does not charge without balance, with a cost different from the confirmed one or without credentials", async () => {
     const little = deps({}, 5);
-    assert.deepEqual(await verify({ ...INPUT, confirmedCost: cost }, little.d), { ok: false, codigo: "saldo", saldo: 5, custo: 12 });
-    assert.equal(little.estado.calls, 0);
+    assert.deepEqual(await verify({ ...INPUT, confirmedCost: cost }, little.d), { ok: false, codigo: "saldo", saldo: 5, cost: 12 });
+    assert.equal(little.state.calls, 0);
     const other = deps({});
-    assert.deepEqual(await verify({ ...INPUT, confirmedCost: 6 }, other.d), { ok: false, codigo: "confirmar", custo: 12 });
-    assert.equal(other.estado.saldo, 100);
+    assert.deepEqual(await verify({ ...INPUT, confirmedCost: 6 }, other.d), { ok: false, codigo: "confirmar", cost: 12 });
+    assert.equal(other.state.balance, 100);
     const without = deps({});
     without.d.credentials = () => false;
     assert.deepEqual(await verify({ ...INPUT, confirmedCost: cost }, without.d), { ok: false, codigo: "sem_acesso" });
   });
 
   it("rejects an invalid key, no search or no place before anything else", async () => {
-    const { d, estado } = deps({});
+    const { d, state } = deps({});
     assert.deepEqual(await verify({ ...INPUT, chave: "x", confirmedCost: cost }, d), { ok: false, codigo: "invalido" });
     assert.deepEqual(await verify({ ...INPUT, buscas: [" "], confirmedCost: cost }, d), { ok: false, codigo: "sem_buscas" });
     assert.deepEqual(await verify({ ...INPUT, motores: ["bing"], confirmedCost: cost }, d), { ok: false, codigo: "sem_motor" });
-    assert.equal(estado.saldo, 100);
+    assert.equal(state.balance, 100);
   });
 
   it("if storing fails, refunds what was left charged", async () => {
-    const { d, estado } = deps({
-      "serp/google/organic/live/advanced": serpComAio,
+    const { d, state } = deps({
+      "serp/google/organic/live/advanced": serpWithAio,
       "ai_optimization/chat_gpt/llm_scraper/live/advanced": chatgpt,
       "ai_optimization/gemini/llm_scraper/live/advanced": chatgpt,
     });
@@ -243,7 +243,7 @@ describe("AI overview: run", () => {
       throw new Error("banco");
     };
     assert.deepEqual(await verify({ ...INPUT, confirmedCost: cost }, d), { ok: false, codigo: "api" });
-    assert.equal(estado.saldo, 100);
+    assert.equal(state.balance, 100);
   });
 });
 

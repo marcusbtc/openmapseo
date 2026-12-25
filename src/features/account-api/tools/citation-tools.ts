@@ -54,16 +54,15 @@ const getCitations = defineAction({
   name: "get_citations",
   description: "Citation checks of a profile: directories where the business is listed, whether name, address and phone match, and directories where it is missing. The last 5 checks, newest first.",
   scope: "read",
-  method: "GET",
   path: "/citations",
   input: z.object({ profile_id: profileId }),
   output: z.object({ profile: profileRef, nap: nap.nullable(), checks: z.array(citationCheck) }),
   async run({ accountId }, args) {
     const state = await readCitationsState(accountId, await profileOrMain(accountId, args));
     return {
-      profile: state.perfil ? { id: state.perfil.id, name: state.perfil.nome } : null,
+      profile: state.profile ? { id: state.profile.id, name: state.profile.name } : null,
       nap: state.nap ? { name: state.nap.name, address: state.nap.address, phone: state.nap.phone, city: state.nap.city } : null,
-      checks: state.checks.slice(0, 5).map((check) => citationView(check.feitaEm, check.result)),
+      checks: state.checks.slice(0, 5).map((check) => citationView(check.checkedAt, check.result)),
     };
   },
 });
@@ -72,14 +71,13 @@ const runCitations = defineAction({
   name: "run_citations",
   description: `Check a profile's citations now. Costs ${priceOf("citacoes")}. ${PRICE_NOTE} Read the result with get_citations.`,
   scope: "run",
-  method: "POST",
   path: "/citations",
   idempotency: "native",
   input: z.object({ profile_id: profileId, idempotency_key: idempotencyKey }),
   output: z.object({ found: z.number().describe("Directories where the business is listed."), mismatched: z.number().describe("Listings whose phone or address differs."), ...charge }),
   async run({ accountId }, args) {
     const done = unwrap(await verifyAccountCitations(accountId, keyOf(args), await profileOrMain(accountId, args)));
-    return { found: done.achadas, mismatched: done.divergentes, creditsCharged: done.charged, repeated: done.repetida };
+    return { found: done.found, mismatched: done.mismatches, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
 

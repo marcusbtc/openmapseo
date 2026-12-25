@@ -38,7 +38,7 @@ export async function readLive(accountId: string, business: ScopedBusiness): Pro
   return {
     link: linkOf(state),
     live: {
-      listing: state.tipo === "conectado" ? state.ficha : null,
+      listing: state.tipo === "conectado" ? state.listing : null,
       fields: fields.ok ? { values: fields.values, serviceArea: fields.serviceArea } : null,
       photos: photos.ok ? photos.photos : null,
     },

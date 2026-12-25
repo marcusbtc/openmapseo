@@ -11,7 +11,7 @@ type Measures = Pick<SearchTerm, "volume" | "tendencia" | "concorrencia" | "cpc"
 
 function measures(metric: GoogleAdsMetric | undefined): Measures {
   if (!metric) return { volume: { tipo: "pouca_busca" }, tendencia: { tipo: "sem_tendencia" }, concorrencia: "sem_dado", cpc: null };
-  return { volume: metric.volume, tendencia: metric.tendencia, concorrencia: metric.concorrencia, cpc: metric.cpc };
+  return { volume: metric.volume, tendencia: metric.trend, concorrencia: metric.competition, cpc: metric.cpc };
 }
 
 export function withBadge(term: Omit<SearchTerm, "boaParaGrade">): SearchTerm {
@@ -99,16 +99,16 @@ export function sort(terms: readonly SearchTerm[]): SearchTerm[] {
 
 export async function runResearch(request: ResearchRequest, source: GoogleAdsSource): Promise<KeywordResearch> {
   const service = spaces(request.service);
-  if (!service) return { ok: false, motivo: "servico_vazio" };
+  if (!service) return { ok: false, reason: "servico_vazio" };
 
   const profile = request.perfil;
   const variations = buildVariants({ ...request, service });
-  const ideas = readGoogleAdsResult(await source.ideas({ service, cidade: profile.cidade }));
+  const ideas = readGoogleAdsResult(await source.ideas({ service, city: profile.cidade }));
   const phrases = mergeFolded([
-    ...variations.map((variation): Candidate => ({ texto: variation.texto, origem: "variacao", localIntent: variation.localIntent })),
+    ...variations.map((variation): Candidate => ({ texto: variation.text, origem: "variacao", localIntent: variation.localIntent })),
     ...ideas.map((idea): Candidate => ({ texto: spaces(idea.keyword), origem: "ideia_google", localIntent: ideaIntent(idea.keyword, profile) })),
   ]);
-  const lookups = volumeLookups([...variations.map((variation) => variation.texto), ...ideas.map((idea) => idea.keyword)]);
+  const lookups = volumeLookups([...variations.map((variation) => variation.text), ...ideas.map((idea) => idea.keyword)]);
   const volumes = volumesByFold(readGoogleAdsResult(await source.volume({ palavras: lookups, cidade: profile.cidade, neighborhoods: profile.neighborhoods })));
 
   const terms = sort(

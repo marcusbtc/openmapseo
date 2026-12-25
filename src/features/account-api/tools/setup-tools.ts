@@ -28,7 +28,6 @@ const setMainProfile = defineAction({
   name: "set_main_profile",
   description: "Make a profile the main one: the one actions use when profile_id is left out, and the Google business the connection works on when the profile is linked to Google. The business each person opens in the app does not change. Needs a key from an owner or manager. Free.",
   scope: "write",
-  method: "POST",
   path: "/profiles/{id}/main",
   input: z.object({ id: z.string().min(1).max(64).describe("Profile id from list_profiles.") }),
   output: z.object({ id: z.string(), name: z.string(), main: z.literal(true), googleLinked: z.boolean().describe("true when the profile is a business of the Google connection, so Google actions now work on it.") }),
@@ -46,7 +45,6 @@ const connectProfileAction = defineAction({
   name: "connect_profile",
   description: "Add a business profile to the account from its name, city and Google Maps link. Only the first profile of an account becomes the main one. Spends the connectProfile price in get_credits. Send idempotency_key so a retry does not add it twice.",
   scope: "run",
-  method: "POST",
   path: "/profiles",
   idempotency: "replay",
   input: z.object({
@@ -81,7 +79,6 @@ const getExtensionCode = defineAction({
   name: "get_extension_code",
   description: "The download address of the Chrome extension, and a pairing code valid for 7 days. Only extension 0.3.0 and older ask for the code: newer ones use the session of the app in the same browser. Free. Only for accounts that may use the extension, as in the app.",
   scope: "write",
-  method: "POST",
   path: "/extension/code",
   input: z.object({}),
   output: z.object({ code: z.string().describe("For extension 0.3.0 and older."), expiresAt: isoDate, downloadUrl: z.string() }),
@@ -99,7 +96,6 @@ const sendBugReportAction = defineAction({
   name: "send_bug_report",
   description: "Send a bug report to the people who run this server, by email or Telegram, from the person who created this key. Free. Up to 5 per hour.",
   scope: "write",
-  method: "POST",
   path: "/bug-reports",
   input: z.object({
     what_happened: z.string().min(MIN_TEXT).max(MAX_TEXT),
@@ -114,10 +110,10 @@ const sendBugReportAction = defineAction({
     const owner = await keyOwner(context);
     const account = owner ? null : await prisma.account.findUnique({ where: { id: context.accountId }, select: { email: true, name: true } });
     const read = readBugReportFields({ oQue: args.what_happened, onde: args.where, frequencia: args.how_often, esperado: args.expected, passos: args.steps, tecnico: args.include_technical });
-    if (!read.ok) return fail(`bug_${read.erro}`);
-    const sender = { id: owner?.userId ?? context.key.id, email: owner?.email ?? account?.email ?? "", nome: owner?.name ?? account?.name ?? null, accountId: context.accountId };
+    if (!read.ok) return fail(`bug_${read.error}`);
+    const sender = { id: owner?.userId ?? context.key.id, email: owner?.email ?? account?.email ?? "", name: owner?.name ?? account?.name ?? null, accountId: context.accountId };
     const sent = await deliverBugReport(sender, read.bugReport, `account API key ${context.key.prefix}`);
-    if (!sent.ok) return fail(`bug_${sent.codigo}`);
+    if (!sent.ok) return fail(`bug_${sent.code}`);
     return { sent: true as const };
   },
 });
@@ -128,7 +124,6 @@ const exportLeadSearchCsv = defineAction({
   name: "export_lead_search_csv",
   description: "The businesses of one lead search as CSV, the same file the app downloads: name, category, address, phone, website, rating, reviews, claimed, Place ID and Google Maps link.",
   scope: "read",
-  method: "GET",
   path: "/lead-searches/{id}/csv",
   format: "csv",
   input: z.object({ id: z.string().min(1).max(64).describe("Search id from list_lead_searches.") }),
@@ -144,7 +139,6 @@ const exportLocationsCsv = defineAction({
   name: "export_locations_csv",
   description: "Every location of the account as CSV, the same file the app downloads: location, city, category, group, status, health, rating, reviews, last reading and team.",
   scope: "read",
-  method: "GET",
   path: "/locations/csv",
   format: "csv",
   input: z.object({}),

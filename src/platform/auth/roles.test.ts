@@ -57,14 +57,14 @@ describe("team roles", () => {
 
   it("does not leave the team without an owner or let a person change themselves", () => {
     const team = [
-      { id: "d1", papel: "dono" as const },
-      { id: "g1", papel: "gerente" as const },
+      { id: "d1", role: "dono" as const },
+      { id: "g1", role: "gerente" as const },
     ];
     assert.equal(rejectChange(team, "d1", "d1", "gerente"), "a_si_mesmo");
     assert.equal(rejectChange(team, "g1", "d1", null), "ultimo_dono");
     assert.equal(rejectChange(team, "g1", "d1", "analista"), "ultimo_dono");
     assert.equal(rejectChange(team, "d1", "g1", null), null);
-    const twoOwners = [...team, { id: "d2", papel: "dono" as const }];
+    const twoOwners = [...team, { id: "d2", role: "dono" as const }];
     assert.equal(rejectChange(twoOwners, "d2", "d1", "gerente"), null);
   });
 

@@ -41,7 +41,13 @@ type RunFinishedNotice = { campaignId: string; profileId: string; slotAt: Date }
 
 export type SchedulerOptions = { maxGrids: number; budgetMs: number; concurrency: number; campaignId?: string; dueLimit: number };
 
-const SCHEDULER_DEFAULTS: SchedulerOptions = { maxGrids: 20, budgetMs: 50_000, concurrency: 4, dueLimit: 200 };
+const ENDS_BEFORE_THE_NEXT_HOURLY_RUN_MS = 45 * 60_000;
+const ENDS_BEFORE_VERCEL_STOPS_THE_REQUEST_MS = 50_000;
+
+function schedulerDefaults(): SchedulerOptions {
+  const budgetMs = process.env.VERCEL ? ENDS_BEFORE_VERCEL_STOPS_THE_REQUEST_MS : ENDS_BEFORE_THE_NEXT_HOURLY_RUN_MS;
+  return { maxGrids: 400, budgetMs, concurrency: 4, dueLimit: 200 };
+}
 
 const LEASE_MS = 10 * 60_000;
 
@@ -118,10 +124,10 @@ async function openDueSlots(deps: SchedulerDeps, limit: number, campaignId?: str
       if (!profile) await refreshSummary(row.id, result.slotAt);
       continue;
     }
-    if (result.codigo === "saldo") {
+    if (result.code === "saldo") {
       skipped += 1;
       await refreshSummary(row.id, result.slotAt);
-      await deps.alertBalance(row.accountId, await noticeFor(row, result.slotAt, result.pedido, result.saldo)).catch((error: unknown) => reportFailure(error, row.accountId));
+      await deps.alertBalance(row.accountId, await noticeFor(row, result.slotAt, result.requested, result.balance)).catch((error: unknown) => reportFailure(error, row.accountId));
     }
   }
   return { opened, skipped };
@@ -255,7 +261,7 @@ async function processRun(run: Claimed, deps: SchedulerDeps): Promise<{ outcome:
 }
 
 export async function runCampaigns(deps: SchedulerDeps = liveDeps(), options: Partial<SchedulerOptions> = {}): Promise<SchedulerSummary> {
-  const settings = { ...SCHEDULER_DEFAULTS, ...options };
+  const settings = { ...schedulerDefaults(), ...options };
   const started = deps.clock();
   const summary: SchedulerSummary = { adopted: 0, slotsOpened: 0, slotsSkipped: 0, claimed: 0, done: 0, retrying: 0, failed: 0, skippedBalance: 0, stoppedBy: "empty", accounts: 0 };
   if (!settings.campaignId) summary.adopted = await adoptLegacySchedules().catch((error: unknown) => reportFailure(error).then(() => 0));
@@ -305,18 +311,18 @@ export async function runCampaigns(deps: SchedulerDeps = liveDeps(), options: Pa
 
 export type RunNowResult =
   | { ok: true; slotAt: Date }
-  | { ok: false; codigo: "saldo"; saldo: number; pedido: number }
-  | { ok: false; codigo: "nao_achou" | "pausada" | "sem_perfil" | "taken" | "vazia" };
+  | { ok: false; code: "saldo"; balance: number; requested: number }
+  | { ok: false; code: "nao_achou" | "pausada" | "sem_perfil" | "taken" | "vazia" };
 
 export async function queueCampaignNow(accountId: string, id: string, now: Date): Promise<RunNowResult> {
   const row = await db.gridCampaign.findFirst({ where: { id, accountId } });
-  if (!row) return { ok: false, codigo: "nao_achou" };
-  if (!row.active) return { ok: false, codigo: "pausada" };
+  if (!row) return { ok: false, code: "nao_achou" };
+  if (!row.active) return { ok: false, code: "pausada" };
   const profile = await db.googleProfile.findFirst({ where: { id: row.profileId, accountId, active: true }, select: { id: true } });
-  if (!profile) return { ok: false, codigo: "sem_perfil" };
+  if (!profile) return { ok: false, code: "sem_perfil" };
   const slotAt = new Date(Math.floor(now.getTime() / 1000) * 1000);
   const opened = await openSlot(row, slotAt, now, { advance: false, shortBalance: "refuse" });
   if (opened.ok) return { ok: true, slotAt };
-  if (opened.codigo === "saldo") return { ok: false, codigo: "saldo", saldo: opened.saldo, pedido: opened.pedido };
-  return { ok: false, codigo: opened.codigo };
+  if (opened.code === "saldo") return { ok: false, code: "saldo", balance: opened.balance, requested: opened.requested };
+  return { ok: false, code: opened.code };
 }

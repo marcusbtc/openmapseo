@@ -18,7 +18,7 @@ describe("the citation check acts on the business the page shows", () => {
   it("checks the page's business, not the main one", async () => {
     const ids = await twoBusinesses();
     await db.citationCheck.create({ data: { accountId: ids.accountId, profileId: ids.second, reference: `citacoes:${ids.second}:seed`, found: 3, mismatched: 0, resultJson: "{}" } });
-    assert.deepEqual(await verifyCitationsAction(ids.second, KEY), { ok: true, achadas: 0, divergentes: 0, charged: 0, repetida: true });
+    assert.deepEqual(await verifyCitationsAction(ids.second, KEY), { ok: true, found: 0, mismatches: 0, charged: 0, repeated: true });
   });
 
   it("refuses a business the person may not see before any charge", async () => {

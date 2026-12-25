@@ -41,7 +41,7 @@ export function FillMonth({ dialog, onDone, profileId, price, imagePrice, defaul
     start(async () => {
       const result = await fillMonthAction({ profileId, count, weekdays, topic, language, tone, timeZone, withImage: images });
       if (!result.ok) {
-        setError(result.erro);
+        setError(result.error);
         return;
       }
       const parts = [t("fill.done", { count: result.created })];

@@ -52,7 +52,6 @@ const listGrids = defineAction({
   name: "list_grids",
   description: "The latest rank grids of a profile: keyword, size, level, nearby average rank, pins in the top 3, and ARP, ATRP and SoLV.",
   scope: "read",
-  method: "GET",
   path: "/grids",
   input: z.object({ profile_id: profileId }),
   output: z.object({ profile: profileRef, grids: z.array(gridSummary) }),
@@ -81,7 +80,6 @@ const getGrid = defineAction({
   name: "get_grid",
   description: "One rank grid of any profile of the account, with its level and every pin (latitude, longitude, rank or null when outside the top 20, or outside the top 100 at the ultra level) and the competitors found around the profile.",
   scope: "read",
-  method: "GET",
   path: "/grids/{id}",
   input: z.object({ id: z.string().min(1).max(64).describe("Grid id from list_grids or run_grid.") }),
   output: z.object({
@@ -112,20 +110,20 @@ const getGrid = defineAction({
   async run({ accountId }, args) {
     const owner = await db.gridReading.findFirst({ where: { id: String(args.id), accountId }, select: { profileId: true } });
     if (!owner) throw failure({ ok: false, codigo: "nao_achou" });
-    const { leitura: grid, profile } = await readGridState(accountId, String(args.id), owner.profileId);
+    const { reading: grid, profile } = await readGridState(accountId, String(args.id), owner.profileId);
     if (!profile || !grid || grid.id !== args.id) throw failure({ ok: false, codigo: "nao_achou" });
-    const summary = summarizeGrid(grid.pontos, grid.tamanho);
+    const summary = summarizeGrid(grid.pontos, grid.size);
     return {
       id: grid.id,
       profileId: owner.profileId,
       profileName: profile.name,
       keyword: grid.palavra,
-      size: grid.tamanho,
-      radiusKm: radiusKm(grid.pontos, grid.tamanho, grid.spacing),
+      size: grid.size,
+      radiusKm: radiusKm(grid.pontos, grid.size, grid.spacing),
       level: grid.level,
       center: grid.center,
       gridCenter: grid.gridCenter,
-      credits: grid.creditos,
+      credits: grid.credits,
       readAt: grid.lidaEm.toISOString(),
       average: summary.media,
       nearbyAverage: summary.nearbyAverage,
@@ -133,7 +131,7 @@ const getGrid = defineAction({
       total: summary.total,
       top3Percent: summary.top3Percent,
       ...metricsOutput(gridMetrics(grid.pontos, LEVEL_DEPTH[grid.level])),
-      pins: cellOffsets(grid.pontos, grid.tamanho)?.map(([row, col]): [number, number] => [row, col]) ?? null,
+      pins: cellOffsets(grid.pontos, grid.size)?.map(([row, col]): [number, number] => [row, col]) ?? null,
       spacingKm: spacingKm(grid.spacing),
       points: grid.pontos.map((p) => ({ row: p.row, column: p.column, latitude: p.latitude, longitude: p.longitude, rank: p.rank })),
       competitors: grid.concorrentes.map((c) => ({ key: c.key, name: c.name, category: c.category, rating: c.rating, reviews: c.reviews, ranks: c.ranks })),
@@ -159,7 +157,6 @@ const getGridLink = defineAction({
   name: "get_grid_link",
   description: "The public share link of one rank grid, when it has one: the page a prospect opens without signing in, and its PDF.",
   scope: "read",
-  method: "GET",
   path: "/grids/{id}/link",
   input: z.object({ id: gridId }),
   output: gridLink,
@@ -174,7 +171,6 @@ const createGridLinkAction = defineAction({
   name: "create_grid_link",
   description: "Create the public share link of one rank grid: a page with the map, the average rank, the top 3 share and the businesses ahead, under the account's brand. Free. A grid that is already shared keeps its link.",
   scope: "write",
-  method: "POST",
   path: "/grids/{id}/link",
   idempotency: "replay",
   input: z.object({ id: gridId, idempotency_key: idempotencyKey }),
@@ -190,7 +186,6 @@ const revokeGridLinkAction = defineAction({
   name: "revoke_grid_link",
   description: "Turn off the public share link of one rank grid. The old link answers 404 from then on; creating a link again gives a new address. Free.",
   scope: "write",
-  method: "POST",
   path: "/grids/{id}/link/revoke",
   destructive: true,
   input: z.object({ id: gridId }),
@@ -214,7 +209,6 @@ const runGridAction = defineAction({
   name: "run_grid",
   description: `Run a rank grid for a keyword. First tell the person the cost in credits and wait for a yes. A grid has size x size pins, or only the pins you list in pins. A 7 km radius is size 15 with spacing_km 1: ${PIN_LIMIT} pins, ${priceOf("gradePonto", PIN_LIMIT)} at the standard level. Standard costs ${priceOf("gradePonto", unitsPerPrice("gradePonto"))} for every ${unitsPerPrice("gradePonto")} pins, rounded up once per grid (7 x 7 costs ${regularPrice("gradePonto", 49)}); premium costs ${priceOf("gradePontoPremium")} per pin and ultra ${regularPrice("gradePontoUltra")}. ${PRICE_NOTE} Standard takes from 20 seconds to a few minutes; premium and ultra take seconds. Returns the grid id; read it with get_grid.`,
   scope: "run",
-  method: "POST",
   path: "/grids",
   idempotency: "native",
   input: z.object({
@@ -233,7 +227,7 @@ const runGridAction = defineAction({
     const request = { palavra: String(args.keyword), tamanho: Number(args.size), chave: keyOf(args), idioma: String(args.language), level: args.level, pins: args.pins, spacingKm: args.spacing_km, center: args.center };
     const result = await runProfileGrid(accountId, typeof args.profile_id === "string" ? args.profile_id : await mainBusinessId(accountId), { ...request, trackingId: null });
     const done = unwrap(result);
-    return { id: done.id, creditsCharged: done.charged, repeated: done.repetida };
+    return { id: done.id, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
 

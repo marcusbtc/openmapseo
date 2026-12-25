@@ -1,6 +1,7 @@
 import { chargedWork } from "@/features/gbp/charged-work";
 import { itemFromBody, sameProfile, readingRequest, type ReadingTarget } from "@/features/health/reading";
 import { firstTaskStatus, NO_RESULTS, PROVIDER_DOWN, QUEUE_TIMEOUT, TASK_READY, type QueuedTask } from "@/platform/dataforseo/queue";
+import { list, num, obj } from "@/platform/json";
 
 import {
   gridCost,
@@ -42,12 +43,7 @@ export function competitorsLimit(level: GridLevel): number {
   return Math.max(COMPETITORS_LIMIT, LEVEL_DEPTH[level]);
 }
 
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : typeof v === "number" && Number.isFinite(v) ? String(v) : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 function normalizeName(name: string): string {
   return name
@@ -60,12 +56,12 @@ function normalizeName(name: string): string {
 
 export type MapItem = {
   rank: number;
-  nome: string;
+  name: string;
   cid: string | null;
   placeId: string | null;
-  categoria: string | null;
-  nota: number | null;
-  avaliacoes: number | null;
+  category: string | null;
+  rating: number | null;
+  reviews: number | null;
 };
 
 export function mapItems(body: unknown, depth: number = STANDARD_DEPTH): MapItem[] {
@@ -79,12 +75,12 @@ export function mapItems(body: unknown, depth: number = STANDARD_DEPTH): MapItem
     const group = num(item.rank_group);
     return {
       rank: group !== null && group >= 1 ? Math.floor(group) : i + 1,
-      nome: str(item.title)!,
+      name: str(item.title)!,
       cid: str(item.cid),
       placeId: str(item.place_id),
-      categoria: str(item.category),
-      nota: num(rating.value),
-      avaliacoes: num(rating.votes_count),
+      category: str(item.category),
+      rating: num(rating.value),
+      reviews: num(rating.votes_count),
     };
   });
   return items.filter((item) => item.rank <= depth).sort((a, b) => a.rank - b.rank);
@@ -98,13 +94,13 @@ function pointItems(result: QueuedTask | undefined, depth: number): MapItem[] | 
   return mapItems(result.corpo, depth);
 }
 
-export type Identity = { nome: string; placeId: string | null; cid: string | null };
+export type Identity = { name: string; placeId: string | null; cid: string | null };
 
 export function isProfiles(item: MapItem, profile: Identity): boolean {
   if (profile.cid && item.cid) return profile.cid === item.cid;
   if (profile.placeId && item.placeId) return profile.placeId === item.placeId;
   if (profile.cid || profile.placeId) return false;
-  return normalizeName(item.nome) !== "" && normalizeName(item.nome) === normalizeName(profile.nome);
+  return normalizeName(item.name) !== "" && normalizeName(item.name) === normalizeName(profile.name);
 }
 
 function profileRank(items: readonly MapItem[], profile: Identity): number | null {
@@ -148,7 +144,7 @@ export type Competitor = {
 function itemKey(item: MapItem): string {
   if (item.cid) return `cid:${item.cid}`;
   if (item.placeId) return `place:${item.placeId}`;
-  return `nome:${normalizeName(item.nome)}`;
+  return `nome:${normalizeName(item.name)}`;
 }
 
 export function aggregateCompetitors(
@@ -164,7 +160,7 @@ export function aggregateCompetitors(
       const key = itemKey(item);
       let current = byKey.get(key);
       if (!current) {
-        current = { key: key, name: item.nome, category: item.categoria, rating: item.nota, reviews: item.avaliacoes, ranks: points.map(() => null) };
+        current = { key, name: item.name, category: item.category, rating: item.rating, reviews: item.reviews, ranks: points.map(() => null) };
         byKey.set(key, current);
       }
       const before = current.ranks[index];
@@ -184,27 +180,27 @@ export function aggregateCompetitors(
 
 export type NewGridReading = {
   accountId: string;
-  perfilId: string;
+  profileId: string;
   reference: string;
-  palavra: string;
-  tamanho: GridSize;
+  keyword: string;
+  size: GridSize;
   level: GridLevel;
   pins: PinOffset[] | null;
   spacing: SpacingMeters;
   center: ProfileCenter;
   gridCenter: Center | null;
-  pontos: GridPoint[];
-  concorrentes: Competitor[];
-  creditos: number;
+  points: GridPoint[];
+  competitors: Competitor[];
+  credits: number;
   costMicroUsd: number;
-  lidaEm: Date;
+  readAt: Date;
 };
 
 type ApiResponse = { ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null };
 
 type GridReference = `grade:${string}`;
 
-export type DepsGrade = {
+export type GridDeps = {
   agora: () => Date;
   credentials: () => boolean;
   chamar: (request: { endpoint: string; corpo: unknown }) => Promise<ApiResponse>;
@@ -217,7 +213,7 @@ export type DepsGrade = {
 };
 
 export type GridResult =
-  | { ok: true; id: string; charged: number; repetida: boolean }
+  | { ok: true; id: string; charged: number; repeated: boolean }
   | { ok: false; codigo: "saldo"; saldo: number; pedido: number }
   | { ok: false; codigo: "sem_acesso" | "api" | "nao_achou" | "outro_perfil" | "sem_local" | "invalido" | "em_andamento" | "center_too_far" };
 
@@ -238,9 +234,9 @@ const KEYWORD_LIMIT = 80;
 
 const fail = (codigo: "api" | "nao_achou" | "outro_perfil" | "sem_local" | "center_too_far"): GridResult => ({ ok: false, codigo });
 
-export async function runGrid(input: GridInput, deps: DepsGrade): Promise<GridResult> {
-  const { accountId, alvo, chave } = input;
-  if (!/^[A-Za-z0-9_-]{8,64}$/.test(chave)) return { ok: false, codigo: "invalido" };
+export async function runGrid(input: GridInput, deps: GridDeps): Promise<GridResult> {
+  const { accountId, alvo: target, chave: key } = input;
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(key)) return { ok: false, codigo: "invalido" };
   const shape = gridShape({ size: input.tamanho, pins: input.pins, spacingKm: input.spacingKm });
   const keyword = [...input.palavra.trim().replace(/\s+/g, " ")].slice(0, KEYWORD_LIMIT).join("");
   const level = gridLevel(input.level);
@@ -248,11 +244,11 @@ export async function runGrid(input: GridInput, deps: DepsGrade): Promise<GridRe
   if (!shape || !keyword || !level || chosenCenter === "invalid") return { ok: false, codigo: "invalido" };
   const pinCount = shapeCells(shape).length;
 
-  const reference: GridReference = `grade:${alvo.id}:${chave}`;
+  const reference: GridReference = `grade:${target.id}:${key}`;
   const same = await deps.same(accountId, reference);
-  if (same) return { ok: true, id: same.id, charged: 0, repetida: true };
+  if (same) return { ok: true, id: same.id, charged: 0, repeated: true };
 
-  const stored = await deps.storedCenter(accountId, alvo.id);
+  const stored = await deps.storedCenter(accountId, target.id);
   if (stored && chosenCenter && !withinReach(stored, chosenCenter)) return { ok: false, codigo: "center_too_far" };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
@@ -263,11 +259,11 @@ export async function runGrid(input: GridInput, deps: DepsGrade): Promise<GridRe
       book: () => deps.debitar(accountId, pinCount, reference, level),
       refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, level),
     },
-    ({ saldo }): GridResult => ({ ok: false, codigo: "saldo", saldo, pedido: cost }),
+    ({ saldo: balance }): GridResult => ({ ok: false, codigo: "saldo", saldo: balance, pedido: cost }),
     async ({ charged }): Promise<GridResult> => {
       if (charged === 0 && cost > 0) {
         const other = await deps.same(accountId, reference);
-        return other ? { ok: true, id: other.id, charged: 0, repetida: true } : { ok: false, codigo: "em_andamento" };
+        return other ? { ok: true, id: other.id, charged: 0, repeated: true } : { ok: false, codigo: "em_andamento" };
       }
       return fetchAndStore({ ...input, palavra: keyword, shape, level, reference, stored, chosenCenter, charged }, deps).catch(() => fail("api"));
     },
@@ -276,10 +272,10 @@ export async function runGrid(input: GridInput, deps: DepsGrade): Promise<GridRe
 
 async function fetchAndStore(
   e: GridInput & { palavra: string; shape: GridShape; level: GridLevel; reference: string; stored: ProfileCenter | null; chosenCenter: Center | null; charged: number },
-  deps: DepsGrade,
+  deps: GridDeps,
 ): Promise<GridResult> {
-  const { accountId, alvo, palavra, shape, level, reference } = e;
-  const tamanho = shape.size;
+  const { accountId, alvo: target, palavra: keyword, shape, level, reference } = e;
+  const size = shape.size;
   const depth = LEVEL_DEPTH[level];
   let cost = 0;
   const call = async (request: { endpoint: string; corpo: unknown }) => {
@@ -294,19 +290,19 @@ async function fetchAndStore(
 
   let center = e.stored;
   if (!center) {
-    const info = await call(readingRequest(alvo));
+    const info = await call(readingRequest(target));
     if (!info.ok) return fail("api");
     if (!itemFromBody(info.corpo)) return fail("nao_achou");
-    if (!sameProfile(alvo, info.corpo)) return fail("outro_perfil");
+    if (!sameProfile(target, info.corpo)) return fail("outro_perfil");
     center = infoCenter(info.corpo);
     if (!center) return fail("sem_local");
   }
-  const profile: Identity = { nome: alvo.name, placeId: alvo.placeId ?? center.placeId, cid: alvo.cid ?? center.cid };
+  const profile: Identity = { name: target.name, placeId: target.placeId ?? center.placeId, cid: target.cid ?? center.cid };
   if (e.chosenCenter && !withinReach(center, e.chosenCenter)) return fail("center_too_far");
   const gridCenter = movedCenter(center, e.chosenCenter);
 
   const geometry = shapePoints(gridCenter ?? center, shape);
-  const tasks = geometry.map((point) => pointTask(palavra, point, e.idioma, depth));
+  const tasks = geometry.map((point) => pointTask(keyword, point, e.idioma, depth));
   const runQueue = async (bodies: unknown[]): Promise<QueuedTask[]> => {
     try {
       const results = await deps.queue(bodies, level);
@@ -334,25 +330,25 @@ async function fetchAndStore(
   try {
     const stored = await deps.gravar({
       accountId,
-      perfilId: alvo.id,
+      profileId: target.id,
       reference,
-      palavra,
-      tamanho,
+      keyword,
+      size,
       level,
       pins: shape.pins,
       spacing: shape.spacing,
       center: { ...center, placeId: profile.placeId, cid: profile.cid },
       gridCenter,
-      pontos: points,
-      concorrentes: aggregateCompetitors(withItems, tamanho, profile, competitorsLimit(level)),
-      creditos: e.charged,
+      points,
+      competitors: aggregateCompetitors(withItems, size, profile, competitorsLimit(level)),
+      credits: e.charged,
       costMicroUsd: cost,
-      lidaEm: deps.agora(),
+      readAt: deps.agora(),
     });
-    return { ok: true, id: stored.id, charged: e.charged, repetida: false };
+    return { ok: true, id: stored.id, charged: e.charged, repeated: false };
   } catch {
     const other = await deps.same(accountId, reference);
-    if (other) return { ok: true, id: other.id, charged: 0, repetida: true };
+    if (other) return { ok: true, id: other.id, charged: 0, repeated: true };
     return fail("api");
   }
 }

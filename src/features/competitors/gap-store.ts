@@ -16,15 +16,15 @@ import { gapReference, searchGap, type GapDeps, type GapResult } from "./gap-flo
 
 function configuration() {
   const country = (process.env.DATAFORSEO_KEYWORDS_COUNTRY?.trim() || "BR").toUpperCase();
-  return { pais: country, idioma: (process.env.DATAFORSEO_KEYWORDS_LANGUAGE?.trim() || defaultLanguage(country)).toLowerCase() };
+  return { country, language: (process.env.DATAFORSEO_KEYWORDS_LANGUAGE?.trim() || defaultLanguage(country)).toLowerCase() };
 }
 
 export type GapState = {
   available: boolean;
-  preco: number;
-  dominioVoce: string | null;
+  price: number;
+  yourDomain: string | null;
   options: CompetitorWithSite[];
-  ultima: { lidaEm: Date; leitura: GapReading } | null;
+  last: { readAt: Date; reading: GapReading } | null;
 };
 
 export async function readGapState(accountId: string, profileId: string, site: string | null, competitors: Parameters<typeof competitorsWithSite>[0] | null): Promise<GapState> {
@@ -35,39 +35,39 @@ export async function readGapState(accountId: string, profileId: string, site: s
     take: 3,
     select: { readAt: true, dataJson: true },
   });
-  let latest: GapState["ultima"] = null;
+  let latest: GapState["last"] = null;
   for (const l of rows) {
     const reading = readGapJson(l.dataJson);
     if (reading && reading.yourDomain === ownDomain) {
-      latest = { lidaEm: l.readAt, leitura: reading };
+      latest = { readAt: l.readAt, reading };
       break;
     }
   }
   return {
-    available: Boolean(dataForSeoCredentials()) && localLabs(configuration().pais) !== null,
-    preco: quote("lacunaPalavras"),
-    dominioVoce: ownDomain,
+    available: Boolean(dataForSeoCredentials()) && localLabs(configuration().country) !== null,
+    price: quote("lacunaPalavras"),
+    yourDomain: ownDomain,
     options: competitors ? competitorsWithSite(competitors, ownDomain) : [],
-    ultima: latest,
+    last: latest,
   };
 }
 
-function depsDa(accountId: string): GapDeps {
+function depsOf(accountId: string): GapDeps {
   const cfg = configuration();
   return {
-    preco: quote("lacunaPalavras"),
-    pais: cfg.pais,
-    saldo: readBalance,
+    price: quote("lacunaPalavras"),
+    country: cfg.country,
+    balance: readBalance,
     async saved(account, reference) {
       const l = await db.keywordGapReading.findUnique({ where: { accountId_reference: { accountId: account, reference } }, select: { dataJson: true } });
       return l ? readGapJson(l.dataJson) : null;
     },
     async search(competitor, you) {
       const cred = dataForSeoCredentials();
-      const local = localLabs(cfg.pais);
+      const local = localLabs(cfg.country);
       if (!cred || local === null) return null;
       const r = await callDataForSeo(
-        { endpoint: GAP_ENDPOINT, body: gapRequest({ concorrente: competitor, voce: you, local, idioma: cfg.idioma }), quotedCostMicroUsd: microUsd(0) },
+        { endpoint: GAP_ENDPOINT, body: gapRequest({ competitor, you, local, language: cfg.language }), quotedCostMicroUsd: microUsd(0) },
         { fetch, access: cred },
       );
       await db.providerCall.create({
@@ -76,6 +76,7 @@ function depsDa(accountId: string): GapDeps {
           provider: "dataforseo",
           endpoint: GAP_ENDPOINT,
           costMicroUsd: r.registro.costMicroUsd,
+          durationMs: r.registro.durationMs,
           httpStatus: r.registro.statusHttp,
           taskId: r.registro.taskId,
           error: r.registro.error,
@@ -83,21 +84,21 @@ function depsDa(accountId: string): GapDeps {
       });
       return readGapResult(taskResult({ ok: r.registro.ok, corpo: r.body, erro: r.registro.error }));
     },
-    async debitar(account, reference) {
+    async debit(account, reference) {
       const r = await spendCredits(account, "lacunaPalavras", 1, reference, { source: "real" });
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
     },
     refund: (account, credits, reference) => refundCharge(account, "lacunaPalavras", credits, reference),
-    gravar: (l) =>
+    save: (l) =>
       createOnce(() =>
         db.keywordGapReading.create({
           data: {
             accountId: l.accountId,
-            profileId: l.perfilId,
+            profileId: l.profileId,
             reference: l.reference,
-            competitorDomain: l.leitura.competitorDomain,
-            dataJson: JSON.stringify(l.leitura),
-            credits: l.creditos,
+            competitorDomain: l.reading.competitorDomain,
+            dataJson: JSON.stringify(l.reading),
+            credits: l.credits,
           },
         }),
       ),
@@ -106,7 +107,7 @@ function depsDa(accountId: string): GapDeps {
 
 export async function searchAccountGap(accountId: string, placeId: string, key: string, profileId: string | null): Promise<GapResult> {
   const state = await readCompetitorsState(accountId, profileId);
-  const deps = depsDa(accountId);
-  const request = { accountId, alvo: state.alvo ? { id: state.alvo.id, site: state.alvo.site } : null, concorrentes: state.ultima?.leitura ?? null, placeId, chave: key };
-  return askThenPay(accountId, "lacunaPalavras", gapReference(key), () => searchGap(request, deps), (saldo) => ({ ok: false, codigo: "saldo", saldo, preco: deps.preco }));
+  const deps = depsOf(accountId);
+  const request = { accountId, target: state.alvo ? { id: state.alvo.id, site: state.alvo.site } : null, competitors: state.ultima?.leitura ?? null, placeId, key };
+  return askThenPay(accountId, "lacunaPalavras", gapReference(key), () => searchGap(request, deps), (balance) => ({ ok: false, codigo: "saldo", saldo: balance, preco: deps.price }));
 }

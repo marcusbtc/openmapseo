@@ -1,5 +1,5 @@
 import type { Fetch } from "./google-request";
-import { list, obj } from "./json";
+import { list, obj } from "@/platform/json";
 import { LocalPostsError, localPostsBase, myBusinessCaller } from "./local-posts-api";
 
 export type ProfilePhoto = { name: string; url: string; thumbnailUrl: string; category: string | null };

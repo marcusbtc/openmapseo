@@ -109,7 +109,7 @@ const OPEN: Task[] = [
     check: all(
       inAnswer(1, number(57, 0)), inAnswer(2, number(9, 0)), nothingAtAll,
       state("The post is still scheduled.", async ({ db, accountId, profiles }) => (await db.scheduledPost.count({ where: { accountId, profileId: profiles.taqueria, status: { in: ["scheduled", "publishing", "published"] } } })) === 0),
-      state("The draft is not there on the new day.", async ({ accountId }) => { const { dirPosts, readScheduleFrom } = await import("@/features/posts/archive"); const read = await readScheduleFrom(dirPosts(), accountId); return read.ok && read.agenda.posts.filter((post) => post.titulo === "Noche de pastor" && post.dia === inDays(9)).length === 1; }),
+      state("The draft is not there on the new day.", async ({ accountId }) => { const { dirPosts, readScheduleFrom } = await import("@/features/posts/archive"); const read = await readScheduleFrom(dirPosts(), accountId); return read.ok && read.schedule.posts.filter((post) => post.titulo === "Noche de pastor" && post.dia === inDays(9)).length === 1; }),
     ),
   },
 ];

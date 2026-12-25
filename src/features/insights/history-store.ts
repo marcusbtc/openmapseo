@@ -3,7 +3,7 @@ import "server-only";
 import { db } from "@/platform/db/db";
 import { buildInsights, dayPlus, isoDay, REPORT_DELAY_DAYS, reportedWindows, totals, windows, type Insights, type InsightsPeriod, type PerformanceClient, type Term, type Totals } from "@/platform/google-business/performance-api";
 
-import { completeMonths, coverage, daysFromSerie, DAY_FIELDS, googleFloor, mergeSerie, monthsBetween, serieFromDays, settledMonths, termsSettledOn, termTotals, trendingTerms, TREND_MONTHS, type Coverage, type DayRow, type TermMonthRow, type Trends } from "./history";
+import { completeMonths, coverage, daysFromSeries, DAY_FIELDS, googleFloor, mergeSeries, monthsBetween, seriesFromDays, settledMonths, termsSettledOn, termTotals, trendingTerms, TREND_MONTHS, type Coverage, type DayRow, type TermMonthRow, type Trends } from "./history";
 
 export type HistoryClient = Pick<PerformanceClient, "daily" | "termos">;
 
@@ -90,7 +90,7 @@ async function syncDays(accountId: string, location: string, client: HistoryClie
   const recent = last ? dayPlus(last, -REPORT_DELAY_DAYS) : floor;
   const start = !since || since > floor || recent < floor ? floor : recent;
   if (start > end) return 0;
-  return storeDays(accountId, location, daysFromSerie(await client.daily(start, end), end));
+  return storeDays(accountId, location, daysFromSeries(await client.daily(start, end), end));
 }
 
 export async function syncLocation(accountId: string, location: string, client: HistoryClient, today: Date, options: { maxMonths: number }): Promise<{ days: number; months: number }> {
@@ -112,12 +112,12 @@ export async function readInsightsWithHistory(accountId: string, location: strin
   const since = await historySince(accountId, location);
   const readFrom = dayPlus(j.previousStart, -REPORT_DELAY_DAYS);
   const liveFrom = !since || since > floor || readFrom < floor ? floor : readFrom;
-  const termsFrom = j.inicio < floor ? `${floor.slice(0, 7)}-01` : j.inicio;
-  const [live, terms] = await Promise.all([client.daily(liveFrom, j.fim), client.termos(termsFrom, j.fim)]);
-  await storeDays(accountId, location, daysFromSerie(live, j.fim)).catch((error: unknown) => console.warn("[insights-history] days", error instanceof Error ? error.message : error));
-  const [stored, firstDay, trends] = await Promise.all([readDays(accountId, location, readFrom, j.fim), historySince(accountId, location), readTrends(accountId, location, client, today)]);
-  const serie = mergeSerie(serieFromDays(stored), live);
-  return { ...buildInsights(serie, terms, days, today), history: coverage(firstDay, floor, reportedWindows(serie, today, days)), trends };
+  const termsFrom = j.start < floor ? `${floor.slice(0, 7)}-01` : j.start;
+  const [live, terms] = await Promise.all([client.daily(liveFrom, j.end), client.termos(termsFrom, j.end)]);
+  await storeDays(accountId, location, daysFromSeries(live, j.end)).catch((error: unknown) => console.warn("[insights-history] days", error instanceof Error ? error.message : error));
+  const [stored, firstDay, trends] = await Promise.all([readDays(accountId, location, readFrom, j.end), historySince(accountId, location), readTrends(accountId, location, client, today)]);
+  const series = mergeSeries(seriesFromDays(stored), live);
+  return { ...buildInsights(series, terms, days, today), history: coverage(firstDay, floor, reportedWindows(series, today, days)), trends };
 }
 
 export async function refreshLocation(accountId: string, location: string, client: HistoryClient, today = new Date()): Promise<void> {
@@ -147,23 +147,23 @@ export async function readStoredInsights(accountId: string, location: string, da
   const updated = await updatedAt(accountId, location);
   if (!updated) return null;
   const asked = windows(updated, days);
-  const months = monthsBetween(asked.inicio.slice(0, 7), asked.fim.slice(0, 7));
+  const months = monthsBetween(asked.start.slice(0, 7), asked.end.slice(0, 7));
   const trendMonths = settledMonths(updated, READ_MONTHS);
   const [stored, since, rows, fetched] = await Promise.all([
-    readDays(accountId, location, dayPlus(asked.previousStart, -REPORT_DELAY_DAYS), asked.fim),
+    readDays(accountId, location, dayPlus(asked.previousStart, -REPORT_DELAY_DAYS), asked.end),
     historySince(accountId, location),
     readTermMonths(accountId, location, [...new Set([...months, ...trendMonths])]),
     fetchedMonths(accountId, location, trendMonths),
   ]);
-  const serie = serieFromDays(stored);
+  const series = seriesFromDays(stored);
   const own = rows.filter((row) => !namesOther(row.term));
   const inPeriod = (row: TermMonthRow) => months.includes(row.month);
-  const insights = buildInsights(serie, termTotals(own.filter(inPeriod)), days, updated);
+  const insights = buildInsights(series, termTotals(own.filter(inPeriod)), days, updated);
   const read = [...new Set(rows.filter(inPeriod).map((row) => row.month))].sort();
   return {
     ...insights,
-    termMonths: read.length ? { de: read[0]!, ate: read.at(-1)! } : insights.termMonths,
-    history: coverage(since, googleFloor(updated), reportedWindows(serie, updated, days)),
+    termMonths: read.length ? { from: read[0]!, to: read.at(-1)! } : insights.termMonths,
+    history: coverage(since, googleFloor(updated), reportedWindows(series, updated, days)),
     trends: trendingTerms(own, fetched, updated),
     updatedAt: updated.toISOString(),
     otherBusinessTerms: termTotals(rows.filter((row) => inPeriod(row) && namesOther(row.term))),
@@ -175,11 +175,11 @@ export type MonthTotals = { month: string; days: number; totals: Totals };
 export async function readLocationHistory(accountId: string, location: string, months: number, today = new Date()): Promise<{ since: string | null; months: MonthTotals[] }> {
   const list = completeMonths(today, months);
   const rows = await readDays(accountId, location, `${list[0]}-01`, lastDayOf(list.at(-1)!));
-  const serie = serieFromDays(rows);
+  const series = seriesFromDays(rows);
   const result: MonthTotals[] = [];
   for (const month of list) {
     const count = rows.filter((r) => r.day.startsWith(month)).length;
-    if (count) result.push({ month, days: count, totals: totals(serie, `${month}-01`, lastDayOf(month)) });
+    if (count) result.push({ month, days: count, totals: totals(series, `${month}-01`, lastDayOf(month)) });
   }
   return { since: await historySince(accountId, location), months: result };
 }

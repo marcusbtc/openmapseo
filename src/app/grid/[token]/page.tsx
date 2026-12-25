@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!shared) return { title: { absolute: "404" }, robots: { index: false, follow: false } };
   const [brand, texts] = await Promise.all([clientBrand(shared.accountId), shareTexts(await getLocale())]);
   const title = `${texts.title}: ${shared.business} · ${brand.name}`;
-  const description = fillText(texts.reading, { keyword: shared.reading.palavra, n: shared.reading.tamanho });
+  const description = fillText(texts.reading, { keyword: shared.reading.palavra, n: shared.reading.size });
   return { title: { absolute: title }, description, openGraph: { title, description, siteName: brand.name }, robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
@@ -33,6 +33,6 @@ export default async function GridSharedPage({ params }: Props) {
   if (!shared) notFound();
   const locale = await getLocale();
   const [brand, texts] = await Promise.all([clientBrand(shared.accountId), shareTexts(locale)]);
-  const vista = readingView({ nome: shared.business, leitura: shared.reading });
-  return <GridSharePage vista={vista} brand={brand} texts={texts} lang={locale} pdfHref={gridLinks("", token).pdf} />;
+  const grid = readingView({ name: shared.business, reading: shared.reading });
+  return <GridSharePage grid={grid} brand={brand} texts={texts} lang={locale} pdfHref={gridLinks("", token).pdf} />;
 }

@@ -46,13 +46,12 @@ const getCompetitors = defineAction({
   name: "get_competitors",
   description: "The latest competitor read of a profile: where it ranks for its category in its city and the top businesses around it.",
   scope: "read",
-  method: "GET",
   path: "/competitors",
   input: z.object({ profile_id: profileId }),
   output: z.object({ credits: z.number().describe("What run_competitors costs."), latest: z.object({ readAt: isoDate, ...competitorsRead }).nullable() }),
   async run({ accountId }, args) {
     const state = await readCompetitorsState(accountId, await profileOrMain(accountId, args));
-    return { credits: state.preco, latest: state.ultima ? { readAt: state.ultima.lidaEm.toISOString(), ...competitorsView(state.ultima.leitura) } : null };
+    return { credits: state.price, latest: state.ultima ? { readAt: state.ultima.readAt.toISOString(), ...competitorsView(state.ultima.leitura) } : null };
   },
 });
 
@@ -60,14 +59,13 @@ const runCompetitors = defineAction({
   name: "run_competitors",
   description: `Search a profile's competitors now. Costs ${priceOf("concorrentes")}. ${PRICE_NOTE}`,
   scope: "run",
-  method: "POST",
   path: "/competitors",
   idempotency: "native",
   input: z.object({ profile_id: profileId, idempotency_key: idempotencyKey }),
   output: z.object({ ...charge, ...competitorsRead }),
   async run({ accountId }, args) {
     const done = unwrap(await searchAccountCompetitors(accountId, keyOf(args), await profileOrMain(accountId, args)));
-    return { creditsCharged: done.charged, repeated: done.repetida, ...competitorsView(done.leitura) };
+    return { creditsCharged: done.charged, repeated: done.repeated, ...competitorsView(done.reading) };
   },
 });
 

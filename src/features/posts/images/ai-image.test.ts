@@ -92,7 +92,7 @@ describe("generate a post image with AI", () => {
   it("refuses without a key and charges nothing", async () => {
     const { accountId, profileId } = await account(50);
     const result = await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-off");
-    assert.deepEqual(result, { ok: false, erro: "off" });
+    assert.deepEqual(result, { ok: false, error: "off" });
     assert.equal(await balanceOf(accountId), 50);
   });
 
@@ -116,23 +116,23 @@ describe("generate a post image with AI", () => {
   it("refunds a prompt Google's safety filter blocked", async () => {
     const { accountId, profileId } = await account(50);
     const result = await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-blocked", gemini(["blocked"]).deps);
-    assert.deepEqual(result, { ok: false, erro: "blocked" });
+    assert.deepEqual(result, { ok: false, error: "blocked" });
     assert.equal(await balanceOf(accountId), 50);
     assert.deepEqual((await movements(accountId)).map((row) => row.type), ["gasto", "reembolso"]);
   });
 
   it("refunds a call that timed out or failed", async () => {
     const { accountId, profileId } = await account(50);
-    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-hang", gemini(["hang"]).deps), { ok: false, erro: "timeout" });
-    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-down", gemini(["down"]).deps), { ok: false, erro: "ia" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-hang", gemini(["hang"]).deps), { ok: false, error: "timeout" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-down", gemini(["down"]).deps), { ok: false, error: "ia" });
     assert.equal(await balanceOf(accountId), 50);
   });
 
   it("refuses unsafe prompts and a short balance before calling the model", async () => {
     const { accountId, profileId } = await account(PRICE - 1);
     const mock = gemini(["image"]);
-    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: "A selfie with Taylor Swift at the counter" }, "k-p", mock.deps), { ok: false, erro: "person" });
-    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-s", mock.deps), { ok: false, erro: "saldo" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: "A selfie with Taylor Swift at the counter" }, "k-p", mock.deps), { ok: false, error: "person" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-s", mock.deps), { ok: false, error: "saldo" });
     assert.equal(mock.prompts.length, 0);
     assert.equal(await balanceOf(accountId), PRICE - 1);
   });
@@ -145,7 +145,7 @@ describe("generate a post image with AI", () => {
     const image = await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-address", mock.deps);
     const month = await fillMonth(accountId, profileId, { count: 2, weekdays: [1, 3], topic: "", language: "en", tone: "friendly", start: "2027-03-01", timeZone: "UTC", withImage: true }, "m-address", writer, mock.deps);
     process.env.OAUTH_BASE_URL = "https://app.example.test";
-    assert.deepEqual([image, month], [{ ok: false, erro: "store" }, { ok: false, erro: "imagesOff" }]);
+    assert.deepEqual([image, month], [{ ok: false, error: "store" }, { ok: false, error: "imagesOff" }]);
     assert.deepEqual([mock.prompts.length, await balanceOf(accountId)], [0, 200]);
   });
 
@@ -155,7 +155,7 @@ describe("generate a post image with AI", () => {
     assert.ok((await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-1", mock.deps)).ok);
     assert.ok((await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-2", mock.deps)).ok);
     assert.equal(await balanceOf(accountId), 50 - 2 * PRICE);
-    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-2", mock.deps), { ok: false, erro: "repeat" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT }, "k-2", mock.deps), { ok: false, error: "repeat" });
   });
 
   it("builds the default prompt in the post language from the business and the post", async () => {
@@ -198,7 +198,7 @@ describe("images of a business with a saved brand", () => {
     assert.deepEqual(mock.photos, [0, 1]);
     const before = await balanceOf(accountId);
     for (const url of ["/api/uploads/profile-brand/reference-other.png", "http://169.254.169.254/latest", "https://lh3.googleusercontent.com.evil.test/a"]) {
-      assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT, references: [url] }, `r-${url}`, mock.deps), { ok: false, erro: "reference" });
+      assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT, references: [url] }, `r-${url}`, mock.deps), { ok: false, error: "reference" });
     }
     assert.equal(await balanceOf(accountId), before);
   });
@@ -206,8 +206,8 @@ describe("images of a business with a saved brand", () => {
   it("needs a photo to improve and a saved logo to place, and charges nothing without them", async () => {
     const { accountId, profileId } = await account(50);
     const mock = gemini(["image"]);
-    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT, recipe: "photo" }, "p-none", mock.deps), { ok: false, erro: "reference" });
-    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT, logo: true }, "l-none", mock.deps), { ok: false, erro: "logo" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT, recipe: "photo" }, "p-none", mock.deps), { ok: false, error: "reference" });
+    assert.deepEqual(await generatePostImage(accountId, profileId, { prompt: PROMPT, logo: true }, "l-none", mock.deps), { ok: false, error: "logo" });
     assert.equal(mock.prompts.length, 0);
     assert.equal(await balanceOf(accountId), 50);
   });
@@ -254,7 +254,7 @@ describe("fill the month with images", () => {
     assert.equal(result.charged, 3 * draftPrice + 3 * PRICE);
     const reading = await readAccountSchedule(accountId);
     assert.ok(reading.ok);
-    for (const post of reading.agenda.posts) assert.match(post.imageUrl ?? "", /\/api\/uploads\/posts\/ai-/);
+    for (const post of reading.schedule.posts) assert.match(post.imageUrl ?? "", /\/api\/uploads\/posts\/ai-/);
     assert.equal(mock.prompts.length, 3);
     assert.ok(mock.prompts.every((prompt) => prompt.includes("Padaria Bella Paulista") && prompt.includes("Fresh bread")));
     assert.equal(await balanceOf(accountId), 100 - result.charged);
@@ -274,14 +274,14 @@ describe("fill the month with images", () => {
   it("refuses images when the server has no image key, before charging", async () => {
     const { accountId, profileId } = await account(100);
     const result = await fillMonth(accountId, profileId, month, "m-3", writer, { config: null, generate: async () => ({ ok: false, failure: "unavailable", detail: "" }) });
-    assert.deepEqual(result, { ok: false, erro: "imagesOff" });
+    assert.deepEqual(result, { ok: false, error: "imagesOff" });
     assert.equal(await balanceOf(accountId), 100);
   });
 
   it("refuses when the balance does not cover drafts and images, charging nothing", async () => {
     const { accountId, profileId } = await account(3 * draftPrice + PRICE);
     const result = await fillMonth(accountId, profileId, month, "m-4", writer, gemini(["image"]).deps);
-    assert.deepEqual(result, { ok: false, erro: "saldo" });
+    assert.deepEqual(result, { ok: false, error: "saldo" });
     assert.equal(await balanceOf(accountId), 3 * draftPrice + PRICE);
   });
 

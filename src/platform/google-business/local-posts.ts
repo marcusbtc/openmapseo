@@ -1,4 +1,4 @@
-import { list, obj, str, type Obj } from "./json";
+import { list, obj, str, type Obj } from "@/platform/json";
 
 export const CTA_KINDS = ["LEARN_MORE", "BOOK", "ORDER", "SHOP", "SIGN_UP", "CALL"] as const;
 export type CtaKind = (typeof CTA_KINDS)[number];
@@ -33,7 +33,7 @@ function https(v: unknown): string | null {
   }
 }
 
-export function readDraft(input: unknown): { ok: true; rascunho: Draft } | { ok: false; erro: DraftError } {
+export function readDraft(input: unknown): { ok: true; draft: Draft } | { ok: false; erro: DraftError } {
   const e = obj(input);
   const text = typeof e.texto === "string" ? e.texto.replace(/\r\n/g, "\n").trim() : "";
   if (!text) return { ok: false, erro: "texto_vazio" };
@@ -51,7 +51,7 @@ export function readDraft(input: unknown): { ok: true; rascunho: Draft } | { ok:
     image = https(e.imagem);
     if (!image) return { ok: false, erro: "imagem_url" };
   }
-  return { ok: true, rascunho: { texto: text, cta, ctaUrl, imagem: image } };
+  return { ok: true, draft: { texto: text, cta, ctaUrl, imagem: image } };
 }
 
 export function readLocalPost(v: unknown): GooglePost | null {
@@ -91,21 +91,21 @@ export function newBody(r: Draft, language: string): Obj {
   return c;
 }
 
-export function editBody(before: Draft, after: Draft): { mascara: string[]; corpo: Obj } {
-  const mascara: string[] = [];
+export function editBody(before: Draft, after: Draft): { mask: string[]; body: Obj } {
+  const mask: string[] = [];
   const body: Obj = {};
   if (before.texto !== after.texto) {
-    mascara.push("summary");
+    mask.push("summary");
     body.summary = after.texto;
   }
   if (before.cta !== after.cta || before.ctaUrl !== after.ctaUrl) {
-    mascara.push("callToAction");
+    mask.push("callToAction");
     const b = button(after);
     if (b) body.callToAction = b;
   }
   if (before.imagem !== after.imagem) {
-    mascara.push("media");
+    mask.push("media");
     body.media = media(after);
   }
-  return { mascara, corpo: body };
+  return { mask, body };
 }

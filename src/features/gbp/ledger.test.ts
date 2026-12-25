@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { chargeState, decideSpend, decideTopUp, refundTarget } from "./ledger";
+import { chargeState, decideSpend, refundTarget } from "./ledger";
 
 describe("credits", () => {
   it("allows connecting with a zero balance because the item costs zero", () => {
@@ -24,13 +24,6 @@ describe("credits", () => {
   it("does not deduct again when the reference already exists", () => {
     const d = decideSpend({ balance: 10, referenceExists: true, credits: 5 });
     assert.deepEqual(d, { kind: "ja_lancado", balance: 10 });
-  });
-
-  it("confirms the top-up once and the second call does not add again", () => {
-    const first = decideTopUp({ exists: true, confirmed: false, balance: 0, credits: 350 });
-    assert.deepEqual(first, { kind: "confirmar", balanceAfter: 350, credits: 350 });
-    const second = decideTopUp({ exists: true, confirmed: true, balance: 350, credits: 350 });
-    assert.deepEqual(second, { kind: "ja_confirmada", balance: 350 });
   });
 });
 

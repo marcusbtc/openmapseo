@@ -44,10 +44,10 @@ export function autoRefreshDue(times: { locationsListedAt: Date | null; listTrie
 }
 
 export async function storeAccountStatus(tx: Client, accountId: string, list: BusinessList, now: Date): Promise<void> {
-  const ids = list.contas.map((c) => c.id);
-  for (const c of list.contas) {
-    const base = { name: c.nome.slice(0, 200), type: c.tipo, errorCode: c.erro?.code.slice(0, 40) ?? null, errorStatus: c.erro?.status ?? null };
-    const read = c.erro ? {} : { businessCount: c.count, sharedCount: c.shared, readAt: now };
+  const ids = list.accounts.map((c) => c.id);
+  for (const c of list.accounts) {
+    const base = { name: c.name.slice(0, 200), type: c.type, errorCode: c.error?.code.slice(0, 40) ?? null, errorStatus: c.error?.status ?? null };
+    const read = c.error ? {} : { businessCount: c.count, sharedCount: c.shared, readAt: now };
     await tx.googleBusinessAccount.upsert({
       where: { accountId_googleAccount: { accountId, googleAccount: c.id } },
       create: { accountId, googleAccount: c.id, ...base, ...read },

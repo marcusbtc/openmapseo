@@ -1,11 +1,5 @@
+import { list, num, obj, str, type Obj } from "@/platform/json";
 import { isCid, type DayHours, type HoursBand, type Review, type Competitor, type Coordinate, type Listing, type PlaceId, type Post, type SegmentReading, type Weekday } from "./types";
-
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 export const ENDPOINTS_PRE = {
   info: "business_data/google/my_business_info/live",
@@ -18,7 +12,7 @@ export const ENDPOINTS_PRE = {
 
 const REVIEWS_STEP = 10;
 const REVIEWS_MAX = 50;
-const POSTS_NA_PRE = 5;
+const POSTS_READ_MAX = 5;
 const PRE_ANALYSIS_COMPETITORS = 5;
 const SEGMENT_SIZE = 100;
 const TEXT_MAX = 280;
@@ -27,14 +21,14 @@ const DEFAULT_LOCATION = 2840;
 export const QUEUED = new Set([20100, 40601, 40602]);
 export const NO_RESULTS = 40102;
 
-export type ApiRequest = { endpoint: string; corpo: unknown[] };
+export type ApiRequest = { endpoint: string; body: unknown[] };
 
-export function tarefa0(body: unknown): Obj {
+export function firstTask(body: unknown): Obj {
   return obj(list(obj(body).tasks)[0]);
 }
 
-export function resultado0(body: unknown): Obj | null {
-  const r = list(tarefa0(body).result)[0];
+export function firstResult(body: unknown): Obj | null {
+  const r = list(firstTask(body).result)[0];
   return r && typeof r === "object" ? (r as Obj) : null;
 }
 
@@ -51,7 +45,7 @@ function keywordOf(id: string): string {
 }
 
 export function listingRequest(placeId: PlaceId, language: string): ApiRequest {
-  return { endpoint: ENDPOINTS_PRE.info, corpo: [{ keyword: keywordOf(placeId), language_code: language, location_code: DEFAULT_LOCATION }] };
+  return { endpoint: ENDPOINTS_PRE.info, body: [{ keyword: keywordOf(placeId), language_code: language, location_code: DEFAULT_LOCATION }] };
 }
 
 export function reviewsDepth(total: number): number {
@@ -61,21 +55,21 @@ export function reviewsDepth(total: number): number {
 export function reviewsRequest(placeId: string, c: Coordinate | null, language: string, total: number): ApiRequest {
   return {
     endpoint: ENDPOINTS_PRE.reviewsPost,
-    corpo: [{ ...(isCid(placeId) ? { cid: placeId } : { place_id: placeId }), ...local(c), language_code: language, depth: reviewsDepth(total), sort_by: "newest", priority: 2 }],
+    body: [{ ...(isCid(placeId) ? { cid: placeId } : { place_id: placeId }), ...local(c), language_code: language, depth: reviewsDepth(total), sort_by: "newest", priority: 2 }],
   };
 }
 
 export function postsRequest(placeId: string, c: Coordinate | null, language: string): ApiRequest {
   return {
     endpoint: ENDPOINTS_PRE.updatesPost,
-    corpo: [{ keyword: keywordOf(placeId), ...local(c), language_code: language, depth: 10, priority: 2 }],
+    body: [{ keyword: keywordOf(placeId), ...local(c), language_code: language, depth: 10, priority: 2 }],
   };
 }
 
 export function competitorsRequest(category: string, c: Coordinate, language: string): ApiRequest {
   return {
     endpoint: ENDPOINTS_PRE.maps,
-    corpo: [{ keyword: category, location_coordinate: `${c.latitude.toFixed(7)},${c.longitude.toFixed(7)},14z`, language_code: language, depth: SEGMENT_SIZE }],
+    body: [{ keyword: category, location_coordinate: `${c.latitude.toFixed(7)},${c.longitude.toFixed(7)},14z`, language_code: language, depth: SEGMENT_SIZE }],
   };
 }
 
@@ -119,7 +113,7 @@ function attributesOf(item: Obj): string[] {
   return [...new Set(ids.map((id) => id.trim()))];
 }
 
-function siteDe(item: Obj): string | null {
+function siteOf(item: Obj): string | null {
   const url = str(item.url);
   if (url && /^https?:\/\//i.test(url) && !/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(url)) return url;
   const domain = str(item.domain);
@@ -151,14 +145,14 @@ function addressOf(item: Obj): string | null {
 }
 
 export type ParsedListing = {
-  ficha: Listing;
+  listing: Listing;
   placeId: string | null;
   cid: string | null;
   coordinate: Coordinate | null;
 };
 
 export function listingFromBody(body: unknown, request: PlaceId): ParsedListing | null {
-  const item = obj(list(resultado0(body)?.items)[0]);
+  const item = obj(list(firstResult(body)?.items)[0]);
   const name = str(item.title);
   if (!name) return null;
   const placeId = str(item.place_id);
@@ -172,11 +166,11 @@ export function listingFromBody(body: unknown, request: PlaceId): ParsedListing 
     placeId,
     cid,
     coordinate: coordinateOf(item),
-    ficha: {
+    listing: {
       nome: name,
       endereco: addressOf(item),
       telefone: str(item.phone),
-      site: siteDe(item),
+      site: siteOf(item),
       categoria: str(item.category),
       reivindicado: item.is_claimed === true,
       descricao: str(item.description),
@@ -229,7 +223,7 @@ export function resultPosts(result: unknown): Post[] {
       texto: short(str(i.post_text) ?? str(i.snippet)),
     }))
     .sort((a, b) => (b.data ?? "").localeCompare(a.data ?? ""))
-    .slice(0, POSTS_NA_PRE);
+    .slice(0, POSTS_READ_MAX);
 }
 
 type OwnIds = { placeId: string | null; cid: string | null };

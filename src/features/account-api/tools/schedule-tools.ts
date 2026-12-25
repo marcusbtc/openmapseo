@@ -34,7 +34,6 @@ const getReportSchedule = defineAction({
   name: "get_report_schedule",
   description: "The monthly report schedule of a profile: on or off, the day of the month, the recipients and the language.",
   scope: "read",
-  method: "GET",
   path: "/reports/schedule",
   input: z.object({ profile_id: profileId }),
   output: z.object({ profile: profileRef, schedule: scheduleOutput }),
@@ -48,7 +47,6 @@ const saveReportScheduleAction = defineAction({
   name: "save_report_schedule",
   description: "Turn the monthly report email of a profile on or off and set its day, recipients and language. Free. The report is built and emailed on that day each month while active.",
   scope: "write",
-  method: "POST",
   path: "/reports/schedule",
   input: z.object({
     profile_id: profileId,
@@ -72,7 +70,6 @@ const sendReport = defineAction({
   name: "send_report",
   description: "Email one report now to the recipients of its profile's report schedule. Free. Up to 30 report emails per hour.",
   scope: "write",
-  method: "POST",
   path: "/reports/{id}/send",
   input: z.object({ id: z.string().min(1).max(64).describe("Report id from list_reports.") }),
   output: z.object({ id: z.string(), sentTo: z.array(z.string()) }),
@@ -90,7 +87,6 @@ const buildAllReportsAction = defineAction({
   name: "build_all_reports",
   description: "Build last month's client report for every profile of the account at once, from the data already stored. Free. Each profile uses the language of its report schedule, or language when it has none. Nothing is emailed.",
   scope: "write",
-  method: "POST",
   path: "/reports/all",
   idempotency: "replay",
   input: z.object({ language: z.enum(REPORT_LANGUAGES).default("en").describe("Language for profiles without a report schedule."), idempotency_key: idempotencyKey }),
@@ -107,7 +103,6 @@ const checkAlerts = defineAction({
   name: "check_alerts",
   description: "Read the Google businesses of the account now and raise alerts for what changed since the last check. Free; emails cost alertEmail credits per address. Owner or manager key only. Once every two minutes.",
   scope: "write",
-  method: "POST",
   path: "/alerts/check",
   input: z.object({}),
   output: z.object({
@@ -121,9 +116,9 @@ const checkAlerts = defineAction({
   async run(context) {
     await requireKeyOwner(context, "gerirConta");
     const done = await checkAlertsNow(context.accountId);
-    if (!done.ok) return fail(done.codigo);
+    if (!done.ok) return fail(done.code);
     const w = done.watch;
-    return { profiles: w.perfis, attempted: w.tentados, checked: w.lidos, newAlerts: w.novos, sentBy: w.sent, errors: w.errors };
+    return { profiles: w.profiles, attempted: w.attempted, checked: w.checked, newAlerts: w.newAlerts, sentBy: w.sent, errors: w.errors };
   },
 });
 
@@ -131,14 +126,13 @@ const sendTestAlert = defineAction({
   name: "send_test_alert",
   description: "Send a test alert to the first alert address, for alertEmail credits. Owner or manager key only. Once every two minutes.",
   scope: "write",
-  method: "POST",
   path: "/alerts/test",
   input: z.object({}),
   output: z.object({ sentBy: z.array(z.string()).describe("Channels the test went out on. Empty when no channel is on."), errors: z.array(z.string()) }),
   async run(context) {
     await requireKeyOwner(context, "gerirConta");
     const done = await testAlertsNow(context.accountId);
-    if (!done.ok) return fail(done.codigo);
+    if (!done.ok) return fail(done.code);
     return { sentBy: done.sent.channels, errors: done.sent.errors };
   },
 });

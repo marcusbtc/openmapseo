@@ -27,7 +27,6 @@ const listLeadSearches = defineAction({
   name: "list_lead_searches",
   description: "The latest lead searches of the account, including Google Maps lists sent from the Chrome extension.",
   scope: "read",
-  method: "GET",
   path: "/lead-searches",
   input: z.object({}),
   output: z.object({
@@ -55,7 +54,6 @@ const getLeadSearch = defineAction({
   name: "get_lead_search",
   description: "The businesses found by one lead search.",
   scope: "read",
-  method: "GET",
   path: "/lead-searches/{id}",
   input: z.object({ id: z.string().min(1).max(64).describe("Search id from list_lead_searches or run_lead_search.") }),
   output: z.object({ items: z.array(leadBusiness) }),
@@ -70,7 +68,6 @@ const runLeadSearch = defineAction({
   name: "run_lead_search",
   description: `Search businesses by term and city on Google Maps. Costs ${priceOf("leads")}; part comes back when few are found. ${PRICE_NOTE} A repeated idempotency_key returns the stored search at no cost.`,
   scope: "run",
-  method: "POST",
   path: "/lead-searches",
   idempotency: "native",
   input: z.object({
@@ -90,8 +87,8 @@ const runLeadSearch = defineAction({
   }),
   async run({ accountId }, args) {
     const result = await executeSearch(accountId, { term: args.term, city: args.city, country: String(args.country).toUpperCase(), limite: Number(args.limit), chave: leadSearchKey(args) });
-    if (!result.ok) throw failure({ ok: false, codigo: result.erro, saldo: result.saldo });
-    return { searchId: result.searchId, found: result.found, truncated: result.truncated, balance: result.saldo, items: result.items, creditsCharged: result.custo, repeated: result.repetido };
+    if (!result.ok) throw failure({ ok: false, codigo: result.erro, saldo: result.balance });
+    return { searchId: result.searchId, found: result.found, truncated: result.truncated, balance: result.balance, items: result.items, creditsCharged: result.cost, repeated: result.repeated };
   },
 });
 

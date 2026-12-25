@@ -7,24 +7,17 @@ import { fieldKey, type ProtectedField } from "@/platform/google-business/locati
 import type { LiveProfile } from "@/platform/google-business/location-fields-api";
 import { reportJobError } from "@/platform/observability/jobs";
 import type { ProtectionNotice } from "@/features/alerts/service";
+import { shortHash } from "@/platform/crypto/short-hash";
 
 import { liveDeps, problemOf, type ProtectionDeps } from "./deps";
+import { settleInterrupted } from "./interrupted";
 import { googleReady, managedProfile } from "./managed-profiles";
-import { CHECK_EVERY_MS, CLAIM_MS, differences, nextPeriod, OPEN_CHANGE, priceItemFor, readApproved, readJson, restoresLeft, utcDay } from "./model";
+import { CHECK_EVERY_MS, CLAIM_MS, differences, nextPeriod, OPEN_CHANGE, priceItemFor, readApproved, readJson, restoresLeft, utcDay, WORKING_CHANGE } from "./model";
 import { restoreChange } from "./service";
 import { spendIn, type Spent, type Tx } from "./spend";
 
 const MAX_AUTO_ATTEMPTS = 3;
 const CHECK_NOW_WAIT_MS = 60_000;
-
-function shortHash(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(36);
-}
 
 export type CheckSummary = { checked: boolean; changes: number; restored: number; failed: number; paused: boolean; charged: number; error: string | null };
 
@@ -66,7 +59,7 @@ async function renew(row: ProtectionRow, profileName: string, deps: ProtectionDe
 async function recordDifferences(row: ProtectionRow, live: LiveProfile, now: Date): Promise<{ fresh: string[]; freshFields: ProtectedField[] }> {
   const approved = readApproved(row.approvedJson);
   const found = differences(approved, live);
-  const open = await db.profileChange.findMany({ where: { protectionId: row.id, status: { in: [...OPEN_CHANGE, "restoring", "keeping"] } } });
+  const open = await db.profileChange.findMany({ where: { protectionId: row.id, status: { in: [...OPEN_CHANGE, ...WORKING_CHANGE] } } });
   const byField = new Map(open.map((c) => [c.field, c]));
   const fresh: string[] = [];
   const freshFields: ProtectedField[] = [];
@@ -161,6 +154,9 @@ export async function checkProtection(protectionId: string, deps: ProtectionDeps
     return { ...summary, error: problem.code };
   }
   summary.checked = true;
+  await settleInterrupted(protectionId, live, now);
+  row = await db.profileProtection.findUnique({ where: { id: protectionId } });
+  if (row?.status !== "on") return summary;
   const { fresh, freshFields } = await recordDifferences(row, live, now);
   summary.changes = fresh.length;
   const notices: ProtectionNotice[] = [];

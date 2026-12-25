@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import Link from "@/ui/app/link";
+import { fill } from "@/platform/i18n/fill";
 
 import { createKeywordListAction, updateKeywordListAction, type ListAnswer } from "./actions";
 
@@ -15,10 +16,6 @@ export type SaveConfig = { lists: ReadonlyArray<SaveTarget>; profileId: string |
 type SaveRow = { keyword: string; volume: number | null; cpc: number | null };
 
 const NEW = "new";
-
-function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
-}
 
 function openBusinessFirst(config: SaveConfig): SaveTarget[] {
   const own = config.profileId ? config.lists.filter((l) => l.profileId === config.profileId) : [];

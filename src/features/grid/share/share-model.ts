@@ -1,6 +1,6 @@
 import { LEVEL_DEPTH, top3Percent, type GridLevel, type RankBand } from "../model";
 import type { Place } from "../lattice";
-import type { PointView, VistaGrade } from "../grid-view";
+import type { PointView, GridView } from "../grid-view";
 
 type AheadRow = { key: string; name: string; category: string | null; nearbyAverage: number; inTop3: number; top3Percent: number };
 
@@ -30,37 +30,37 @@ export type ShareView = {
 
 const AHEAD_LIMIT = 20;
 
-export function shareView(vista: VistaGrade): ShareView {
-  const own = vista.quem.findIndex((row) => row.voce);
-  const ahead = (own < 0 ? [] : vista.quem.slice(0, own)).slice(0, AHEAD_LIMIT).map((row) => ({
-    key: row.chave,
-    name: row.nome,
-    category: row.categoria,
-    nearbyAverage: row.resumo.nearbyAverage,
-    inTop3: row.resumo.noTopo3,
-    top3Percent: top3Percent(row.resumo.noTopo3, row.resumo.total),
+export function shareView(view: GridView): ShareView {
+  const own = view.who.findIndex((row) => row.you);
+  const ahead = (own < 0 ? [] : view.who.slice(0, own)).slice(0, AHEAD_LIMIT).map((row) => ({
+    key: row.key,
+    name: row.name,
+    category: row.category,
+    nearbyAverage: row.summary.nearbyAverage,
+    inTop3: row.summary.noTopo3,
+    top3Percent: top3Percent(row.summary.noTopo3, row.summary.total),
   }));
   return {
-    business: vista.nome,
-    keyword: vista.palavra,
-    size: vista.tamanho,
-    custom: vista.custom,
-    spacingKm: vista.spacingKm,
-    level: vista.level,
-    depth: LEVEL_DEPTH[vista.level],
-    readAt: vista.lidaEm,
-    average: vista.resumo.media,
-    nearbyAverage: vista.resumo.nearbyAverage,
-    inTop3: vista.resumo.noTopo3,
-    total: vista.resumo.total,
-    top3Percent: top3Percent(vista.resumo.noTopo3, vista.resumo.total),
-    arp: vista.metrics.arp,
-    atrp: vista.metrics.atrp,
-    solv: vista.metrics.solv,
-    missRank: vista.metrics.missRank,
-    centerKm: vista.centerKm,
-    businessSlot: vista.businessSlot,
-    points: vista.pontos,
+    business: view.name,
+    keyword: view.keyword,
+    size: view.size,
+    custom: view.custom,
+    spacingKm: view.spacingKm,
+    level: view.level,
+    depth: LEVEL_DEPTH[view.level],
+    readAt: view.readAt,
+    average: view.summary.media,
+    nearbyAverage: view.summary.nearbyAverage,
+    inTop3: view.summary.noTopo3,
+    total: view.summary.total,
+    top3Percent: top3Percent(view.summary.noTopo3, view.summary.total),
+    arp: view.metrics.arp,
+    atrp: view.metrics.atrp,
+    solv: view.metrics.solv,
+    missRank: view.metrics.missRank,
+    centerKm: view.centerKm,
+    businessSlot: view.businessSlot,
+    points: view.points,
     ahead,
   };
 }

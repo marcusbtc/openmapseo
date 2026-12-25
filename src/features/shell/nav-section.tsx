@@ -7,7 +7,7 @@ import { adminRoute } from "@/features/admin/admin";
 import { BetaBadge } from "@/ui/app/beta-badge";
 import { useClosedSection } from "./closed-sections";
 import { AppIcon, type IconName } from "@/ui/app/icons";
-import Link from "@/ui/app/link";
+import { MenuLink } from "@/ui/app/menu-link";
 
 type NavItem = { href: string; label: string; icon: IconName };
 export type NavGroup = { id: string; label: string | null; items: NavItem[] };
@@ -40,7 +40,7 @@ export function NavSection({ group, current, openHref, iconsOnly }: NavSectionPr
       <ul id={listId}>
         {group.items.map((item) => (
           <li key={item.href}>
-            <Link
+            <MenuLink
               href={openHref(item.href)}
               className="cx-nav-item"
               aria-label={iconsOnly ? item.label : undefined}
@@ -52,7 +52,7 @@ export function NavSection({ group, current, openHref, iconsOnly }: NavSectionPr
               </span>
               <span>{item.label}</span>
               {adminRoute(item.href) ? <BetaBadge /> : null}
-            </Link>
+            </MenuLink>
           </li>
         ))}
       </ul>

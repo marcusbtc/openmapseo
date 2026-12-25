@@ -21,10 +21,10 @@ import { allowedUrl } from "./network";
 import { readPsi, measureSpeed, PSI } from "./speed";
 
 const PROFILE: AuditedProfile = {
-  nome: "Clínica Sorriso Feliz",
-  telefone: "+55 11 3456-7890",
-  endereco: "Rua das Acácias, 120 - Centro, São Paulo - SP",
-  cidade: "São Paulo",
+  name: "Clínica Sorriso Feliz",
+  phone: "+55 11 3456-7890",
+  address: "Rua das Acácias, 120 - Centro, São Paulo - SP",
+  city: "São Paulo",
   placeId: "ChIJabc123",
   cid: "1234567890",
 };
@@ -75,7 +75,7 @@ describe("site audit: checks", () => {
     const without = checkNap(PROFILE, [page("<h1>Clinica Sorriso Feliz</h1><p>Fale conosco</p>")]);
     assert.equal(without.state, "parcial");
     assert.equal(without.values?.missing, "phone,address");
-    assert.equal(checkNap({ ...PROFILE, telefone: null, endereco: null }, [page("<p>nada</p>")]).state, "falta");
+    assert.equal(checkNap({ ...PROFILE, phone: null, address: null }, [page("<p>nada</p>")]).state, "falta");
   });
 
   it("schema: local business with address and phone; incomplete; Organization; none", () => {
@@ -134,11 +134,11 @@ describe("site audit: checks", () => {
   it("audit puts it all together and the stored result comes back the same", () => {
     const r = audit({
       site: "https://www.sorrisofeliz.com.br/",
-      perfil: PROFILE,
-      servicos: ["Ortodontia"],
-      paginas: [page(GOOD), page("", "https://www.sorrisofeliz.com.br/contato", 500)],
-      velocidade: { source: "psi", score: 95, lcpMs: 1200 },
-      indexadas: 14,
+      profile: PROFILE,
+      services: ["Ortodontia"],
+      pages: [page(GOOD), page("", "https://www.sorrisofeliz.com.br/contato", 500)],
+      speed: { source: "psi", score: 95, lcpMs: 1200 },
+      indexed: 14,
     });
     assert.equal(r.score, 100);
     assert.deepEqual(r.pages, [{ url: "https://www.sorrisofeliz.com.br/contato", problems: ["quebrada"] }]);
@@ -154,7 +154,7 @@ describe("site audit: PageSpeed", () => {
     assert.equal(readPsi({}), null);
     const requests: string[] = [];
     const ok = await measureSpeed("https://s.com/", {
-      chave: "k",
+      key: "k",
       fetch: async (u) => {
         requests.push(u);
         return new Response(JSON.stringify({ lighthouseResult: { categories: { performance: { score: 1 } } } }));

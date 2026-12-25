@@ -13,52 +13,52 @@ import { GooglePostPreview } from "./google-post-preview";
 import type { CardTexts } from "../post-card";
 import { useGooglePostEditor, type EditorTexts } from "./use-google-post-editor";
 
-export function EditorGoogle({ title, profileId, postagens, texts }: { title: ReactNode; profileId: string; postagens: GooglePost[]; texts: EditorTexts }) {
+export function EditorGoogle({ title, profileId, postagens: posts, texts }: { title: ReactNode; profileId: string; postagens: GooglePost[]; texts: EditorTexts }) {
   const t = useTranslations("app.motores");
-  const idioma = useLocale();
-  const cartao: CardTexts = { noImage: t("pNoImage"), imageBroken: t("pImageBroken"), imageAlt: t.raw("pImageAlt") as string, open: t("pOpen") };
+  const language = useLocale();
+  const card: CardTexts = { noImage: t("pNoImage"), imageBroken: t("pImageBroken"), imageAlt: t.raw("pImageAlt") as string, open: t("pOpen") };
   const editor = useGooglePostEditor(texts, profileId);
   const { phase, setPhase, close } = editor;
-  const data = (iso: string | null) => (iso ? new Intl.DateTimeFormat(idioma, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso)) : null);
-  const postNamed = (name: string) => postagens.find((post) => post.name === name);
+  const data = (iso: string | null) => (iso ? new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso)) : null);
+  const postNamed = (name: string) => posts.find((post) => post.name === name);
   const edit = (name: string) => {
     const post = postNamed(name);
-    if (post) setPhase({ tipo: "editando", alvo: post.name, campos: fieldsOf(post) });
+    if (post) setPhase({ type: "editando", target: post.name, fields: fieldsOf(post) });
   };
   let window: ReactNode = null;
   let windowTitle = "";
 
-  if (phase.tipo === "editando") {
+  if (phase.type === "editando") {
     windowTitle = "postagem-editar-titulo";
     window = <GooglePostForm phase={phase} editor={editor} texts={texts} />;
   }
 
-  if (phase.tipo === "previa") {
+  if (phase.type === "previa") {
     windowTitle = "postagem-confirmar-titulo";
-    window = <GooglePostPreview phase={phase} editor={editor} postagens={postagens} data={data} texts={texts} cartao={cartao} />;
+    window = <GooglePostPreview phase={phase} editor={editor} posts={posts} data={data} texts={texts} card={card} />;
   }
 
   return (
     <div className="pa-posts-body" data-editor-google="connected" data-business={profileId}>
       {window ? (
-        <Window titulo={windowTitle} close={close}>
+        <Window title={windowTitle} close={close}>
           {window}
         </Window>
       ) : null}
       <div className="pa-posts-head">
         {title}
-        <button type="button" className="oml-btn2" onClick={() => setPhase({ tipo: "editando", alvo: "novo", campos: EMPTY })} data-post-new="">
+        <button type="button" className="oml-btn2" onClick={() => setPhase({ type: "editando", target: "novo", fields: EMPTY })} data-post-new="">
           {texts.new}
         </button>
       </div>
-      {phase.tipo === "lista" && phase.aviso ? (
-        <p className="oml-notice" data-tone={phase.aviso.ok ? "ok" : "bad"} role="status">
-          {phase.aviso.texto}
+      {phase.type === "lista" && phase.notice ? (
+        <p className="oml-notice" data-tone={phase.notice.ok ? "ok" : "bad"} role="status">
+          {phase.notice.text}
         </p>
       ) : null}
-      {postagens.length ? (
+      {posts.length ? (
         <PostTiles
-          posts={postagens.map((post) => googleTile(post, texts.ctas, texts.states))}
+          posts={posts.map((post) => googleTile(post, texts.ctas, texts.states))}
           edit={{ label: texts.edit, lockedHint: texts.notEditable, canEdit: (id) => Boolean(postNamed(id)?.editavel), open: edit }}
         />
       ) : (
@@ -68,7 +68,7 @@ export function EditorGoogle({ title, profileId, postagens, texts }: { title: Re
   );
 }
 
-function Window({ titulo, close: closePanel, children }: { titulo: string; close: () => void; children: ReactNode }) {
+function Window({ title, close: closePanel, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -81,7 +81,7 @@ function Window({ titulo, close: closePanel, children }: { titulo: string; close
     <dialog
       ref={ref}
       className="oml-dialog cx-post-window"
-      aria-labelledby={titulo}
+      aria-labelledby={title}
       onCancel={(e) => {
         e.preventDefault();
         closePanel();

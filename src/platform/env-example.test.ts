@@ -39,9 +39,9 @@ const INDIRECT: Record<string, RegExp | null> = {
 const DIRECT = /process\.env(?:\.([A-Za-z_]\w*)|\[\s*["'](\w+)["']\s*\])/g;
 const NO_NAME = /process\.env(?!\.[A-Za-z_]|\[\s*["'])/;
 
-function sources(pasta: string): string[] {
-  return readdirSync(path.join(ROOT, pasta), { withFileTypes: true }).flatMap((item) => {
-    const routePath = `${pasta}/${item.name}`;
+function sources(folder: string): string[] {
+  return readdirSync(path.join(ROOT, folder), { withFileTypes: true }).flatMap((item) => {
+    const routePath = `${folder}/${item.name}`;
     if (item.isDirectory()) return OUTSIDE.includes(routePath) ? [] : sources(routePath);
     return SOURCE.test(item.name) && !TEST.test(item.name) ? [routePath] : [];
   });

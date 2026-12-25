@@ -39,9 +39,9 @@ export const dynamic = "force-dynamic";
 
 type Search = Record<string, string | string[] | undefined>;
 
-function Header({ titulo, lede, children }: { titulo: string; lede?: string; children?: ReactNode }) {
+function Header({ title, lede, children }: { title: string; lede?: string; children?: ReactNode }) {
   return (
-    <PageHeader title={titulo} lede={lede}>
+    <PageHeader title={title} lede={lede}>
       {children}
     </PageHeader>
   );
@@ -50,7 +50,7 @@ function Header({ titulo, lede, children }: { titulo: string; lede?: string; chi
 function Plain({ t, children }: { t: Translate; children: ReactNode }) {
   return (
     <div className="oml-page">
-      <Header titulo={t("title")} />
+      <Header title={t("title")} />
       <div className="health-stack">{children}</div>
     </div>
   );
@@ -80,7 +80,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   const scope = await currentScope();
   const past = await pastReadings({ accountId, profileId: profile.id, query, t, locale });
   const latest = past.shown?.profile ? { profile: past.shown.profile, readAt: past.shown.readAt, id: past.shown.id } : null;
-  const reading = <ReadNow key={profile.id} profileId={profile.id} t={readTexts(t, balance, latest !== null)} destaque={latest === null || openFixes(auditProfile(latest.profile).items).length === 0} />;
+  const reading = <ReadNow key={profile.id} profileId={profile.id} t={readTexts(t, balance, latest !== null)} highlight={latest === null || openFixes(auditProfile(latest.profile).items).length === 0} />;
 
   const automatic = <HealthTracking accountId={accountId} perfilId={profile.id} />;
   const nextSteps = <RecommendationsPanel accountId={accountId} profileId={profile.id} canRun={scope ? can(scope.papel, "escrever") : false} />;
@@ -91,7 +91,7 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   if (view.kind !== "latest") {
     return (
       <div className="oml-page">
-        <Header titulo={t("title")} lede={t("ledeReal", { name: profile.name })}>
+        <Header title={t("title")} lede={t("ledeReal", { name: profile.name })}>
           <BusinessSelect />
         </Header>
         {view.kind === "refused" ? <RefusedNotice message={t("history.refusedReading")} href={past.latestHref} linkText={t("history.openLatest")} /> : null}
@@ -99,16 +99,16 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
         {view.kind === "compare" ? <ComparisonCard comparison={view.comparison} t={t} ts={ts} locale={locale} latestHref={past.latestHref} /> : null}
         {view.kind === "reading" && view.reading.profile ? (
           <HealthScreenContent
-            tela={buildScreen(view.reading.profile, [], "leitura")}
+            screen={buildScreen(view.reading.profile, [], "leitura")}
             t={t}
             ts={ts}
             locale={locale}
-            lidaEm={view.reading.readAt}
-            leitura={back}
+            readAt={view.reading.readAt}
+            reading={back}
             storage={storage}
-            pontos={past.points}
-            aviso={<PastReadingNotice readAt={view.reading.readAt} latestHref={past.latestHref} locale={locale} t={t} />}
-            historico={past.history}
+            points={past.points}
+            notice={<PastReadingNotice readAt={view.reading.readAt} latestHref={past.latestHref} locale={locale} t={t} />}
+            history={past.history}
             past
           />
         ) : null}
@@ -121,10 +121,10 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   if (!latest) {
     return (
       <div className="oml-page">
-        <Header titulo={t("title")}>
+        <Header title={t("title")}>
           <BusinessSelect />
         </Header>
-        <NoReading nome={profile.name} t={t} leitura={reading} />
+        <NoReading name={profile.name} t={t} reading={reading} />
         {past.history}
         {nextSteps}
         {automatic}
@@ -136,10 +136,10 @@ export default async function HealthPage({ searchParams }: { searchParams: Promi
   const notLatest = latest.id === past.latestId ? undefined : <PastReadingNotice readAt={latest.readAt} latestHref={past.latestHref} locale={locale} t={t} />;
   return (
     <div className="oml-page">
-      <Header titulo={t("title")} lede={t("ledeReal", { name: screenData.nome })}>
+      <Header title={t("title")} lede={t("ledeReal", { name: screenData.name })}>
         <BusinessSelect />
       </Header>
-      <HealthScreenContent tela={screenData} t={t} ts={ts} locale={locale} lidaEm={latest.readAt} leitura={reading} storage={storage} pontos={past.points} aviso={notLatest} historico={past.history} suggestions={nextSteps} rodape={automatic} />
+      <HealthScreenContent screen={screenData} t={t} ts={ts} locale={locale} readAt={latest.readAt} reading={reading} storage={storage} points={past.points} notice={notLatest} history={past.history} suggestions={nextSteps} footer={automatic} />
     </div>
   );
 }

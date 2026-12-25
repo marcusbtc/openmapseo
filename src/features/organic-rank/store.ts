@@ -6,22 +6,22 @@ import { readBalance } from "@/features/gbp/balance";
 import { refundCharge, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
-import { ORGANIC_QUEUE, QUOTED_SERP_COST_MICRO, measurableDomain, isDevice, ehPais, buildRows, parseExtra, type Device, type CachedReading, type RankRow, type Pais } from "./read";
+import { ORGANIC_QUEUE, QUOTED_SERP_COST_MICRO, measurableDomain, isDevice, isCountry, buildRows, parseExtra, type Device, type CachedReading, type RankRow, type Country } from "./read";
 import { countZones, zoneOf, type ZoneCounts } from "./standing";
 import { track, type TrackDeps, type TrackResult } from "./track";
 
 type RankProfileScreen = { id: string; name: string; city: string | null; site: string | null; category: string | null };
 
-type RankRun = { run: string; feitaEm: Date; pais: Pais; dispositivo: Device; readItems: number; achadas: number; zones: ZoneCounts };
+type RankRun = { run: string; checkedAt: Date; country: Country; device: Device; readItems: number; found: number; zones: ZoneCounts };
 
 export type RankState = {
-  perfil: RankProfileScreen | null;
-  dominio: string | null;
+  profile: RankProfileScreen | null;
+  domain: string | null;
   sharedSite: string | null;
-  saldo: number;
-  linhas: RankRow[];
+  balance: number;
+  rows: RankRow[];
   runs: RankRun[];
-  ultimas: { palavras: string[]; pais: Pais | null; dispositivo: Device | null };
+  latest: { keywords: string[]; country: Country | null; device: Device | null };
   configured: boolean;
 };
 
@@ -35,7 +35,7 @@ export async function readRankState(accountId: string, profileId: string | null)
   const configured = dataForSeoCredentials() !== null;
   const domain = measurableDomain(profile?.site ?? null);
   const sharedSite = !domain && profile?.site?.trim() ? profile.site.trim() : null;
-  const empty: RankState = { perfil: profile, dominio: domain, sharedSite, saldo: balance, linhas: [], runs: [], ultimas: { palavras: [], pais: null, dispositivo: null }, configured };
+  const empty: RankState = { profile, domain, sharedSite, balance, rows: [], runs: [], latest: { keywords: [], country: null, device: null }, configured };
   if (!profile) return empty;
 
   const rawItems = await db.organicRank.findMany({ where: { accountId, profileId: profile.id }, orderBy: { doneAt: "desc" }, take: MAX_READINGS });
@@ -44,7 +44,7 @@ export async function readRankState(accountId: string, profileId: string | null)
   const readings: CachedReading[] = [];
   const perRun = new Map<string, RankRun>();
   for (const b of rawItems) {
-    if (b.status !== "ok" || !ehPais(b.country) || !isDevice(b.device)) continue;
+    if (b.status !== "ok" || !isCountry(b.country) || !isDevice(b.device)) continue;
     if (domain && b.domain !== domain) continue;
     let extra: unknown = null;
     try {
@@ -53,10 +53,10 @@ export async function readRankState(accountId: string, profileId: string | null)
       extra = null;
     }
     const { title, ahead } = parseExtra(extra);
-    readings.push({ keyword: b.keyword, country: b.country, dispositivo: b.device, posicao: b.position, url: b.url, title, frente: ahead, feitaEm: b.doneAt });
-    const r = perRun.get(b.round) ?? { run: b.round, feitaEm: b.doneAt, pais: b.country, dispositivo: b.device, readItems: 0, achadas: 0, zones: countZones([]) };
+    readings.push({ keyword: b.keyword, country: b.country, device: b.device, rank: b.position, url: b.url, title, ahead, checkedAt: b.doneAt });
+    const r = perRun.get(b.round) ?? { run: b.round, checkedAt: b.doneAt, country: b.country, device: b.device, readItems: 0, found: 0, zones: countZones([]) };
     r.readItems += 1;
-    if (b.position !== null) r.achadas += 1;
+    if (b.position !== null) r.found += 1;
     r.zones[zoneOf(b.position)] += 1;
     perRun.set(b.round, r);
   }
@@ -65,12 +65,12 @@ export async function readRankState(accountId: string, profileId: string | null)
   const fromLatest = rawItems.filter((b) => b.round === latest.round).sort((a, b) => (a.id < b.id ? -1 : 1));
   return {
     ...empty,
-    linhas: buildRows(readings),
+    rows: buildRows(readings),
     runs: [...perRun.values()].slice(0, 12).reverse(),
-    ultimas: {
-      palavras: [...new Set(fromLatest.map((b) => b.keyword))],
-      pais: ehPais(latest.country) ? latest.country : null,
-      dispositivo: isDevice(latest.device) ? latest.device : null,
+    latest: {
+      keywords: [...new Set(fromLatest.map((b) => b.keyword))],
+      country: isCountry(latest.country) ? latest.country : null,
+      device: isDevice(latest.device) ? latest.device : null,
     },
   };
 }
@@ -97,20 +97,20 @@ function storeDeps(accountId: string): TrackDeps {
           db.organicRank.create({
             data: {
               accountId: l.accountId,
-              profileId: l.perfilId,
+              profileId: l.profileId,
               round: l.run,
-              keyword: l.palavra,
-              country: l.pais,
-              device: l.dispositivo,
-              domain: l.dominio,
+              keyword: l.keyword,
+              country: l.country,
+              device: l.device,
+              domain: l.domain,
               status: l.ok ? "ok" : "falhou",
-              position: l.leitura?.rank ?? null,
-              url: l.leitura?.url ?? null,
-              extraJson: l.leitura ? JSON.stringify({ title: l.leitura.title, ahead: l.leitura.ahead }) : null,
-              error: l.erro,
+              position: l.reading?.rank ?? null,
+              url: l.reading?.url ?? null,
+              extraJson: l.reading ? JSON.stringify({ title: l.reading.title, ahead: l.reading.ahead }) : null,
+              error: l.error,
               credits: l.creditos,
               costMicroUsd: l.costMicroUsd,
-              doneAt: l.feitaEm,
+              doneAt: l.checkedAt,
             },
           }),
         ),
@@ -130,7 +130,7 @@ export async function trackAccount(
   if (!profile) return { ok: false, codigo: "sem_perfil" };
   const domain = measurableDomain(profile.site);
   if (!domain) return { ok: false, codigo: "sem_site" };
-  if (!ehPais(request.pais) || !isDevice(request.dispositivo)) return { ok: false, codigo: "invalido" };
+  if (!isCountry(request.pais) || !isDevice(request.dispositivo)) return { ok: false, codigo: "invalido" };
   return track(
     { accountId, perfil: { id: profile.id, site: domain }, palavras: request.palavras, pais: request.pais, dispositivo: request.dispositivo, chave: request.chave, confirmedCost: request.confirmedCost },
     storeDeps(accountId),

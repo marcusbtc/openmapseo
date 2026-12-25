@@ -1,3 +1,4 @@
+import { list, num, obj, str, type Obj } from "@/platform/json";
 import { LIMIT_MAX, type LeadsQuery, type QueryError, type LeadBusiness } from "./types";
 
 export const MAPS_LEADS = "serp/google/maps/live/advanced";
@@ -15,12 +16,6 @@ export const COUNTRIES = [
 function countryById(id: string): (typeof COUNTRIES)[number] | null {
   return COUNTRIES.find((p) => p.id === id) ?? null;
 }
-
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 export function checkQuery(c: LeadsQuery): QueryError | null {
   if (!c.term.trim()) return "termo_vazio";
@@ -45,16 +40,16 @@ export function mapsBody(search: MapsSearch): unknown[] {
   return [{ ...place, language_code: search.language, depth: search.depth }];
 }
 
-export function mapsRequest(c: LeadsQuery, cityCode: number | null = null, center: CityCenter | null = null): { endpoint: string; corpo: unknown[] } {
+export function mapsRequest(c: LeadsQuery, cityCode: number | null = null, center: CityCenter | null = null): { endpoint: string; body: unknown[] } {
   const country = countryById(c.country);
   if (!country) throw new RangeError("pais");
   return {
     endpoint: MAPS_LEADS,
-    corpo: mapsBody({ term: c.term, city: c.city, language: country.idioma, depth: c.limite, where: center ?? { location: cityCode ?? country.local } }),
+    body: mapsBody({ term: c.term, city: c.city, language: country.idioma, depth: c.limite, where: center ?? { location: cityCode ?? country.local } }),
   };
 }
 
-function siteDe(item: Obj): string {
+function siteOf(item: Obj): string {
   const url = str(item.url);
   if (url && /^https?:\/\//i.test(url) && !/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(url)) return url;
   return "";
@@ -75,8 +70,8 @@ export function businessesFromBody(body: unknown, limit: number, country: string
   const result = obj(list(task.result)[0]);
   const seenItems = new Set<string>();
   const all: LeadBusiness[] = [];
-  for (const cru of list(result.items)) {
-    const item = obj(cru);
+  for (const raw of list(result.items)) {
+    const item = obj(raw);
     if (item.type !== undefined && item.type !== "maps_search") continue;
     if (outsideCountry(item, country)) continue;
     const name = str(item.title);
@@ -94,7 +89,7 @@ export function businessesFromBody(body: unknown, limit: number, country: string
       category: str(item.category) ?? "",
       address: str(item.address) ?? "",
       phone: str(item.phone) ?? "",
-      site: siteDe(item),
+      site: siteOf(item),
       rating: rating !== null && rating > 0 ? rating : null,
       reviewCount: Math.max(0, Math.trunc(num(review.votes_count) ?? 0)),
       claimed: typeof item.is_claimed === "boolean" ? item.is_claimed : null,

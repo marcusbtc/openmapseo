@@ -90,7 +90,7 @@ async function protect(accountId: string, profileId: string, autoRestore: boolea
 async function sendDescription(accountId: string, business: { id: string; name: string; googleLocation: string | null }, text: string) {
   const preview = listing.prepareListing(accountId, business, { descricao: text });
   assert.ok(preview.ok);
-  return listing.saveListing(accountId, business, "en", { input: preview.edit, assinatura: preview.assinatura, confirmed: true, local: business.googleLocation });
+  return listing.saveListing(accountId, business, "en", { input: preview.edit, signature: preview.signature, confirmed: true, local: business.googleLocation });
 }
 
 function outside(id: string, change: Record<string, unknown>) {
@@ -162,7 +162,7 @@ describe("an edit saved through the app with protection on", () => {
     hook = afterTheWrite(async () => new Response(JSON.stringify({ error: { message: "backend error" } }), { status: 503 }));
     const saved = await sendDescription(accountId, second, "Norte opens at six.");
     assert.equal(hook, null);
-    assert.equal(saved.ok && saved.ficha.descricao, "Norte opens at six.");
+    assert.equal(saved.ok && saved.listing.description, "Norte opens at six.");
     assert.equal((await protection.approved()).description, "Norte opens at six.");
     assert.equal((await checkProtection(protection.id, protectionDeps(notices))).changes, 0);
     assert.equal((google.state.locations["333"]!.profile as { description: string }).description, "Norte opens at six.");

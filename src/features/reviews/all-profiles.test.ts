@@ -345,8 +345,8 @@ describe("bulk approval", () => {
       google.open(accountId, (g) => run({ ...g, reply: async (location, review, text) => (stamps.push([location, now]), g.reply(location, review, text)) }));
     const done = await approveMany(accountId, all, names.map((id) => ({ id })), { open, pace, now: () => new Date(clock), perRun: 20 });
     assert.ok(done.ok && done.published === 3);
-    const centro = stamps.filter(([location]) => location === LOCATIONS[0]).map(([, at]) => at);
-    assert.ok(centro[1]! - centro[0]! >= LOCATION_GAP_MS);
+    const downtown = stamps.filter(([location]) => location === LOCATIONS[0]).map(([, at]) => at);
+    assert.ok(downtown[1]! - downtown[0]! >= LOCATION_GAP_MS);
   });
 
   it("never publishes over a reply that arrived on Google after the draft", async () => {

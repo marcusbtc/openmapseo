@@ -1,5 +1,5 @@
 import type { Level } from "@/features/pre-analysis/types";
-import type { Vista } from "@/features/pre-analysis/view";
+import type { PreAnalysisView } from "@/features/pre-analysis/view";
 
 const LEVELS = ["weak", "fair", "good"] as const;
 const RADIUS = 46;
@@ -10,7 +10,7 @@ export function levelTone(level: Level): (typeof TONES)[Level] {
   return TONES[level];
 }
 
-export function ScoreBlock({ score, label, clientView }: { score: Vista["score"]; label: string; clientView: boolean }) {
+export function ScoreBlock({ score, label, clientView }: { score: PreAnalysisView["score"]; label: string; clientView: boolean }) {
   return (
     <div className="cx-pre-score" data-level={score.level}>
       <div className="cx-pre-score-ring" aria-hidden="true">
@@ -45,7 +45,7 @@ export function ScoreBlock({ score, label, clientView }: { score: Vista["score"]
   );
 }
 
-export function FactStrip({ facts }: { facts: Vista["facts"] }) {
+export function FactStrip({ facts }: { facts: PreAnalysisView["facts"] }) {
   return (
     <dl className="cx-pre-facts">
       {facts.map((fact) => (
@@ -61,17 +61,17 @@ export function FactStrip({ facts }: { facts: Vista["facts"] }) {
   );
 }
 
-export function LevelItems({ title, level, items }: { title: string; level: Level; items: Vista["checklist"] }) {
+export function LevelItems({ title, level, items }: { title: string; level: Level; items: PreAnalysisView["checklist"] }) {
   if (items.length === 0) return null;
   return (
     <div className="cx-pre-level" data-level={level}>
       <h4 className="cx-pre-level-title">{title}</h4>
       <ul className="cx-pre-items">
         {items.map((item) => (
-          <li key={item.rotulo} className="cx-pre-item">
-            <strong className="cx-pre-item-name">{item.rotulo}</strong>
+          <li key={item.label} className="cx-pre-item">
+            <strong className="cx-pre-item-name">{item.label}</strong>
             <div className="cx-pre-item-text">
-              <span>{item.detalhe}</span>
+              <span>{item.detail}</span>
               <span className="oml-s">{item.why}</span>
             </div>
           </li>
@@ -81,16 +81,16 @@ export function LevelItems({ title, level, items }: { title: string; level: Leve
   );
 }
 
-export function GoodItems({ title, items }: { title: string; items: Vista["checklist"] }) {
+export function GoodItems({ title, items }: { title: string; items: PreAnalysisView["checklist"] }) {
   if (items.length === 0) return null;
   return (
     <details className="oml-fold oml-fold-line">
       <summary>{title}</summary>
       <ul className="cx-pre-items">
         {items.map((item) => (
-          <li key={item.rotulo} className="cx-pre-item">
-            <strong className="cx-pre-item-name">{item.rotulo}</strong>
-            <span className="cx-pre-item-text">{item.detalhe}</span>
+          <li key={item.label} className="cx-pre-item">
+            <strong className="cx-pre-item-name">{item.label}</strong>
+            <span className="cx-pre-item-text">{item.detail}</span>
           </li>
         ))}
       </ul>

@@ -6,7 +6,7 @@ import { PENDING_INCREASES, CURRENT_PRICE, PRICE_ITEMS, listPrice, quote, regula
 describe("current prices", () => {
   it("charges the four items at today's amount, not the proposed amount", () => {
     for (const row of PENDING_INCREASES) {
-      assert.equal(CURRENT_PRICE[row.item], row.atual);
+      assert.equal(CURRENT_PRICE[row.item], row.current);
       assert.notEqual(CURRENT_PRICE[row.item], row.proposto);
     }
   });

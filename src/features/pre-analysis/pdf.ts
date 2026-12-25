@@ -4,7 +4,7 @@ import { dayText, preAnalysisCopy, presentChecklist, ratingNumber, type PreAnaly
 import { drawSegment, MAP_ROOM } from "./pdf-segment";
 import { pdfSheet, type PdfSheet } from "./pdf-sheet";
 import { levelCounts, scoreLevel } from "./scale";
-import { segmentVista } from "./segment-view";
+import { segmentView } from "./segment-view";
 import type { Level, Post, Report, Review } from "./types";
 
 export type PdfBrand = { name: string; footer: string | null; credit: string | null };
@@ -27,26 +27,26 @@ function heading(sheet: PdfSheet, text: string) {
 }
 
 function drawIdentity(sheet: PdfSheet, report: Report, { t, locale }: PreAnalysisCopy) {
-  const { ficha } = report.readings;
+  const { listing } = report.readings;
   const missing = t("report.notProvided");
-  sheet.text(report.pedido.profundidade === "rapida" ? t("quickResult") : t("fullResult"), { size: 20, bold: true, hex: NAVY });
+  sheet.text(report.request.profundidade === "rapida" ? t("quickResult") : t("fullResult"), { size: 20, bold: true, hex: NAVY });
   sheet.space(4);
-  sheet.text(ficha.nome, { size: 15, bold: true });
+  sheet.text(listing.nome, { size: 15, bold: true });
   sheet.space(2);
-  sheet.text(t("report.pdfPlace", { category: ficha.categoria ?? t("report.noCategory"), address: ficha.endereco ?? t("report.noAddress") }), BODY);
-  const hide = report.pedido.esconderPendencias;
-  if (!hide) sheet.text(t("report.pdfContact", { phone: ficha.telefone ?? missing, site: ficha.site ?? missing }), BODY);
+  sheet.text(t("report.pdfPlace", { category: listing.categoria ?? t("report.noCategory"), address: listing.endereco ?? t("report.noAddress") }), BODY);
+  const hide = report.request.esconderPendencias;
+  if (!hide) sheet.text(t("report.pdfContact", { phone: listing.telefone ?? missing, site: listing.site ?? missing }), BODY);
   if (!hide) sheet.text(
     t("report.pdfStats", {
-      rating: ficha.nota === null ? t("report.noRating") : ratingNumber(ficha.nota, { t, locale }),
-      reviews: ficha.totalAvaliacoes,
-      photos: ficha.totalFotos,
+      rating: listing.nota === null ? t("report.noRating") : ratingNumber(listing.nota, { t, locale }),
+      reviews: listing.totalAvaliacoes,
+      photos: listing.totalFotos,
     }),
     BODY,
   );
-  if (!hide || ficha.reivindicado) sheet.text(ficha.reivindicado ? t("report.pdfClaimed") : t("report.pdfNotClaimed"), BODY);
-  if (report.origem === "exemplo") sheet.text(t("report.sampleNotice"), NOTE);
-  else if (report.cobranca.creditos > 0) sheet.text(t("report.pdfCharged", { n: report.cobranca.creditos }), NOTE);
+  if (!hide || listing.reivindicado) sheet.text(listing.reivindicado ? t("report.pdfClaimed") : t("report.pdfNotClaimed"), BODY);
+  if (report.origin === "exemplo") sheet.text(t("report.sampleNotice"), NOTE);
+  else if (report.charge.credits > 0) sheet.text(t("report.pdfCharged", { n: report.charge.credits }), NOTE);
 }
 
 function drawScore(sheet: PdfSheet, report: Report, { t }: PreAnalysisCopy) {
@@ -61,27 +61,27 @@ function drawScore(sheet: PdfSheet, report: Report, { t }: PreAnalysisCopy) {
   const digits = String(score);
   sheet.put(digits, x - digits.length * 5.6, y - 7, { size: 20, bold: true, hex: NAVY });
   sheet.put(`${t("report.scoreLabel")}: ${t("report.scoreOf", { score })}`, MARGIN + radius * 2 + 32, y + 3, { size: 14, bold: true, hex: NAVY });
-  if (!report.pedido.esconderPendencias) sheet.put(t("report.levelCounts", levelCounts(checklist)), MARGIN + radius * 2 + 32, y - 13, NOTE);
+  if (!report.request.esconderPendencias) sheet.put(t("report.levelCounts", levelCounts(checklist)), MARGIN + radius * 2 + 32, y - 13, NOTE);
 }
 
 function drawItem(sheet: PdfSheet, item: PresentedItem) {
-  const rows = sheet.lines(item.detalhe, BODY, ITEM_WIDTH).length * BODY.leading + sheet.lines(item.why, NOTE, ITEM_WIDTH).length * NOTE.leading;
+  const rows = sheet.lines(item.detail, BODY, ITEM_WIDTH).length * BODY.leading + sheet.lines(item.why, NOTE, ITEM_WIDTH).length * NOTE.leading;
   sheet.room(Math.min(rows + 34, 400));
   sheet.space(8);
   sheet.line(MARGIN, sheet.y, UTIL, RAIL);
   sheet.space(2);
-  sheet.text(item.rotulo, { size: 10.5, bold: true, leading: 15 }, ITEM_WIDTH);
+  sheet.text(item.label, { size: 10.5, bold: true, leading: 15 }, ITEM_WIDTH);
   const x = MARGIN + UTIL - SCALE_WIDTH;
   const hex = LEVEL_HEX[item.level];
   sheet.put(item.levelText, x, sheet.y, { size: 9.5, bold: true, hex });
   LEVELS.forEach((level, index) => {
     sheet.box(x + index * (SCALE_WIDTH / 3), sheet.y - 11, SCALE_WIDTH / 3 - 3, 5, index <= LEVELS.indexOf(item.level) ? hex : RAIL);
   });
-  sheet.text(item.detalhe, BODY, ITEM_WIDTH);
+  sheet.text(item.detail, BODY, ITEM_WIDTH);
   sheet.text(item.why, NOTE, ITEM_WIDTH);
 }
 
-function drawActivity(sheet: PdfSheet, posts: Post[] | null, avaliacoes: Review[] | null, copy: PreAnalysisCopy) {
+function drawActivity(sheet: PdfSheet, posts: Post[] | null, reviews: Review[] | null, copy: PreAnalysisCopy) {
   const { t } = copy;
   heading(sheet, t("posts"));
   if (!posts?.length) sheet.text(t("report.pdfNoPosts"), BODY);
@@ -90,8 +90,8 @@ function drawActivity(sheet: PdfSheet, posts: Post[] | null, avaliacoes: Review[
     sheet.space(4);
   }
   heading(sheet, t("reviews"));
-  if (!avaliacoes?.length) sheet.text(t("report.pdfNoReviews"), BODY);
-  for (const review of (avaliacoes ?? []).slice(0, REVIEWS_SHOWN)) {
+  if (!reviews?.length) sheet.text(t("report.pdfNoReviews"), BODY);
+  for (const review of (reviews ?? []).slice(0, REVIEWS_SHOWN)) {
     const reply = review.respondida ? t("report.answered") : t("report.noReply");
     sheet.text(t("report.pdfReview", { date: dayText(review.data, copy), rating: review.nota, text: review.texto ?? t("report.noText"), reply }), BODY);
     sheet.space(4);
@@ -100,9 +100,9 @@ function drawActivity(sheet: PdfSheet, posts: Post[] | null, avaliacoes: Review[
 
 function drawItems(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
   const items = presentChecklist(report, copy);
-  const good = items.filter((item) => item.estado === "pronto");
+  const good = items.filter((item) => item.state === "pronto");
   const open = items.length - good.length;
-  if (!report.pedido.esconderPendencias) {
+  if (!report.request.esconderPendencias) {
     heading(sheet, copy.t("ask"));
     for (const item of items) drawItem(sheet, item);
     return;
@@ -117,18 +117,18 @@ function drawItems(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
 
 function drawReadings(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
   const { t } = copy;
-  const { posts, avaliacoes, concorrentes } = report.readings;
-  const segment = segmentVista(report.readings, copy);
+  const { posts, avaliacoes: reviews, concorrentes: competitors } = report.readings;
+  const segment = segmentView(report.readings, copy);
   if (segment) {
     if (segment.map) sheet.room(MAP_ROOM);
     heading(sheet, t("report.segment.title"));
     drawSegment(sheet, report.readings, segment, copy);
   }
-  if (!report.pedido.esconderPendencias) drawActivity(sheet, posts, avaliacoes, copy);
+  if (!report.request.esconderPendencias) drawActivity(sheet, posts, reviews, copy);
   heading(sheet, t("competitors"));
-  if (!concorrentes?.length) sheet.text(t("report.pdfNoCompetitors"), BODY);
-  for (const { posicao, nome, categoria } of concorrentes ?? []) {
-    sheet.text(t("report.pdfCompetitor", { position: posicao, name: nome, category: categoria ?? t("report.noCategory") }), BODY);
+  if (!competitors?.length) sheet.text(t("report.pdfNoCompetitors"), BODY);
+  for (const { posicao: rank, nome: name, categoria: category } of competitors ?? []) {
+    sheet.text(t("report.pdfCompetitor", { position: rank, name, category: category ?? t("report.noCategory") }), BODY);
   }
 }
 
@@ -141,7 +141,7 @@ export function pdfDe(report: Report, brand?: PdfBrand, copy: PreAnalysisCopy = 
   drawIdentity(sheet, report, copy);
   drawScore(sheet, report, copy);
   drawItems(sheet, report, copy);
-  if (report.pedido.profundidade === "rapida") {
+  if (report.request.profundidade === "rapida") {
     sheet.space(12);
     sheet.text(copy.t("report.pdfQuickNote"), NOTE);
   } else drawReadings(sheet, report, copy);

@@ -74,7 +74,7 @@ function checkStates(profile: PublicProfile, only: readonly IdItem[]): Partial<R
   const audit = auditProfile(profile);
   const states: Partial<Record<IdItem, CheckState>> = {};
   for (const item of audit.items) if (only.includes(item.id)) states[item.id] = item.estado;
-  for (const id of audit.semDado) if (only.includes(id)) states[id] = "unknown";
+  for (const id of audit.noData) if (only.includes(id)) states[id] = "unknown";
   return states;
 }
 

@@ -54,15 +54,15 @@ export function FixList({ result, t }: { result: CheckOutcome; t: CitationTexts 
   );
 }
 
-export function CheckHistory({ checks, t, format }: { checks: Array<{ feitaEm: Date; result: CheckOutcome }>; t: CitationTexts; format: (date: Date) => string }) {
+export function CheckHistory({ checks, t, format }: { checks: Array<{ checkedAt: Date; result: CheckOutcome }>; t: CitationTexts; format: (date: Date) => string }) {
   if (checks.length <= 1) return null;
   return (
     <details className="oml-fold oml-fold-box">
       <summary>{t("historyTitle")}</summary>
       <ul className="cit-history">
-        {checks.map(({ feitaEm, result }) => (
-          <li key={feitaEm.toISOString()} className="oml-li oml-sp">
-            <span>{format(feitaEm)}</span>
+        {checks.map(({ checkedAt, result }) => (
+          <li key={checkedAt.toISOString()} className="oml-li oml-sp">
+            <span>{format(checkedAt)}</span>
             <span className="oml-s">{t("historyLine", { found: result.citations.length, total: result.totalDirectories, consistency: result.consistency ?? 0 })}</span>
           </li>
         ))}

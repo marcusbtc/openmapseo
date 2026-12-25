@@ -1,12 +1,7 @@
 import type { PriceItem } from "@/features/gbp/prices";
+import { obj, objects, str, type Obj } from "@/platform/json";
 
 import type { Sentiment } from "./mentions";
-
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 export const AI_ENGINES = ["google", "ai_mode", "chatgpt", "gemini", "claude", "perplexity"] as const;
 export type MotorIa = (typeof AI_ENGINES)[number];
@@ -29,11 +24,11 @@ export const ENGINE_PRICE_ITEM: Record<MotorIa, PriceItem> = {
 
 const QUOTED_MICRO: Record<MotorIa, number> = { google: 2_000, ai_mode: 4_000, chatgpt: 4_000, gemini: 4_000, claude: 30_000, perplexity: 7_000 };
 
-export function engineQuotedMicro(motor: MotorIa): number {
-  return QUOTED_MICRO[motor];
+export function engineQuotedMicro(engine: MotorIa): number {
+  return QUOTED_MICRO[engine];
 }
 
-export function ehMotorIa(v: unknown): v is MotorIa {
+export function isAiEngine(v: unknown): v is MotorIa {
   return typeof v === "string" && (AI_ENGINES as readonly string[]).includes(v);
 }
 
@@ -52,7 +47,7 @@ export function isAiCountry(v: unknown): v is AiCountry {
   return typeof v === "string" && Object.prototype.hasOwnProperty.call(AI_COUNTRIES, v);
 }
 
-const ENDPOINTS_IA: Record<MotorIa, string> = {
+const AI_ENDPOINTS: Record<MotorIa, string> = {
   google: "serp/google/organic/live/advanced",
   ai_mode: "serp/google/ai_mode/live/advanced",
   chatgpt: "ai_optimization/chat_gpt/llm_scraper/live/advanced",
@@ -77,28 +72,28 @@ export type AiPlace = { point?: { latitude: number; longitude: number }; city?: 
 
 const coordinate = (point: { latitude: number; longitude: number }, tail: string) => `${point.latitude.toFixed(7)},${point.longitude.toFixed(7)},${tail}`;
 
-export function aiRequest(motor: MotorIa, search: string, country: AiCountry, place: AiPlace = {}): { endpoint: string; corpo: unknown } {
+export function aiRequest(engine: MotorIa, search: string, country: AiCountry, place: AiPlace = {}): { endpoint: string; corpo: unknown } {
   const { local, language } = AI_COUNTRIES[country];
-  const endpoint = ENDPOINTS_IA[motor];
-  if (motor === "google") {
+  const endpoint = AI_ENDPOINTS[engine];
+  if (engine === "google") {
     const where = place.point ? { location_coordinate: coordinate(place.point, String(ORGANIC_RADIUS)) } : { location_name: local };
     return { endpoint, corpo: [{ keyword: search, ...where, language_code: language, device: "desktop", depth: 10, load_async_ai_overview: true }] };
   }
-  if (motor === "ai_mode") {
+  if (engine === "ai_mode") {
     const where = place.point ? { location_coordinate: coordinate(place.point, `${AI_MODE_ZOOM}z`) } : { location_name: local };
     return { endpoint, corpo: [{ keyword: search, ...where, language_code: language }] };
   }
-  if (motor === "claude") {
+  if (engine === "claude") {
     const city = place.city?.trim();
     return {
       endpoint,
       corpo: [{ user_prompt: search, model_name: CLAUDE_MODEL, max_output_tokens: ANSWER_TOKENS, web_search: true, force_web_search: true, web_search_country_iso_code: country, ...(city ? { web_search_city: city } : {}) }],
     };
   }
-  if (motor === "perplexity") {
+  if (engine === "perplexity") {
     return { endpoint, corpo: [{ user_prompt: search, model_name: PERPLEXITY_MODEL, max_output_tokens: ANSWER_TOKENS, web_search_country_iso_code: country }] };
   }
-  const forced = motor === "chatgpt" ? { force_web_search: true } : {};
+  const forced = engine === "chatgpt" ? { force_web_search: true } : {};
   return { endpoint, corpo: [{ keyword: search, location_name: local, language_code: language, ...forced }] };
 }
 
@@ -205,7 +200,7 @@ function othersOf(names: Array<string | null>, profile: Profile): string[] {
   return output;
 }
 
-export function negritos(markdown: string): string[] {
+export function boldPhrases(markdown: string): string[] {
   const output: string[] = [];
   for (const m of markdown.matchAll(/\*\*([^*\n]{2,80})\*\*/g)) {
     const t = m[1].trim().replace(/[.,;]$/, "");
@@ -217,49 +212,44 @@ export function negritos(markdown: string): string[] {
 
 const truncate = (t: string) => (t.length > MAX_TEXT ? `${t.slice(0, MAX_TEXT).trimEnd()}…` : t);
 
-function resultado0(body: unknown): Obj | null {
-  const task = list(obj(body).tasks)[0];
-  const r = task ? list(task.result)[0] : undefined;
+export function firstResult(body: unknown): Obj | null {
+  const task = objects(obj(body).tasks)[0];
+  const r = task ? objects(task.result)[0] : undefined;
   return r ?? null;
 }
 
-export function taskStatus(body: unknown): number | null {
-  const task = list(obj(body).tasks)[0];
-  return task && typeof task.status_code === "number" ? task.status_code : null;
-}
-
 export function readGoogle(body: unknown, profile: Profile): AiReading | null {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return null;
-  const aio = list(r.items).find((i) => i.type === "ai_overview");
+  const aio = objects(r.items).find((i) => i.type === "ai_overview");
   if (!aio) return { hasAnswer: false, text: "", sources: [], others: [], cited: false, siteIsSource: false };
-  const elements = list(aio.items);
+  const elements = objects(aio.items);
   const markdown = str(aio.markdown) ?? elements.map((e) => str(e.markdown) ?? [str(e.title), str(e.text)].filter(Boolean).join("\n")).filter(Boolean).join("\n\n");
-  const refs = [...list(aio.references), ...elements.flatMap((e) => list(e.references))];
+  const refs = [...objects(aio.references), ...elements.flatMap((e) => objects(e.references))];
   const sources = sourcesOf(refs);
   return {
     hasAnswer: markdown.length > 0 || sources.length > 0,
     text: truncate(markdown),
     sources: sources,
-    others: othersOf(negritos(markdown), profile),
+    others: othersOf(boldPhrases(markdown), profile),
     cited: mentionsName(markdown, profile.name),
     siteIsSource: sources.some((f) => sameSite(f.domain, profile.site)),
   };
 }
 
 export function readAssistant(body: unknown, profile: Profile): AiReading | null {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return null;
-  const items = list(r.items);
+  const items = objects(r.items);
   const markdown =
     str(r.markdown) ??
     items
       .map((i) => str(i.markdown) ?? str(i.text))
       .filter((t): t is string => t !== null)
       .join("\n\n");
-  const sources = sourcesOf([...list(r.sources), ...items.flatMap((i) => list(i.sources))]);
-  const brands = [...list(r.brand_entities), ...items.flatMap((i) => list(i.brand_entities))].map((b) => str(b.title));
-  const locations = items.filter((i) => typeof i.type === "string" && /local_business/.test(i.type)).flatMap((i) => list(i.items).map((e) => str(e.title)));
+  const sources = sourcesOf([...objects(r.sources), ...items.flatMap((i) => objects(i.sources))]);
+  const brands = [...objects(r.brand_entities), ...items.flatMap((i) => objects(i.brand_entities))].map((b) => str(b.title));
+  const locations = items.filter((i) => typeof i.type === "string" && /local_business/.test(i.type)).flatMap((i) => objects(i.items).map((e) => str(e.title)));
   const named = [...brands, ...locations].some((n) => n !== null && mentionsName(n, profile.name));
   return {
     hasAnswer: markdown.length > 0,
@@ -272,37 +262,37 @@ export function readAssistant(body: unknown, profile: Profile): AiReading | null
 }
 
 function readModelAnswer(body: unknown, profile: Profile): AiReading | null {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return null;
-  const sections = list(r.items)
+  const sections = objects(r.items)
     .filter((i) => i.type === "message")
-    .flatMap((i) => list(i.sections))
+    .flatMap((i) => objects(i.sections))
     .filter((s) => s.type === "text");
   const markdown = sections
     .map((s) => str(s.text))
     .filter((t): t is string => t !== null)
     .join("\n\n");
-  const sources = sourcesOf(sections.flatMap((s) => list(s.annotations)));
+  const sources = sourcesOf(sections.flatMap((s) => objects(s.annotations)));
   return {
     hasAnswer: markdown.length > 0,
     text: truncate(markdown),
     sources,
-    others: othersOf(negritos(markdown), profile),
+    others: othersOf(boldPhrases(markdown), profile),
     cited: mentionsName(markdown, profile.name),
     siteIsSource: sources.some((f) => sameSite(f.domain, profile.site)),
   };
 }
 
-export function readResponse(motor: MotorIa, body: unknown, profile: Profile): AiReading | null {
-  if (motor === "google" || motor === "ai_mode") return readGoogle(body, profile);
-  if (motor === "claude" || motor === "perplexity") return readModelAnswer(body, profile);
+export function readResponse(engine: MotorIa, body: unknown, profile: Profile): AiReading | null {
+  if (engine === "google" || engine === "ai_mode") return readGoogle(body, profile);
+  if (engine === "claude" || engine === "perplexity") return readModelAnswer(body, profile);
   return readAssistant(body, profile);
 }
 
 export function parseReading(v: unknown): AiReading | null {
   const o = obj(v);
   if (typeof o.hasAnswer !== "boolean" || typeof o.text !== "string" || typeof o.cited !== "boolean" || typeof o.siteIsSource !== "boolean") return null;
-  const sources = list(o.sources).flatMap((f) => {
+  const sources = objects(o.sources).flatMap((f) => {
     const domain = str(f.domain);
     return domain ? [{ domain, url: str(f.url), title: str(f.title) }] : [];
   });
@@ -319,11 +309,11 @@ export function parseReading(v: unknown): AiReading | null {
 }
 
 export type VerifiedRow = {
-  busca: string;
-  motor: MotorIa;
+  search: string;
+  engine: MotorIa;
   ok: boolean;
-  feitaEm: Date;
-  leitura: AiReading | null;
+  checkedAt: Date;
+  reading: AiReading | null;
   citedBefore?: boolean;
 };
 

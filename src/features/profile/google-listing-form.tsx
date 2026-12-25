@@ -10,18 +10,18 @@ import { HoursFields } from "./google-listing-hours";
 import { ServicesFields } from "./google-listing-services";
 
 export function GoogleListingForm({
-  campos,
-  erro,
-  pendente,
+  fields,
+  error,
+  pending,
   changes,
-  previa,
+  preview,
   close: closePanel,
 }: {
-  campos: Fields;
-  erro?: string;
-  pendente: boolean;
+  fields: Fields;
+  error?: string;
+  pending: boolean;
   changes: (c: Fields) => void;
-  previa: (c: Fields) => void;
+  preview: (c: Fields) => void;
   close: () => void;
 }) {
   const t = useTranslations("app.fichaGoogle");
@@ -29,37 +29,37 @@ export function GoogleListingForm({
   let body: ReactNode = null;
   let title = "";
 
-  if (campos.parte === "descricao") {
+  if (fields.part === "descricao") {
     title = t("editDescription");
     body = (
       <label className="oml-col fg-field">
         <span className="oml-s">{t("description")}</span>
-        <textarea className="oml-in fg-text" rows={8} maxLength={DESCRIPTION_MAX} value={campos.descricao} onChange={(e) => changes({ ...campos, descricao: e.target.value })} />
+        <textarea className="oml-in fg-text" rows={8} maxLength={DESCRIPTION_MAX} value={fields.description} onChange={(e) => changes({ ...fields, description: e.target.value })} />
         <span className="oml-s" aria-live="polite">
-          {t("count", { n: [...campos.descricao].length, max: DESCRIPTION_MAX })}
+          {t("count", { n: [...fields.description].length, max: DESCRIPTION_MAX })}
         </span>
       </label>
     );
   }
 
-  if (campos.parte === "horario") {
+  if (fields.part === "horario") {
     title = t("editHours");
-    body = <HoursFields campos={campos} changes={changes} />;
+    body = <HoursFields fields={fields} changes={changes} />;
   }
 
-  if (campos.parte === "servicos") {
+  if (fields.part === "servicos") {
     title = t("editServices");
-    body = <ServicesFields campos={campos} changes={changes} />;
+    body = <ServicesFields fields={fields} changes={changes} />;
   }
 
   return (
     <form
       className="oml-col fg-board"
       aria-describedby={`${id}-dica`}
-      data-listing-form={campos.parte}
+      data-listing-form={fields.part}
       onSubmit={(e) => {
         e.preventDefault();
-        previa(campos);
+        preview(fields);
       }}
     >
       <h3 className="oml-h2" id="ficha-google-janela">
@@ -69,16 +69,16 @@ export function GoogleListingForm({
         {t("previewHint")}
       </p>
       {body}
-      {erro ? (
+      {error ? (
         <p className="oml-p oml-bad" role="alert">
-          {erro}
+          {error}
         </p>
       ) : null}
       <div className="oml-row">
-        <button type="submit" className="oml-btn" disabled={pendente} aria-busy={pendente} data-listing-preview="">
+        <button type="submit" className="oml-btn" disabled={pending} aria-busy={pending} data-listing-preview="">
           {t("preview")}
         </button>
-        <button type="button" className="oml-btn2" disabled={pendente} onClick={closePanel}>
+        <button type="button" className="oml-btn2" disabled={pending} onClick={closePanel}>
           {t("cancel")}
         </button>
       </div>

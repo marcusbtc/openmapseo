@@ -1,19 +1,15 @@
-type Obj = Record<string, unknown>;
+import { num, obj, objects, str } from "@/platform/json";
 
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
-const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : []);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
 const day = 86_400_000;
 
-function data(v: unknown): Date | null {
+function dateOf(v: unknown): Date | null {
   const t = str(v);
   if (!t) return null;
   const d = new Date(t.replace(" +00:00", "Z").replace(" ", "T"));
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-const mes = (d: Date) => d.toISOString().slice(0, 7);
+const monthOf = (d: Date) => d.toISOString().slice(0, 7);
 const oneHouse = (n: number) => Math.round(n * 10) / 10;
 
 function median(values: number[]): number | null {
@@ -31,9 +27,9 @@ export type ReviewsResult = ReturnType<typeof analyzeReviews>;
 
 export function analyzeReviews(result: unknown) {
   const r = obj(result);
-  const items = list(r.items).filter((i) => num(obj(i.rating).value) !== null);
+  const items = objects(r.items).filter((i) => num(obj(i.rating).value) !== null);
   const byStar: Record<"1" | "2" | "3" | "4" | "5", number> = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 };
-  const months = new Map<string, { n: number; soma: number }>();
+  const months = new Map<string, { n: number; sum: number }>();
   const times: number[] = [];
   const count = new Map<string, number>();
   let answeredItems = 0;
@@ -43,16 +39,16 @@ export function analyzeReviews(result: unknown) {
   for (const i of items) {
     const rating = Math.min(5, Math.max(1, Math.round(num(obj(i.rating).value) ?? 0)));
     byStar[String(rating) as keyof typeof byStar] += 1;
-    const when = data(i.timestamp);
+    const when = dateOf(i.timestamp);
     if (when) {
-      const m = months.get(mes(when)) ?? { n: 0, soma: 0 };
+      const m = months.get(monthOf(when)) ?? { n: 0, sum: 0 };
       m.n += 1;
-      m.soma += rating;
-      months.set(mes(when), m);
+      m.sum += rating;
+      months.set(monthOf(when), m);
     }
     if (str(i.owner_answer)) {
       answeredItems += 1;
-      const response = data(i.owner_timestamp);
+      const response = dateOf(i.owner_timestamp);
       if (when && response) times.push(Math.max(0, (response.getTime() - when.getTime()) / day));
     }
     const text = str(i.review_text) ?? str(i.original_review_text);
@@ -68,8 +64,8 @@ export function analyzeReviews(result: unknown) {
   const perMonth = [...months]
     .sort(([a], [b]) => a.localeCompare(b))
     .slice(-12)
-    .map(([m, v]) => ({ mes: m, n: v.n, media: oneHouse(v.soma / v.n) }));
-  const tempo = median(times);
+    .map(([m, v]) => ({ mes: m, n: v.n, media: oneHouse(v.sum / v.n) }));
+  const medianDays = median(times);
   return {
     nome: str(r.title),
     nota: num(obj(r.rating).value),
@@ -78,7 +74,7 @@ export function analyzeReviews(result: unknown) {
     porEstrela: byStar,
     porMes: perMonth,
     respondidas: answeredItems,
-    tempoRespostaDias: tempo === null ? null : Math.round(tempo),
+    tempoRespostaDias: medianDays === null ? null : Math.round(medianDays),
     comTexto: withText,
     localGuides,
     comFotos: withPhotos,
@@ -117,27 +113,27 @@ export type PostsResult = ReturnType<typeof analyzePosts>;
 
 export function analyzePosts(result: unknown, now: Date) {
   const r = obj(result);
-  const items = list(r.items).filter((i) => i.type === undefined || i.type === "google_business_post");
+  const items = objects(r.items).filter((i) => i.type === undefined || i.type === "google_business_post");
   const dates: Date[] = [];
   const history: Array<{ day: string; image: boolean; button: boolean }> = [];
   const months = new Map<string, number>();
   const ctas = new Map<string, number>();
   let withImage = 0;
-  const views: Array<PostView & { quando: number }> = [];
+  const views: Array<PostView & { when: number }> = [];
   for (const i of items) {
-    const when = data(i.timestamp);
+    const when = dateOf(i.timestamp);
     if (when) {
       dates.push(when);
-      months.set(mes(when), (months.get(mes(when)) ?? 0) + 1);
+      months.set(monthOf(when), (months.get(monthOf(when)) ?? 0) + 1);
     }
-    const button = list(i.links)[0];
+    const button = objects(i.links)[0];
     const cta = str(button?.title) ?? "none";
     ctas.set(cta, (ctas.get(cta) ?? 0) + 1);
     if (str(i.images_url)) withImage += 1;
     if (when) history.push({ day: when.toISOString().slice(0, 10), image: Boolean(str(i.images_url)), button: cta !== "none" });
     const text = str(i.post_text) ?? str(i.snippet) ?? "";
     views.push({
-      quando: when?.getTime() ?? -Infinity,
+      when: when?.getTime() ?? -Infinity,
       data: when ? when.toISOString().slice(0, 10) : null,
       texto: text.length > TEXT_MAX ? `${text.slice(0, TEXT_MAX - 1)}…` : text,
       cta,
@@ -150,11 +146,11 @@ export function analyzePosts(result: unknown, now: Date) {
   const intervals = dates.slice(1).map((d, n) => (d.getTime() - dates[n].getTime()) / day);
   const latest = dates.at(-1);
   const latestItems: PostView[] = views
-    .sort((a, b) => b.quando - a.quando)
+    .sort((a, b) => b.when - a.when)
     .slice(0, POSTS_ON_SCREEN)
-    .map(({ quando: _when, ...v }) => v);
+    .map(({ when: _when, ...v }) => v);
   return {
-    nome: str(list(r.items)[0]?.author),
+    nome: str(objects(r.items)[0]?.author),
     total: items.length,
     porMes: [...months].sort(([a], [b]) => a.localeCompare(b)).slice(-12).map(([m, n]) => ({ mes: m, n })),
     ctas: [...ctas].sort((a, b) => b[1] - a[1]).map(([kind, n]) => ({ tipo: kind, n })),
@@ -178,12 +174,12 @@ export function readHotel(result: unknown) {
     nota: num(rev.value),
     avaliacoes: num(rev.votes_count),
     distribution: (["1", "2", "3", "4", "5"] as const).map((k) => ({ estrelas: Number(k), parte: num(dist[k]) ?? 0 })),
-    aspects: list(rev.mentions)
+    aspects: objects(rev.mentions)
       .map((m) => ({ titulo: str(m.title) ?? "", positivas: num(m.positive_count) ?? 0, negativas: num(m.negative_count) ?? 0, total: num(m.total_count) ?? 0 }))
       .filter((m) => m.titulo && m.total > 0)
       .sort((a, b) => b.total - a.total)
       .slice(0, 12),
-    otherSites: list(rev.other_sites_reviews)
+    otherSites: objects(rev.other_sites_reviews)
       .map((o) => ({ site: str(o.title) ?? "", nota: num(obj(o.rating).value), votes: num(obj(o.rating).votes_count) }))
       .filter((o) => o.site)
       .map((o) => ({ ...o, nota: o.nota === null ? null : oneHouse(o.nota) })),
@@ -193,7 +189,7 @@ export function readHotel(result: unknown) {
 export type CategoriesProfile = { nome: string | null; principal: string | null; extras: string[]; cid: string | null };
 
 export function readProfile(result: unknown): CategoriesProfile | null {
-  const item = list(obj(result).items)[0];
+  const item = objects(obj(result).items)[0];
   if (!item) return null;
   return {
     nome: str(item.title),
@@ -208,7 +204,7 @@ const MISSING_THRESHOLD = 0.3;
 export type CategoriesResult = ReturnType<typeof aggregateCategories>;
 
 export function aggregateCategories(rawItems: unknown, profile: CategoriesProfile | null, keyword: string | null) {
-  const items = list(rawItems).filter((i) => (i.type === undefined || i.type === "maps_search") && (!profile?.cid || str(i.cid) !== profile.cid));
+  const items = objects(rawItems).filter((i) => (i.type === undefined || i.type === "maps_search") && (!profile?.cid || str(i.cid) !== profile.cid));
   const map = new Map<string, { principal: number; adicional: number }>();
   for (const i of items) {
     const principal = str(i.category);

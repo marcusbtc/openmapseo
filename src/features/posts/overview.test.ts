@@ -12,8 +12,8 @@ function world(entries: Array<[string, PostStatus]>, connected = true) {
   const posts = entries.map(([day, state], index): Post => {
     const made = createDraft({ id: `post-${index}`, tipo: "novidade", titulo: `Post ${index}`, texto: "Fresh at 7.", dia: day, cta: { tipo: "nenhum" } });
     assert.ok(made.ok);
-    status.set(made.valor.id, state);
-    return made.valor;
+    status.set(made.value.id, state);
+    return made.value;
   });
   return postsOverview({ posts, statusFor: (post) => status.get(post.id) ?? "draft", today, connected });
 }

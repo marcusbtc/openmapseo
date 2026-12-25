@@ -1,5 +1,6 @@
 import { emailButton } from "@/platform/email-content";
 import { englishTranslator, type Translate } from "@/platform/i18n/translator";
+import { shortHash } from "@/platform/crypto/short-hash";
 
 import type { Preferences } from "./preferences";
 
@@ -51,9 +52,9 @@ export type Alert = {
   key: string;
 };
 
-const ingles = () => englishTranslator("alertas");
+const english = () => englishTranslator("alertas");
 
-const fieldLabel = (c: ListingField, t: Translate = ingles()) => t(`field.${c}`);
+const fieldLabel = (c: ListingField, t: Translate = english()) => t(`field.${c}`);
 
 function normal(v: string | string[] | null): string {
   if (Array.isArray(v)) return [...v].map((x) => x.trim().toLowerCase()).sort().join("|");
@@ -78,18 +79,9 @@ export function listingChanges(before: Listing, after: Listing): Change[] {
   return output;
 }
 
-function shortHash(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(36);
-}
+const BAD_STATUSES: ReadonlySet<Status> = new Set(["suspensa", "desativada", "conflito", "verificar"]);
 
-const RUINS: ReadonlySet<Status> = new Set(["suspensa", "desativada", "conflito", "verificar"]);
-
-const statusTitle = (s: Status, t: Translate = ingles()) => t(`situacao.${s}`);
+const statusTitle = (s: Status, t: Translate = english()) => t(`situacao.${s}`);
 
 const MAX_VIEWS = 300;
 const cutoff = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -122,7 +114,7 @@ function newReviewAlert(name: string, profileId: string, a: ParsedReview, p: Pic
   };
 }
 
-export function newReviewAlerts(name: string, profileId: string, reviews: readonly ParsedReview[], p: Pick<Preferences, "negativeRating">, t: Translate = ingles()): Alert[] {
+export function newReviewAlerts(name: string, profileId: string, reviews: readonly ParsedReview[], p: Pick<Preferences, "negativeRating">, t: Translate = english()): Alert[] {
   return reviews.map((a) => newReviewAlert(name, profileId, a, p, t));
 }
 
@@ -137,13 +129,13 @@ export function compareSnapshots(
   now: Snapshot,
   p: Pick<Preferences, "negativeRating">,
   day: string,
-  t: Translate = ingles(),
+  t: Translate = english(),
 ): Alert[] {
   const alerts: Alert[] = [];
 
   if (now.status !== "desconhecida") {
     const previous = before?.status ?? "desconhecida";
-    if (RUINS.has(now.status) && previous !== now.status) {
+    if (BAD_STATUSES.has(now.status) && previous !== now.status) {
       alerts.push({
         kind: "suspensao",
         severity: now.status === "suspensa" || now.status === "desativada" ? "critico" : "alto",
@@ -151,7 +143,7 @@ export function compareSnapshots(
         detail: { before: previous, after: now.status },
         key: `situacao:${profileId}:${now.status}:${previous}:${day}`,
       });
-    } else if (now.status === "ok" && RUINS.has(previous)) {
+    } else if (now.status === "ok" && BAD_STATUSES.has(previous)) {
       alerts.push({
         kind: "recuperado",
         severity: "info",
@@ -230,7 +222,7 @@ export function nextSnapshot(before: StoredSnapshot | null, now: Snapshot): Stor
 
 export type CampaignBalanceNotice = { campaignId: string; profileId: string; keywords: string[]; needed: number; balance: number; slotAt: Date };
 
-export function campaignBalanceAlert(name: string, notice: CampaignBalanceNotice, t: Translate = ingles()): Alert {
+export function campaignBalanceAlert(name: string, notice: CampaignBalanceNotice, t: Translate = english()): Alert {
   return {
     kind: "campaign_balance",
     severity: "alto",
@@ -242,7 +234,7 @@ export function campaignBalanceAlert(name: string, notice: CampaignBalanceNotice
 
 export type PostFailure = { postId: string; title: string; code: string; detail: string | null };
 
-export function postFailedAlert(failure: PostFailure, reason: string, t: Translate = ingles(), now = new Date()): Alert {
+export function postFailedAlert(failure: PostFailure, reason: string, t: Translate = english(), now = new Date()): Alert {
   return {
     kind: "post_failed",
     severity: "alto",
@@ -257,7 +249,7 @@ export type RankReading = { keyword: string; before: number | null; now: number 
 const OUTSIDE = 21;
 const pos = (n: number | null) => (n === null || !Number.isFinite(n) || n <= 0 ? OUTSIDE : Math.min(OUTSIDE, n));
 
-export function rankDropAlerts(name: string, profileId: string, readings: RankReading[], threshold: number, day: string, t: Translate = ingles()): Alert[] {
+export function rankDropAlerts(name: string, profileId: string, readings: RankReading[], threshold: number, day: string, t: Translate = english()): Alert[] {
   const output: Alert[] = [];
   for (const l of readings) {
     const keyword = l.keyword.trim().slice(0, 80);
@@ -300,13 +292,13 @@ function extraRow(a: Alert, t: Translate): string | null {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function emailSubject(alerts: Alert[], t: Translate = ingles()): string {
+export function emailSubject(alerts: Alert[], t: Translate = english()): string {
   const o = sort(alerts);
   if (o.length === 1) return cutoff(o[0].title, 140);
   return cutoff(t("subjectMany", { n: o.length, title: o[0].title }), 140);
 }
 
-export function htmlEmail(alerts: Alert[], link: string | null, t: Translate = ingles()): string {
+export function htmlEmail(alerts: Alert[], link: string | null, t: Translate = english()): string {
   const items = sort(alerts)
     .slice(0, 30)
     .map((a) => {

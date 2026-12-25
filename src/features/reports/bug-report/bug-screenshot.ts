@@ -7,11 +7,11 @@ import { MAX_SCREENSHOT_BYTES } from "./bug-options";
 const LONGEST_SIDE = 2000;
 const JPEG_QUALITY = 85;
 
-export type ScreenshotRead = { ok: true; image: Buffer | null } | { ok: false; codigo: "screenshotSize" | "screenshotFormat" };
+export type ScreenshotRead = { ok: true; image: Buffer | null } | { ok: false; code: "screenshotSize" | "screenshotFormat" };
 
 export async function readScreenshot(value: FormDataEntryValue | null): Promise<ScreenshotRead> {
   if (!(value instanceof File) || value.size === 0) return { ok: true, image: null };
-  if (value.size > MAX_SCREENSHOT_BYTES) return { ok: false, codigo: "screenshotSize" };
+  if (value.size > MAX_SCREENSHOT_BYTES) return { ok: false, code: "screenshotSize" };
   try {
     const image = await sharp(Buffer.from(await value.arrayBuffer()))
       .rotate()
@@ -21,6 +21,6 @@ export async function readScreenshot(value: FormDataEntryValue | null): Promise<
       .toBuffer();
     return { ok: true, image };
   } catch {
-    return { ok: false, codigo: "screenshotFormat" };
+    return { ok: false, code: "screenshotFormat" };
   }
 }

@@ -20,7 +20,7 @@ export function hexParaRgb(hex: string | null | undefined): Rgb | null {
   };
 }
 
-function rgbParaHex({ r, g, b }: Rgb) {
+function rgbToHex({ r, g, b }: Rgb) {
   const part = (n: number) =>
     Math.round(Math.min(255, Math.max(0, n)))
       .toString(16)
@@ -28,17 +28,17 @@ function rgbParaHex({ r, g, b }: Rgb) {
   return `#${part(r)}${part(g)}${part(b)}`.toUpperCase();
 }
 
-function luminancia({ r, g, b }: Rgb) {
-  const canal = (c: number) => {
+function luminance({ r, g, b }: Rgb) {
+  const channel = (c: number) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   };
-  return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
 function rgbContrast(a: Rgb, b: Rgb) {
-  const la = luminancia(a);
-  const lb = luminancia(b);
+  const la = luminance(a);
+  const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
@@ -49,7 +49,7 @@ export function contrast(colorA: string, colorB: string): number {
   return rgbContrast(a, b);
 }
 
-function rgbParaHsl({ r, g, b }: Rgb) {
+function rgbToHsl({ r, g, b }: Rgb) {
   const rn = r / 255;
   const gn = g / 255;
   const bn = b / 255;
@@ -66,7 +66,7 @@ function rgbParaHsl({ r, g, b }: Rgb) {
   return { h: h / 6, s, l };
 }
 
-function hslParaRgb({ h, s, l }: { h: number; s: number; l: number }): Rgb {
+function hslToRgb({ h, s, l }: { h: number; s: number; l: number }): Rgb {
   if (s === 0) return { r: l * 255, g: l * 255, b: l * 255 };
   const hue = (p: number, q: number, t: number) => {
     let x = t;
@@ -88,7 +88,7 @@ function hslParaRgb({ h, s, l }: { h: number; s: number; l: number }): Rgb {
 
 export type AccessibleColor = {
   cor: string;
-  texto: string;
+  text: string;
   contrast: number;
   adjusted: boolean;
 };
@@ -114,15 +114,15 @@ export function accessibleColor(
 
   if (rgbContrast(current, backgroundRgb) < minimum) {
     adjusted = true;
-    const hsl = rgbParaHsl(original);
-    const darken = luminancia(backgroundRgb) > 0.18;
+    const hsl = rgbToHsl(original);
+    const darken = luminance(backgroundRgb) > 0.18;
     let l = hsl.l;
     for (let i = 0; i < 100; i += 1) {
       l = darken ? l - 0.01 : l + 0.01;
       if (l <= 0 || l >= 1) {
         l = Math.min(1, Math.max(0, l));
       }
-      current = hslParaRgb({ ...hsl, l });
+      current = hslToRgb({ ...hsl, l });
       if (rgbContrast(current, backgroundRgb) >= minimum || l === 0 || l === 1) break;
     }
   }
@@ -135,8 +135,8 @@ export function accessibleColor(
       : darkText;
 
   return {
-    cor: rgbParaHex(current),
-    texto: text,
+    cor: rgbToHex(current),
+    text,
     contrast: Math.round(rgbContrast(current, backgroundRgb) * 100) / 100,
     adjusted,
   };

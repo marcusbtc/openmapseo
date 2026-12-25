@@ -15,7 +15,7 @@ type RankAt = (row: number, column: number) => number | null;
 const cells = Array.from({ length: 9 }, (_, pin) => ({ row: Math.floor(pin / 3), column: pin % 3 }));
 const rival = (name: string, rankAt: RankAt) => ({ key: name, name, rating: 4.5, reviews: 10, ranks: cells.map(({ row, column }) => rankAt(row, column)) });
 const reading = (id: string, rankAt: RankAt, rivals: ReturnType<typeof rival>[] = [], pins = cells): Reading =>
-  ({ id, tamanho: 3, level: "standard", pins: null, spacing: 1000, pontos: pins.map(({ row, column }) => ({ row, column, latitude: 0, longitude: 0, rank: rankAt(row, column) })), concorrentes: rivals, lidaEm: new Date("2026-12-01T00:00:00Z") }) as unknown as Reading;
+  ({ id, size: 3, level: "standard", pins: null, spacing: 1000, pontos: pins.map(({ row, column }) => ({ row, column, latitude: 0, longitude: 0, rank: rankAt(row, column) })), concorrentes: rivals, lidaEm: new Date("2026-12-01T00:00:00Z") }) as unknown as Reading;
 
 const before = reading("before", () => 2, [rival("Alpha", () => 9)]);
 const now = reading("now", (row) => (row === 2 ? null : 2), [rival("Beta", () => 5), rival("Alpha", (row) => (row === 2 ? 1 : 9))]);
