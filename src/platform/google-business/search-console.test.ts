@@ -135,6 +135,7 @@ describe("Search Console: calls to Google", () => {
     assert.equal(scCode(403, body), "escopo");
     assert.equal(scCode(403, { error: { status: "PERMISSION_DENIED", details: [{ reason: "SERVICE_DISABLED" }] } }), "api_desligada");
     assert.equal(scCode(401, {}), "token");
+    assert.equal(scCode(401, body), "token");
     const c = searchConsoleClient({ token: TOKEN, fetch: async () => new Response(JSON.stringify(body), { status: 403 }) });
     await assert.rejects(c.properties(), (e: unknown) => e instanceof SearchConsoleError && e.code === "escopo");
     const caida = searchConsoleClient({ token: TOKEN, fetch: async () => { throw new Error("rede"); } });

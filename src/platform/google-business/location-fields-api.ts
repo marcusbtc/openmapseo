@@ -1,4 +1,5 @@
-import { LocalPostsError, requestGoogle, type GoogleErrorCode } from "./local-posts-api";
+import { googleCaller, loopbackBase, refusalWithReasons, type Fetch, type GoogleFailureCode } from "./google-request";
+import { list, obj } from "./json";
 import {
   attributesPatch,
   LIVE_READ_MASK,
@@ -19,11 +20,8 @@ import {
 
 export const BUSINESS_INFO_V1 = "https://mybusinessbusinessinformation.googleapis.com/v1";
 
-const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost)(:\d{2,5})?(\/[\w/-]*)?$/;
-
 export function businessInfoBase(override: string | undefined = process.env.GOOGLE_BUSINESS_INFO_API_URL): string {
-  const value = override?.trim();
-  return value && LOOPBACK.test(value) ? value.replace(/\/$/, "") : BUSINESS_INFO_V1;
+  return loopbackBase(override, BUSINESS_INFO_V1);
 }
 
 export type LiveProfile = {
@@ -36,7 +34,7 @@ export type LiveProfile = {
   languageCode?: string | null;
 };
 
-export type LocationFieldsErrorCode = Exclude<GoogleErrorCode, "nada_mudou" | "nao_editavel">;
+export type LocationFieldsErrorCode = GoogleFailureCode;
 
 export class LocationFieldsError extends Error {
   constructor(
@@ -47,26 +45,15 @@ export class LocationFieldsError extends Error {
   }
 }
 
-type Fetch = (url: string, init: RequestInit) => Promise<Response>;
-
-function asFieldsError(e: unknown): unknown {
-  if (!(e instanceof LocalPostsError)) return e;
-  const code = e.codigo === "nada_mudou" || e.codigo === "nao_editavel" ? "recusado" : e.codigo;
-  return new LocationFieldsError(code, e.detalhe);
+function fieldsCaller(access: { token: string; fetch?: Fetch }) {
+  return googleCaller({ ...access, failed: (failure) => new LocationFieldsError(failure.code, refusalWithReasons(failure)) });
 }
 
-export function locationFieldsClient({ token, location, fetch: f = fetch, base = businessInfoBase() }: { token: string; location: string; fetch?: Fetch; base?: string }) {
+export function locationFieldsClient({ token, location, fetch, base = businessInfoBase() }: { token: string; location: string; fetch?: Fetch; base?: string }) {
   const id = location.match(/(locations\/[\w-]+)$/)?.[1];
   if (!id) throw new LocationFieldsError("nao_encontrado", "location without the business id");
   const url = `${base}/${id}`;
-
-  async function ask(method: "GET" | "PATCH", address: string, body?: unknown): Promise<unknown> {
-    try {
-      return await requestGoogle(f, token, method, address, body);
-    } catch (e) {
-      throw asFieldsError(e);
-    }
-  }
+  const ask = fieldsCaller({ token, fetch });
 
   async function attributes(): Promise<{ read: boolean; value: unknown }> {
     try {
@@ -123,7 +110,7 @@ export function locationFieldsClient({ token, location, fetch: f = fetch, base =
       return found;
     },
     categories(term: string, regionCode: string, languageCode: string): Promise<GoogleCategory[]> {
-      return searchCategories({ token, term, regionCode, languageCode, fetch: f, base });
+      return searchCategories({ token, term, regionCode, languageCode, fetch, base });
     },
     async ownCategories(): Promise<unknown> {
       return readFieldValues(await ask("GET", `${url}?readMask=categories`)).categories ?? null;
@@ -146,9 +133,7 @@ export type GoogleCategory = { name: string; displayName: string };
 const CATEGORY_PAGE = 10;
 
 function readCategoryList(raw: unknown): GoogleCategory[] {
-  const list = (raw as { categories?: unknown } | null)?.categories;
-  if (!Array.isArray(list)) return [];
-  return list
+  return list(obj(raw).categories)
     .map((c) => c as { name?: unknown; displayName?: unknown })
     .filter((c): c is GoogleCategory => typeof c.name === "string" && c.name.startsWith("categories/") && typeof c.displayName === "string" && c.displayName.trim() !== "")
     .map((c) => ({ name: c.name, displayName: c.displayName.trim() }));
@@ -159,7 +144,7 @@ export async function searchCategories({
   term,
   regionCode,
   languageCode,
-  fetch: f = fetch,
+  fetch,
   base = businessInfoBase(),
 }: {
   token: string;
@@ -172,11 +157,5 @@ export async function searchCategories({
   const wanted = term.replace(/\s+/g, " ").trim().slice(0, 80);
   if (!wanted) return [];
   const query = new URLSearchParams({ regionCode: regionCode.toUpperCase(), languageCode, filter: `displayName=${wanted}`, view: "BASIC", pageSize: String(CATEGORY_PAGE) });
-  let raw: unknown;
-  try {
-    raw = await requestGoogle(f, token, "GET", `${base}/categories?${query}`);
-  } catch (e) {
-    throw asFieldsError(e);
-  }
-  return readCategoryList(raw);
+  return readCategoryList(await fieldsCaller({ token, fetch })("GET", `${base}/categories?${query}`));
 }

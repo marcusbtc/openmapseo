@@ -1,4 +1,4 @@
-import { codeOf, type GoogleErrorCode } from "./local-posts-api";
+import { googleCaller, type Fetch, type GoogleFailureCode } from "./google-request";
 
 export const PERF = "https://businessprofileperformance.googleapis.com/v1";
 
@@ -24,16 +24,14 @@ export function readInsightsPeriod(v: unknown): InsightsPeriod {
 }
 
 export class PerformanceError extends Error {
-  constructor(readonly code: GoogleErrorCode) {
+  constructor(readonly code: GoogleFailureCode) {
     super(code);
   }
 }
 
-type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 export type Serie = Record<Metrica, Map<string, number>>;
 export type Term = { termo: string; valor: number | null; below: number | null };
 
-const TIMEOUT_MS = 15_000;
 export const TERMS_PER_PAGE = 100;
 export const MAX_TERM_PAGES = 50;
 const DAY = 86_400_000;
@@ -75,28 +73,11 @@ const integer = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export function performanceClient({ token, local, fetch: f = fetch }: { token: string; local: string; fetch?: Fetch }) {
+export function performanceClient({ token, local, fetch }: { token: string; local: string; fetch?: Fetch }) {
   const m = local.match(/^accounts\/[\w-]+\/(locations\/[\w-]+)$/);
   if (!m) throw new PerformanceError("nao_encontrado");
   const loc = m[1];
-
-  async function get(url: string): Promise<unknown> {
-    let r: Response;
-    try {
-      r = await f(url, { method: "GET", headers: { Authorization: `Bearer ${token}`, Accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
-    } catch {
-      throw new PerformanceError("indisponivel");
-    }
-    const text = await r.text();
-    let json: unknown = null;
-    try {
-      json = text ? JSON.parse(text) : null;
-    } catch {
-      json = null;
-    }
-    if (!r.ok) throw new PerformanceError(codeOf(r.status, json));
-    return json;
-  }
+  const ask = googleCaller({ token, fetch, failed: ({ code }) => new PerformanceError(code) });
 
   return {
     async daily(start: string, end: string): Promise<Serie> {
@@ -110,7 +91,7 @@ export function performanceClient({ token, local, fetch: f = fetch }: { token: s
       q.set("dailyRange.end_date.year", String(af));
       q.set("dailyRange.end_date.month", String(mf));
       q.set("dailyRange.end_date.day", String(df));
-      const j = (await get(`${PERF}/${loc}:fetchMultiDailyMetricsTimeSeries?${q}`)) as { multiDailyMetricTimeSeries?: Array<{ dailyMetricTimeSeries?: unknown[] }> } | null;
+      const j = (await ask("GET", `${PERF}/${loc}:fetchMultiDailyMetricsTimeSeries?${q}`)) as { multiDailyMetricTimeSeries?: Array<{ dailyMetricTimeSeries?: unknown[] }> } | null;
       const serie = Object.fromEntries(METRICAS.map((x) => [x, new Map<string, number>()])) as Serie;
       for (const block of j?.multiDailyMetricTimeSeries ?? []) {
         for (const s of (block.dailyMetricTimeSeries ?? []) as Array<{ dailyMetric?: string; timeSeries?: { datedValues?: Array<{ date?: { year?: number; month?: number; day?: number }; value?: unknown }> } }>) {
@@ -142,7 +123,7 @@ export function performanceClient({ token, local, fetch: f = fetch }: { token: s
           pageSize: String(TERMS_PER_PAGE),
         });
         if (token) q.set("pageToken", token);
-        const j = (await get(`${PERF}/${loc}/searchkeywords/impressions/monthly?${q}`)) as Page;
+        const j = (await ask("GET", `${PERF}/${loc}/searchkeywords/impressions/monthly?${q}`)) as Page;
         rawItems.push(...(j?.searchKeywordsCounts ?? []));
         const prox = typeof j?.nextPageToken === "string" && j.nextPageToken ? j.nextPageToken : null;
         if (!prox || seenItems.has(prox)) break;

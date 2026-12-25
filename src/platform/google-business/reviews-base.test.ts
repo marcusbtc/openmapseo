@@ -9,6 +9,7 @@ describe("reviews API address", () => {
     assert.equal(reviewsBase(undefined), V4);
     assert.equal(reviewsBase("http://127.0.0.1:3172"), "http://127.0.0.1:3172");
     assert.equal(reviewsBase("http://localhost:3172/v4/"), "http://localhost:3172/v4");
+    assert.equal(reviewsBase(" http://localhost:3172 "), "http://localhost:3172");
     assert.equal(reviewsBase("https://evil.example.com"), V4);
     assert.equal(reviewsBase("http://localhost.evil.com"), V4);
   });

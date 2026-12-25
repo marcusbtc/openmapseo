@@ -1,12 +1,12 @@
 import { createHmac, timingSafeEqual } from "crypto";
 
+import { googleCaller, refusalText, type Fetch, type GoogleFailureCode } from "./google-request";
 import { listingBody, readEdit, readListing, type Edit, type BodyError, type EditError, type GoogleListing } from "./listing";
-import { codeOf, type GoogleErrorCode } from "./local-posts-api";
 
 export const INFO = "https://mybusinessbusinessinformation.googleapis.com/v1";
 export const READ_LISTING = ["name", "title", "profile", "regularHours", "serviceItems", "categories", "metadata"].join(",");
 
-export type ListingErrorCode = Exclude<GoogleErrorCode, "nao_editavel"> | BodyError;
+export type ListingErrorCode = GoogleFailureCode | "nada_mudou" | BodyError;
 
 export class GoogleListingError extends Error {
   constructor(
@@ -17,46 +17,11 @@ export class GoogleListingError extends Error {
   }
 }
 
-type Fetch = (url: string, init: RequestInit) => Promise<Response>;
-
-const TIMEOUT_MS = 15_000;
-
-function googleMessage(body: unknown): string | null {
-  const m = (body as { error?: { message?: unknown } } | null)?.error?.message;
-  return typeof m === "string" && m.trim() ? m.replace(/\s+/g, " ").trim().slice(0, 200) : null;
-}
-
-export function listingClient({ token, local, idioma = "pt-BR", fetch: f = fetch }: { token: string; local: string; idioma?: string; fetch?: Fetch }) {
+export function listingClient({ token, local, idioma = "pt-BR", fetch }: { token: string; local: string; idioma?: string; fetch?: Fetch }) {
   const m = local.match(/^accounts\/[\w-]+\/(locations\/[\w-]+)$/);
   if (!m) throw new GoogleListingError("nao_encontrado", "connection without the business");
   const url = `${INFO}/${m[1]}`;
-
-  async function ask(metodo: "GET" | "PATCH", address: string, body?: unknown): Promise<unknown> {
-    let r: Response;
-    try {
-      r = await f(address, {
-        method: metodo,
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
-        body: body ? JSON.stringify(body) : undefined,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-        cache: "no-store",
-      });
-    } catch {
-      throw new GoogleListingError("indisponivel");
-    }
-    const text = await r.text();
-    let json: unknown = null;
-    try {
-      json = text ? JSON.parse(text) : null;
-    } catch {
-      json = null;
-    }
-    if (!r.ok) {
-      const code = codeOf(r.status, json);
-      throw new GoogleListingError(code === "nao_editavel" ? "recusado" : code, code === "recusado" ? googleMessage(json) : null);
-    }
-    return json;
-  }
+  const ask = googleCaller({ token, fetch, failed: (failure) => new GoogleListingError(failure.code, refusalText(failure)) });
 
   const readRaw = () => ask("GET", `${url}?readMask=${READ_LISTING}`);
 
