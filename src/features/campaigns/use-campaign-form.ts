@@ -78,7 +78,7 @@ export function useCampaignForm({ t, initial, profiles, place }: CampaignSetup) 
           id: initial.id,
           profileId,
           keywords: keywords.join("\n"),
-          size: request.tamanho,
+          size: request.size,
           pins: request.pins,
           spacingKm: request.spacingKm,
           level,
@@ -99,7 +99,7 @@ export function useCampaignForm({ t, initial, profiles, place }: CampaignSetup) 
         router.refresh();
         return;
       }
-      setError(t.errors[result.codigo] ?? t.errors.falhou!);
+      setError(t.errors[result.code] ?? t.errors.falhou!);
     });
   }
 

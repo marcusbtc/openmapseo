@@ -17,15 +17,15 @@ const map: KeywordMap = {
 };
 const waiting = { count: 3, oldest: new Date("2026-12-19T12:00:00Z") };
 
-function health(nota: number, lost: Partial<Record<IdItem, number>> = {}): ProfileHealth {
+function health(score: number, lost: Partial<Record<IdItem, number>> = {}): ProfileHealth {
   const items = Object.entries(lost).map(([id, pointsLost]) => ({ id, weight: 20, estado: pointsLost ? "falta" : "ok", pointsLost }) as HealthItem);
-  return { nota, prontos: 0, total: items.length, lidaEm: new Date("2026-12-20T12:00:00Z"), items, groups: [] };
+  return { nota: score, prontos: 0, total: items.length, lidaEm: new Date("2026-12-20T12:00:00Z"), items, groups: [] };
 }
 
 function readings(id: string, given: { health?: ProfileHealth | null; map?: KeywordMap | null; reviews?: typeof waiting | null } = {}): ProfileReadings {
   const saude = given.health === undefined ? health(90) : given.health;
   return {
-    profile: { id, nome: id, cidade: null, categoria: null, favorite: false, nota: null, avaliacoes: null, saude, estado: profileState(saude) },
+    profile: { id, nome: id, cidade: null, categoria: null, favorite: false, nota: null, avaliacoes: null, saude, state: profileState(saude) },
     map: given.map === undefined ? map : given.map,
     reviews: given.reviews ?? null,
   };

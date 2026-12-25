@@ -156,21 +156,21 @@ function buildMosaic(points: Center[], zoom: number): Mosaic {
   const bandX = centeredWindow(cx, halfWidth);
   const bandY = centeredWindow(cy, halfHeight);
   const tiles: Tile[] = [];
-  for (let y = bandY.inicio; y <= bandY.fim; y += 1) {
-    for (let x = bandX.inicio; x <= bandX.fim; x += 1) {
+  for (let y = bandY.start; y <= bandY.end; y += 1) {
+    for (let x = bandX.start; x <= bandX.end; x += 1) {
       tiles.push({ x, y, url: `https://tile.openstreetmap.org/${zoom}/${x}/${y}.png` });
     }
   }
-  const columns = bandX.fim - bandX.inicio + 1;
-  const rows = bandY.fim - bandY.inicio + 1;
+  const columns = bandX.end - bandX.start + 1;
+  const rows = bandY.end - bandY.start + 1;
   return {
     zoom,
     columns,
     linhas: rows,
     width: columns * TILE,
     height: rows * TILE,
-    originX: bandX.inicio * TILE,
-    originY: bandY.inicio * TILE,
+    originX: bandX.start * TILE,
+    originY: bandY.start * TILE,
     tiles,
   };
 }
@@ -222,11 +222,11 @@ function gridZoom(points: Center[], minimumSpan: number): number {
 }
 
 export function distance(aLat: number, aLon: number, bLat: number, bLon: number): number {
-  const paraRad = (g: number) => (g * Math.PI) / 180;
-  const dLat = paraRad(bLat - aLat);
-  const dLon = paraRad(bLon - aLon);
-  const lat1 = paraRad(aLat);
-  const lat2 = paraRad(bLat);
+  const toRadians = (g: number) => (g * Math.PI) / 180;
+  const dLat = toRadians(bLat - aLat);
+  const dLon = toRadians(bLon - aLon);
+  const lat1 = toRadians(aLat);
+  const lat2 = toRadians(bLat);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
   return 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(h)));
 }
@@ -240,7 +240,7 @@ export function world(center: Center, zoom: number): { x: number; y: number } {
   };
 }
 
-function centeredWindow(center: number, half: number): { inicio: number; fim: number } {
+function centeredWindow(center: number, half: number): { start: number; end: number } {
   const left = center - half;
   const right = center + half;
   let start = Math.floor(left / TILE);
@@ -249,5 +249,5 @@ function centeredWindow(center: number, half: number): { inicio: number; fim: nu
   const width = (end - start + 1) * TILE;
   if ((center - middle) / width > 0.06) end += 1;
   else if ((middle - center) / width > 0.06) start -= 1;
-  return { inicio: start, fim: end };
+  return { start: start, end: end };
 }

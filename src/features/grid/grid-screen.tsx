@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { oddSizes, LEVEL_DEPTH, RANK_BAND_ATTR, type RankBand } from "@/features/grid/model";
 import { GridMap } from "@/features/grid/grid-map";
 import { fill, GRID_TEXTS_EN, type GridTexts } from "@/features/grid/grid-texts";
-import type { VistaGrade } from "@/features/grid/grid-view";
+import type { GridView } from "@/features/grid/grid-view";
 import { WhoSection } from "@/features/grid/who-section";
 import { WhenBilling } from "@/features/credits/when-billing";
 import { PageHeader } from "@/ui/app/page-header";
@@ -23,13 +23,13 @@ function Arrow() {
 export function GridEmpty({
   texts = GRID_TEXTS_EN,
   lang = "en",
-  aviso,
+  notice,
   business,
   tabs,
 }: {
   texts?: GridTexts;
   lang?: string;
-  aviso: ReactNode;
+  notice: ReactNode;
   business?: ReactNode;
   tabs?: ReactNode;
 }) {
@@ -38,17 +38,17 @@ export function GridEmpty({
       <PageHeader title={texts.title} />
       {tabs}
       {business}
-      {aviso}
+      {notice}
     </div>
   );
 }
 
-function GridNumbers({ vista, texts, lang }: { vista: VistaGrade; texts: GridTexts; lang: string }) {
-  const { resumo, metrics } = vista;
-  const um = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const total = resumo.total;
+function GridNumbers({ view, texts, lang }: { view: GridView; texts: GridTexts; lang: string }) {
+  const { summary, metrics } = view;
+  const oneDecimal = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const total = summary.total;
   const bandLabel: Record<RankBand, string> = { topo: texts.top, meio: texts.mid, fundo: texts.low, fora: texts.out };
-  const depth = LEVEL_DEPTH[vista.level];
+  const depth = LEVEL_DEPTH[view.level];
   return (
     <section className="oml-card oml-flush gr-summary" aria-label={texts.summary}>
       <div className="gr-number gr-number-hero" data-grid="top3-share">
@@ -59,30 +59,30 @@ function GridNumbers({ vista, texts, lang }: { vista: VistaGrade; texts: GridTex
           </span>
         </div>
         <span className="oml-num gr-hero-value">{metrics.solv}%</span>
-        <span className="oml-s gr-hero-count">{fill(texts.top3Count, { top3: resumo.noTopo3, total })}</span>
+        <span className="oml-s gr-hero-count">{fill(texts.top3Count, { top3: summary.noTopo3, total })}</span>
         <span className="oml-hint">{texts.metricSolvHint}</span>
       </div>
       <div className="gr-number-line">
         <span className="oml-s gr-number-label">{texts.colNearby}</span>
-        <span className="oml-num gr-number-value">{um.format(resumo.nearbyAverage)}</span>
+        <span className="oml-num gr-number-value">{oneDecimal.format(summary.nearbyAverage)}</span>
       </div>
       <div className="gr-number-pair">
         <div className="gr-number" data-grid="metric-arp">
           <span className="oml-s gr-number-label">{texts.metricArp}</span>
-          <span className="oml-num gr-number-value">{metrics.arp === null ? texts.metricNone : um.format(metrics.arp)}</span>
+          <span className="oml-num gr-number-value">{metrics.arp === null ? texts.metricNone : oneDecimal.format(metrics.arp)}</span>
           <span className="oml-hint">{fill(metrics.arp === null ? texts.metricArpNone : texts.metricArpHint, { depth })}</span>
         </div>
         <div className="gr-number" data-grid="metric-atrp">
           <span className="oml-s gr-number-label">{texts.metricAtrp}</span>
-          <span className="oml-num gr-number-value">{um.format(metrics.atrp)}</span>
+          <span className="oml-num gr-number-value">{oneDecimal.format(metrics.atrp)}</span>
           <span className="oml-hint">{fill(texts.metricAtrpHint, { depth, miss: metrics.missRank })}</span>
         </div>
       </div>
       <div className="gr-band-block">
         <div className="gr-band-bar" aria-hidden="true">
           {total > 0
-            ? BANDS.filter((f) => resumo.bands[f] > 0).map((f) => (
-                <span key={f} className="gr-band-seg" data-band={RANK_BAND_ATTR[f]} style={{ flexGrow: resumo.bands[f] }} />
+            ? BANDS.filter((f) => summary.bands[f] > 0).map((f) => (
+                <span key={f} className="gr-band-seg" data-band={RANK_BAND_ATTR[f]} style={{ flexGrow: summary.bands[f] }} />
               ))
             : null}
         </div>
@@ -90,7 +90,7 @@ function GridNumbers({ vista, texts, lang }: { vista: VistaGrade; texts: GridTex
           {BANDS.map((f) => (
             <li key={f} data-band={RANK_BAND_ATTR[f]}>
               <span>{bandLabel[f]}</span>
-              <span className="oml-mono gr-band-count">{resumo.bands[f]}</span>
+              <span className="oml-mono gr-band-count">{summary.bands[f]}</span>
             </li>
           ))}
         </ul>
@@ -100,11 +100,11 @@ function GridNumbers({ vista, texts, lang }: { vista: VistaGrade; texts: GridTex
 }
 
 export function GridScreen({
-  vista,
+  view,
   texts = GRID_TEXTS_EN,
   lang = "en",
   form,
-  aviso,
+  notice,
   previous,
   tracking,
   repeat,
@@ -113,11 +113,11 @@ export function GridScreen({
   next,
   tabs,
 }: {
-  vista: VistaGrade;
+  view: GridView;
   texts?: GridTexts;
   lang?: string;
   form?: ReactNode;
-  aviso?: ReactNode;
+  notice?: ReactNode;
   previous?: ReactNode;
   tracking?: ReactNode;
   repeat?: ReactNode;
@@ -126,14 +126,14 @@ export function GridScreen({
   next?: ReactNode;
   tabs?: ReactNode;
 }) {
-  const total = vista.resumo.total;
+  const total = view.summary.total;
   const step1 = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
-  const step = step1.format(vista.spacingKm);
-  const textSize = fill(texts.sizeValue, { n: vista.tamanho, step });
-  const sample = vista.fonte === "exemplo";
-  const levelLabel = vista.level === "ultra" ? texts.levelUltra : vista.level === "premium" ? texts.levelPremium : null;
-  const readingValues = { keyword: vista.palavra, n: vista.tamanho, date: "" };
-  const data = vista.lidaEm ? dateFormatter(lang, { dateStyle: "medium", timeStyle: "short" }).format(vista.lidaEm) : "";
+  const step = step1.format(view.spacingKm);
+  const textSize = fill(texts.sizeValue, { n: view.size, step });
+  const sample = view.source === "exemplo";
+  const levelLabel = view.level === "ultra" ? texts.levelUltra : view.level === "premium" ? texts.levelPremium : null;
+  const readingValues = { keyword: view.keyword, n: view.size, date: "" };
+  const data = view.readAt ? dateFormatter(lang, { dateStyle: "medium", timeStyle: "short" }).format(view.readAt) : "";
 
   return (
     <div className="oml-page gr" lang={lang}>
@@ -143,9 +143,9 @@ export function GridScreen({
         lede={
           <span className="gr-about">
             {sample
-              ? `${vista.nome} · ${vista.palavra} · ${texts.note}`
-              : vista.custom
-                ? [fill(texts.readingPins, { keyword: vista.palavra, total, step, date: data }), levelLabel].filter(Boolean).join(" · ")
+              ? `${view.name} · ${view.keyword} · ${texts.note}`
+              : view.custom
+                ? [fill(texts.readingPins, { keyword: view.keyword, total, step, date: data }), levelLabel].filter(Boolean).join(" · ")
                 : levelLabel
                   ? fill(texts.readingLevel, { ...readingValues, date: data, level: levelLabel })
                   : fill(texts.reading, { ...readingValues, date: data })}
@@ -156,9 +156,9 @@ export function GridScreen({
           <form className="gr-form" method="get" action="/app/grid">
             <label className="oml-lb gr-field gr-field--keyword">
               {texts.keyword}
-              <input className="oml-in" name="q" defaultValue={vista.palavra} maxLength={80} autoComplete="off" />
+              <input className="oml-in" name="q" defaultValue={view.keyword} maxLength={80} autoComplete="off" />
             </label>
-            <input type="hidden" name="n" value={vista.tamanho} />
+            <input type="hidden" name="n" value={view.size} />
             <div className="oml-lb gr-field">
               <span aria-hidden="true">{texts.size}</span>
               <details className="gr-menu">
@@ -168,7 +168,7 @@ export function GridScreen({
                 </summary>
                 <nav className="oml-tile gr-menu-list" aria-label={texts.size}>
                   {oddSizes().map((n) => (
-                    <a key={n} className="gr-menu-item" href={`/app/grid?n=${n}&q=${encodeURIComponent(vista.palavra)}`} aria-current={n === vista.tamanho ? "true" : undefined}>
+                    <a key={n} className="gr-menu-item" href={`/app/grid?n=${n}&q=${encodeURIComponent(view.keyword)}`} aria-current={n === view.size ? "true" : undefined}>
                       {n}×{n}
                     </a>
                   ))}
@@ -182,7 +182,7 @@ export function GridScreen({
               <WhenBilling uses="data">
                 <p className="oml-s gr-cost">
                   <span className="gr-sr">{texts.cost}: </span>
-                  {fill(texts.credits, { n: vista.creditos })}
+                  {fill(texts.credits, { n: view.credits })}
                 </p>
               </WhenBilling>
             </div>
@@ -192,20 +192,20 @@ export function GridScreen({
 
       {tabs}
       {business}
-      {aviso}
+      {notice}
 
       <div className="gr-body">
-        <GridMap vista={vista} texts={texts} lang={lang} />
+        <GridMap view={view} texts={texts} lang={lang} />
 
         <aside className="gr-side">
-          <GridNumbers vista={vista} texts={texts} lang={lang} />
+          <GridNumbers view={view} texts={texts} lang={lang} />
           {repeat}
           {share}
           {previous}
         </aside>
       </div>
 
-      <WhoSection vista={vista} texts={texts} lang={lang} />
+      <WhoSection view={view} texts={texts} lang={lang} />
 
       {tracking}
       {next}

@@ -19,7 +19,7 @@ import { gridCost, listLevelRate, gridPoints, gridShape, gridSize, gridSizes, gr
 import { activeOffsets, addRing, canAddRing, fullPlan, isFullSquare, planFrom, planRequest, planSpanKm, resetPlan, togglePin } from "./plan/plan";
 import { PLAN_TEXT_KEYS, type PlanTexts } from "./plan/plan";
 import { pinLabel } from "./plan/plan-map";
-import { MAPS_QUEUE, runGrid, type DepsGrade, type GridInput, type NewGridReading } from "./scan";
+import { MAPS_QUEUE, runGrid, type GridDeps, type GridInput, type NewGridReading } from "./scan";
 import { SHARE_TEXT_KEYS, shareView, type ShareTexts } from "./share/share-model";
 import { GridSharePage } from "./share/share-page";
 import { gridPdf } from "./share/share-pdf";
@@ -173,13 +173,13 @@ describe("plan editing", () => {
   });
 
   it("asks the server for the full square without pins, and for the pins of a custom set", () => {
-    assert.deepEqual(planRequest(fullPlan(7)), { tamanho: 7, spacingKm: 1 });
-    assert.deepEqual(planRequest({ ...fullPlan(5), spacing: 5000 }), { tamanho: 5, spacingKm: 5 });
+    assert.deepEqual(planRequest(fullPlan(7)), { size: 7, spacingKm: 1 });
+    assert.deepEqual(planRequest({ ...fullPlan(5), spacing: 5000 }), { size: 5, spacingKm: 5 });
     const custom = togglePin(togglePin(fullPlan(3), -1, -1), 1, 1);
-    assert.deepEqual(planRequest(custom), { tamanho: 3, spacingKm: 1, pins: activeOffsets(custom) });
+    assert.deepEqual(planRequest(custom), { size: 3, spacingKm: 1, pins: activeOffsets(custom) });
     assert.equal(activeOffsets(custom).length, 7);
     const ringOn = togglePin(addRing(fullPlan(3)), -2, 0);
-    assert.deepEqual(planRequest(ringOn).tamanho, 5);
+    assert.deepEqual(planRequest(ringOn).size, 5);
     assert.equal(planRequest(ringOn).pins?.length, 10);
     assert.equal(planSpanKm(ringOn), 4);
     assert.equal(planSpanKm({ ...planFrom(3, 2000, [[0, 0]]) }), 0);
@@ -205,7 +205,7 @@ const INFO_BODY = {
 
 function stubDeps() {
   const seen = { debits: [] as number[], queued: [] as unknown[][], stored: [] as NewGridReading[] };
-  const deps: DepsGrade = {
+  const deps: GridDeps = {
     agora: () => new Date("2026-12-16T12:00:00Z"),
     credentials: () => true,
     chamar: async () => ({ ok: true, corpo: INFO_BODY, costMicroUsd: 0, erro: null }),
@@ -235,11 +235,11 @@ describe("running a shaped grid", () => {
   it("with nothing extra runs today's 7 × 7 at 1 km and charges for 49 pins", async () => {
     await withEnv(BILLING_ON, async () => {
       const { deps, seen } = stubDeps();
-      assert.deepEqual(await runGrid(REQUEST, deps), { ok: true, id: "new", charged: 17, repetida: false });
+      assert.deepEqual(await runGrid(REQUEST, deps), { ok: true, id: "new", charged: 17, repeated: false });
       assert.deepEqual(seen.debits, [49]);
       assert.equal(seen.queued[0]!.length, 49);
-      assert.deepEqual(seen.stored[0]!.pontos.map(({ latitude, longitude, row, column }) => ({ latitude, longitude, row, column })), gridPoints(CENTER, gridSize(7)!));
-      assert.deepEqual([seen.stored[0]!.pins, seen.stored[0]!.spacing, seen.stored[0]!.tamanho], [null, 1000, 7]);
+      assert.deepEqual(seen.stored[0]!.points.map(({ latitude, longitude, row, column }) => ({ latitude, longitude, row, column })), gridPoints(CENTER, gridSize(7)!));
+      assert.deepEqual([seen.stored[0]!.pins, seen.stored[0]!.spacing, seen.stored[0]!.size], [null, 1000, 7]);
     });
   });
 
@@ -249,12 +249,12 @@ describe("running a shaped grid", () => {
       for (const level of ["standard", "premium", "ultra"] as const) {
         const { deps, seen } = stubDeps();
         const result = await runGrid({ ...REQUEST, level, pins: TEN, spacingKm: 2 }, deps);
-        assert.deepEqual(result, { ok: true, id: "new", charged: expected[level], repetida: false }, level);
+        assert.deepEqual(result, { ok: true, id: "new", charged: expected[level], repeated: false }, level);
         assert.deepEqual(seen.debits, [10]);
         const reading = seen.stored[0]!;
-        assert.deepEqual([reading.pins, reading.spacing, reading.tamanho, reading.pontos.length], [TEN, 2000, 7, 10]);
+        assert.deepEqual([reading.pins, reading.spacing, reading.size, reading.points.length], [TEN, 2000, 7, 10]);
         assert.deepEqual(
-          reading.pontos.map((p) => [p.row - 3, p.column - 3]),
+          reading.points.map((p) => [p.row - 3, p.column - 3]),
           TEN.map(([row, column]) => [row, column]),
         );
         const tasks = seen.queued.flat() as Array<{ location_coordinate: string }>;
@@ -283,7 +283,7 @@ describe("running a shaped grid", () => {
       const { deps, seen } = stubDeps();
       const tampered = { ...REQUEST, pins: TEN, cost: 0, creditos: 0, charged: 0, credits: 1, tamanho: 3 } as GridInput;
       const result = await runGrid(tampered, deps);
-      assert.deepEqual(result, { ok: true, id: "new", charged: 4, repetida: false });
+      assert.deepEqual(result, { ok: true, id: "new", charged: 4, repeated: false });
       assert.deepEqual(seen.debits, [10]);
     });
   });
@@ -303,10 +303,10 @@ function customReading(ranks: Array<number | null>, competitors: Array<Array<num
   const points = latticePoints(CENTER, size, 2000, cells);
   const pontos: GridPoint[] = points.map((point, index) => ({ ...point, rank: ranks[index] ?? null }));
   return readingView({
-    nome: "Padaria do Largo",
-    leitura: {
+    name: "Padaria do Largo",
+    reading: {
       palavra: "padaria",
-      tamanho: size,
+      size: size,
       pins: TEN,
       spacing: 2000,
       pontos,
@@ -328,17 +328,17 @@ function pdfText(pdf: Uint8Array): string {
 describe("a reading of a custom pin set", () => {
   it("counts only the measured pins in the summary and the top 3 share", () => {
     const vista = customReading(RANKS);
-    assert.equal(vista.resumo.total, 10);
-    assert.equal(vista.resumo.noTopo3, 5);
-    assert.equal(vista.resumo.top3Percent, 50);
-    assert.equal(vista.resumo.bands.fora, 3);
-    assert.deepEqual(vista.resumo, gridSummary(vista.pontos, 7));
+    assert.equal(vista.summary.total, 10);
+    assert.equal(vista.summary.noTopo3, 5);
+    assert.equal(vista.summary.top3Percent, 50);
+    assert.equal(vista.summary.bands.fora, 3);
+    assert.deepEqual(vista.summary, gridSummary(vista.points, 7));
     assert.equal(vista.custom, true);
     assert.equal(vista.spacingKm, 2);
   });
 
   it("shows the pins it measured, no empty holes, and says how many pins and how far apart", () => {
-    const html = renderToStaticMarkup(<GridScreen vista={customReading(RANKS, [[3, 3, 3, 3, 3, 3, 3, 3, 3, 3]])} texts={GRID_TEXTS_EN} />);
+    const html = renderToStaticMarkup(<GridScreen view={customReading(RANKS, [[3, 3, 3, 3, 3, 3, 3, 3, 3, 3]])} texts={GRID_TEXTS_EN} />);
     assert.equal((html.match(/class="cx-grid-dot"/g) ?? []).length, 10);
     assert.match(html, /“padaria” at 10 pins, 2 km apart, searched/);
     assert.match(html, /5 of 10 pins/);
@@ -349,16 +349,16 @@ describe("a reading of a custom pin set", () => {
 
   it("keeps the old sentence for a plain 1 km square", () => {
     const size = gridSize(3)!;
-    const vista = readingView({ nome: "X", leitura: { palavra: "p", tamanho: size, pontos: gridPoints(CENTER, size).map((p) => ({ ...p, rank: 1 })), concorrentes: [], lidaEm: new Date() } });
+    const vista = readingView({ name: "X", reading: { palavra: "p", size: size, pontos: gridPoints(CENTER, size).map((p) => ({ ...p, rank: 1 })), concorrentes: [], lidaEm: new Date() } });
     assert.equal(vista.custom, false);
-    assert.match(renderToStaticMarkup(<GridScreen vista={vista} texts={GRID_TEXTS_EN} />), /“p” on a 3×3 grid, searched/);
+    assert.match(renderToStaticMarkup(<GridScreen view={vista} texts={GRID_TEXTS_EN} />), /“p” on a 3×3 grid, searched/);
   });
 
   it("opens on the shared link and in the PDF with the measured pins only", () => {
     const vista = customReading(RANKS, [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]);
     const view = shareView(vista);
     assert.deepEqual([view.total, view.inTop3, view.top3Percent, view.points.length, view.custom], [10, 5, 50, 10, true]);
-    const html = renderToStaticMarkup(<GridSharePage vista={vista} brand={AGENCY} texts={SHARE_TEXTS} lang="en" pdfHref="/p" />);
+    const html = renderToStaticMarkup(<GridSharePage view={vista} brand={AGENCY} texts={SHARE_TEXTS} lang="en" pdfHref="/p" />);
     assert.match(html, /“padaria” searched on Google Maps at 10 pins, 2 km apart/);
     assert.equal((html.match(/class="cx-grid-dot"/g) ?? []).length, 10);
     assert.match(html, /5 of 10 pins|5 of the 10 pins|5\/10|10 pins/);
@@ -366,7 +366,7 @@ describe("a reading of a custom pin set", () => {
     assert.match(pdf, /“padaria” searched on Google Maps at 10 pins, 2 km apart|padaria.*10 pins, 2 km apart/);
     assert.match(pdf, /50%/);
     const portuguese = Object.fromEntries(SHARE_TEXT_KEYS.map((key) => [key, (ptBR.app.gridShare as Record<string, string>)[key]])) as ShareTexts;
-    assert.match(renderToStaticMarkup(<GridSharePage vista={customReading(RANKS)} brand={AGENCY} texts={portuguese} lang="pt-BR" pdfHref="/p" />), /em 10 pontos, a 2 km um do outro/);
+    assert.match(renderToStaticMarkup(<GridSharePage view={customReading(RANKS)} brand={AGENCY} texts={portuguese} lang="pt-BR" pdfHref="/p" />), /em 10 pontos, a 2 km um do outro/);
   });
 });
 

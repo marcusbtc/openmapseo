@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { GridEmpty, GridScreen } from "../grid-screen";
 import { GRID_TEXTS_EN } from "../grid-texts";
-import { vistaGrade } from "../grid-view";
+import { gridView } from "../grid-view";
 import { oddSizes, SPACING_METERS, STEP_METERS } from "../model";
 import { fullPlan, PLAN_TEXT_KEYS, planPreview, planSpanKm, type PlanTexts } from "./plan";
 import { PlanMap } from "./plan-map";
@@ -58,14 +58,14 @@ function plan(size: number, source: "exact" | "address" | "city", locale: Locale
 describe("business choice on the grid screen", () => {
   it("sits under the title on the empty screen and on the screen with a reading, with one h1 each", () => {
     const row = <p data-grid="business">Solo Shop</p>;
-    const empty = renderToStaticMarkup(<GridEmpty aviso={<p>none</p>} business={row} />);
-    const reading = renderToStaticMarkup(<GridScreen vista={vistaGrade({})} business={row} />);
+    const empty = renderToStaticMarkup(<GridEmpty notice={<p>none</p>} business={row} />);
+    const reading = renderToStaticMarkup(<GridScreen view={gridView({})} business={row} />);
     for (const html of [empty, reading]) {
       assert.equal(count(html, /<h1/g), 1);
       assert.equal(count(html, /data-grid="business"/g), 1);
       assert.ok(html.indexOf("</header>") < html.indexOf('data-grid="business"'));
     }
-    assert.doesNotMatch(renderToStaticMarkup(<GridScreen vista={vistaGrade({})} />), /data-grid="business"/);
+    assert.doesNotMatch(renderToStaticMarkup(<GridScreen view={gridView({})} />), /data-grid="business"/);
   });
 });
 

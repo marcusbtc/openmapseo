@@ -23,8 +23,8 @@ const RANKS = [1, 2, null, 4, 3, null, 8, null, 12];
 function vista(options: { level?: GridLevel; movedKm?: number } = {}) {
   const size = gridSize(3)!;
   const gridCenter = options.movedKm ? shiftCenter(BUSINESS, options.movedKm * 1000, 0) : null;
-  const pontos = gridPoints(gridCenter ?? BUSINESS, size).map((point, i) => ({ ...point, rank: RANKS[i] ?? null }));
-  return readingView({ nome: "Padaria do Largo", leitura: { palavra: "padaria", tamanho: size, level: options.level, pontos, concorrentes: [], lidaEm: new Date("2026-12-10T15:00:00Z"), center: BUSINESS, gridCenter } });
+  const points = gridPoints(gridCenter ?? BUSINESS, size).map((point, i) => ({ ...point, rank: RANKS[i] ?? null }));
+  return readingView({ name: "Padaria do Largo", reading: { palavra: "padaria", size: size, level: options.level, pontos: points, concorrentes: [], lidaEm: new Date("2026-12-10T15:00:00Z"), center: BUSINESS, gridCenter } });
 }
 
 function pdfText(pdf: Uint8Array): string {
@@ -42,13 +42,13 @@ describe("ARP, ATRP and SoLV on the shared grid", () => {
   });
 
   it("the public page shows SoLV, ARP and ATRP with their notes, and the moved centre", () => {
-    const html = renderToStaticMarkup(<GridSharePage vista={vista({ movedKm: 2 })} brand={BRAND} texts={texts(en)} lang="en" pdfHref="/p" />);
+    const html = renderToStaticMarkup(<GridSharePage view={vista({ movedKm: 2 })} brand={BRAND} texts={texts(en)} lang="en" pdfHref="/p" />);
     assert.match(html, /SoLV<\/dt><dd class="rp-kpi-value" data-share="top3">33/);
     assert.match(html, /data-share="arp">5\.0</);
     assert.match(html, /ATRP<\/dt><dd class="rp-kpi-value" data-share="average">10\.3</);
     assert.match(html, /A pin outside the top 20 counts as 21\./);
     assert.match(html, /data-share="center-note">Grid centred 2 km from the business</);
-    assert.doesNotMatch(renderToStaticMarkup(<GridSharePage vista={vista()} brand={BRAND} texts={texts(en)} lang="en" pdfHref="/p" />), /center-note/);
+    assert.doesNotMatch(renderToStaticMarkup(<GridSharePage view={vista()} brand={BRAND} texts={texts(en)} lang="en" pdfHref="/p" />), /center-note/);
   });
 
   it("the PDF prints the same metrics and the centre note, in each language", () => {

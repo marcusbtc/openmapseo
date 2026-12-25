@@ -13,7 +13,7 @@ export type HomeData = {
   perfis: HomeProfile[];
   comGoogle: boolean;
   saldo: number;
-  agora: Date;
+  now: Date;
 };
 
 function readJson(text: string): unknown {
@@ -29,7 +29,7 @@ export async function countHomeProfiles(accountId: string | null): Promise<numbe
 }
 
 export async function readHome(accountId: string | null): Promise<HomeData> {
-  if (!accountId) return { perfis: [], comGoogle: false, saldo: 0, agora: new Date() };
+  if (!accountId) return { perfis: [], comGoogle: false, saldo: 0, now: new Date() };
   return readAccountHome(accountId, await profilesFilter());
 }
 
@@ -80,10 +80,10 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
         nota: rating.rating,
         avaliacoes: rating.reviewCount,
         saude: health,
-        estado: profileState(health),
+        state: profileState(health),
       };
     }),
   );
 
-  return { perfis: profiles, comGoogle: google > 0, saldo: balance, agora: now };
+  return { perfis: profiles, comGoogle: google > 0, saldo: balance, now: now };
 }

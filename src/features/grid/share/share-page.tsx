@@ -4,7 +4,7 @@ import { BrandMark } from "@/features/reports/brand/brand-mark";
 import { textColor, type ClientBrand } from "@/features/reports/brand/brand-base";
 import { contrast } from "@/ui/accessible-color";
 
-import type { PointView, VistaGrade } from "../grid-view";
+import type { PointView, GridView } from "../grid-view";
 import { BusinessPin } from "../plan/business-pin";
 import { RANK_BAND_ATTR, type RankBand } from "../model";
 import { fillText, shareDateLine, shareReading, shareView, type ShareTexts, type ShareView } from "./share-model";
@@ -28,7 +28,7 @@ export function shareDate(date: Date | null, lang: string): string {
   return date ? dateFormatter(lang, { dateStyle: "long" }).format(date) : "";
 }
 
-function ShareMap({ mosaic, view, texts }: { mosaic: VistaGrade["mosaic"]; view: ShareView; texts: ShareTexts }) {
+function ShareMap({ mosaic, view, texts }: { mosaic: GridView["mosaic"]; view: ShareView; texts: ShareTexts }) {
   const dense = view.size >= 11;
   return (
     <div className="gr-map gs-map" data-dense={dense ? "true" : "false"} style={{ aspectRatio: `${mosaic.width} / ${mosaic.height}` }}>
@@ -61,7 +61,7 @@ function ShareMap({ mosaic, view, texts }: { mosaic: VistaGrade["mosaic"]; view:
   );
 }
 
-export function GridSharePage({ vista, brand, texts, lang, pdfHref }: { vista: VistaGrade; brand: ClientBrand; texts: ShareTexts; lang: string; pdfHref: string }) {
+export function GridSharePage({ view: vista, brand, texts, lang, pdfHref }: { view: GridView; brand: ClientBrand; texts: ShareTexts; lang: string; pdfHref: string }) {
   const view = shareView(vista);
   const one = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const kilometers = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });

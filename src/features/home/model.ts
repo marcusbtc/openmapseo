@@ -29,7 +29,7 @@ export type HomeProfile = {
   nota: number | null;
   avaliacoes: number | null;
   saude: ProfileHealth | null;
-  estado: ProfileState;
+  state: ProfileState;
 };
 
 const gain = (item: HealthItem) => (item.estado === "ok" ? item.weight : item.estado === "parcial" ? item.weight / 2 : 0);

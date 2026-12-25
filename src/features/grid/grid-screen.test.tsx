@@ -3,14 +3,14 @@ import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { GridScreen } from "./grid-screen";
-import { vistaGrade } from "./grid-view";
+import { gridView } from "./grid-view";
 
-function htmlDa(input: { rawSize?: string; rawKeyword?: string | string[] } = {}) {
-  return renderToStaticMarkup(<GridScreen vista={vistaGrade(input)} />);
+function htmlOf(input: { rawSize?: string; rawKeyword?: string | string[] } = {}) {
+  return renderToStaticMarkup(<GridScreen view={gridView(input)} />);
 }
 
 test("the default screen shows 17 credits, the 7×7 grid and the sample map", () => {
-  const html = htmlDa();
+  const html = htmlOf();
   assert.match(html, /lang="en"/);
   assert.match(html, /class="oml-page gr"/);
   assert.match(html, /Rank grid/);
@@ -31,7 +31,7 @@ test("the default screen shows 17 credits, the 7×7 grid and the sample map", ()
 });
 
 test("15×15 uses the same control and costs 75 credits", () => {
-  const html = htmlDa({ rawSize: "15" });
+  const html = htmlOf({ rawSize: "15" });
   assert.match(html, /75 credits/);
   assert.match(html, /aria-current="true">15×15</);
   assert.equal((html.match(/class="cx-grid-dot"/g) ?? []).length, 225);
@@ -39,11 +39,11 @@ test("15×15 uses the same control and costs 75 credits", () => {
 });
 
 test("an invalid size goes back to 7×7 and the URL keyword stays in the links", () => {
-  assert.match(htmlDa({ rawSize: "2" }), /17 credits/);
-  assert.match(htmlDa({ rawSize: "99", rawKeyword: "tosa" }), /href="\/app\/grid\?n=9&amp;q=tosa"/);
-  assert.match(htmlDa({ rawKeyword: "tosa" }), /· tosa ·/);
-  assert.match(htmlDa({ rawKeyword: ["tosa", "banho"] }), /q=tosa/);
-  assert.match(htmlDa({ rawKeyword: `${"a".repeat(79)}🐶` }), /href="\/app\/grid\?n=7/);
+  assert.match(htmlOf({ rawSize: "2" }), /17 credits/);
+  assert.match(htmlOf({ rawSize: "99", rawKeyword: "tosa" }), /href="\/app\/grid\?n=9&amp;q=tosa"/);
+  assert.match(htmlOf({ rawKeyword: "tosa" }), /· tosa ·/);
+  assert.match(htmlOf({ rawKeyword: ["tosa", "banho"] }), /q=tosa/);
+  assert.match(htmlOf({ rawKeyword: `${"a".repeat(79)}🐶` }), /href="\/app\/grid\?n=7/);
 });
 
 test("a grid read on Maps has no sample badge, with the date and the other businesses in the table", async () => {
@@ -51,11 +51,11 @@ test("a grid read on Maps has no sample badge, with the date and the other busin
   const { readingView } = await import("./grid-view");
   const size = gridSize(3)!;
   const points = gridPoints({ latitude: -25.5, longitude: -54.6 }, size).map((p, i) => ({ ...p, rank: i === 0 ? null : 4 }));
-  const vista = readingView({
-    nome: "Meu Pet",
-    leitura: {
+  const view = readingView({
+    name: "Meu Pet",
+    reading: {
       palavra: "pet shop",
-      tamanho: size,
+      size: size,
       pontos: points,
       lidaEm: new Date("2026-12-01T12:00:00Z"),
       concorrentes: [
@@ -64,8 +64,8 @@ test("a grid read on Maps has no sample badge, with the date and the other busin
       ],
     },
   });
-  assert.equal(vista.fonte, "real");
-  const html = renderToStaticMarkup(<GridScreen vista={vista} form={<p>formulario-real</p>} />);
+  assert.equal(view.source, "real");
+  const html = renderToStaticMarkup(<GridScreen view={view} form={<p>formulario-real</p>} />);
   assert.doesNotMatch(html, /data-example/);
   assert.match(html, /formulario-real/);
   assert.doesNotMatch(html, /action="\/app\/grid"/);
@@ -81,20 +81,20 @@ test("an ultra grid keeps the first ten businesses and folds the rest, with rank
   const { readingView } = await import("./grid-view");
   const size = gridSize(3)!;
   const points = gridPoints({ latitude: -25.5, longitude: -54.6 }, size).map((p, i) => ({ ...p, rank: i === 0 ? null : i === 1 ? 45 : 2 }));
-  const vista = readingView({
-    nome: "Meu Pet",
-    leitura: {
+  const view = readingView({
+    name: "Meu Pet",
+    reading: {
       palavra: "pet shop",
-      tamanho: size,
+      size: size,
       level: "ultra",
       pontos: points,
       lidaEm: new Date("2026-12-01T12:00:00Z"),
       concorrentes: Array.from({ length: 99 }, (_, i) => ({ key: `cid:${i}`, name: `Business ${i + 1}`, category: null, rating: null, reviews: null, ranks: points.map(() => i + 2) })),
     },
   });
-  assert.equal(vista.level, "ultra");
-  assert.equal(vista.quem.length, 100);
-  const html = renderToStaticMarkup(<GridScreen vista={vista} form={<p>form</p>} />);
+  assert.equal(view.level, "ultra");
+  assert.equal(view.who.length, 100);
+  const html = renderToStaticMarkup(<GridScreen view={view} form={<p>form</p>} />);
   const [visible, folded] = html.split("Show the other");
   assert.equal((visible.match(/<tr/g) ?? []).length - 1, 10);
   assert.match(folded, /^ 90 businesses/);
@@ -107,7 +107,7 @@ test("an ultra grid keeps the first ten businesses and folds the rest, with rank
 });
 
 test("a standard grid still says top 20 on its pins", async () => {
-  const html = htmlDa({ rawSize: "15" });
+  const html = htmlOf({ rawSize: "15" });
   assert.match(html, />20\+</);
   assert.doesNotMatch(html, /\{n\}/);
 });

@@ -59,36 +59,36 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
   );
 
   const state = scope && screen.business ? await readGridState(scope.accountId, asked, screen.business.id) : null;
-  if (!scope || !state?.profile) return <GridEmpty lang={lang} texts={texts} aviso={noProfile} />;
+  if (!scope || !state?.profile) return <GridEmpty lang={lang} texts={texts} notice={noProfile} />;
 
   const { accountId } = scope;
-  const { profile, leitura, previous, balance } = state;
+  const { profile, reading, previous, balance } = state;
   const kilometers = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const { runTexts, levels, spacings } = runOptions({ t, texts, balance, kilometers });
   const sizes = oddSizes();
   const savedList = typeof sp.list === "string" ? await readKeywordList(accountId, sp.list, profile.id, scope.perfis) : null;
   const listKeyword = savedList?.items[0]?.keyword;
-  const requestedKeyword = typeof sp.q === "string" && sp.q.trim() ? readKeyword(sp.q) : listKeyword ? readKeyword(listKeyword) : (leitura?.palavra ?? profile.category?.trim().toLowerCase() ?? "");
+  const requestedKeyword = typeof sp.q === "string" && sp.q.trim() ? readKeyword(sp.q) : listKeyword ? readKeyword(listKeyword) : (reading?.palavra ?? profile.category?.trim().toLowerCase() ?? "");
   const suggest = await suggestConfig(
     accountId,
     profile.id,
     savedList ? { initial: savedList.items.slice(0, LIST_CHIPS).map((i) => ({ keyword: i.keyword, source: "list" as const, searches: null, below: null })), fixed: true, titleKey: "listTitle" } : {},
   );
-  const requestedSize = oddSize(readSize(rawSize, leitura?.tamanho ?? DEFAULT_SIZE));
+  const requestedSize = oddSize(readSize(rawSize, reading?.size ?? DEFAULT_SIZE));
   const run: RunGridProps = {
     profileId: profile.id,
     t: runTexts,
-    palavra: requestedKeyword,
-    tamanho: requestedSize,
-    spacing: leitura?.spacing ?? DEFAULT_SPACING,
+    keyword: requestedKeyword,
+    size: requestedSize,
+    spacing: reading?.spacing ?? DEFAULT_SPACING,
     sizes,
     spacings,
     levels,
     regularText,
-    saldo: balance,
+    balance: balance,
     suggest,
   };
-  const formKey = `${profile.id}-${leitura?.id ?? "nova"}-${requestedKeyword}-${requestedSize}-${savedList?.id ?? ""}`;
+  const formKey = `${profile.id}-${reading?.id ?? "nova"}-${requestedKeyword}-${requestedSize}-${savedList?.id ?? ""}`;
   const planTexts = Object.fromEntries(PLAN_TEXT_KEYS.map((key) => [key, texts[key]])) as PlanTexts;
 
   const business = <BusinessSelect />;
@@ -103,21 +103,21 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
     </p>
   );
 
-  if (!leitura) return <GridEmpty lang={lang} texts={texts} tabs={tabs} business={business} aviso={readOnly ?? <FirstScan {...plan} />} />;
+  if (!reading) return <GridEmpty lang={lang} texts={texts} tabs={tabs} business={business} notice={readOnly ?? <FirstScan {...plan} />} />;
 
-  const list = previous.length > 1 ? <PreviousScans texts={texts} lang={lang} kilometers={kilometers} previous={previous} currentId={leitura.id} /> : null;
+  const list = previous.length > 1 ? <PreviousScans texts={texts} lang={lang} kilometers={kilometers} previous={previous} currentId={reading.id} /> : null;
 
-  const [access, base, tracked] = await Promise.all([gridAccess(accountId, leitura.id), publicUrl(), requestedKeyword ? readGridTracking(accountId, profile.id, requestedKeyword) : null]);
+  const [access, base, tracked] = await Promise.all([gridAccess(accountId, reading.id), publicUrl(), requestedKeyword ? readGridTracking(accountId, profile.id, requestedKeyword) : null]);
   const repeat = tracked ? <GridRepeat tracking={tracked} size={requestedSize} /> : null;
   const tracking = tracked ? <GridOverTime tracking={tracked} /> : null;
-  const share = <GridSharePanel key={leitura.id} gridId={leitura.id} initialUrl={access?.token ? gridLinks(base, access.token).page : null} pdfHref={ownerPdfPath(leitura.id)} />;
+  const share = <GridSharePanel key={reading.id} gridId={reading.id} initialUrl={access?.token ? gridLinks(base, access.token).page : null} pdfHref={ownerPdfPath(reading.id)} />;
 
-  const next = readOnly ?? <NextScan {...plan} leitura={leitura} />;
+  const next = readOnly ?? <NextScan {...plan} reading={reading} />;
   const jump = readOnly ? null : (
     <a className="oml-btn2" href="#gr-next" data-grid="run-again">
       {texts.runAgain}
     </a>
   );
 
-  return <GridScreen lang={lang} texts={texts} vista={readingView({ nome: profile.name, leitura })} form={jump} previous={list} tabs={tabs} repeat={repeat} tracking={tracking} share={share} business={business} next={next} />;
+  return <GridScreen lang={lang} texts={texts} view={readingView({ name: profile.name, reading })} form={jump} previous={list} tabs={tabs} repeat={repeat} tracking={tracking} share={share} business={business} next={next} />;
 }

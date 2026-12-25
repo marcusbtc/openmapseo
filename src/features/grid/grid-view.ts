@@ -38,32 +38,32 @@ export type PointView = {
 };
 
 export type WhoRow = {
-  chave: string;
-  nome: string;
-  voce: boolean;
-  categoria: string | null;
-  bands: Array<{ band: RankBand; rotulo: PointView }>;
-  resumo: GridSummary;
+  key: string;
+  name: string;
+  you: boolean;
+  category: string | null;
+  bands: Array<{ band: RankBand; point: PointView }>;
+  summary: GridSummary;
   metrics: GridMetrics;
 };
 
-export type VistaGrade = {
-  fonte: "exemplo" | "real";
-  nome: string;
-  palavra: string;
-  tamanho: GridSize;
+export type GridView = {
+  source: "exemplo" | "real";
+  name: string;
+  keyword: string;
+  size: GridSize;
   level: GridLevel;
   custom: boolean;
   spacingKm: number;
-  creditos: number;
+  credits: number;
   mosaic: Mosaic;
-  pontos: PointView[];
-  resumo: GridSummary;
+  points: PointView[];
+  summary: GridSummary;
   metrics: GridMetrics;
   centerKm: number | null;
   businessSlot: Place | null;
-  quem: WhoRow[];
-  lidaEm: Date | null;
+  who: WhoRow[];
+  readAt: Date | null;
 };
 
 function visibleSlot(place: Place): Place | null {
@@ -71,27 +71,27 @@ function visibleSlot(place: Place): Place | null {
 }
 
 function buildView(input: {
-  fonte: VistaGrade["fonte"];
-  nome: string;
-  palavra: string;
-  tamanho: GridSize;
+  source: GridView["source"];
+  name: string;
+  keyword: string;
+  size: GridSize;
   level?: GridLevel;
   pins?: readonly PinOffset[] | null;
   spacing?: SpacingMeters;
-  pontos: GridPoint[];
-  concorrentes: readonly Competitor[];
-  lidaEm: Date | null;
+  points: GridPoint[];
+  competitors: readonly Competitor[];
+  readAt: Date | null;
   business?: Center | null;
   gridCenter?: Center | null;
-}): VistaGrade {
-  const { tamanho } = input;
+}): GridView {
+  const { size } = input;
   const depth = LEVEL_DEPTH[input.level ?? DEFAULT_LEVEL];
   const moved = input.business ? movedCenter(input.business, input.gridCenter ?? null) : null;
   const spacing = input.spacing ?? STEP_METERS;
   const level = input.level ?? DEFAULT_LEVEL;
-  const mosaic = osmMosaic(input.pontos);
-  const middle = (tamanho - 1) / 2;
-  const points = input.pontos.map(
+  const mosaic = osmMosaic(input.points);
+  const middle = (size - 1) / 2;
+  const points = input.points.map(
     (point): PointView => ({
       row: point.row,
       column: point.column,
@@ -101,50 +101,50 @@ function buildView(input: {
       ...mosaicSlot(point, mosaic),
     }),
   );
-  const summary = gridSummary(input.pontos, tamanho);
+  const summary = gridSummary(input.points, size);
   const rowOf = (key: string, name: string, you: boolean, category: string | null, ranks: ReadonlyArray<number | null>): WhoRow => {
     const withRank = points.map((p, i) => ({ ...p, rank: ranks[i] ?? null, band: rankBand(ranks[i] ?? null) }));
-    return { chave: key, nome: name, voce: you, categoria: category, bands: withRank.map((p) => ({ band: p.band, rotulo: p })), resumo: gridSummary(withRank, tamanho), metrics: gridMetrics(withRank, depth) };
+    return { key: key, name: name, you: you, category: category, bands: withRank.map((p) => ({ band: p.band, point: p })), summary: gridSummary(withRank, size), metrics: gridMetrics(withRank, depth) };
   };
   const who = [
-    rowOf("voce", input.nome, true, null, input.pontos.map((p) => p.rank)),
-    ...input.concorrentes.filter((c) => c.ranks.length === points.length).map((c) => rowOf(c.key, c.name, false, c.category, c.ranks)),
-  ].sort((a, b) => a.resumo.nearbyAverage - b.resumo.nearbyAverage || Number(b.voce) - Number(a.voce));
+    rowOf("voce", input.name, true, null, input.points.map((p) => p.rank)),
+    ...input.competitors.filter((c) => c.ranks.length === points.length).map((c) => rowOf(c.key, c.name, false, c.category, c.ranks)),
+  ].sort((a, b) => a.summary.nearbyAverage - b.summary.nearbyAverage || Number(b.you) - Number(a.you));
   return {
-    fonte: input.fonte,
-    nome: input.nome,
-    palavra: input.palavra,
-    tamanho,
+    source: input.source,
+    name: input.name,
+    keyword: input.keyword,
+    size,
     level,
     custom: (input.pins ?? null) !== null || spacing !== STEP_METERS,
     spacingKm: spacingKm(spacing),
-    creditos: gridListCost(level, input.pontos.length),
+    credits: gridListCost(level, input.points.length),
     mosaic,
-    resumo: summary,
-    metrics: gridMetrics(input.pontos, depth),
+    summary: summary,
+    metrics: gridMetrics(input.points, depth),
     centerKm: moved && input.business ? centerDistanceKm(input.business, moved) : null,
     businessSlot: moved && input.business ? visibleSlot(mosaicSlot(input.business, mosaic)) : null,
-    pontos: points,
-    quem: who,
-    lidaEm: input.lidaEm,
+    points: points,
+    who: who,
+    readAt: input.readAt,
   };
 }
 
-export function vistaGrade(input: { rawSize?: string; rawKeyword?: string | string[] }): VistaGrade {
+export function gridView(input: { rawSize?: string; rawKeyword?: string | string[] }): GridView {
   const size = readSize(input.rawSize, DEFAULT_SIZE);
   const result = searchMaps({
-    palavra: readKeyword(input.rawKeyword),
+    keyword: readKeyword(input.rawKeyword),
     center: SAMPLE_GRID.center,
-    tamanho: size,
+    size: size,
   });
-  return buildView({ fonte: "exemplo", nome: SAMPLE_GRID.nome, palavra: result.palavra, tamanho: size, pontos: result.pontos, concorrentes: [], lidaEm: null });
+  return buildView({ source: "exemplo", name: SAMPLE_GRID.name, keyword: result.keyword, size: size, points: result.points, competitors: [], readAt: null });
 }
 
 export function readingView(input: {
-  nome: string;
-  leitura: {
+  name: string;
+  reading: {
     palavra: string;
-    tamanho: GridSize;
+    size: GridSize;
     level?: GridLevel;
     pins?: readonly PinOffset[] | null;
     spacing?: SpacingMeters;
@@ -154,20 +154,20 @@ export function readingView(input: {
     center?: Center | null;
     gridCenter?: Center | null;
   };
-}): VistaGrade {
-  const { leitura } = input;
+}): GridView {
+  const { reading } = input;
   return buildView({
-    fonte: "real",
-    nome: input.nome,
-    palavra: leitura.palavra,
-    tamanho: leitura.tamanho,
-    level: leitura.level,
-    pins: leitura.pins,
-    spacing: leitura.spacing,
-    pontos: leitura.pontos,
-    concorrentes: leitura.concorrentes,
-    lidaEm: leitura.lidaEm,
-    business: leitura.center ?? null,
-    gridCenter: leitura.gridCenter ?? null,
+    source: "real",
+    name: input.name,
+    keyword: reading.palavra,
+    size: reading.size,
+    level: reading.level,
+    pins: reading.pins,
+    spacing: reading.spacing,
+    points: reading.pontos,
+    competitors: reading.concorrentes,
+    readAt: reading.lidaEm,
+    business: reading.center ?? null,
+    gridCenter: reading.gridCenter ?? null,
   });
 }
