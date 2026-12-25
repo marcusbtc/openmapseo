@@ -1,13 +1,14 @@
 import "server-only";
 
-import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import http from "node:http";
 import https from "node:https";
-import type { LookupFunction } from "node:net";
 import type { Readable } from "node:stream";
 import zlib from "node:zlib";
 
-import { blockedIp, allowedUrl } from "./network";
+import type { Lookup } from "@/platform/outside/address";
+import { guardedConnection, RefusedAddress } from "@/platform/outside/connection";
+
+import { allowedUrl } from "./network";
 import type { PageReader } from "./read-site";
 import { refusedPage } from "./refusal";
 
@@ -22,7 +23,7 @@ export type FetchedPage = {
   asBrowser: boolean;
 };
 
-export type FetchNetwork = { allow: (raw: string) => URL | null; lookup: LookupFunction | undefined };
+export type FetchNetwork = { allow: (raw: string) => URL | null; lookup?: Lookup };
 
 const MAX_BYTES = 1_500_000;
 const MAX_REDIRECTS = 5;
@@ -59,21 +60,7 @@ export class SearchError extends Error {
   }
 }
 
-const safeLookup: LookupFunction = (host, options, cb) => {
-  dnsLookup(host, { ...options, all: true }, (err, enderecos) => {
-    if (err) return cb(err, "", 0);
-    const list = (Array.isArray(enderecos) ? enderecos : [enderecos]) as LookupAddress[];
-    if (!list.length || list.some((e) => blockedIp(e.address))) {
-      const e = new Error("blocked address") as NodeJS.ErrnoException;
-      e.code = "EBLOQUEADO";
-      return cb(e, "", 0);
-    }
-    if ((options as { all?: boolean }).all) return (cb as unknown as (e: null, a: LookupAddress[]) => void)(null, list);
-    cb(null, list[0].address, list[0].family);
-  });
-};
-
-export const PUBLIC_NETWORK: FetchNetwork = { allow: allowedUrl, lookup: safeLookup };
+const PUBLIC_NETWORK: FetchNetwork = { allow: allowedUrl };
 
 function decodeBody(buf: Buffer, kind: string): string {
   const doCabecalho = kind.match(/charset=["']?([\w-]+)/i)?.[1];
@@ -96,10 +83,10 @@ function decodedStream(res: http.IncomingMessage): Readable {
 
 type RawAnswer = { status: number; tipo: string; local: string | null; html: string };
 
-function requestOne(url: URL, signal: AbortSignal, headers: Record<string, string>, lookup: LookupFunction | undefined): Promise<RawAnswer> {
+function requestOne(url: URL, signal: AbortSignal, headers: Record<string, string>, lookup: Lookup | undefined): Promise<RawAnswer> {
   return new Promise((resolve, reject) => {
     const mod = url.protocol === "https:" ? https : http;
-    const req = mod.request(url, { method: "GET", ...(lookup ? { lookup } : {}), signal, headers }, (res) => {
+    const req = mod.request(url, { method: "GET", signal, headers, ...guardedConnection(lookup) }, (res) => {
       const status = res.statusCode ?? 0;
       const kind = String(res.headers["content-type"] ?? "");
       const local = typeof res.headers.location === "string" ? res.headers.location : null;
@@ -146,9 +133,8 @@ async function fetchWith(address: string, headers: Record<string, string>, netwo
     try {
       r = await requestOne(url, signal, headers, network.lookup);
     } catch (e) {
-      const code = (e as NodeJS.ErrnoException)?.code;
-      if (code === "EBLOQUEADO") throw new SearchError("bloqueado");
-      if (signal.aborted || code === "ABORT_ERR") throw new SearchError("tempo");
+      if (e instanceof RefusedAddress && e.code === "private") throw new SearchError("bloqueado");
+      if (signal.aborted || (e as NodeJS.ErrnoException)?.code === "ABORT_ERR") throw new SearchError("tempo");
       throw new SearchError("rede");
     }
     if (r.status >= 300 && r.status < 400 && r.local) {

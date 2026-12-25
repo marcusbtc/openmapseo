@@ -5,8 +5,8 @@ import https from "node:https";
 import type { Readable } from "node:stream";
 import zlib from "node:zlib";
 
-import { checkAddress, checkUrl, type Lookup } from "@/features/webhooks/address";
-import { pinned, systemLookup } from "@/features/webhooks/transport";
+import { checkAddress, checkOutsideUrl, type Lookup } from "@/platform/outside/address";
+import { guardedConnection, systemLookup } from "@/platform/outside/connection";
 
 import { sameSite, type FetchAnswer, type Fetcher } from "./crawl";
 import { CRAWLER_AGENT } from "./robots";
@@ -42,10 +42,10 @@ function charsetOf(type: string, head: Buffer): string {
 
 type Raw = { status: number; type: string; location: string | null; body: string };
 
-function requestOnce(url: URL, address: string, family: number): Promise<Raw> {
+function requestOnce(url: URL, lookup: Lookup | undefined): Promise<Raw> {
   return new Promise((resolve, reject) => {
     const client = url.protocol === "https:" ? https : http;
-    const req = client.request(url, { method: "GET", headers: CRAWLER_HEADERS, lookup: pinned(address, family), timeout: CRAWL_TIMEOUT_MS, signal: AbortSignal.timeout(CRAWL_TIMEOUT_MS) }, (res) => {
+    const req = client.request(url, { method: "GET", headers: CRAWLER_HEADERS, timeout: CRAWL_TIMEOUT_MS, signal: AbortSignal.timeout(CRAWL_TIMEOUT_MS), ...guardedConnection(lookup) }, (res) => {
       const status = res.statusCode ?? 0;
       const type = String(res.headers["content-type"] ?? "");
       const location = typeof res.headers.location === "string" ? res.headers.location : null;
@@ -88,30 +88,34 @@ function requestOnce(url: URL, address: string, family: number): Promise<Raw> {
   });
 }
 
-export async function guardedUrl(raw: string, start: string, lookup: Lookup): Promise<{ url: URL; address: string; family: number }> {
-  const checked = checkUrl(raw, { production: false });
-  if (!checked.ok) throw new CrawlBlocked(checked.code === "private" ? "private" : "url");
-  if (checked.url.port && checked.url.port !== "80" && checked.url.port !== "443") throw new CrawlBlocked("url");
+function siteUrl(raw: string, start: string): URL {
+  const checked = checkOutsideUrl(raw);
+  if (!checked.ok) throw new CrawlBlocked(checked.code);
   if (!sameSite(checked.url.toString(), start)) throw new CrawlBlocked("offsite");
-  const resolved = await checkAddress(checked.url.hostname, lookup);
-  if (!resolved.ok) throw new CrawlBlocked(resolved.code);
-  return { url: checked.url, address: resolved.address, family: resolved.family };
+  return checked.url;
 }
 
-export function guardedFetcher(start: string, lookup: Lookup = systemLookup): Fetcher {
+export async function guardedUrl(raw: string, start: string, lookup: Lookup = systemLookup): Promise<{ url: URL; address: string; family: number }> {
+  const url = siteUrl(raw, start);
+  const resolved = await checkAddress(url.hostname, lookup);
+  if (!resolved.ok) throw new CrawlBlocked(resolved.code);
+  return { url, address: resolved.address, family: resolved.family };
+}
+
+export function guardedFetcher(start: string, lookup?: Lookup): Fetcher {
   return async (address: string): Promise<FetchAnswer> => {
     const began = Date.now();
     let current = address;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      const target = await guardedUrl(current, start, lookup);
-      const raw = await requestOnce(target.url, target.address, target.family);
+      const url = siteUrl(current, start);
+      const raw = await requestOnce(url, lookup);
       if (raw.status >= 300 && raw.status < 400 && raw.location) {
-        const next = new URL(raw.location, target.url).toString();
-        if (!sameSite(next, start)) return { url: target.url.toString(), status: raw.status, contentType: "", body: "", ms: Date.now() - began };
+        const next = new URL(raw.location, url).toString();
+        if (!sameSite(next, start)) return { url: url.toString(), status: raw.status, contentType: "", body: "", ms: Date.now() - began };
         current = next;
         continue;
       }
-      return { url: target.url.toString(), status: raw.status, contentType: raw.type, body: raw.body, ms: Date.now() - began };
+      return { url: url.toString(), status: raw.status, contentType: raw.type, body: raw.body, ms: Date.now() - began };
     }
     return { url: current, status: 310, contentType: "", body: "", ms: Date.now() - began };
   };
