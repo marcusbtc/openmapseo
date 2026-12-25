@@ -142,7 +142,7 @@ npm start
 
 Open http://localhost:3000. On a new install `/` and `/login` go to `/setup`, which creates the owner account with "Continue with Google", so set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` first (redirect URI `APP_URL` + `/api/auth/callback/google`). To use another port, run `npm start -- -p 3143`. Without DataForSEO credentials no paid read runs, and screens such as the ranking grid and profile health show sample data, so you can look around for free.
 
-To work on the code, run `npm run dev` instead of steps 3 and 4. `npm run setup` is an interactive alternative to step 2: it asks for SQLite or Postgres and the public address, writes `.env` with a new `APP_SECRET` and creates the database.
+To work on the code, run `npm run dev` instead of steps 3 and 4. `npm run setup` is an interactive alternative to step 2: it asks for SQLite or Postgres and the public address, writes `.env` with a new `APP_SECRET` and creates the database. When there is a `.env` already, it changes only the answers you give, and keeps the secret in use and every other line.
 
 ### Configuration
 
