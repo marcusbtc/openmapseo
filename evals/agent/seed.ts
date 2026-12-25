@@ -110,10 +110,15 @@ const CHARGE_REFERENCE = { gradePonto: "grade", concorrentes: "concorrentes", sa
 
 const dayText = (days: number) => ago(-days).toISOString().slice(0, 10);
 
-export async function seedAccount(run: string): Promise<{ run: string; accountId: string; key: string; profiles: Record<string, string> }> {
+export async function seedAccount(run: string, isNew = false): Promise<{ run: string; accountId: string; key: string; profiles: Record<string, string> }> {
   const account = await db.account.create({ data: { name: "Agência Norte" } });
   const owner = await db.user.create({ data: { accountId: account.id, name: "Rafa Norte", email: `${run}.${Date.now()}@example.com`, role: "dono" } });
   const profiles: Record<string, string> = {};
+  const createKey = async () => {
+    const { key, prefix, hash } = generateAccountKey();
+    return { key, apiKey: await db.accountApiKey.create({ data: { accountId: account.id, name: "agent", prefix, hash, scopes: ["read", "write", "run", "billing"], createdById: owner.id } }) };
+  };
+  if (isNew) return { run, accountId: account.id, key: (await createKey()).key, profiles };
   for (const [at, spec] of BUSINESSES.entries()) {
     const added = await addBusiness(account.id, spec, at === 0);
     profiles[spec.key] = added.id;
@@ -123,8 +128,7 @@ export async function seedAccount(run: string): Promise<{ run: string; accountId
     }
   }
   await addCredits(account.id, profiles.centro!);
-  const { key, prefix, hash } = generateAccountKey();
-  const apiKey = await db.accountApiKey.create({ data: { accountId: account.id, name: "agent", prefix, hash, scopes: ["read", "write", "run", "billing"], createdById: owner.id } });
+  const { key, apiKey } = await createKey();
   const act = (name: string, args: Record<string, unknown>) => {
     const action = actionByName(name)!;
     return runAccountAction({ accountId: account.id, key: { ...apiKey, id: `${apiKey.id}-${name}` }, locked: false }, action, action.input.parse(args));

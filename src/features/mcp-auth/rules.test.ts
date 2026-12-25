@@ -167,7 +167,7 @@ describe("texts", () => {
   it("the MCP instructions tell a new person's agent the order of the first steps", () => {
     const order = ["Sign in", "Connect Google", "Choose businesses", "use the tools"].map((step) => NEW_PERSON_STEPS.indexOf(step));
     assert.ok(order.every((position, index) => position >= 0 && (index === 0 || position > order[index - 1]!)), String(order));
-    assert.match(readFileSync(new URL("../account-api/mcp.ts", import.meta.url), "utf8"), /instructions: MCP_INSTRUCTIONS/);
+    assert.match(readFileSync(new URL("../account-api/agent-set/sets.ts", import.meta.url), "utf8"), /instructions: MCP_INSTRUCTIONS/);
     assert.ok(MCP_INSTRUCTIONS.startsWith(NEW_PERSON_STEPS));
   });
 });

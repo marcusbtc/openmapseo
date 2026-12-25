@@ -358,6 +358,23 @@ describe("bulk approval", () => {
     assert.deepEqual(done.results.map((item) => [item.status, item.code]), [["skipped", "respondida"]]);
     assert.equal(google.replies.length, 0);
   });
+
+  it("publishes a text that came without a draft only for a caller that writes its own replies", async () => {
+    const { accountId, all } = await syncedAccount();
+    const google = mockGoogle(DATA);
+    const id = name(0, "c1");
+    const items = [{ id, text: "Thanks for the visit." }];
+    const refused = await approveMany(accountId, all, items, publishDeps(google.open));
+    assert.ok(refused.ok && refused.results[0]!.code === "fase");
+    const withoutText = await approveMany(accountId, all, [{ id }], { ...publishDeps(google.open), ownText: true });
+    assert.ok(withoutText.ok && withoutText.results[0]!.code === "fase");
+    assert.equal(google.replies.length, 0);
+    const done = await approveMany(accountId, all, items, { ...publishDeps(google.open), ownText: true });
+    assert.ok(done.ok && done.published === 1);
+    const again = await approveMany(accountId, all, items, { ...publishDeps(google.open), ownText: true });
+    assert.ok(again.ok && again.skipped === 1);
+    assert.deepEqual(google.replies.map((reply) => reply.text), ["Thanks for the visit."]);
+  });
 });
 
 describe("team roles", () => {

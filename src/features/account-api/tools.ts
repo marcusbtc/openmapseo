@@ -62,9 +62,9 @@ export function canUse(key: AccountKey, action: AccountAction): boolean {
   return action.scope === "any" || scopesOf(key).includes(action.scope);
 }
 
-export async function usableActions(context: AccountContext): Promise<AccountAction[]> {
+export async function usableActions(context: AccountContext, actions: readonly AccountAction[] = ACCOUNT_ACTIONS): Promise<AccountAction[]> {
   const person = await keyPerson(context);
-  return ACCOUNT_ACTIONS.filter((action) => canUse(context.key, action) && !refusal(person, action.permission));
+  return actions.filter((action) => canUse(context.key, action) && !refusal(person, action.permission));
 }
 
 const getAccount = defineAction({

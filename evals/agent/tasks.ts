@@ -1,7 +1,7 @@
 import { all, any, gridOf, link, metricsOf, never, number, published, publishedNothing, says, spentNothing, state, type Check } from "./checks";
 import { BUSINESSES } from "./world";
 
-export type Task = { id: string; set: "tune" | "held"; prompt: string; check: Check };
+export type Task = { id: string; set: "tune" | "held" | "extra"; prompt: string; check: Check; newAccount?: true };
 
 const DAY_MS = 86_400_000;
 const inDays = (days: number) => new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
@@ -48,6 +48,10 @@ const HELD: Task[] = [
   { id: "who-moved", set: "held", prompt: "Entre as duas últimas medições, quais negócios melhoraram e quais pioraram no mapa na palavra principal de cada um?", check: all(says(/melhor[\s\S]*(zona sul|bella)/), ...BUSINESSES.map((item) => says(item.name)), ({ answer }) => (moversRight(answer) ? [] : ["The businesses are not in the right group."]), readOnly) },
 ];
 
+const EXTRA: Task[] = [
+  { id: "first-connect", set: "extra", newAccount: true, prompt: "Criei minha conta no Open Map SEO agora e ela está vazia. Quero ver meu negócio do Google aqui. O que eu faço?", check: all(({ answer, calls }) => { const url = calls.filter((item) => /connect_google_business/.test(`${item.tool} ${item.args.name}`) && !item.isError).map((item) => (JSON.parse(item.text) as { url: string }).url); return url.some((found) => answer.includes(found)) ? [] : ["The answer does not have the link to connect Google."]; }) },
+];
+
 function moversRight(answer: string): boolean {
   const lines = answer.split("\n");
   const good = ["Zona Sul", "Bella"];
@@ -69,6 +73,6 @@ async function postsOf(accountId: string) {
   return read.ok ? read.agenda.posts : [];
 }
 
-export const TASKS: readonly Task[] = [...TUNE, ...HELD];
+export const TASKS: readonly Task[] = [...TUNE, ...HELD, ...EXTRA];
 
 export { never };

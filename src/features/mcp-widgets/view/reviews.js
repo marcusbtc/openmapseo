@@ -35,7 +35,7 @@
   function editor(review) {
     const { text, step, problem } = changeOf(review);
     const sending = step === "sending";
-    const field = el("textarea", { "data-key": `text-${review.id}`, "aria-label": say("replyTo", { name: review.author }), rows: 4, maxlength: LONGEST_REPLY, disabled: step === "write" ? null : "" });
+    const field = el("textarea", { "data-key": `text-${review.id}`, "aria-label": say("replyTo", { name: review.author }), rows: 2, maxlength: LONGEST_REPLY, disabled: step === "write" ? null : "" });
     field.value = text;
     field.addEventListener("input", () => changes.set(review.id, { ...changeOf(review), text: field.value }));
     const asks = step !== "write";
@@ -50,8 +50,8 @@
         "div",
         { class: "line start" },
         asks
-          ? [control(`publish-${review.id}`, () => publish(review), { class: "button", disabled: sending ? "" : null }, say("publish")), control(`back-${review.id}`, () => change(review, { step: "write" }), { class: "button plain", disabled: sending ? "" : null }, say("back"))]
-          : control(`publish-${review.id}`, () => changeOf(review).text.trim() && change(review, { step: "confirm" }), { class: "button" }, say("publishOnGoogle")),
+          ? [control(`publish-${review.id}`, () => publish(review), { class: "act", disabled: sending ? "" : null }, say("publish")), control(`back-${review.id}`, () => change(review, { step: "write" }), { class: "act plain", disabled: sending ? "" : null }, say("back"))]
+          : control(`publish-${review.id}`, () => changeOf(review).text.trim() && change(review, { step: "confirm" }), { class: "act" }, say("publishOnGoogle")),
       ),
     );
   }

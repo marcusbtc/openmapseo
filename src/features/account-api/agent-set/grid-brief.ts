@@ -44,8 +44,9 @@ function leaderOf(reading: Reading, pins: readonly number[]) {
 }
 
 function sidesOf(reading: Reading, before: Reading | null) {
-  return SIDE_NAMES.map((side) => {
+  return SIDE_NAMES.flatMap((side) => {
     const pins = pinsOf(reading, side);
+    if (!pins.length) return [];
     const own = pick(ranksOf(reading), pins);
     return {
       side,

@@ -4,7 +4,6 @@ import { errorBody, INTERNAL_ERROR } from "./failures";
 import { agentSet, innerCall, type AgentSet } from "./agent-set/sets";
 import { AccountApiError, inputJsonSchema, outputJsonSchema, type AccountContext } from "./tools";
 import { runAccountAction } from "./run";
-import { MCP_INSTRUCTIONS } from "@/features/mcp-auth/instructions";
 import { listWidgetResources, readWidgetResource } from "@/features/mcp-widgets/resources";
 import { toolUi } from "@/features/mcp-widgets/widgets";
 
@@ -29,7 +28,7 @@ function initialize(message: McpMessage, set: AgentSet) {
     protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
     capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
     serverInfo: SERVER_INFO,
-    instructions: set.instructions ?? MCP_INSTRUCTIONS,
+    instructions: set.instructions,
   });
 }
 
@@ -68,10 +67,11 @@ function imageBlock(dataUrl: string | null): Array<{ type: "image"; data: string
 
 async function callTool(context: AccountContext, message: McpMessage, set: AgentSet) {
   const name = String(message.params?.name ?? "");
-  const { action, args, refused } = innerCall(set, name, (message.params?.arguments ?? {}) as Record<string, unknown>);
-  if (!action) return mcpError(message.id, INVALID_PARAMS, `Unknown tool: ${name}`);
+  const call = innerCall(set, name, (message.params?.arguments ?? {}) as Record<string, unknown>);
+  if (!call) return mcpError(message.id, INVALID_PARAMS, `Unknown tool: ${name}`);
   try {
-    if (refused) throw new AccountApiError(400, "invalid_params", refused);
+    if ("refused" in call) throw new AccountApiError(400, "invalid_params", call.refused);
+    const { action, args } = call;
     const data = await runAccountAction(context, action, await set.prepared(context, args));
     const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data);
     const image = imageBlock(action.image?.(data) ?? null);

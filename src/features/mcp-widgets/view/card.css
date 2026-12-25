@@ -108,9 +108,9 @@ button.pin[data-band="outside"] { font-size: min(var(--text-xs), var(--cell) * 0
 .at-pin ol { display: grid; gap: var(--space-1); }
 .at-pin li { display: grid; grid-template-columns: 34px minmax(0, 1fr); }
 .at-pin [data-you] { font-weight: 600; }
-textarea { width: 100%; padding: var(--space-2) var(--space-2-5); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ground); color: inherit; font: inherit; resize: vertical; }
-.button { min-height: 36px; padding: var(--space-1-5) var(--space-3); border: 1px solid var(--ink); border-radius: var(--radius-sm); background: var(--ink); color: var(--ground); font-weight: 500; }
-.button.plain { background: none; color: var(--ink); }
+textarea { width: 100%; padding: var(--space-2) var(--space-2-5); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ground); color: inherit; font: inherit; resize: vertical; field-sizing: content; }
+.act { min-height: 36px; padding: var(--space-1-5) var(--space-3); border: 1px solid var(--ink); border-radius: var(--radius-sm); background: var(--ink); color: var(--ground); font-weight: 500; }
+.act.plain { background: none; color: var(--ink); }
 
 .places { display: grid; }
 .place { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: var(--space-2-5); align-items: start; padding: 9px 0; }

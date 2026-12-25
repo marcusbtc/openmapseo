@@ -38,7 +38,7 @@ mkdirSync(path.join(dir, "briefs"), { recursive: true });
 for (const task of TASKS.filter((item) => (wanted ? wanted.includes(item.id) : item.set === set))) {
   for (const turn of turns.split(",")) {
     const run = `${arm}.${task.id}.${turn}`;
-    writeFileSync(path.join(dir, "runs", `${run}.json`), JSON.stringify({ ...(await seedAccount(run)), arm, task: task.id }));
+    writeFileSync(path.join(dir, "runs", `${run}.json`), JSON.stringify({ ...(await seedAccount(run, task.newAccount)), arm, task: task.id }));
     writeFileSync(path.join(dir, "briefs", `${run}.md`), brief(run, task.prompt));
     console.log(run);
   }
