@@ -6,8 +6,8 @@ import { connectNetwork } from "@/features/connections/accounts";
 import { readMonth, readTimeZone } from "@/features/credit-history/model";
 import { creditMovementsCsv } from "@/features/credit-history/store";
 import { activeAgents, grantOwner, revokeGrant } from "@/features/mcp-auth/store";
-import { redirectHost } from "@/features/mcp-auth/redirect-uri";
-import { can, type TeamRole } from "@/features/team/roles";
+import { redirectHost } from "@/platform/auth/agents/redirect-uri";
+import { can, type TeamRole } from "@/platform/auth/roles";
 import { prisma } from "@/platform/db/prisma";
 import { englishTranslator } from "@/platform/i18n/translator";
 
@@ -15,7 +15,7 @@ import { defineAction, type AccountAction, type AccountContext } from "@/feature
 import { AccountApiError } from "@/features/account-api/failures";
 import { keyOwner, requireKeyOwner, type KeyOwner } from "@/features/account-api/owner";
 import { MOVEMENT_TYPE_LIST, type MovementType } from "@/features/account-api/price-names";
-import { GRANT_SCOPES } from "@/features/account-api/scopes";
+import { GRANT_SCOPES } from "@/platform/auth/agents/account-scopes";
 import { fail, flag, isoDate } from "@/features/account-api/shared";
 import { PORTAL_ACTIONS } from "@/features/account-api/tools/purchase-tools";
 

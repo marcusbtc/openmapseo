@@ -1,6 +1,6 @@
 import "server-only";
 
-import { PRICE_NAMES } from "@/features/account-api/price-names";
+import { PRICE_NAMES } from "@/platform/hosted/price-names";
 import { isBillingOn } from "@/platform/credits/mode";
 import { CHARGED_AS, kindOf } from "@/features/gbp/charge-kinds";
 import type { PriceItem } from "@/features/gbp/prices";

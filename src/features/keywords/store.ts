@@ -6,7 +6,7 @@ import { callDataForSeo, type DataForSeoAccess } from "@/platform/dataforseo/cli
 import { db } from "@/platform/db/db";
 import { chargedWork } from "@/features/gbp/charged-work";
 import { creditCharge, repeatableCharge } from "@/features/gbp/credit-charge";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { quote } from "@/features/gbp/prices";
 import { dataForSeoCredentials } from "@/features/engines/store";
 

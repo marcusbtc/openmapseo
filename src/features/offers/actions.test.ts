@@ -7,7 +7,7 @@ import { removeTestDatabase } from "@/features/businesses/action-test/setup";
 
 const { twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
 const { connectProfile } = await import("@/features/gbp/record");
-const { setPrimary } = await import("@/platform/google-business/locations-store");
+const { setPrimary } = await import("@/features/businesses/locations-store");
 const { db } = await import("@/platform/db/db");
 const { removeOffer, saveOffer } = await import("./actions");
 const { giveAccountList, keepOffers, readOffers } = await import("./store");

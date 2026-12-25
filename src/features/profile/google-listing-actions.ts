@@ -19,7 +19,7 @@ import {
   type ListingResult,
   type ServicesSubmitPreview,
   type ReadServicesResult,
-} from "@/platform/google-business/google-listing";
+} from "@/features/profile/google-listing";
 
 type NoOwner = { ok: false; erro: "dono" | "sessao" | "fora" };
 

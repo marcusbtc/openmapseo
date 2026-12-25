@@ -5,7 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 
 import type { PrismaClient } from "@/generated/prisma/client";
 
-import { AGENT_SCOPES, AGENT_TOKEN_PREFIXES, AGENT_TOKEN_SECONDS, type AgentRules } from "@/features/mcp-auth/agent-rules";
+import { AGENT_SCOPES, AGENT_TOKEN_PREFIXES, AGENT_TOKEN_SECONDS, type AgentRules } from "@/platform/auth/agents/agent-rules";
 
 import { EMAIL_CODE_METHOD, emailCodePlugin, type EmailCode } from "./email-code-plugin";
 import { AUTH_COOKIE_PREFIX } from "./session-cookie";

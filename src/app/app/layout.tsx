@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 
 import { MobileTabs } from "@/ui/app/mobile-tabs";
 import { AccessNotice } from "@/ui/app/access-notice";
-import { Sidebar } from "@/ui/app/sidebar";
-import { Topbar } from "@/ui/app/topbar";
+import { Sidebar } from "@/features/shell/sidebar";
+import { Topbar } from "@/features/shell/topbar";
 import { auth } from "@/platform/auth/auth";
 import { isBillingOn } from "@/platform/credits/mode";
 import { BillingProvider } from "@/features/credits/when-billing";
@@ -13,7 +13,7 @@ import { currentScope, profilesFilter } from "@/features/team/scope";
 import { BusinessProvider } from "@/features/businesses/current-business";
 import { readBalance, spendsCredits } from "@/features/gbp/balance";
 import { HostedNotice } from "@/features/hosted/shell-notice";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { mainBusinessFor, requestedBusiness } from "@/features/businesses/scoped-business";
 import { prisma } from "@/platform/db/prisma";
 import { ClientTexts } from "@/platform/i18n/client-texts/client-texts";
@@ -29,9 +29,9 @@ import "@/features/account/account.css";
 import "@/ui/styles/guides.css";
 import "@/ui/styles/oml.css";
 import "@/features/businesses/businesses.css";
-import "@/ui/app/command-palette.css";
-import "@/ui/app/topbar.css";
-import "@/ui/app/nav-section.css";
+import "@/features/shell/command-palette.css";
+import "@/features/shell/topbar.css";
+import "@/features/shell/nav-section.css";
 
 export const dynamic = "force-dynamic";
 

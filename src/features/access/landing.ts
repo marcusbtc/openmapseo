@@ -6,7 +6,7 @@ import { returnAfterSignIn } from "@/features/mcp-auth/return-path";
 import { signedInUser } from "@/platform/auth/session";
 import { accountLocked, LOCKED_PATH } from "@/platform/selling/account";
 
-import { INVITE_COOKIE } from "./cookies";
+import { INVITE_COOKIE } from "@/platform/auth/cookies";
 import { firstScreenPath } from "./first-screen";
 
 export async function landingPath(): Promise<string> {

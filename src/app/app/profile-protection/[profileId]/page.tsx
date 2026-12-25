@@ -8,7 +8,7 @@ import { ProtectionDetailScreen } from "@/features/profile-protection/detail";
 import { AUTO_RESTORE_DAILY_CAP, monthlyCredits, upgradeCost } from "@/features/profile-protection/model";
 import { protectionDetail } from "@/features/profile-protection/overview";
 import type { Translate } from "@/features/profile-protection/values";
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { PageHeader } from "@/ui/app/page-header";

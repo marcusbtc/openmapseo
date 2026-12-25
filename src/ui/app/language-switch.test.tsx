@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { switchedPath } from "@/features/site/locale-route";
+import { switchedPath } from "@/platform/i18n/locale-route";
 
 import { LanguageItems } from "./language-items";
 
@@ -29,14 +29,14 @@ describe("language switch inside the app and on sign-in pages", () => {
   });
 
   it("the account menu shows the current language in one row and the email once, inside the open menu", () => {
-    const menu = read("./account-menu.tsx");
+    const menu = read("../../features/shell/account-menu.tsx");
     assert.match(menu, /\{LANGUAGE_NAMES\[language\.selected\]\}/);
     assert.equal(menu.split("<ProtectedEmailText").length, 2);
     assert.ok(menu.indexOf("<ProtectedEmailText") < menu.indexOf('className="cx-account-button"'));
   });
 
   it("the account menu offers the language items and the sign-in screens show the switch", () => {
-    const menu = read("./account-menu.tsx");
+    const menu = read("../../features/shell/account-menu.tsx");
     assert.match(menu, /<LanguageItems\s/);
     assert.match(menu, /\[role\^=menuitem\]/);
     assert.match(read("../../features/access/screen.tsx"), /<LanguageSelect\s/);

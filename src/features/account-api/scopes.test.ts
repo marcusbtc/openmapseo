@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { grantScopesOf, isAccountScope, offeredScopes, scopesOf } from "./scopes";
+import { grantScopesOf, isAccountScope, offeredScopes, scopesOf } from "@/platform/auth/agents/account-scopes";
 
 describe("account key scopes", () => {
   it("drops unknown scopes, repeats and non-array values", () => {

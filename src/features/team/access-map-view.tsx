@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
-import { Avatar } from "@/ui/app/account-menu";
+import { Avatar } from "@/features/shell/account-menu";
 import Link from "@/ui/app/link";
 
 import { accessMap, type AccessMap } from "./access-map";

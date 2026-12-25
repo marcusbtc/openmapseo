@@ -1,8 +1,8 @@
 import "server-only";
 
-import { withConnection } from "@/features/connections/accounts";
-import { isOAuthEnabled } from "@/features/connections/oauth";
-import { ConnectionError, isTokenFailure } from "@/features/connections/types";
+import { withConnection } from "@/platform/google-connection/connection";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
+import { ConnectionError, isTokenFailure } from "@/platform/google-connection/types";
 import { db } from "@/platform/db/db";
 import type { GoogleErrorCode } from "@/platform/google-business/local-posts-api";
 import { performanceClient, PerformanceError, type InsightsPeriod } from "@/platform/google-business/performance-api";

@@ -12,7 +12,7 @@ registerHooks({
 
 const { ACCOUNT_ACTIONS } = await import("./tools");
 const { APP_ONLY_SERVER_ACTIONS, APP_ONLY_LIMIT, SERVER_ACTION_TOOLS } = await import("./coverage");
-const { routePermission } = await import("@/features/team/roles");
+const { routePermission } = await import("@/platform/auth/roles");
 
 const SRC = fileURLToPath(new URL("../../", import.meta.url));
 const USE_SERVER = /^\s*["']use server["'];?\s*$/m;

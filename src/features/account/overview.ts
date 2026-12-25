@@ -6,7 +6,7 @@ import { isBillingOn } from "@/platform/credits/mode";
 import { readCreditUsage } from "@/features/credit-history/store";
 import type { CreditUsage } from "@/features/credit-history/usage";
 import { readBalance } from "@/features/gbp/balance";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { profilesFilter, type Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { emailReady } from "@/platform/email";

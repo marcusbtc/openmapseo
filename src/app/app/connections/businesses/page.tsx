@@ -8,7 +8,7 @@ import { screenTitle } from "@/demo/health";
 import { auth } from "@/platform/auth/auth";
 import { listConnections } from "@/features/connections/accounts";
 import { readAccountStatus } from "@/platform/google-business/account-status-store";
-import { readList } from "@/platform/google-business/locations-store";
+import { readList } from "@/features/businesses/locations-store";
 import { GoogleAccountsSection, reconnectHref } from "@/features/businesses/google-accounts-section";
 
 import { saveBusinessesAction } from "@/features/businesses/actions";

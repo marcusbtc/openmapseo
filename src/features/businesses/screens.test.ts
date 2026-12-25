@@ -29,7 +29,7 @@ const { rankingsOfBoth } = await import("@/features/organic-rank/business-world"
 const { linkToGoogle, reviewsInEveryStage } = await import("@/features/reviews/business-world");
 const { auditsOfBoth } = await import("@/features/site-audit/business-world");
 const { searchConsoleOf } = await import("@/platform/google-business/search-console-world");
-const { isBusinessScreen } = await import("./address");
+const { isBusinessScreen } = await import("@/ui/app/business-address");
 
 const SCREENS = {
   "/app/ai-overview": () => import("@/app/app/ai-overview/page"),

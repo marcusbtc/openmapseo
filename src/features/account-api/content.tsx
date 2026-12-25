@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AccountApiPanel } from "@/features/account-api/panel";
 import { ACCOUNT_ACTIONS } from "@/features/account-api/tools";
 import { listActiveKeys } from "@/features/account-api/keys";
-import { grantScopesOf } from "@/features/account-api/scopes";
+import { grantScopesOf } from "@/platform/auth/agents/account-scopes";
 import { createAccountKeyAction, revokeAccountKeyAction } from "@/features/account-api/actions";
 import { auth } from "@/platform/auth/auth";
 import { publicUrl } from "@/platform/config";

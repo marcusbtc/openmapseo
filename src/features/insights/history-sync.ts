@@ -1,8 +1,8 @@
 import "server-only";
 
 import { MAIN_FIRST } from "@/features/businesses/main-id";
-import { withConnection } from "@/features/connections/accounts";
-import { isTokenFailure } from "@/features/connections/types";
+import { withConnection } from "@/platform/google-connection/connection";
+import { isTokenFailure } from "@/platform/google-connection/types";
 import { db } from "@/platform/db/db";
 import { performanceClient, PerformanceError } from "@/platform/google-business/performance-api";
 import { reportJobError } from "@/platform/observability/jobs";

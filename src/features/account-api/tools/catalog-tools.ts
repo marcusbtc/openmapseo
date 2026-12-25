@@ -9,7 +9,7 @@ import { brandForReport } from "@/features/agency/brand-model";
 import { mainBusinessId } from "@/features/businesses/main-id";
 import { readInput, summarize, type OfferItem, type OfferKind } from "@/features/offers/model";
 import { readOffers, removeAccountOffer, saveAccountOffer } from "@/features/offers/store";
-import type { TeamRole } from "@/features/team/roles";
+import type { TeamRole } from "@/platform/auth/roles";
 import { readTeam } from "@/features/team/team";
 import { prisma } from "@/platform/db/prisma";
 

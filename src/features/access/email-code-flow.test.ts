@@ -7,7 +7,7 @@ import { after, beforeEach, describe, it, type TestContext } from "node:test";
 import { cookieHeader, prepareDatabase, sessionCookieOf, setTestEnvironment, stubNextRequest, TEST_BASE } from "@/platform/auth/test-support";
 import { RESEND_ENDPOINT } from "@/platform/email-transport";
 
-import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SECONDS, EMAIL_CODE_SEND_ENDPOINT } from "./email-sign-in";
+import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SECONDS, EMAIL_CODE_SEND_ENDPOINT } from "@/platform/auth/email-sign-in";
 
 stubNextRequest();
 setTestEnvironment();

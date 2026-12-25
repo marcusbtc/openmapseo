@@ -4,11 +4,11 @@ import { describe, it } from "node:test";
 
 import { SIGN_IN_ERRORS } from "@/platform/auth/better-auth";
 
-import { readCookie } from "./cookies";
-import { googleSignInError, isGoogleSignInEnabled } from "./google-sign-in";
+import { readCookie } from "@/platform/auth/cookies";
+import { googleSignInError, isGoogleSignInEnabled } from "@/platform/auth/google-sign-in";
 import { signInErrorPage, signInIntent } from "./intent";
-import { admission, chosenInvite } from "./provisioning";
-import { escapeHtml, requestIp, signupOpen } from "./signup";
+import { admission, chosenInvite } from "@/platform/auth/provisioning";
+import { escapeHtml, requestIp, signupOpen } from "@/platform/auth/signup";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const catalog = (name: string) => JSON.parse(readFileSync(new URL(`../../../messages/${name}.json`, import.meta.url), "utf8"));

@@ -3,14 +3,14 @@ import "server-only";
 import { z } from "zod";
 
 import { disconnectNetwork, testConnection } from "@/features/connections/accounts";
-import { refreshList } from "@/platform/google-business/locations-refresh";
-import { readList, saveSelection } from "@/platform/google-business/locations-store";
+import { refreshList } from "@/features/businesses/locations-refresh";
+import { readList, saveSelection } from "@/features/businesses/locations-store";
 import { prisma } from "@/platform/db/prisma";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { listActiveKeys, revokeAccountKey } from "@/features/account-api/keys";
 import { requireKeyOwner } from "@/features/account-api/owner";
-import { GRANT_SCOPES, grantScopesOf } from "@/features/account-api/scopes";
+import { GRANT_SCOPES, grantScopesOf } from "@/platform/auth/agents/account-scopes";
 import { fail, isoDate } from "@/features/account-api/shared";
 
 const NETWORK = "GOOGLE_BUSINESS";

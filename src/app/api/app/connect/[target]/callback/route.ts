@@ -2,8 +2,8 @@ import { revalidatePath } from "next/cache";
 import type { NextRequest } from "next/server";
 
 import { connectNetworkWithOAuth } from "@/features/connections/accounts";
-import { NETWORK_LABELS } from "@/features/connections/catalog";
-import { exchangeNetworkCode, isOAuthTarget, NETWORK_FOR_TARGET } from "@/features/connections/oauth";
+import { NETWORK_LABELS } from "@/platform/google-connection/network";
+import { exchangeNetworkCode, isOAuthTarget, NETWORK_FOR_TARGET } from "@/platform/google-connection/oauth";
 import { TranslatableError } from "@/platform/i18n/error";
 import { errorText, serverTranslation } from "@/platform/i18n/server";
 import { OAUTH_COOKIE, readOAuthState, redirectWithNotice, sessionOwner } from "@/features/connections/connect-route";

@@ -1,7 +1,7 @@
 import { activeDiscount, discounted, type Discount } from "@/platform/selling/discount";
 import { isBillingOn } from "@/platform/credits/mode";
 import { runsOnHosted } from "@/features/gbp/hosted-items";
-import { credits, type Credits } from "@/features/gbp/money";
+import { credits, type Credits } from "@/platform/money";
 import { hostedState } from "@/platform/hosted/state";
 
 export const PRICE_ITEMS = [

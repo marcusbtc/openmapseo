@@ -8,7 +8,7 @@ registerHooks({
 });
 
 const { handleMcpMessages } = await import("./mcp");
-const { ACCOUNT_SCOPES } = await import("./scopes");
+const { ACCOUNT_SCOPES } = await import("@/platform/auth/agents/account-scopes");
 
 type Json = Record<string, unknown>;
 type Tool = { name: string; description: string; inputSchema: Json; outputSchema: Json };
