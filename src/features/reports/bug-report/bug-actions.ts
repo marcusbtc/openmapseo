@@ -20,6 +20,6 @@ export async function sendBugReport(_: BugResult | null, f: FormData): Promise<B
   const screenshot = await readScreenshot(f.get("screenshot"));
   if (!screenshot.ok) return screenshot;
 
-  const cabecalhos = await headers();
-  return deliverBugReport({ id: user.id, email: user.email, name: user.nome || null, accountId: user.accountId }, read.bugReport, cabecalhos.get("user-agent"), screenshot.image);
+  const requestHeaders = await headers();
+  return deliverBugReport({ id: user.id, email: user.email, name: user.nome || null, accountId: user.accountId }, read.bugReport, requestHeaders.get("user-agent"), screenshot.image);
 }

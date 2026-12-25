@@ -62,7 +62,7 @@ async function latestReading<T>(accountId: string, engine: "avaliacoes" | "posta
   if (places.length === 0) return null;
   const OR = places.flatMap((l) => [{ targetKey: l }, { targetKey: { startsWith: `${l}|` } }]);
   const row = await db.engineAnalysis.findFirst({
-    where: { accountId, engine: engine, status: "pronta", createdAt: { lte: until }, OR },
+    where: { accountId, engine, status: "pronta", createdAt: { lte: until }, OR },
     orderBy: { createdAt: "desc" },
     select: { createdAt: true, resultJson: true },
   });
@@ -84,11 +84,11 @@ function areaOf(row: Pick<GridRow, "pointsJson" | "spacingMeters" | "latitude" |
 
 async function reportGrids(accountId: string, profileId: string, start: Date, until: Date) {
   const base = { accountId, profileId, source: "real" } satisfies Prisma.GridReadingWhereInput;
-  const [postsInMonth, before] = await Promise.all([
+  const [inMonth, before] = await Promise.all([
     db.gridReading.findMany({ where: { ...base, readAt: { gte: start, lt: until } }, orderBy: { readAt: "desc" }, take: 200, select: GRID_COLUMNS }),
     db.gridReading.findMany({ where: { ...base, readAt: { lt: start } }, orderBy: { readAt: "desc" }, distinct: ["keyword", "size", "pinsJson", "spacingMeters"], take: 100, select: GRID_COLUMNS }),
   ]);
-  return [...postsInMonth, ...before].map((row) => {
+  return [...inMonth, ...before].map((row) => {
     const { keyword, size, level, nearAverage, inTop3, total, readAt } = row;
     const area = areaOf(row);
     return { keyword, size, level, nearAverage, inTop3, total, readAt, shape: readingShapeKey(row), ...(area.pins.length ? { area } : {}) };
@@ -180,7 +180,7 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
   const untilReading = new Date(Math.min(now.getTime(), end.getTime() + 7 * 86_400_000));
 
   const [readings, reviews, posts, brand, grids, aiChecks, healthItemList, insights, known, campaigns, recommended, aiGrids] = await Promise.all([
-    db.healthReading.findMany({ where: { accountId, profileId: profileId, readAt: { lt: until } }, select: { readAt: true, score: true, missing: true, partial: true } }),
+    db.healthReading.findMany({ where: { accountId, profileId, readAt: { lt: until } }, select: { readAt: true, score: true, missing: true, partial: true } }),
     latestReading<ReviewsResult>(accountId, "avaliacoes", profile, untilReading),
     latestReading<PostsResult>(accountId, "postagens", profile, untilReading),
     reportBrand(accountId, profileId),
@@ -196,11 +196,11 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
   const nextSteps = recommended && recommended.language === language ? { builtAt: recommended.builtAt.toISOString(), actions: recommended.actions.map(({ title, detail }) => ({ title, detail })) } : null;
   const rated = { ...profile, ratingHundredths: known.rating === null ? null : Math.round(known.rating * 100), reviewCount: known.reviewCount };
 
-  const data = buildData({ period, now: now, profile: rated, readings, reviews: reviews, posts: posts, grids, aiChecks, healthItems: healthItemList, insights, campaigns, nextSteps, ...(aiGrids.length ? { aiGrids } : {}) });
+  const data = buildData({ period, now, profile: rated, readings, reviews, posts, grids, aiChecks, healthItems: healthItemList, insights, campaigns, nextSteps, ...(aiGrids.length ? { aiGrids } : {}) });
   const common = { language, dataJson: JSON.stringify(data), brandJson: JSON.stringify(brand) };
   return db.clientReport.upsert({
-    where: { accountId_profileId_period: { accountId, profileId: profileId, period: period } },
-    create: { accountId, profileId: profileId, period: period, token: newShareToken(), ...common },
+    where: { accountId_profileId_period: { accountId, profileId, period } },
+    create: { accountId, profileId, period, token: newShareToken(), ...common },
     update: common,
   });
 }
@@ -284,12 +284,12 @@ export async function runScheduled(now = new Date(), limit = REPORTS_PER_CALL): 
 
     const profile = await db.googleProfile.findFirst({ where: { id: ag.profileId, accountId: ag.accountId, active: true }, select: { id: true } });
     if (!profile) {
-      output.push({ scheduleId: ag.id, period: period, state: "semPerfil" });
+      output.push({ scheduleId: ag.id, period, state: "semPerfil" });
       return;
     }
     const existing = await db.clientReport.findUnique({ where: { accountId_profileId_period: { accountId: ag.accountId, profileId: ag.profileId, period } } });
     if (existing?.sentAt) {
-      output.push({ scheduleId: ag.id, period: period, state: "jaEnviado" });
+      output.push({ scheduleId: ag.id, period, state: "jaEnviado" });
       return;
     }
     const language: ReportLanguage = isLanguage(ag.language) ? ag.language : "en";
@@ -298,15 +298,15 @@ export async function runScheduled(now = new Date(), limit = REPORTS_PER_CALL): 
       const rel = await buildReport({ accountId: ag.accountId, perfilId: ag.profileId, periodo: period, language, agora: now });
       const r = rel ? await sendReport(rel, emails) : ({ ok: false, code: "dados" } as const);
       if (r.ok) {
-        output.push({ scheduleId: ag.id, period: period, state: "enviado" });
+        output.push({ scheduleId: ag.id, period, state: "enviado" });
         return;
       }
       await giveBack(ag.id, ag.nextAt, next, now);
-      output.push({ scheduleId: ag.id, period: period, state: r.code === "semEmail" ? "semEmail" : "falhou" });
+      output.push({ scheduleId: ag.id, period, state: r.code === "semEmail" ? "semEmail" : "falhou" });
     } catch (error) {
       await reportJobError("client-reports", error, { accountId: ag.accountId });
       await giveBack(ag.id, ag.nextAt, next, now);
-      output.push({ scheduleId: ag.id, period: period, state: "falhou" });
+      output.push({ scheduleId: ag.id, period, state: "falhou" });
     }
   });
   return output;

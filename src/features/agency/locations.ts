@@ -113,7 +113,7 @@ export function options(rows: readonly LocationRow[], field: "cidade" | "grupo",
 export function paginate<T>(rows: readonly T[], page: number, by = PER_PAGE): { items: T[]; page: number; pages: number } {
   const pages = Math.max(1, Math.ceil(rows.length / by));
   const current = Math.min(Math.max(1, page), pages);
-  return { items: rows.slice((current - 1) * by, current * by), page: current, pages: pages };
+  return { items: rows.slice((current - 1) * by, current * by), page: current, pages };
 }
 
 export function locationsLink(f: LocationsFilter, changes: Partial<LocationsFilter>): string {

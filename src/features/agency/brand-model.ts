@@ -68,8 +68,8 @@ export function validateBrand(e: BrandInput): { ok: true; data: Omit<SavedBrand,
   return {
     ok: true,
     data: {
-      name: name,
-      color: color,
+      name,
+      color,
       site,
       email,
       telefone: clean(typeof e.phone === "string" ? e.phone : null, 40),

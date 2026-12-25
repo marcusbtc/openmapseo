@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { PageHeader } from "@/ui/app/page-header";
 
-import { bugReportTelegramTexts, adminEmails, escapeHtml, readBugReport, buildBugReportEmail } from "./bug-report/bug";
+import { bugReportTelegramTexts, readAdminEmails, escapeHtml, readBugReport, buildBugReportEmail } from "./bug-report/bug";
 import { BUG_SCREENS, MAX_EXTRA, MAX_TEXT, REPORT_BUG_PATH, reportBugHref, SCREEN_PATHS, screenFromPath } from "./bug-report/bug-options";
 import { browserName } from "./bug-report/browser-name";
 import { siteDomain } from "./format";
@@ -27,7 +27,7 @@ function form(fields: Record<string, string>): FormData {
   return f;
 }
 
-const BASE = { whatHappened: "A grade parou no meio e não terminou", where: "grid", frequency: "always", expected: "", steps: "" };
+const BASE = { oQue: "A grade parou no meio e não terminou", onde: "grid", frequencia: "always", esperado: "", passos: "" };
 
 describe("bug report: form", () => {
   it("accepts a complete report and reads the technical details box", () => {
@@ -51,8 +51,8 @@ describe("bug report: form", () => {
 
 describe("bug report: delivery", () => {
   it("only sends to valid emails in OPENMAPSEO_ADMINS, without repeats", () => {
-    assert.deepEqual(adminEmails(undefined), []);
-    assert.deepEqual(adminEmails(" Ada@Example.com , ada@example.com, lixo, , b@c.io "), ["ada@example.com", "b@c.io"]);
+    assert.deepEqual(readAdminEmails(undefined), []);
+    assert.deepEqual(readAdminEmails(" Ada@Example.com , ada@example.com, lixo, , b@c.io "), ["ada@example.com", "b@c.io"]);
   });
 
   it("escapes all of the person's text in the email", () => {

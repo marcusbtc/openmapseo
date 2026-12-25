@@ -245,7 +245,7 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
   });
 
   it("the AI overview uses the month's last run and the last one before", () => {
-    const l = (run: string, search: string, engine: string, cited: boolean, done: string) => ({ round: run, query: search, engine: engine, hasAnswer: true, cited, sourceSite: cited, doneAt: day(done) });
+    const l = (run: string, search: string, engine: string, cited: boolean, done: string) => ({ round: run, query: search, engine, hasAnswer: true, cited, sourceSite: cited, doneAt: day(done) });
     const v = monthAiOverview(
       [
         l("r3", "pet shop asunción", "google", true, "2026-11-25"),
@@ -336,7 +336,7 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
   });
 
   it("a report stored before the new parts keeps only the three", () => {
-    const { grid: grid, insights, aiOverview: aiOverview, plan: plan, ...old } = buildData(input());
+    const { grid, insights, aiOverview, plan, ...old } = buildData(input());
     void [grid, insights, aiOverview, plan];
     const parsed = readData(JSON.stringify(old)) as ReportData;
     const story = reportStory(parsed, reportTranslator("en"), "en");
@@ -453,12 +453,12 @@ describe("monthly report: text, email and PDF", () => {
   it("the three languages have the same report and screen keys", () => {
     const keys = (o: unknown, p = ""): string[] =>
       o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => keys(v, `${p}${k}.`)) : [p];
-    const from = (loc: string) => {
+    const keysOf = (loc: string) => {
       const m = JSON.parse(read(`messages/${loc}.json`)) as { clientReport: unknown; app: { clientReports: unknown } };
       return [...keys(m.clientReport, "doc."), ...keys(m.app.clientReports, "app.")].sort();
     };
-    assert.deepEqual(from("pt-BR"), from("en"));
-    assert.deepEqual(from("es"), from("en"));
+    assert.deepEqual(keysOf("pt-BR"), keysOf("en"));
+    assert.deepEqual(keysOf("es"), keysOf("en"));
   });
 });
 

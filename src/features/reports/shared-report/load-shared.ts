@@ -12,10 +12,10 @@ export async function reportByToken(token: string) {
   if (!isShareToken(token)) return null;
   const rel = await db.clientReport.findUnique({ where: { token } });
   if (!rel) return null;
-  const data = readData(rel.dataJson);
-  if (!data) return null;
+  const stored = readData(rel.dataJson);
+  if (!stored) return null;
   const language: ReportLanguage = isLanguage(rel.language) ? rel.language : "en";
-  const brand = await clientBrand(rel.accountId, readBrand(rel.brandJson, data.client.name), rel.profileId);
-  const [dados, hideNext] = await Promise.all([withoutOtherBusinesses(rel, data), hidesNext(rel)]);
-  return { rel, dados, hideNext, language: language, brand };
+  const brand = await clientBrand(rel.accountId, readBrand(rel.brandJson, stored.client.name), rel.profileId);
+  const [data, hideNext] = await Promise.all([withoutOtherBusinesses(rel, stored), hidesNext(rel)]);
+  return { rel, dados: data, hideNext, language, brand };
 }

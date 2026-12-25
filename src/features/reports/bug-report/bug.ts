@@ -38,7 +38,7 @@ export function readBugReportFields(fields: Record<keyof BugReport, unknown>): {
   return { ok: false, error: msg === "curto" || msg === "longo" ? msg : "invalido" };
 }
 
-export function adminEmails(value: string | undefined): string[] {
+export function readAdminEmails(value: string | undefined): string[] {
   const list = (value ?? "")
     .split(",")
     .map((item) => item.trim().toLowerCase())

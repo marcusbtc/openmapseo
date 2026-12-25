@@ -65,11 +65,11 @@ export function buildData(e: ReportInput): ReportData {
   if (a) {
     const r = a.result;
     const covers = a.createdAt.getTime() >= start.getTime();
-    const postsInMonth = covers ? r.porMes.find((m) => m.mes === e.period) : undefined;
+    const monthReviews = covers ? r.porMes.find((m) => m.mes === e.period) : undefined;
     reviews = {
       rating: r.nota,
       total: r.total,
-      thisMonth: covers ? (postsInMonth ? { n: postsInMonth.n, average: postsInMonth.media } : { n: 0, average: 0 }) : null,
+      thisMonth: covers ? (monthReviews ? { n: monthReviews.n, average: monthReviews.media } : { n: 0, average: 0 }) : null,
       answeredPct: r.coletadas > 0 ? Math.round((r.respondidas / r.coletadas) * 100) : null,
       responseDays: r.tempoRespostaDias,
       readAt: a.createdAt.toISOString(),
@@ -89,7 +89,7 @@ export function buildData(e: ReportInput): ReportData {
   const p = e.posts;
   if (p && p.createdAt.getTime() >= start.getTime()) {
     const r = p.result;
-    const inPeriod = (data: string | null) => data !== null && data.slice(0, 7) === e.period;
+    const inPeriod = (date: string | null) => date !== null && date.slice(0, 7) === e.period;
     const latestDate = r.ultimas.map((u) => u.data).find((d): d is string => d !== null);
     posts = {
       thisMonth: r.porMes.find((m) => m.mes === e.period)?.n ?? 0,
@@ -122,10 +122,10 @@ export function buildData(e: ReportInput): ReportData {
     health: health,
     reviews: reviews,
     posts: posts,
-    grid: grid,
+    grid,
     insights,
     aiOverview: aiOverview,
-    plan: buildPlan({ health: health, reviews: reviews, posts: posts, grid: grid, aiOverview: aiOverview }, health ? (e.healthItems ?? []) : []),
+    plan: buildPlan({ health, reviews, posts, grid, aiOverview }, health ? (e.healthItems ?? []) : []),
     ...(e.campaigns ? { rankTracking: rankTrackingOf(e.campaigns.runs, e.campaigns.keywords, until) } : {}),
     ...(aiVisibility ? { aiVisibility } : {}),
     ...(e.nextSteps?.actions.length ? { nextSteps: e.nextSteps } : {}),
@@ -290,7 +290,7 @@ export function summarizeMonthInsights(series: Serie, terms: readonly Term[], j:
 const STEPS_MAX = 5;
 const HEALTH_ITEMS_IN_PLAN = 2;
 const RESPONSE_MIN_PCT = 90;
-const POSTS_OF_MONTH = 4;
+const POSTS_PER_MONTH = 4;
 const TARGET_GRID = 3;
 
 export function buildPlan(
@@ -315,8 +315,8 @@ export function buildPlan(
   if (a?.answeredPct !== null && a?.answeredPct !== undefined && a.answeredPct < RESPONSE_MIN_PCT) steps.push({ key: "reply", values: { pct: a.answeredPct } });
   if (a?.thisMonth && a.thisMonth.n === 0) steps.push({ key: "askReviews" });
 
-  if (!d.posts) steps.push({ key: "postsStart", values: { n: POSTS_OF_MONTH } });
-  else if (d.posts.thisMonth < POSTS_OF_MONTH) steps.push({ key: "posts", values: { n: POSTS_OF_MONTH, done: d.posts.thisMonth } });
+  if (!d.posts) steps.push({ key: "postsStart", values: { n: POSTS_PER_MONTH } });
+  else if (d.posts.thisMonth < POSTS_PER_MONTH) steps.push({ key: "posts", values: { n: POSTS_PER_MONTH, done: d.posts.thisMonth } });
 
   if (d.aiOverview && d.aiOverview.cited === 0) steps.push({ key: "ai" });
 

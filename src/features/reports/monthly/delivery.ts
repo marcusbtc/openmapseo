@@ -3,13 +3,13 @@ import "server-only";
 import { activeProvider } from "@/platform/config";
 import { bugReportChatFromEnv, type TelegramChat } from "@/platform/telegram";
 
-import { adminEmails } from "../bug-report/bug";
+import { readAdminEmails } from "../bug-report/bug";
 
 export type BugDelivery = { state: "pronta"; to: string[]; chat: TelegramChat | null } | { state: "semEmail" | "semDestino" };
 
 function bugReportEmails(): string[] {
-  const chosen = adminEmails(process.env.BUG_REPORTS_EMAIL);
-  return chosen.length > 0 ? chosen : adminEmails(process.env.OPENMAPSEO_ADMINS);
+  const chosen = readAdminEmails(process.env.BUG_REPORTS_EMAIL);
+  return chosen.length > 0 ? chosen : readAdminEmails(process.env.OPENMAPSEO_ADMINS);
 }
 
 export async function bugDelivery(): Promise<BugDelivery> {
