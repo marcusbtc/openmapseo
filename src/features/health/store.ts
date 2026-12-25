@@ -1,6 +1,7 @@
 import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
+import { createOnce } from "@/platform/db/create-once";
 import { db } from "@/platform/db/db";
 import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
@@ -58,22 +59,23 @@ function storeDeps(accountId: string): ReadingDeps {
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
     refund: (account, credits, reference) => refundCharge(account, "saude", credits, reference),
-    async save(l) {
-      await db.healthReading.create({
-        data: {
-          accountId: l.accountId,
-          profileId: l.profileId,
-          reference: l.reference,
-          score: l.nota,
-          missing: l.faltas,
-          partial: l.parciais,
-          profileJson: JSON.stringify(l.profile),
-          credits: l.credits,
-          costMicroUsd: l.costMicroUsd,
-          readAt: l.readAt,
-        },
-      });
-    },
+    save: (l) =>
+      createOnce(() =>
+        db.healthReading.create({
+          data: {
+            accountId: l.accountId,
+            profileId: l.profileId,
+            reference: l.reference,
+            score: l.nota,
+            missing: l.faltas,
+            partial: l.parciais,
+            profileJson: JSON.stringify(l.profile),
+            credits: l.credits,
+            costMicroUsd: l.costMicroUsd,
+            readAt: l.readAt,
+          },
+        }),
+      ),
   };
 }
 

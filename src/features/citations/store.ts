@@ -1,6 +1,7 @@
 import "server-only";
 
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
+import { createOnce } from "@/platform/db/create-once";
 import { db } from "@/platform/db/db";
 import { refundCharge, spendCredits } from "@/features/gbp/record";
 import { dataForSeoCredentials } from "@/features/engines/store";
@@ -62,22 +63,23 @@ function storeDeps(accountId: string): CheckDeps {
       return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
     },
     refund: (account, credits, reference) => refundCharge(account, "citacoes", credits, reference),
-    async gravar(v) {
-      await db.citationCheck.create({
-        data: {
-          accountId: v.accountId,
-          profileId: v.perfilId,
-          reference: v.reference,
-          found: v.result.citations.length,
-          mismatched: v.result.citations.filter((c) => c.state === "divergente").length,
-          consistency: v.result.consistency,
-          resultJson: JSON.stringify(v.result),
-          credits: v.creditos,
-          costMicroUsd: v.costMicroUsd,
-          doneAt: v.feitaEm,
-        },
-      });
-    },
+    gravar: (v) =>
+      createOnce(() =>
+        db.citationCheck.create({
+          data: {
+            accountId: v.accountId,
+            profileId: v.perfilId,
+            reference: v.reference,
+            found: v.result.citations.length,
+            mismatched: v.result.citations.filter((c) => c.state === "divergente").length,
+            consistency: v.result.consistency,
+            resultJson: JSON.stringify(v.result),
+            credits: v.creditos,
+            costMicroUsd: v.costMicroUsd,
+            doneAt: v.feitaEm,
+          },
+        }),
+      ),
   };
 }
 
