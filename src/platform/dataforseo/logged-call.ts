@@ -27,6 +27,7 @@ export async function callDataForSeoLogged(
       provider: "dataforseo",
       endpoint: r.registro.endpoint,
       costMicroUsd: r.registro.costMicroUsd,
+      durationMs: r.registro.durationMs,
       credits: 0,
       httpStatus: r.registro.statusHttp,
       taskId: r.registro.taskId,

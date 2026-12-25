@@ -56,6 +56,7 @@ function callFrom(accountId: string): CallFn {
           provider: "dataforseo",
           endpoint: endpoint.split("/task_get/")[0],
           costMicroUsd: r.registro.costMicroUsd,
+          durationMs: r.registro.durationMs,
           httpStatus: r.registro.statusHttp,
           taskId: r.registro.taskId,
           error: r.registro.error,
