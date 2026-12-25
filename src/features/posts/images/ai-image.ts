@@ -108,7 +108,7 @@ export async function paidPostImage<Outcome extends { ok: boolean }>(
   const { recipe = "auto", references: chosen = null } = order;
   const facts = await imageFacts(accountId, profileId);
   const checked = checkImagePrompt(order.prompt, facts.name);
-  if (!checked.ok) return { ok: false, error: checked.error };
+  if (!checked.ok) return checked;
   const deps = given ?? (await realImageDeps());
   const config = deps.config;
   if (!config) return { ok: false, error: "off" };

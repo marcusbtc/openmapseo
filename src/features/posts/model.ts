@@ -25,14 +25,14 @@ export type PostTexts = {
 };
 
 type SampleText = { titulo: string; texto: string };
-export type PostSample = { banho: SampleText; tosa: SampleText; adoption: SampleText };
+export type PostSample = { bath: SampleText; grooming: SampleText; adoption: SampleText };
 
 const SAMPLE_POSTS_EN: PostSample = {
-  banho: {
+  bath: {
     titulo: "Bath and groom hours",
     texto: "This week's bath and groom slots open Wednesday at 2pm and 4pm, and Thursday at 10am. The button books the time.",
   },
-  tosa: {
+  grooming: {
     titulo: "Tuesday grooming, 20% off",
     texto: "Every Tuesday, grooming for small dogs is 20% off. Book by Friday.",
   },
@@ -217,14 +217,14 @@ export function fictionalPosts(today: Day, sample: PostSample = SAMPLE_POSTS_EN)
   const news = requirePost(createDraft({
     id: "ex-banho",
     tipo: "novidade",
-    ...sample.banho,
+    ...sample.bath,
     dia: `${month}-04`,
     cta: { tipo: "reservar", url: "https://petdoiguacu.example/bath" },
   }));
   const offer = approve(requirePost(createDraft({
     id: "ex-tosa",
     tipo: "oferta",
-    ...sample.tosa,
+    ...sample.grooming,
     dia: `${month}-10`,
     cta: { tipo: "reservar", url: "https://petdoiguacu.example/groom" },
   })), `${month}-01T15:00:00.000Z`);

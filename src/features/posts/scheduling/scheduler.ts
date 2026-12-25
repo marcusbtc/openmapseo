@@ -27,7 +27,7 @@ export type PublishDeps = {
 async function publishWithGoogle(accountId: string, language: string, post: Post, target: string, location: string): Promise<PublishResult> {
   const input = googleInputOf(post);
   const preview = preparePost(accountId, target, input, location);
-  if (!preview.ok) return { ok: false, error: preview.error };
+  if (!preview.ok) return preview;
   return publishPost(accountId, language, { alvo: target, input, assinatura: preview.assinatura, confirmed: true }, location);
 }
 
@@ -62,11 +62,10 @@ function approvedOn(schedule: PostSchedule, id: string, day: string | undefined,
   if (day && day !== post.dia) {
     if (post.fase === "aprovado") return waiting ? movedApproved(current, post, day) : { ok: false, error: "reabrirAntes" };
     const moved = apply(current, { tipo: "mover", id, dia: day });
-    if (!moved.ok) return { ok: false, error: moved.error };
+    if (!moved.ok) return moved;
     current = moved.schedule;
   }
-  const approved = apply(current, { tipo: "aprovar", id, now: nowIso });
-  return approved.ok ? { ok: true, schedule: approved.schedule } : { ok: false, error: approved.error };
+  return apply(current, { tipo: "aprovar", id, now: nowIso });
 }
 
 export async function schedulePost(accountId: string, request: ScheduleRequest, now: Date = new Date(), connected: (accountId: string) => Promise<boolean> = googleConnected): Promise<ScheduleOutcome> {
@@ -74,7 +73,7 @@ export async function schedulePost(accountId: string, request: ScheduleRequest, 
   if (!(await connected(accountId))) return { ok: false, error: "google" };
   return serialized<ScheduleOutcome>(accountId, async () => {
     const reading = await readAccountSchedule(accountId);
-    if (!reading.ok) return { ok: false, error: reading.error };
+    if (!reading.ok) return reading;
     const timeZone = request.timeZone ?? reading.schedule.timeZone;
     if (!isTimeZone(timeZone)) return { ok: false, error: "fuso" };
     const existing = await db.scheduledPost.findUnique({ where: { accountId_postId: { accountId, postId: request.id } } });

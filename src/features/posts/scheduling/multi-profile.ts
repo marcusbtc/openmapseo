@@ -67,7 +67,7 @@ function copyFor(post: Post, target: ProfileTarget, id: string, day: string): { 
   if (title === null) return { ok: false, error: "titulo" };
   if (text === null) return { ok: false, error: "texto" };
   const created = createDraft({ id, tipo: post.tipo, titulo: title, texto: text, dia: day, cta: post.cta, profileId: target.profileId, ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}) });
-  return created.ok ? { ok: true, post: created.value } : { ok: false, error: created.error };
+  return created.ok ? { ok: true, post: created.value } : created;
 }
 
 export async function scheduleForProfiles(
