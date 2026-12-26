@@ -34,6 +34,7 @@ const INDIRECT: Record<string, RegExp | null> = {
   "scripts/db.mjs": null,
   "scripts/setup.mjs": null,
   "scripts/test.mjs": null,
+  "src/features/speed-budget/run.ts": null,
 };
 
 const DIRECT = /process\.env(?:\.([A-Za-z_]\w*)|\[\s*["'](\w+)["']\s*\])/g;
