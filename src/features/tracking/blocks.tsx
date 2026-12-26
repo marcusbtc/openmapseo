@@ -71,12 +71,12 @@ export async function GridOverTime({ tracking: { keyword, points, others } }: { 
       <h2 id="gr-over-time-title" className="oml-h2">
         {t("historyTitle")}
       </h2>
-      <GridHistory pontos={points} palavra={keyword} others={others} t={t} locale={locale} />
+      <GridHistory points={points} keyword={keyword} others={others} t={t} locale={locale} />
     </section>
   );
 }
 
-export async function HealthTracking({ accountId, perfilId: profileId }: { accountId: string; perfilId: string }) {
+export async function HealthTracking({ accountId, profileId }: { accountId: string; profileId: string }) {
   const [list, edit, tt, locale] = await Promise.all([listTrackings(accountId, profileId, "saude"), canSchedule(), getTranslations("app.tracking"), getLocale()]);
   const t = tt as unknown as Translate;
   const current = list[0] ?? null;

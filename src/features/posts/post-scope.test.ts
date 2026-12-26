@@ -6,7 +6,7 @@ import { scheduleOfBusiness, EVERY_POST, mayChange, postVisible, visibleSchedule
 
 function post(id: string, profileId?: string, title = "Open on Sunday"): Post {
   const made = createDraft({ id, tipo: "novidade", titulo: title, texto: "We open on Sunday from 9am.", dia: "2026-12-28", cta: { tipo: "nenhum" }, ...(profileId ? { profileId } : {}) });
-  if (!made.ok) throw new Error(made.erro);
+  if (!made.ok) throw new Error(made.error);
   return made.value;
 }
 

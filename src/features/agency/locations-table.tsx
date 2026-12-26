@@ -59,14 +59,14 @@ export function LocationsTable({
               <td data-label={t("colLocation")}>
                 <span className="oml-col lc-local">
                   <span className="lc-strong">
-                    {l.nome}
+                    {l.name}
                     {l.principal ? <span className="oml-tag lc-current">{mainLabel}</span> : null}
                   </span>
-                  {l.categoria ? <span className="oml-s">{l.categoria}</span> : null}
+                  {l.category ? <span className="oml-s">{l.category}</span> : null}
                 </span>
               </td>
-              <td data-label={t("colCity")}>{l.cidade ?? "—"}</td>
-              {showGroup ? <td data-label={t("colGroup")} className="oml-s">{l.grupo ?? "—"}</td> : null}
+              <td data-label={t("colCity")}>{l.city ?? "—"}</td>
+              {showGroup ? <td data-label={t("colGroup")} className="oml-s">{l.group ?? "—"}</td> : null}
               <td data-label={t("colStatus")}>
                 <span className="lc-badge" data-color={COLOR[l.state]}>
                   <i aria-hidden="true" />
@@ -74,31 +74,31 @@ export function LocationsTable({
                 </span>
               </td>
               <td data-label={t("colHealth")} className="lc-num">
-                {l.saude === null ? (
+                {l.health === null ? (
                   <span className="oml-s">–</span>
                 ) : (
                   <span className="oml-col lc-health">
-                    <span className="lc-strong">{l.saude}</span>
+                    <span className="lc-strong">{l.health}</span>
                     <span className="oml-bar lc-health-bar" aria-hidden="true">
-                      <i style={{ width: `${l.saude}%` }} data-tone={COLOR[l.state]} />
+                      <i style={{ width: `${l.health}%` }} data-tone={COLOR[l.state]} />
                     </span>
                   </span>
                 )}
               </td>
               <td data-label={t("colRating")} className="lc-num">
-                {l.nota === null ? (
+                {l.rating === null ? (
                   <span className="oml-s">–</span>
                 ) : (
                   <span className="oml-col">
                     <span className="lc-strong lc-rating">
                       <Star size={13} fill="var(--color-star)" stroke="var(--color-star)" aria-hidden="true" />
-                      {num.format(l.nota)}
+                      {num.format(l.rating)}
                     </span>
-                    <span className="oml-s">{t("reviews", { n: (l.avaliacoes ?? 0).toLocaleString(locale) })}</span>
+                    <span className="oml-s">{t("reviews", { n: (l.reviewCount ?? 0).toLocaleString(locale) })}</span>
                   </span>
                 )}
               </td>
-              <td data-label={t("colRead")} className="oml-s">{l.lidaEm ? data.format(l.lidaEm) : t("never")}</td>
+              <td data-label={t("colRead")} className="oml-s">{l.readAt ? data.format(l.readAt) : t("never")}</td>
               {showTeam ? <td data-label={t("colTeam")} className="oml-s">{l.owners.length ? l.owners.join(", ") : "—"}</td> : null}
               <td data-label={t("colActions")}>
                 <span className="oml-row lc-actions">
@@ -108,7 +108,7 @@ export function LocationsTable({
                   <Link className="oml-btn3 oml-sm" href={`/app?perfil=${encodeURIComponent(l.id)}`}>
                     {t("overview")}
                   </Link>
-                  {canMakeMain && !l.principal ? <MakeMain businessId={l.id} name={l.nome} /> : null}
+                  {canMakeMain && !l.principal ? <MakeMain businessId={l.id} name={l.name} /> : null}
                 </span>
               </td>
             </tr>

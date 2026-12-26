@@ -147,9 +147,9 @@ describe("Google posts go to the business on screen", () => {
   it("refuses the photos, the preview and the publication of a business the person may not see", async () => {
     const { main, foreign } = await twoBusinesses("analista", "second");
     for (const profileId of [main, foreign, null, undefined]) {
-      assert.deepEqual(await google.listProfilePhotosAction(profileId), { ok: false, erro: "nao_encontrado" });
-      assert.deepEqual(await google.prepareGooglePost(profileId, "new", {}), { ok: false, erro: "nao_encontrado" });
-      assert.deepEqual(await google.publishGooglePost(profileId, "new", {}, "", true), { ok: false, erro: "nao_encontrado" });
+      assert.deepEqual(await google.listProfilePhotosAction(profileId), { ok: false, error: "nao_encontrado" });
+      assert.deepEqual(await google.prepareGooglePost(profileId, "new", {}), { ok: false, error: "nao_encontrado" });
+      assert.deepEqual(await google.publishGooglePost(profileId, "new", {}, "", true), { ok: false, error: "nao_encontrado" });
     }
   });
 });

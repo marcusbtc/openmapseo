@@ -41,7 +41,7 @@ export default async function AiPromptsPage({ searchParams }: { searchParams: Pr
       </PageHeader>
       <AiTabs current="prompts" />
       {!profile ? (
-        <EmptyCard titulo={ta("noProfileTitle")} texto={ta("noProfileText")} acao={{ href: "/app/profile", rotulo: ta("noProfileAction"), principal: true }} />
+        <EmptyCard title={ta("noProfileTitle")} text={ta("noProfileText")} action={{ href: "/app/profile", label: ta("noProfileAction"), principal: true }} />
       ) : (
         <>
           <p className="oml-s">{t("profileLine", { name: profile.name })}</p>

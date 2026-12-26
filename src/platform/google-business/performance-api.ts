@@ -2,7 +2,7 @@ import { googleCaller, type Fetch, type GoogleFailureCode } from "./google-reque
 
 export const PERF = "https://businessprofileperformance.googleapis.com/v1";
 
-export const METRICAS = [
+export const METRICS = [
   "BUSINESS_IMPRESSIONS_MOBILE_SEARCH",
   "BUSINESS_IMPRESSIONS_DESKTOP_SEARCH",
   "BUSINESS_IMPRESSIONS_MOBILE_MAPS",
@@ -13,7 +13,7 @@ export const METRICAS = [
   "MESSAGING_CLICKS",
   "BUSINESS_BOOKINGS",
 ] as const;
-export type Metric = (typeof METRICAS)[number];
+export type Metric = (typeof METRICS)[number];
 
 export const PERIODS = [30, 90, 180, 365, 545] as const;
 export type InsightsPeriod = (typeof PERIODS)[number];
@@ -29,8 +29,8 @@ export class PerformanceError extends Error {
   }
 }
 
-export type Serie = Record<Metric, Map<string, number>>;
-export type Term = { termo: string; valor: number | null; below: number | null };
+export type Series = Record<Metric, Map<string, number>>;
+export type Term = { term: string; value: number | null; below: number | null };
 
 export const TERMS_PER_PAGE = 100;
 export const MAX_TERM_PAGES = 50;
@@ -43,10 +43,10 @@ export const REPORT_DELAY_DAYS = 7;
 
 export const dayPlus = (day: string, n: number) => isoDay(sumDays(new Date(`${day}T00:00:00Z`), n));
 
-export function lastReportedDay(s: Serie, yesterday: string): string {
+export function lastReportedDay(s: Series, yesterday: string): string {
   for (let back = 0; back <= REPORT_DELAY_DAYS; back++) {
     const day = dayPlus(yesterday, -back);
-    if (METRICAS.some((m) => (s[m].get(day) ?? 0) > 0)) return day;
+    if (METRICS.some((m) => (s[m].get(day) ?? 0) > 0)) return day;
   }
   return yesterday;
 }
@@ -55,7 +55,7 @@ export function windows(today: Date, days: InsightsPeriod) {
   return windowsEnding(dayPlus(isoDay(today), -1), days);
 }
 
-export function reportedWindows(s: Serie, today: Date, days: InsightsPeriod) {
+export function reportedWindows(s: Series, today: Date, days: InsightsPeriod) {
   return windowsEnding(lastReportedDay(s, dayPlus(isoDay(today), -1)), days);
 }
 
@@ -80,11 +80,11 @@ export function performanceClient({ token, local, fetch }: { token: string; loca
   const ask = googleCaller({ token, fetch, failed: ({ code }) => new PerformanceError(code) });
 
   return {
-    async daily(start: string, end: string): Promise<Serie> {
+    async daily(start: string, end: string): Promise<Series> {
       const [ai, mi, di] = parts(start);
       const [af, mf, df] = parts(end);
       const q = new URLSearchParams();
-      for (const x of METRICAS) q.append("dailyMetrics", x);
+      for (const x of METRICS) q.append("dailyMetrics", x);
       q.set("dailyRange.start_date.year", String(ai));
       q.set("dailyRange.start_date.month", String(mi));
       q.set("dailyRange.start_date.day", String(di));
@@ -92,7 +92,7 @@ export function performanceClient({ token, local, fetch }: { token: string; loca
       q.set("dailyRange.end_date.month", String(mf));
       q.set("dailyRange.end_date.day", String(df));
       const j = (await ask("GET", `${PERF}/${loc}:fetchMultiDailyMetricsTimeSeries?${q}`)) as { multiDailyMetricTimeSeries?: Array<{ dailyMetricTimeSeries?: unknown[] }> } | null;
-      const series = Object.fromEntries(METRICAS.map((x) => [x, new Map<string, number>()])) as Serie;
+      const series = Object.fromEntries(METRICS.map((x) => [x, new Map<string, number>()])) as Series;
       for (const block of j?.multiDailyMetricTimeSeries ?? []) {
         for (const s of (block.dailyMetricTimeSeries ?? []) as Array<{ dailyMetric?: string; timeSeries?: { datedValues?: Array<{ date?: { year?: number; month?: number; day?: number }; value?: unknown }> } }>) {
           const target = series[s.dailyMetric as Metric];
@@ -107,7 +107,7 @@ export function performanceClient({ token, local, fetch }: { token: string; loca
       }
       return series;
     },
-    async termos(start: string, end: string): Promise<Term[]> {
+    async terms(start: string, end: string): Promise<Term[]> {
       const [ai, mi] = parts(start);
       const [af, mf] = parts(end);
       type Page = { searchKeywordsCounts?: Array<{ searchKeyword?: unknown; insightsValue?: { value?: unknown; threshold?: unknown } }>; nextPageToken?: unknown } | null;
@@ -131,9 +131,9 @@ export function performanceClient({ token, local, fetch }: { token: string; loca
         token = next;
       }
       return rawItems
-        .map((k) => ({ termo: typeof k.searchKeyword === "string" ? k.searchKeyword.trim().slice(0, 120) : "", valor: integer(k.insightsValue?.value), below: integer(k.insightsValue?.threshold) }))
-        .filter((k) => k.termo && (k.valor !== null || k.below !== null))
-        .sort((a, b) => (b.valor ?? b.below ?? 0) - (a.valor ?? a.below ?? 0));
+        .map((k) => ({ term: typeof k.searchKeyword === "string" ? k.searchKeyword.trim().slice(0, 120) : "", value: integer(k.insightsValue?.value), below: integer(k.insightsValue?.threshold) }))
+        .filter((k) => k.term && (k.value !== null || k.below !== null))
+        .sort((a, b) => (b.value ?? b.below ?? 0) - (a.value ?? a.below ?? 0));
     },
   };
 }
@@ -179,7 +179,7 @@ export type Insights = {
   empty: boolean;
 };
 
-export function totals(s: Serie, from: string, until: string): Totals {
+export function totals(s: Series, from: string, until: string): Totals {
   const sum = (x: Metric) => {
     let t = 0;
     for (const [d, v] of s[x]) if (d >= from && d <= until) t += v;
@@ -199,7 +199,7 @@ export function totals(s: Serie, from: string, until: string): Totals {
 
 const ACTIONS: Metric[] = ["CALL_CLICKS", "BUSINESS_DIRECTION_REQUESTS", "WEBSITE_CLICKS", "MESSAGING_CLICKS", "BUSINESS_BOOKINGS"];
 
-export function buildInsights(s: Serie, terms: Term[], days: InsightsPeriod, today: Date): Insights {
+export function buildInsights(s: Series, terms: Term[], days: InsightsPeriod, today: Date): Insights {
   const j = reportedWindows(s, today, days);
   const asked = windows(today, days);
   const current = totals(s, j.start, j.end);
@@ -251,6 +251,6 @@ export function variation(current: number, previous: number): number | null {
 
 export async function readInsights(c: PerformanceClient, days: InsightsPeriod, today = new Date()): Promise<Insights> {
   const j = windows(today, days);
-  const [s, terms] = await Promise.all([c.daily(dayPlus(j.previousStart, -REPORT_DELAY_DAYS), j.end), c.termos(j.start, j.end)]);
+  const [s, terms] = await Promise.all([c.daily(dayPlus(j.previousStart, -REPORT_DELAY_DAYS), j.end), c.terms(j.start, j.end)]);
   return buildInsights(s, terms, days, today);
 }

@@ -31,18 +31,18 @@ export async function BusinessHome({ accountId, business, greeting, actions, pla
     hasPermission("escrever"),
     canSchedule(),
   ]);
-  const profile = home.perfis[0];
+  const profile = home.profiles[0];
   if (!profile) return null;
-  const connected = home.comGoogle && business.googleLocation !== null;
-  const connectHref = connected ? null : home.comGoogle ? "/app/connections/businesses" : reconnectHref();
-  const mapAsksForCredits = dashboard.firstReading !== null && home.saldo < firstReadingCost();
-  const steps = buildSteps({ reviews: dashboard.reviews, health: profile.saude, needsCredits: spendsCredits() && home.saldo <= 0 && !mapAsksForCredits });
+  const connected = home.googleConnected && business.googleLocation !== null;
+  const connectHref = connected ? null : home.googleConnected ? "/app/connections/businesses" : reconnectHref();
+  const mapAsksForCredits = dashboard.firstReading !== null && home.balance < firstReadingCost();
+  const steps = buildSteps({ reviews: dashboard.reviews, health: profile.health, needsCredits: spendsCredits() && home.balance <= 0 && !mapAsksForCredits });
   return (
     <div className="oml-page in-home">
-      <PageHeader className="oml-head-plain" title={greeting} lede={t(ledeOf(dashboard, connected), { name: profile.nome })}>
+      <PageHeader className="oml-head-plain" title={greeting} lede={t(ledeOf(dashboard, connected), { name: profile.name })}>
         {actions}
       </PageHeader>
-      <BusinessDashboard profile={profile} dashboard={dashboard} steps={steps} connectHref={connectHref} balance={home.saldo} rights={{ write, schedule }} now={now} />
+      <BusinessDashboard profile={profile} dashboard={dashboard} steps={steps} connectHref={connectHref} balance={home.balance} rights={{ write, schedule }} now={now} />
       {plan}
     </div>
   );

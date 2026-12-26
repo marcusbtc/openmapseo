@@ -23,7 +23,7 @@ export function ListingPreview({ businessName, rating, items, live }: { business
         {rating ? (
           <p className="sv-listing-rating">
             <strong>{stars}</strong>
-            <Stars nota={rating.value} aria={home("stars", { rating: stars })} />
+            <Stars rating={rating.value} aria={home("stars", { rating: stars })} />
             <span>({rating.total.toLocaleString(locale)})</span>
           </p>
         ) : null}

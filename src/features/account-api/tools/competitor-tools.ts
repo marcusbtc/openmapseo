@@ -51,7 +51,7 @@ const getCompetitors = defineAction({
   output: z.object({ credits: z.number().describe("What run_competitors costs."), latest: z.object({ readAt: isoDate, ...competitorsRead }).nullable() }),
   async run({ accountId }, args) {
     const state = await readCompetitorsState(accountId, await profileOrMain(accountId, args));
-    return { credits: state.price, latest: state.ultima ? { readAt: state.ultima.readAt.toISOString(), ...competitorsView(state.ultima.leitura) } : null };
+    return { credits: state.price, latest: state.latest ? { readAt: state.latest.readAt.toISOString(), ...competitorsView(state.latest.reading) } : null };
   },
 });
 

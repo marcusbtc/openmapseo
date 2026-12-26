@@ -31,13 +31,13 @@ test("an online research asks for the whole country and never writes a city", as
   assert.deepEqual(sent.map((call) => call.endpoint), [IDEAS_ENDPOINT, ENDPOINT_VOLUME]);
   for (const { task } of sent) assert.deepEqual([task.location_code, task.language_code], [2076, "pt"]);
   assert.deepEqual(sent[0]!.task.keywords, ["tênis de corrida", "calçado esportivo"]);
-  assert.equal(research.cidade, null);
+  assert.equal(research.city, null);
   assert.equal(research.service, "tênis de corrida");
-  const texts = research.termos.map((term) => term.texto);
+  const texts = research.terms.map((term) => term.text);
   for (const expected of ["tênis de corrida", "comprar tênis de corrida", "tênis de corrida preço", "tênis de corrida frete grátis", "calçado esportivo preço"]) assert.ok(texts.includes(expected), expected);
-  assert.equal(research.termos.some((term) => term.boaParaGrade), false);
-  assert.equal(research.termos.find((term) => term.texto === "loja de tênis perto de mim")?.localIntent, true);
-  assert.equal(research.termos.find((term) => term.texto === "tenis nike")?.cpc, 0.5);
+  assert.equal(research.terms.some((term) => term.goodForGrid), false);
+  assert.equal(research.terms.find((term) => term.text === "loja de tênis perto de mim")?.localIntent, true);
+  assert.equal(research.terms.find((term) => term.text === "tenis nike")?.cpc, 0.5);
   assert.equal(texts[0], "tenis nike");
 });
 

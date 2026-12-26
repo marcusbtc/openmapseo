@@ -178,7 +178,7 @@ export type CheckDeps = {
   search: (request: SearchRequest) => Promise<SearchResponse>;
   pagina: (url: string) => Promise<string | null>;
   recente: (accountId: string, profileId: string, reference: string, since: Date) => Promise<{ consistency: number | null } | null>;
-  debitar: (accountId: string, reference: CitationsReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, reference: CitationsReference) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
   refund: (accountId: string, credits: number, reference: string) => Promise<void>;
   gravar: (v: StoredCheck) => Promise<void>;
 };
@@ -201,7 +201,7 @@ export async function verifyNow(input: { accountId: string; perfilId: string; na
 
   return chargedWork(
     { reference, book: () => deps.debitar(accountId, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
-    ({ saldo: balance }): CitationsActionResult => ({ ok: false, codigo: "saldo", balance }),
+    ({ balance }): CitationsActionResult => ({ ok: false, codigo: "saldo", balance }),
     async ({ charged }): Promise<CitationsActionResult> => {
       try {
         const country = businessCountry(nap.phone, nap.address);

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!shared) return { title: { absolute: "404" }, robots: { index: false, follow: false } };
   const [brand, texts] = await Promise.all([clientBrand(shared.accountId), shareTexts(await getLocale())]);
   const title = `${texts.title}: ${shared.business} · ${brand.name}`;
-  const description = fillText(texts.reading, { keyword: shared.reading.palavra, n: shared.reading.size });
+  const description = fillText(texts.reading, { keyword: shared.reading.keyword, n: shared.reading.size });
   return { title: { absolute: title }, description, openGraph: { title, description, siteName: brand.name }, robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 

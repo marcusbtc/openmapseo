@@ -41,7 +41,7 @@ describe("time zones", () => {
 
 function post(phase: "rascunho" | "aprovado"): Post {
   const draft = createDraft({ id: "p-one", tipo: "novidade", titulo: "Title", texto: "Text", dia: "2027-01-05", cta: { tipo: "nenhum" } });
-  if (!draft.ok) throw new Error(draft.erro);
+  if (!draft.ok) throw new Error(draft.error);
   return phase === "aprovado" ? approve(draft.value, "2027-01-01T00:00:00.000Z") : draft.value;
 }
 

@@ -37,7 +37,7 @@ type LocationsGoogle = import("@/platform/google-business/replies").LocationsGoo
 
 const LOCATION = "accounts/9/locations/centro";
 const name = (id: string) => `${LOCATION}/reviews/${id}`;
-const review = (id: string, stars: number, text: string): ReviewInput => ({ id: name(id), autor: `Client ${id}`, estrelas: stars, texto: text, criadaEm: "2027-01-05T10:00:00Z", respostaGoogle: null });
+const review = (id: string, stars: number, text: string): ReviewInput => ({ id: name(id), author: `Client ${id}`, stars, text, createdAt: "2027-01-05T10:00:00Z", googleReply: null });
 const REVIEWS = [review("r1", 5, "Great bread"), review("r2", 4, "Good coffee"), review("r3", 2, "Slow service")];
 
 const clock = Date.parse("2027-01-10T12:00:00Z");
@@ -69,7 +69,7 @@ async function account() {
 
 async function mainListAccount() {
   const accountId = await account();
-  await applyAccount(accountId, (state) => ingest(state, REVIEWS).estado);
+  await applyAccount(accountId, (state) => ingest(state, REVIEWS).state);
   const profiles = await inboxProfiles(accountId);
   await listInbox(accountId, profiles, EMPTY_FILTER, { offset: 0, limit: 50 });
   return { accountId, profiles };
@@ -138,7 +138,7 @@ describe("review stages between the main list and the all-profiles list", () => 
     const accountId = await account();
     const synced = await syncInbox(accountId, {}, { open: mockGoogle(REVIEWS).open, pace: instantPace, now });
     assert.ok(synced.ok);
-    const state = ingest({ avaliacoes: [], creditos: 0 }, REVIEWS).estado;
+    const state = ingest({ avaliacoes: [], creditos: 0 }, REVIEWS).state;
     const drafted = { ...state, avaliacoes: state.avaliacoes.map((item) => (item.id === name("r1") ? { ...item, fase: { tipo: "aguardando" as const, texto: "Draft written before the fix.", creditos: 0 as const, origem: "nossa" as const } } : item)) };
     await store(accountReviewsRoot(), accountId, drafted);
     assert.deepEqual((await allProfilesRows(accountId)).r1, { state: "awaiting", draft: "Draft written before the fix." });

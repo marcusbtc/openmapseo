@@ -107,7 +107,7 @@ export async function StatCards({ rating, reviews, performance, health, connecte
             <span className="db-stat-number">{stars}</span>
             <span className="db-stat-detail">{t("statReviews", { n: reviews ?? 0 })}</span>
             <span className="db-stat-stars">
-              <Stars nota={rating} aria={home("stars", { rating: stars ?? "" })} />
+              <Stars rating={rating} aria={home("stars", { rating: stars ?? "" })} />
             </span>
           </>
         ) : (

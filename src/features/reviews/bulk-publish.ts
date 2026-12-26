@@ -51,7 +51,7 @@ function cleanReply(text: string): { ok: true; text: string } | { ok: false; cod
 }
 
 export function googleFailure(error: unknown): { code: GoogleErrorCode; message: string | null } {
-  if (error instanceof LocalPostsError) return { code: error.codigo, message: error.detalhe };
+  if (error instanceof LocalPostsError) return { code: error.code, message: error.detail };
   if (isTokenFailure(error) || error instanceof ConnectionError) return { code: "token", message: null };
   return { code: "indisponivel", message: null };
 }

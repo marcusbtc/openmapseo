@@ -146,7 +146,7 @@ function deps(options: { balance?: number; center?: boolean; map?: (index: numbe
     },
     async debitar(_account, points, reference, level) {
       const charged = gridCost(level, points);
-      if ((options.balance ?? 1000) < charged) return { ok: false, saldo: options.balance ?? 0 };
+      if ((options.balance ?? 1000) < charged) return { ok: false, balance: options.balance ?? 0 };
       daily.debits.push([points, reference]);
       daily.debitLevels.push(level);
       return { ok: true, charged };
@@ -200,7 +200,7 @@ test("with a stored center it does not query my_business_info again", async () =
 test("without balance it searches nothing and says how much it costs", async () => {
   const { d, daily } = deps({ balance: 2 });
   const r = await runGrid(INPUT, d);
-  assert.deepEqual(r, { ok: false, codigo: "saldo", saldo: 2, pedido: 3 });
+  assert.deepEqual(r, { ok: false, codigo: "saldo", balance: 2, request: 3 });
   assert.equal(daily.calls.length, 0);
 });
 
@@ -412,7 +412,7 @@ test("the amount charged is the quoted cost for every size and level, and a fail
       assert.equal(done.daily.refunds.length, 0);
 
       const short = deps({ balance: cost - 1 });
-      assert.deepEqual(await runGrid({ ...INPUT, tamanho: side, level }, short.d), { ok: false, codigo: "saldo", saldo: cost - 1, pedido: cost });
+      assert.deepEqual(await runGrid({ ...INPUT, tamanho: side, level }, short.d), { ok: false, codigo: "saldo", balance: cost - 1, request: cost });
 
       const failed = deps({ center: true, map: () => "falha" });
       assert.deepEqual(await runGrid({ ...INPUT, tamanho: side, level }, failed.d), { ok: false, codigo: "api" });
@@ -446,7 +446,7 @@ test("with billing off a reading runs, charges 0 and has nothing to refund", asy
 
 test("without balance the request quotes the price of the level", async () => {
   const { d, daily } = deps({ balance: 20 });
-  assert.deepEqual(await runGrid({ ...INPUT, level: "ultra" }, d), { ok: false, codigo: "saldo", saldo: 20, pedido: 36 });
+  assert.deepEqual(await runGrid({ ...INPUT, level: "ultra" }, d), { ok: false, codigo: "saldo", balance: 20, request: 36 });
   assert.equal(daily.calls.length, 0);
 });
 

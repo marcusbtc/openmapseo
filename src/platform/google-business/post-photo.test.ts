@@ -22,14 +22,14 @@ describe("post photo uploaded in the app", () => {
   });
 
   it("GIF, PDF and loose bytes are rejected by content, not by extension", async () => {
-    assert.deepEqual(await preparePostPhoto(await image(400, 400, "gif")), { ok: false, erro: "foto_tipo" });
-    assert.deepEqual(await preparePostPhoto(new TextEncoder().encode("%PDF-1.7 não é imagem")), { ok: false, erro: "foto_tipo" });
+    assert.deepEqual(await preparePostPhoto(await image(400, 400, "gif")), { ok: false, error: "foto_tipo" });
+    assert.deepEqual(await preparePostPhoto(new TextEncoder().encode("%PDF-1.7 não é imagem")), { ok: false, error: "foto_tipo" });
   });
 
   it("under 250 px is rejected; too large is rejected; empty is rejected", async () => {
-    assert.deepEqual(await preparePostPhoto(await image(240, 600, "png")), { ok: false, erro: "foto_pequena" });
-    assert.deepEqual(await preparePostPhoto(new Uint8Array(PHOTO_INPUT_MAX + 1)), { ok: false, erro: "foto_tamanho" });
-    assert.deepEqual(await preparePostPhoto(new Uint8Array()), { ok: false, erro: "foto_tamanho" });
+    assert.deepEqual(await preparePostPhoto(await image(240, 600, "png")), { ok: false, error: "foto_pequena" });
+    assert.deepEqual(await preparePostPhoto(new Uint8Array(PHOTO_INPUT_MAX + 1)), { ok: false, error: "foto_tamanho" });
+    assert.deepEqual(await preparePostPhoto(new Uint8Array()), { ok: false, error: "foto_tamanho" });
   });
 
   it("shrinks to at most 2048 px and strips metadata", async () => {

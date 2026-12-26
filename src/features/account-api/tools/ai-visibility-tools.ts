@@ -140,7 +140,7 @@ const runGrid = defineAction({
       profile.id,
     );
     if (result.ok) return { id: result.id, answers: result.answers, failed: result.failed, shareOfAiVoice: result.saiv, creditsCharged: result.charged, repeated: result.repeated };
-    if (result.code === "balance") throw failure({ ok: false, codigo: "saldo", saldo: result.balance, custo: result.cost });
+    if (result.code === "balance") throw failure({ ok: false, codigo: "saldo", balance: result.balance, cost: result.cost });
     if (result.code === "far_center") return fail("center_too_far");
     if (result.code === "no_profile") return fail("sem_perfil");
     if (result.code === "no_access") return fail("sem_acesso");

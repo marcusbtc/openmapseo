@@ -5,21 +5,21 @@ import { buildVariants } from "./variations";
 
 const LOCAL_BRANDS = ["perto de mim", "aberto agora", "24 horas"] as const;
 
-export type Candidate = Pick<SearchTerm, "texto" | "origem" | "localIntent">;
+export type Candidate = Pick<SearchTerm, "text" | "origin" | "localIntent">;
 
-type Measures = Pick<SearchTerm, "volume" | "tendencia" | "concorrencia" | "cpc">;
+type Measures = Pick<SearchTerm, "volume" | "trend" | "competition" | "cpc">;
 
 function measures(metric: GoogleAdsMetric | undefined): Measures {
-  if (!metric) return { volume: { tipo: "pouca_busca" }, tendencia: { tipo: "sem_tendencia" }, concorrencia: "sem_dado", cpc: null };
-  return { volume: metric.volume, tendencia: metric.trend, concorrencia: metric.competition, cpc: metric.cpc };
+  if (!metric) return { volume: { tipo: "pouca_busca" }, trend: { type: "sem_tendencia" }, competition: "sem_dado", cpc: null };
+  return { volume: metric.volume, trend: metric.trend, competition: metric.competition, cpc: metric.cpc };
 }
 
-export function withBadge(term: Omit<SearchTerm, "boaParaGrade">): SearchTerm {
-  return { ...term, boaParaGrade: term.volume.tipo === "numero" && term.localIntent };
+export function withBadge(term: Omit<SearchTerm, "goodForGrid">): SearchTerm {
+  return { ...term, goodForGrid: term.volume.tipo === "numero" && term.localIntent };
 }
 
 export function ideaIntent(text: string, profile: LocalProfile): boolean {
-  if (containsPhrase(text, profile.cidade)) return true;
+  if (containsPhrase(text, profile.city)) return true;
   for (const neighborhood of profile.neighborhoods) {
     if (containsPhrase(text, neighborhood)) return true;
   }
@@ -54,15 +54,15 @@ function capitals(text: string): number {
 }
 
 function betterFormed(a: Candidate, b: Candidate): boolean {
-  if (marks(a.texto) !== marks(b.texto)) return marks(a.texto) > marks(b.texto);
-  if (a.origem !== b.origem) return a.origem === "variacao";
-  return capitals(a.texto) > capitals(b.texto);
+  if (marks(a.text) !== marks(b.text)) return marks(a.text) > marks(b.text);
+  if (a.origin !== b.origin) return a.origin === "variacao";
+  return capitals(a.text) > capitals(b.text);
 }
 
 export function mergeFolded(candidates: readonly Candidate[]): Candidate[] {
   const groups = new Map<string, Candidate>();
   for (const candidate of candidates) {
-    const key = foldKey(candidate.texto);
+    const key = foldKey(candidate.text);
     const current = groups.get(key);
     if (!current) {
       groups.set(key, candidate);
@@ -93,7 +93,7 @@ export function sort(terms: readonly SearchTerm[]): SearchTerm[] {
     (a, b) =>
       valueOf(b) - valueOf(a) ||
       Number(b.localIntent) - Number(a.localIntent) ||
-      a.texto.localeCompare(b.texto, "pt-BR"),
+      a.text.localeCompare(b.text, "pt-BR"),
   );
 }
 
@@ -101,19 +101,19 @@ export async function runResearch(request: ResearchRequest, source: GoogleAdsSou
   const service = spaces(request.service);
   if (!service) return { ok: false, reason: "servico_vazio" };
 
-  const profile = request.perfil;
+  const profile = request.profile;
   const variations = buildVariants({ ...request, service });
-  const ideas = readGoogleAdsResult(await source.ideas({ service, city: profile.cidade }));
+  const ideas = readGoogleAdsResult(await source.ideas({ service, city: profile.city }));
   const phrases = mergeFolded([
-    ...variations.map((variation): Candidate => ({ texto: variation.text, origem: "variacao", localIntent: variation.localIntent })),
-    ...ideas.map((idea): Candidate => ({ texto: spaces(idea.keyword), origem: "ideia_google", localIntent: ideaIntent(idea.keyword, profile) })),
+    ...variations.map((variation): Candidate => ({ text: variation.text, origin: "variacao", localIntent: variation.localIntent })),
+    ...ideas.map((idea): Candidate => ({ text: spaces(idea.keyword), origin: "ideia_google", localIntent: ideaIntent(idea.keyword, profile) })),
   ]);
   const lookups = volumeLookups([...variations.map((variation) => variation.text), ...ideas.map((idea) => idea.keyword)]);
-  const volumes = volumesByFold(readGoogleAdsResult(await source.volume({ palavras: lookups, cidade: profile.cidade, neighborhoods: profile.neighborhoods })));
+  const volumes = volumesByFold(readGoogleAdsResult(await source.volume({ palavras: lookups, cidade: profile.city, neighborhoods: profile.neighborhoods })));
 
   const terms = sort(
-    phrases.map((phrase) => withBadge({ ...phrase, ...termFields(phrase.texto, volumes) })),
+    phrases.map((phrase) => withBadge({ ...phrase, ...termFields(phrase.text, volumes) })),
   );
 
-  return { ok: true, service, cidade: profile.cidade, termos: terms };
+  return { ok: true, service, city: profile.city, terms };
 }

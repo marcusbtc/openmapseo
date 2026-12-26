@@ -29,7 +29,7 @@ export default async function ProfileProtectionDetailPage({ params }: { params: 
   const scope = await currentScope();
   if (!scope) return null;
   const [t, locale] = await Promise.all([getTranslations("app.protection"), getLocale()]);
-  const detail = sees(scope.perfis, profileId) ? await protectionDetail(scope.accountId, profileId) : null;
+  const detail = sees(scope.profiles, profileId) ? await protectionDetail(scope.accountId, profileId) : null;
   if (!detail) {
     return (
       <div className="oml-page pp" data-protection="detail">
@@ -53,8 +53,8 @@ export default async function ProfileProtectionDetailPage({ params }: { params: 
       t={t as unknown as Translate}
       detail={detail}
       locale={locale}
-      canManage={can(scope.papel, "gerirConta")}
-      canAct={can(scope.papel, "escrever")}
+      canManage={can(scope.role, "gerirConta")}
+      canAct={can(scope.role, "escrever")}
       prices={{ base, auto, chargeBase: base, chargeAuto: auto, cap: AUTO_RESTORE_DAILY_CAP }}
       upgrade={row ? upgradeCost(true, row.periodCredits, row.periodItem) : 0}
       now={new Date()}

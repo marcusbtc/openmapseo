@@ -35,7 +35,7 @@ function request(depth: "rapida" | "completa", hidePending: boolean) {
   const read = requestOf({ placeId: PLACE, profundidade: depth, esconderPendencias: hidePending });
   assert.equal(read.ok, true);
   if (!read.ok) throw new Error("request");
-  return read.pedido;
+  return read.request;
 }
 
 test("the quick one charges 2 credits and the full one charges 5, with 6 only pending", () => {
@@ -52,8 +52,8 @@ test("the quick one charges 2 credits and the full one charges 5, with 6 only pe
   assert.equal(fast.credits, CURRENT_PRICE.preAnaliseRapida);
   assert.equal(complete.credits, CURRENT_PRICE.preAnaliseCompleta);
   const increase = PENDING_INCREASES.find((row) => row.item === "preAnaliseCompleta");
-  assert.equal(increase?.proposto, 6);
-  assert.notEqual(complete.credits, increase?.proposto);
+  assert.equal(increase?.proposed, 6);
+  assert.notEqual(complete.credits, increase?.proposed);
 });
 
 test("there is no questions source", () => {

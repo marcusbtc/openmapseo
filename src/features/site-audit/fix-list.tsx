@@ -42,11 +42,11 @@ export function AuditFixes({ view, reading, copy, t, ts, language }: { view: Aud
         </ol>
       ) : null}
       {closed.length ? (
-        <More resumo={closed.some((check) => check.state === "sem_dados") ? ts("showDoneUnknown", { n: closed.length }) : ts("showDone", { n: closed.length })}>
+        <More summary={closed.some((check) => check.state === "sem_dados") ? ts("showDoneUnknown", { n: closed.length }) : ts("showDone", { n: closed.length })}>
           <ul className="site-closed">
             {closed.map((check) => (
               <li key={check.id} data-state={CHECK_STATE_ATTR[check.state]}>
-                <StateIcon estado={visualState(check)} tamanho={14} />
+                <StateIcon state={visualState(check)} size={14} />
                 <span>{detailOf(check, t, language)}</span>
               </li>
             ))}

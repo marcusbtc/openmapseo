@@ -23,11 +23,11 @@ const batch = fc.uniqueArray(review, { minLength: 1, selector: (item) => item.au
 
 const fetched = ({ author, stars }: { author: string; stars: number }): ReviewInput => ({
   id: `${LOCATION}/reviews/${author}`,
-  autor: author,
-  estrelas: stars,
-  texto: "Good bread.",
-  criadaEm: "2026-12-01T10:00:00Z",
-  respostaGoogle: null,
+  author,
+  stars,
+  text: "Good bread.",
+  createdAt: "2026-12-01T10:00:00Z",
+  googleReply: null,
 });
 
 describe("the same reviews fetched by several requests at once", () => {
@@ -39,7 +39,7 @@ describe("the same reviews fetched by several requests at once", () => {
         const authors = [...new Set(batches.flat().map((item) => item.author))].sort();
         const stored = await db.profileReview.findMany({ where: { accountId }, orderBy: { author: "asc" }, select: { author: true, stars: true } });
         assert.deepEqual(stored.map((row) => row.author), authors);
-        assert.deepEqual(news.flat().map((item) => item.autor).sort(), authors);
+        assert.deepEqual(news.flat().map((item) => item.author).sort(), authors);
         for (const row of stored) assert.ok(batches.flat().some((item) => item.author === row.author && item.stars === row.stars));
       }),
       { examples: [[[[{ author: "Mia", stars: 1 }], [{ author: "Mia", stars: 1 }]]]] },

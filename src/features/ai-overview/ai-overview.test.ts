@@ -144,7 +144,7 @@ function deps(responses: Record<string, unknown>, balance = 100) {
     async debitar(_c, item, q, ref) {
       const cost = q * CURRENT_PRICE[item];
       if (state.debits.some((x) => x.ref === ref)) return { ok: true, charged: 0 };
-      if (cost > state.balance) return { ok: false, saldo: state.balance };
+      if (cost > state.balance) return { ok: false, balance: state.balance };
       state.balance -= cost;
       state.debits.push({ q, ref });
       return { ok: true, charged: cost };
@@ -179,7 +179,7 @@ describe("AI overview: run", () => {
       "ai_optimization/gemini/llm_scraper/live/advanced": chatgpt,
     });
     const r = await verify({ ...INPUT, confirmedCost: cost }, d);
-    assert.deepEqual(r, { ok: true, checked: 6, failed: 0, citado: 6, charged: 12, repeated: false });
+    assert.deepEqual(r, { ok: true, checked: 6, failed: 0, cited: 6, charged: 12, repeated: false });
     assert.equal(state.balance, 88);
     assert.equal(state.storedItems.length, 6);
     assert.ok(state.storedItems.every((g) => g.credits === 2 && g.run === "p1:chave-12345"));
@@ -196,7 +196,7 @@ describe("AI overview: run", () => {
       "ai_optimization/gemini/llm_scraper/live/advanced": "erro",
     });
     const r = await verify({ ...INPUT, confirmedCost: cost }, d);
-    assert.deepEqual(r, { ok: true, checked: 4, failed: 2, citado: 2, charged: 8, repeated: false });
+    assert.deepEqual(r, { ok: true, checked: 4, failed: 2, cited: 2, charged: 8, repeated: false });
     assert.equal(state.balance, 92);
     assert.deepEqual(state.refunds, [{ c: 4, ref: "reembolso:visao-ia:p1:chave-12345" }]);
     assert.equal(state.storedItems.filter((g) => !g.ok).length, 2);
@@ -215,7 +215,7 @@ describe("AI overview: run", () => {
 
   it("does not charge without balance, with a cost different from the confirmed one or without credentials", async () => {
     const little = deps({}, 5);
-    assert.deepEqual(await verify({ ...INPUT, confirmedCost: cost }, little.d), { ok: false, codigo: "saldo", saldo: 5, cost: 12 });
+    assert.deepEqual(await verify({ ...INPUT, confirmedCost: cost }, little.d), { ok: false, codigo: "saldo", balance: 5, cost: 12 });
     assert.equal(little.state.calls, 0);
     const other = deps({});
     assert.deepEqual(await verify({ ...INPUT, confirmedCost: 6 }, other.d), { ok: false, codigo: "confirmar", cost: 12 });

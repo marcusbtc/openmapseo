@@ -35,7 +35,7 @@ function stepText(step: CardStep | null, { home, dashboard }: Texts): { title: s
 
 function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { card: ProfileCardData; main: boolean; texts: Texts }) {
   const { home, clients, locale } = texts;
-  const rating = profile.nota ? profile.nota.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
+  const rating = profile.rating ? profile.rating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
   const { title, action, href } = stepText(step, texts);
   return (
     <li className="oml-card oml-flush cl-card" data-home="profile">
@@ -54,30 +54,30 @@ function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { 
         </span>
         <span className="ap-title">
           <span className="cl-name">
-            <strong className="ap-name">{profile.nome}</strong>
+            <strong className="ap-name">{profile.name}</strong>
             {needsYou ? (
               <span className="oml-chip ap-chip" data-tone="warn">
                 {home("needsYou")}
               </span>
             ) : null}
           </span>
-          {profile.cidade ? <span className="oml-s">{profile.cidade}</span> : null}
+          {profile.city ? <span className="oml-s">{profile.city}</span> : null}
         </span>
       </OpenProfile>
       <div className="cl-body ap-body">
         <ul className="cl-scores">
           <li>
             <Star size={16} strokeWidth={1.75} aria-hidden="true" />
-            {rating ? clients("ratingOf", { rating, n: profile.avaliacoes ?? 0 }) : clients("noRating")}
+            {rating ? clients("ratingOf", { rating, n: profile.reviewCount ?? 0 }) : clients("noRating")}
           </li>
           <li>
             <Activity size={16} strokeWidth={1.75} aria-hidden="true" />
-            {profile.saude ? clients("healthOf", { n: profile.saude.nota }) : clients("noHealth")}
+            {profile.health ? clients("healthOf", { n: profile.health.score }) : clients("noHealth")}
           </li>
         </ul>
         <div className="ap-step">
           <span className={step ? "ap-step-text" : "oml-s"}>{title}</span>
-          <OpenProfile profileId={profile.id} href={href} className={main && step ? "oml-btn" : "oml-btn2"} label={`${action}: ${title}, ${profile.nome}`}>
+          <OpenProfile profileId={profile.id} href={href} className={main && step ? "oml-btn" : "oml-btn2"} label={`${action}: ${title}, ${profile.name}`}>
             {action}
           </OpenProfile>
         </div>
@@ -109,7 +109,7 @@ function AccountNotice({ connected, balance, home }: { connected: boolean; balan
 export async function AllProfiles({ accountId, greeting, viewSwitch }: { accountId: string; greeting: string; viewSwitch: ReactNode }) {
   const [texts, data, managesAccount] = await Promise.all([cardTexts(), readHome(accountId), hasPermission("gerirConta")]);
   const { home } = texts;
-  const { cards, total, needing, unread, first } = await readProfilesOverview(accountId, data.perfis);
+  const { cards, total, needing, unread, first } = await readProfilesOverview(accountId, data.profiles);
   const lede = needing ? home("ledeNeeds", { n: needing, total, name: first ?? "" }) : unread ? home("ledeUnread", { n: unread }) : home("ledeClear");
   return (
     <div className="oml-page in-home">
@@ -122,7 +122,7 @@ export async function AllProfiles({ accountId, greeting, viewSwitch }: { account
           </Link>
         ) : null}
       </PageHeader>
-      <AccountNotice connected={data.comGoogle} balance={data.saldo} home={home} />
+      <AccountNotice connected={data.googleConnected} balance={data.balance} home={home} />
       <ul className="cl-cards" aria-label={home("profilesTitle")}>
         {cards.map((card, index) => (
           <ProfileCard key={card.profile.id} card={card} main={index === 0} texts={texts} />

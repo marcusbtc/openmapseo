@@ -20,15 +20,15 @@ export type ProfileIdentity = {
 };
 
 export function manualIdentity(input: {
-  nome: string;
-  cidade: string | null;
-  linkMaps: string | null;
+  name: string;
+  city: string | null;
+  mapsLink: string | null;
   mapsHint: MapsHint | null;
 }): ProfileIdentity {
-  const name = input.nome.trim() || input.mapsHint?.name || "Unnamed profile";
+  const name = input.name.trim() || input.mapsHint?.name || "Unnamed profile";
   return {
     nome: name,
-    cidade: input.cidade,
+    cidade: input.city,
     endereco: null,
     telefone: null,
     site: null,
@@ -36,7 +36,7 @@ export function manualIdentity(input: {
     categoriasAdicionais: [],
     placeId: input.mapsHint?.placeId ?? null,
     cid: input.mapsHint?.cid ?? null,
-    linkMaps: input.linkMaps,
+    linkMaps: input.mapsLink,
     reivindicado: null,
     notaCentesimos: null,
     totalAvaliacoes: null,

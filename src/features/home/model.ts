@@ -10,43 +10,43 @@ const HEALTH_GROUPS: Record<HealthGroup, readonly IdItem[]> = {
 };
 
 export type ProfileHealth = {
-  nota: number;
-  prontos: number;
+  score: number;
+  ready: number;
   total: number;
-  lidaEm: Date;
+  readAt: Date;
   items: HealthItem[];
-  groups: Array<{ grupo: HealthGroup; nota: number }>;
+  groups: Array<{ group: HealthGroup; score: number }>;
 };
 
 export type ProfileState = "sem_leitura" | "ruim" | "atencao" | "ok";
 
 export type HomeProfile = {
   id: string;
-  nome: string;
-  cidade: string | null;
-  categoria: string | null;
+  name: string;
+  city: string | null;
+  category: string | null;
   favorite: boolean;
-  nota: number | null;
-  avaliacoes: number | null;
-  saude: ProfileHealth | null;
+  rating: number | null;
+  reviewCount: number | null;
+  health: ProfileHealth | null;
   state: ProfileState;
 };
 
-const gain = (item: HealthItem) => (item.estado === "ok" ? item.weight : item.estado === "parcial" ? item.weight / 2 : 0);
+const gain = (item: HealthItem) => (item.state === "ok" ? item.weight : item.state === "parcial" ? item.weight / 2 : 0);
 
-export function ratingsByGroup(items: readonly HealthItem[]): Array<{ grupo: HealthGroup; nota: number }> {
+export function ratingsByGroup(items: readonly HealthItem[]): Array<{ group: HealthGroup; score: number }> {
   return (Object.keys(HEALTH_GROUPS) as HealthGroup[]).flatMap((group) => {
     const ofGroup = items.filter((i) => HEALTH_GROUPS[group].includes(i.id));
     const weight = ofGroup.reduce((s, i) => s + i.weight, 0);
     if (!weight) return [];
-    return [{ grupo: group, nota: Math.round((ofGroup.reduce((s, i) => s + gain(i), 0) / weight) * 100) }];
+    return [{ group, score: Math.round((ofGroup.reduce((s, i) => s + gain(i), 0) / weight) * 100) }];
   });
 }
 
 export function profileState(health: ProfileHealth | null): ProfileState {
   if (!health) return "sem_leitura";
-  if (health.nota < 50) return "ruim";
-  if (health.nota < 80) return "atencao";
+  if (health.score < 50) return "ruim";
+  if (health.score < 80) return "atencao";
   return "ok";
 }
 

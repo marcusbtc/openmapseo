@@ -34,7 +34,7 @@ export async function runAuditAction(_before: RunState | null, form: FormData): 
   if (!target) return { ok: false, error: "plano", at: Date.now() };
   try {
     const r = await runLimitedAudit(target.accountId, target.business.id);
-    if (!r.ok) return { ok: false, error: r.erro, at: Date.now() };
+    if (!r.ok) return { ok: false, error: r.error, at: Date.now() };
     const unreadPages = await readEveryPage(target.accountId, target.business.id);
     revalidatePath("/app/site-audit");
     return { ok: true, error: null, at: Date.now(), unreadPages };

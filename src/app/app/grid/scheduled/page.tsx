@@ -42,7 +42,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
       openBusiness={screen.business?.id ?? null}
       campaigns={campaigns}
       locale={locale}
-      canEdit={can(scope.papel, "gerirConta")}
+      canEdit={can(scope.role, "gerirConta")}
       balance={t("balance", { balance })}
     />
   );

@@ -54,11 +54,11 @@ test("a grid read on Maps has no sample badge, with the date and the other busin
   const view = readingView({
     name: "Meu Pet",
     reading: {
-      palavra: "pet shop",
+      keyword: "pet shop",
       size,
-      pontos: points,
-      lidaEm: new Date("2026-12-01T12:00:00Z"),
-      concorrentes: [
+      points,
+      readAt: new Date("2026-12-01T12:00:00Z"),
+      competitors: [
         { key: "cid:2", name: "Vizinho Forte", category: "Pet shop", rating: 4.8, reviews: 90, ranks: points.map(() => 1) },
         { key: "cid:3", name: "Lista curta", category: null, rating: null, reviews: null, ranks: [1] },
       ],
@@ -84,12 +84,12 @@ test("an ultra grid keeps the first ten businesses and folds the rest, with rank
   const view = readingView({
     name: "Meu Pet",
     reading: {
-      palavra: "pet shop",
+      keyword: "pet shop",
       size,
       level: "ultra",
-      pontos: points,
-      lidaEm: new Date("2026-12-01T12:00:00Z"),
-      concorrentes: Array.from({ length: 99 }, (_, i) => ({ key: `cid:${i}`, name: `Business ${i + 1}`, category: null, rating: null, reviews: null, ranks: points.map(() => i + 2) })),
+      points,
+      readAt: new Date("2026-12-01T12:00:00Z"),
+      competitors: Array.from({ length: 99 }, (_, i) => ({ key: `cid:${i}`, name: `Business ${i + 1}`, category: null, rating: null, reviews: null, ranks: points.map(() => i + 2) })),
     },
   });
   assert.equal(view.level, "ultra");

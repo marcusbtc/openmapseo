@@ -29,7 +29,7 @@ export type AiScheduleView = {
   history: ScheduleRun[];
 };
 
-type CheckRequest = { buscas: string[]; motores: string[]; pais: string; chave: string; confirmedCost: number };
+type CheckRequest = { searches: string[]; engines: string[]; country: string; key: string; confirmedCost: number };
 export type RunCheck = (accountId: string, profileId: string, request: CheckRequest) => Promise<VerifyResult | { ok: false; codigo: "sem_perfil" }>;
 
 export type RunGrid = (accountId: string, profileId: string, grid: ScheduleGrid, country: string, key: string, scheduleId: string) => Promise<AccountAiGridResult>;
@@ -146,7 +146,7 @@ function rowCost(row: Row): number {
 async function runOnce(row: Row, slotAt: Date, check: RunCheck, runGrid: RunGrid, now: Date) {
   const key = scheduleRunKey(row.id, slotAt);
   const searches = list(row.searchesJson);
-  const request: CheckRequest = { buscas: searches, motores: list(row.enginesJson), pais: row.country, chave: key, confirmedCost: runCost(searches.length, rowEngines(row)) };
+  const request: CheckRequest = { searches, engines: list(row.enginesJson), country: row.country, key, confirmedCost: runCost(searches.length, rowEngines(row)) };
   let result: VerifyResult | { ok: false; codigo: "sem_perfil" };
   try {
     result = await check(row.accountId, row.profileId, request);
@@ -172,7 +172,7 @@ export async function runAiScheduleNow(accountId: string, profileId: string, con
   const cost = rowCost(row);
   if (confirmedCost !== cost) return { ok: false, code: "confirmar", cost };
   const result = await runOnce(row, new Date(Math.floor(now.getTime() / 1000) * 1000), check, runGrid, now);
-  if (!result.ok) return { ok: false, code: result.codigo, ...("cost" in result ? { cost: result.cost } : {}), ...("saldo" in result ? { balance: result.saldo } : {}) };
+  if (!result.ok) return { ok: false, code: result.codigo, ...("cost" in result ? { cost: result.cost } : {}), ...("balance" in result ? { balance: result.balance } : {}) };
   const schedule = await readAiSchedule(accountId, profileId);
   if (!schedule) return { ok: false, code: "nao_achou" };
   return { ok: true, result, schedule };

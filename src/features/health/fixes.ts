@@ -26,5 +26,5 @@ export function fixId(id: IdItem): string {
 }
 
 export function openFixes(items: readonly HealthItem[]): HealthItem[] {
-  return items.filter((item) => item.estado !== "ok").sort((a, b) => b.pointsLost - a.pointsLost || (a.estado === b.estado ? 0 : a.estado === "falta" ? -1 : 1));
+  return items.filter((item) => item.state !== "ok").sort((a, b) => b.pointsLost - a.pointsLost || (a.state === b.state ? 0 : a.state === "falta" ? -1 : 1));
 }

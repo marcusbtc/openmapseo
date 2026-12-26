@@ -126,7 +126,7 @@ describe("online store: finding the products", () => {
 describe("online store: which side of the audit opens", () => {
   const shop = auditShop({ pages: [page("/", "")], products: [page("/products/bag", ld(product()))], speed: null });
   const result: AuditResult = { site: `${SHOP}/`, score: 40, checks: [], pages: [], speed: null, indexed: null, toFix: 0, shop };
-  const latest: LatestAudit = { em: new Date(0), result, anterior: null, history: [{ at: new Date(0), score: 40 }], shopHistory: [{ at: new Date(0), score: shop!.score }] };
+  const latest: LatestAudit = { at: new Date(0), result, previousScore: null, history: [{ at: new Date(0), score: 40 }], shopHistory: [{ at: new Date(0), score: shop!.score }] };
 
   it("opens on the store when the business has no address", () => {
     assert.equal(auditSide(latest, undefined, null).view, "shop");

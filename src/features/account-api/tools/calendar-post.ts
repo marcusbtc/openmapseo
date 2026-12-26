@@ -95,7 +95,7 @@ export async function viewsOf(accountId: string) {
 
 export function scheduleOrFail(result: { ok: true; schedule: PostSchedule } | PostError | ScheduleFailure): PostSchedule {
   if (result.ok) return result.schedule;
-  return fail(result.erro === "ilegivel" || result.erro === "conta" ? result.erro : `post_${result.erro}`);
+  return fail(result.error === "ilegivel" || result.error === "conta" ? result.error : `post_${result.error}`);
 }
 
 export async function findPost(accountId: string, id: string): Promise<Post> {

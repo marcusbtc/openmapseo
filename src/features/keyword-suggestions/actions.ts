@@ -25,15 +25,15 @@ const key = (raw: unknown) => (typeof raw === "string" && /^[A-Za-z0-9_-]{8,80}$
 
 export async function keywordSuggestionsAction(profileId: string): Promise<SuggestionsAnswer> {
   const scope = await currentScope();
-  if (!scope || typeof profileId !== "string" || !sees(scope.perfis, profileId)) return { ok: false, code: "no_profile" };
+  if (!scope || typeof profileId !== "string" || !sees(scope.profiles, profileId)) return { ok: false, code: "no_profile" };
   const view = await keywordSuggestions(scope.accountId, profileId);
   return view ? { ok: true, suggestions: view.suggestions } : { ok: false, code: "no_profile" };
 }
 
 export async function keywordIdeasAction(profileId: string, known: string[], idempotencyKey: string): Promise<IdeasAnswer> {
   const scope = await currentScope();
-  if (!scope || !can(scope.papel, "escrever")) return { ok: false, code: "role" };
-  if (typeof profileId !== "string" || !sees(scope.perfis, profileId)) return { ok: false, code: "no_profile" };
+  if (!scope || !can(scope.role, "escrever")) return { ok: false, code: "role" };
+  if (typeof profileId !== "string" || !sees(scope.profiles, profileId)) return { ok: false, code: "no_profile" };
   const done = await keywordIdeas(scope.accountId, profileId, await getLocale(), key(idempotencyKey), keywordsOf(known));
   if (!done.ok) return { ok: false, code: done.error === "no_profile" ? "no_profile" : done.error };
   return done;
@@ -41,8 +41,8 @@ export async function keywordIdeasAction(profileId: string, known: string[], ide
 
 export async function keywordVolumeAction(profileId: string | null, keywords: string[], idempotencyKey: string): Promise<VolumeAnswer> {
   const scope = await currentScope();
-  if (!scope || !can(scope.papel, "escrever")) return { ok: false, code: "role" };
-  if (profileId !== null && (typeof profileId !== "string" || !sees(scope.perfis, profileId))) return { ok: false, code: "no_profile" };
+  if (!scope || !can(scope.role, "escrever")) return { ok: false, code: "role" };
+  if (profileId !== null && (typeof profileId !== "string" || !sees(scope.profiles, profileId))) return { ok: false, code: "no_profile" };
   const done = await suggestionVolumes(scope.accountId, profileId, keywordsOf(keywords), key(idempotencyKey));
   if (!done.ok) return done;
   return { ok: true, rows: done.rows, charged: done.charged, level: done.level };

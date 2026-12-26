@@ -17,11 +17,11 @@ const PT = MSG("pt-BR");
 const EN = MSG("en");
 const ES = MSG("es");
 
-const research = await runResearch({ service: "banho e tosa", perfil: { cidade: city, neighborhoods: ["Centro", "Jardim América"] }, synonyms: ["pet shop"] }, googleAdsSourceStub());
+const research = await runResearch({ service: "banho e tosa", profile: { city, neighborhoods: ["Centro", "Jardim América"] }, synonyms: ["pet shop"] }, googleAdsSourceStub());
 
 function screen(extra: Partial<Parameters<typeof KeywordsScreen>[0]> = {}, texts = PT, locale = "pt-BR") {
   assert.equal(research.ok, true);
-  const terms = research.ok ? research.termos : null;
+  const terms = research.ok ? research.terms : null;
   return renderToStaticMarkup(<KeywordsScreen city="Foz do Iguaçu" service="banho e tosa" synonyms="pet shop" neighborhoods="Centro, Jardim América" terms={terms} texts={texts} locale={locale} businessId={null} {...extra} />);
 }
 
@@ -72,7 +72,7 @@ test("the result shows sorted phrases, volume, trend and competition", () => {
 
   const order = [...html.matchAll(/data-keyword="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(order[0], "banho e tosa");
-  assert.equal(order.length, research.ok ? research.termos.length : -1);
+  assert.equal(order.length, research.ok ? research.terms.length : -1);
   assert.doesNotMatch(html, /Mostrando \d+ de \d+/);
   assert.match(html, /<section class="oml-card"><div class="oml-t-scroll"><table class="oml-t oml-t-tabular oml-t-rowhead oml-t-open oml-t-stack keywords-table">/);
   assert.match(html, /<input class="oml-in"[^>]*name="service"/);
@@ -82,7 +82,7 @@ test("the result shows sorted phrases, volume, trend and competition", () => {
 
 test("every phrase is in the HTML, uncut, and the filter is the person's choice", () => {
   const html = screen();
-  const total = research.ok ? research.termos.length : 0;
+  const total = research.ok ? research.terms.length : 0;
   assert.ok(total >= 12);
   assert.equal([...html.matchAll(/data-keyword="/g)].length, total);
   assert.match(html, new RegExp(`de ${total} frases`));
@@ -113,15 +113,15 @@ test("in English and Spanish nothing stays in Portuguese", () => {
 
 test("twelve zeros do not become a trend", () => {
   const term: SearchTerm = {
-    texto: "banho e tosa",
-    origem: "variacao",
+    text: "banho e tosa",
+    origin: "variacao",
     localIntent: true,
     volume: { tipo: "pouca_busca" },
-    tendencia: { tipo: "serie", meses: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], heading: "estavel", variationPct: null, peakMonth: 1 },
-    concorrencia: "baixa",
+    trend: { type: "serie", months: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], heading: "estavel", variationPct: null, peakMonth: 1 },
+    competition: "baixa",
     cpc: null,
     intent: "broad",
-    boaParaGrade: false,
+    goodForGrid: false,
   };
   const html = screen({ terms: [term] });
   assert.match(html, /Sem tendência/);
@@ -143,7 +143,7 @@ const COUNTRIES = [
   { id: "PY", name: "Paraguai" },
 ];
 
-const onlineTerms = (research.ok ? research.termos : []).map((term) => ({ ...term, boaParaGrade: false }));
+const onlineTerms = (research.ok ? research.terms : []).map((term) => ({ ...term, goodForGrid: false }));
 
 test("an online search needs no city, asks for the country and shows what each phrase means", () => {
   const html = screen({ market: "online", city: null, country: "PY", countries: COUNTRIES, level: "pais", terms: onlineTerms, businessId: "shop" });
@@ -164,7 +164,7 @@ test("without a business an online result has no rank link, because there is no 
 });
 
 test("the cost per click shows in dollars, or says there is no data", () => {
-  const term = { ...onlineTerms[0]!, texto: "tênis", cpc: 1.4 };
+  const term = { ...onlineTerms[0]!, text: "tênis", cpc: 1.4 };
   assert.match(row(screen({ terms: [term] }, EN, "en"), "tênis"), /\$1\.40/);
   assert.match(row(screen({ terms: [{ ...term, cpc: null }] }, EN, "en"), "tênis"), /No data/);
 });

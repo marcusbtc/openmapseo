@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { paraCsv } from "./csv";
+import { toCsv } from "./csv";
 import { replySearch, type SavedSearch, type SearchDeps, type SearchRequest } from "./flow";
 import { checkQuery, businessesFromBody, mapsRequest } from "./maps";
 
@@ -48,11 +48,11 @@ function fakeDeps(initialBalance: number, options: { body?: unknown; apiOk?: boo
     },
     async debitar(_account, key, finding) {
       assert.equal(finding.source, "real");
-      if (debits.includes(key)) return { ok: true, saldo: balance, charged: 0 };
-      if (balance < COST) return { ok: false, saldo: balance };
+      if (debits.includes(key)) return { ok: true, balance, charged: 0 };
+      if (balance < COST) return { ok: false, balance };
       debits.push(key);
       balance -= COST;
-      return { ok: true, saldo: balance, charged: COST };
+      return { ok: true, balance, charged: COST };
     },
     async gravar(_account, request, finding) {
       const id = `busca-${storedItems.size + 1}`;
@@ -158,7 +158,7 @@ describe("leads search billing", () => {
 
   it("on a server that charges nothing, a first search is not reported as repeated", async () => {
     const b = fakeDeps(0);
-    const free: SearchDeps = { ...b.deps, custo: 0, debitar: async () => ({ ok: true, saldo: 0, charged: 0 }) };
+    const free: SearchDeps = { ...b.deps, custo: 0, debitar: async () => ({ ok: true, balance: 0, charged: 0 }) };
     const first = await replySearch("conta-1", REQUEST, free);
     const second = await replySearch("conta-1", REQUEST, free);
     assert.deepEqual([first.ok && first.repeated, second.ok && second.repeated], [false, true]);
@@ -223,7 +223,7 @@ describe("leads search billing", () => {
 describe("leads CSV", () => {
   it("has a header and quotes and keeps cells from becoming formulas, but keeps the phone with +", () => {
     const [n] = businessesFromBody(mapsBody([item(1, { title: '=HYPERLINK("x") "Padaria"' })]), 1).items;
-    const csv = paraCsv(n ? [n] : []);
+    const csv = toCsv(n ? [n] : []);
     assert.match(csv, /,"\+55 41 3333-0000",/);
     assert.ok(csv.startsWith("﻿\"Name\",\"Category\""));
     assert.match(csv, /"'=HYPERLINK\(""x""\) ""Padaria"""/);

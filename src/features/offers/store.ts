@@ -8,7 +8,7 @@ import { offersOf, removeItem, saveItem, type Input, type OfferItem, type Offers
 
 type Tx = Pick<typeof prisma, "businessOffers" | "offerList">;
 
-export type OffersReading = { ok: true; offers: Offers; exists: boolean } | { ok: false; erro: "ilegivel" };
+export type OffersReading = { ok: true; offers: Offers; exists: boolean } | { ok: false; error: "ilegivel" };
 
 async function savedOffers(accountId: string, profileId: string) {
   return prisma.businessOffers.findFirst({ where: { profileId, accountId }, select: { products: true, services: true } });
@@ -44,7 +44,7 @@ export async function readOffers(accountId: string, profileId: string | null): P
   }
   if (!row) return { ok: true, offers: { products: [], services: [] }, exists: false };
   const offers = offersOf({ products: row.products, services: row.services });
-  return offers ? { ok: true, offers, exists: true } : { ok: false, erro: "ilegivel" };
+  return offers ? { ok: true, offers, exists: true } : { ok: false, error: "ilegivel" };
 }
 
 export async function storeList(accountId: string, profileId: string, kind: OfferKind, items: OfferItem[]): Promise<void> {
@@ -56,13 +56,13 @@ export async function storeList(accountId: string, profileId: string, kind: Offe
   });
 }
 
-export type OfferChange = { ok: true; items: OfferItem[] } | { ok: false; erro: "ilegivel" | "nao_achado" | "cheio" };
+export type OfferChange = { ok: true; items: OfferItem[] } | { ok: false; error: "ilegivel" | "nao_achado" | "cheio" };
 
 export async function saveAccountOffer(accountId: string, profileId: string, kind: OfferKind, id: string | null, input: Input, newId: string): Promise<OfferChange> {
   const reading = await readOffers(accountId, profileId);
-  if (!reading.ok) return { ok: false, erro: "ilegivel" };
+  if (!reading.ok) return { ok: false, error: "ilegivel" };
   const items = saveItem(reading.offers[kind], id, input, newId);
-  if (!items) return { ok: false, erro: id === null ? "cheio" : "nao_achado" };
+  if (!items) return { ok: false, error: id === null ? "cheio" : "nao_achado" };
   await storeList(accountId, profileId, kind, items);
   return { ok: true, items };
 }
@@ -76,9 +76,9 @@ export async function dropUnusedPhoto(accountId: string, photo: string | undefin
 
 export async function removeAccountOffer(accountId: string, profileId: string, kind: OfferKind, id: string): Promise<OfferChange> {
   const reading = await readOffers(accountId, profileId);
-  if (!reading.ok) return { ok: false, erro: "ilegivel" };
+  if (!reading.ok) return { ok: false, error: "ilegivel" };
   const items = removeItem(reading.offers[kind], id);
-  if (!items) return { ok: false, erro: "nao_achado" };
+  if (!items) return { ok: false, error: "nao_achado" };
   await storeList(accountId, profileId, kind, items);
   await dropUnusedPhoto(accountId, reading.offers[kind].find((item) => item.id === id)?.photo);
   return { ok: true, items };

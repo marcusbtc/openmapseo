@@ -30,12 +30,12 @@ function sendGuard(target: AutoReplyTarget, reviewedAt: Date, deps: Omit<Publish
     async check(google, claimed) {
       const row = { ...claimed, accountId };
       const live = await google.read(claimed.location, claimed.reviewName);
-      if (live.respostaGoogle !== null) {
-        if (sameReply(live.respostaGoogle, claimed.draft)) return { kind: "sent", text: live.respostaGoogle };
-        await dropAnswered(row, ["publishing"], live.respostaGoogle, deps.now());
+      if (live.googleReply !== null) {
+        if (sameReply(live.googleReply, claimed.draft)) return { kind: "sent", text: live.googleReply };
+        await dropAnswered(row, ["publishing"], live.googleReply, deps.now());
         return stop("answered");
       }
-      if (!sameReview(claimed, { stars: live.estrelas, text: storedReviewText(live.texto) })) {
+      if (!sameReview(claimed, { stars: live.stars, text: storedReviewText(live.text) })) {
         await leaveDraft(row, ["publishing"], "review_changed", deps.now());
         return stop("review_changed");
       }

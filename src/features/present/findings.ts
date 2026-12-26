@@ -28,9 +28,9 @@ export type Findings = {
   hidden?: { openItems: boolean };
 };
 
-function gapsOf(items: ReadonlyArray<{ id?: string; item?: string; estado?: string; state?: string; pointsLost: number }>): Gap[] {
+function gapsOf(items: ReadonlyArray<{ id?: string; item?: string; state: string; pointsLost: number }>): Gap[] {
   return items
-    .map((i) => ({ item: String(i.item ?? i.id), state: (i.state ?? i.estado) as string, pointsLost: i.pointsLost }))
+    .map((i) => ({ item: String(i.item ?? i.id), state: i.state, pointsLost: i.pointsLost }))
     .filter((g): g is Gap => g.state === "falta" || g.state === "parcial")
     .sort((a, b) => b.pointsLost - a.pointsLost)
     .slice(0, GAPS_MAX);
@@ -66,7 +66,7 @@ export function findingsFromPreAnalysis(data: PreAnalysisData, placeId: string, 
     business: { name: l.nome, city: cityOf(l.endereco), category: l.categoria },
     source: "pre_analysis",
     readAt: readAt.toISOString(),
-    health: audit ? { score: audit.nota, gaps: gapsOf(audit.items) } : null,
+    health: audit ? { score: audit.score, gaps: gapsOf(audit.items) } : null,
     grids: [],
     reviews: { rating: l.nota, count: l.totalAvaliacoes, answeredPct: data.answeredPct },
     competitors: data.competitors

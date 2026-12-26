@@ -99,7 +99,7 @@ const runCompetitorReviewThemes = defineAction({
     const profile = await accountProfile(accountId, args.profile_id);
     const ids = args.place_ids as string[];
     const state = await readCompetitorsState(accountId, profile.id);
-    const chosen = (state.ultima?.leitura.competitors ?? []).filter((competitor) => ids.includes(competitor.placeId));
+    const chosen = (state.latest?.reading.competitors ?? []).filter((competitor) => ids.includes(competitor.placeId));
     if (chosen.length !== new Set(ids).size) return fail("sem_concorrente");
     const deps = await liveSentimentDeps(accountId);
     const key = keyOf(args);

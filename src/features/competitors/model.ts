@@ -98,13 +98,13 @@ function isYou(place: MapsPlace, profile: BaseProfile): boolean {
 }
 
 export function buildReading(input: {
-  perfil: BaseProfile;
-  termo: string;
-  cidade: string;
-  fonte: CompetitorsSource;
+  profile: BaseProfile;
+  term: string;
+  city: string;
+  source: CompetitorsSource;
   places: MapsPlace[];
 }): CompetitorsReading {
-  const { perfil: profile, places } = input;
+  const { profile, places } = input;
   const ownIndex = places.findIndex((l) => isYou(l, profile));
   const finding = ownIndex >= 0 ? places[ownIndex] : null;
   const linkCenter = coordinatesFromMapsLink(profile.linkMaps);
@@ -133,9 +133,9 @@ export function buildReading(input: {
   });
   return {
     version: 1,
-    term: input.termo,
-    city: input.cidade,
-    source: input.fonte,
+    term: input.term,
+    city: input.city,
+    source: input.source,
     searched: places.length,
     you: {
       name: profile.nome,
@@ -236,7 +236,7 @@ type MapPin = {
   rank: number | null;
   name: string;
   left: number;
-  topo: number;
+  top: number;
 };
 
 export type CompetitorsMap = { mosaic: Mosaic; pins: MapPin[]; noPlace: number };
@@ -298,10 +298,10 @@ function sample(name: string, rating: number, total: number, site: boolean, nort
 }
 
 export const SAMPLE_READING: CompetitorsReading = buildReading({
-  perfil: { nome: "Pet Shop do Largo", placeId: null, linkMaps: null, nota: 4.6, totalAvaliacoes: 87, site: null },
-  termo: "Pet shop",
-  cidade: "Foz do Iguaçu",
-  fonte: "exemplo",
+  profile: { nome: "Pet Shop do Largo", placeId: null, linkMaps: null, nota: 4.6, totalAvaliacoes: 87, site: null },
+  term: "Pet shop",
+  city: "Foz do Iguaçu",
+  source: "exemplo",
   places: [
     sample("Bicho Feliz Pet Center", 4.8, 412, true, 900, -1_400),
     sample("Patas & Cia", 4.7, 268, true, -1_200, 600),

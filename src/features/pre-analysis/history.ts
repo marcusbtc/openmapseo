@@ -1,7 +1,7 @@
 import { formatDate } from "@/platform/i18n/dates";
 
 import type { PreAnalysisCopy } from "./copy";
-import { pdfDe, type PdfBrand } from "./pdf";
+import { pdfOf, type PdfBrand } from "./pdf";
 import { buildReport } from "./report";
 import { requestOf } from "./request";
 import { scoreLevel } from "./scale";
@@ -33,7 +33,7 @@ function savedReport(row: SavedRow, hideOpenItems = false): SavedReport | null {
   const request = requestOf({ placeId: row.placeId, profundidade: profileOnly ? "rapida" : depth, esconderPendencias: hideOpenItems });
   if (!data || !request.ok) return null;
   const readings = { posts: null, avaliacoes: null, concorrentes: null, ...data.reading, listing: data.listing, readAt: data.reading?.readAt ?? row.createdAt.toISOString() };
-  const report = buildReport({ request: request.pedido, readings, origin: "real" });
+  const report = buildReport({ request: request.request, readings, origin: "real" });
   return { report: { ...report, charge: { depth: "rapida", credits: 0, pendingIncrease: null } }, depth, profileOnly };
 }
 
@@ -45,7 +45,7 @@ export function openedPreAnalysis(row: SavedRow, copy: PreAnalysisCopy): OpenedP
 
 export function savedPdf(row: SavedRow, hideOpenItems: boolean, brand: PdfBrand, copy: PreAnalysisCopy): { pdf: Uint8Array; fileName: string } | null {
   const saved = savedReport(row, hideOpenItems);
-  return saved ? { pdf: pdfDe(saved.report, brand, copy), fileName: viewOf(saved.report, copy).fileName } : null;
+  return saved ? { pdf: pdfOf(saved.report, brand, copy), fileName: viewOf(saved.report, copy).fileName } : null;
 }
 
 export function historyOf(newestFirst: readonly SavedRow[], locale: string): HistoryEntry[] {

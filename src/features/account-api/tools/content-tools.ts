@@ -48,7 +48,7 @@ const uploadPostPhotoAction = defineAction({
   output: z.object({ url: z.string().describe("Public https address of the photo."), width: z.number(), height: z.number() }),
   async run(_context, args) {
     const done = await uploadPostPhoto(new Uint8Array(decodeBase64(String(args.photo_base64), "photo_base64")));
-    if (!done.ok) return fail(done.erro);
+    if (!done.ok) return fail(done.error);
     return { url: done.url, width: done.width, height: done.height };
   },
 });

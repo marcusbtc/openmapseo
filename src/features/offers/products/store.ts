@@ -8,7 +8,7 @@ import { preparePostPhoto, type PhotoError } from "@/platform/google-business/po
 import { removeUploadedImage, saveProductPhoto } from "@/platform/uploads";
 
 export type PhotoChange = { kind: "keep" } | { kind: "remove" } | { kind: "file"; bytes: Uint8Array };
-export type ProductChange = { ok: true; item: OfferItem } | { ok: false; erro: "ilegivel" | "nao_achado" | "cheio" | PhotoError };
+export type ProductChange = { ok: true; item: OfferItem } | { ok: false; error: "ilegivel" | "nao_achado" | "cheio" | PhotoError };
 
 function withPhoto(item: OfferItem, photo: string | undefined): OfferItem {
   const { photo: _before, ...rest } = item;
@@ -19,10 +19,10 @@ export async function saveProduct(accountId: string, profileId: string, id: stri
   const prepared = change.kind === "file" ? await preparePostPhoto(change.bytes) : null;
   if (prepared && !prepared.ok) return prepared;
   const reading = await readOffers(accountId, profileId);
-  if (!reading.ok) return { ok: false, erro: "ilegivel" };
+  if (!reading.ok) return { ok: false, error: "ilegivel" };
   const savedId = id ?? randomBytes(8).toString("hex");
   const items = saveItem(reading.offers.products, id, input, savedId);
-  if (!items) return { ok: false, erro: id === null ? "cheio" : "nao_achado" };
+  if (!items) return { ok: false, error: id === null ? "cheio" : "nao_achado" };
   const before = reading.offers.products.find((item) => item.id === id)?.photo;
   const photo = prepared ? await saveProductPhoto(prepared.jpg) : change.kind === "remove" ? undefined : before;
   const next = change.kind === "keep" ? items : items.map((item) => (item.id === savedId ? withPhoto(item, photo) : item));
@@ -34,14 +34,14 @@ export async function saveProduct(accountId: string, profileId: string, id: stri
   }
   if (before !== photo) await dropUnusedPhoto(accountId, before);
   const item = next.find((one) => one.id === savedId);
-  return item ? { ok: true, item } : { ok: false, erro: "nao_achado" };
+  return item ? { ok: true, item } : { ok: false, error: "nao_achado" };
 }
 
 export async function markProduct(accountId: string, profileId: string, id: string, onGoogle: boolean): Promise<ProductChange> {
   const reading = await readOffers(accountId, profileId);
-  if (!reading.ok) return { ok: false, erro: "ilegivel" };
+  if (!reading.ok) return { ok: false, error: "ilegivel" };
   const found = reading.offers.products.find((item) => item.id === id);
-  if (!found) return { ok: false, erro: "nao_achado" };
+  if (!found) return { ok: false, error: "nao_achado" };
   const item = { ...found, onGoogle };
   await storeList(accountId, profileId, "products", reading.offers.products.map((one) => (one.id === id ? item : one)));
   return { ok: true, item };

@@ -71,8 +71,8 @@ function google(answer: (call: Call, index: number) => PublishResult, delayMs = 
   };
 }
 
-const onGoogle = (name: string, texto = "Fresh sourdough every Saturday at 7."): GooglePost => ({ name, tipo: "STANDARD", editavel: true, estado: "LIVE", criadaEm: "2027-03-20T08:00:05Z", link: null, texto, cta: null, ctaUrl: null, imagem: null });
-const published = (name: string): PublishResult => ({ ok: true, post: { name, tipo: "STANDARD", editavel: true, estado: "LIVE", criadaEm: null, link: null, texto: "", cta: null, ctaUrl: null, imagem: null } });
+const onGoogle = (name: string, text = "Fresh sourdough every Saturday at 7."): GooglePost => ({ name, type: "STANDARD", editable: true, state: "LIVE", createdAt: "2027-03-20T08:00:05Z", link: null, text, cta: null, ctaUrl: null, image: null });
+const published = (name: string): PublishResult => ({ ok: true, post: { name, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, text: "", cta: null, ctaUrl: null, image: null } });
 
 after(async () => {
   await db.$disconnect();
@@ -157,7 +157,7 @@ describe("the cron scheduler", () => {
   it("retries Google outages with backoff, then marks the post failed and alerts once", async () => {
     const { accountId, id } = await accountWithDraft("2027-03-03");
     assert.ok((await schedulePost(accountId, { id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
-    const mock = google(() => ({ ok: false, erro: "indisponivel" }));
+    const mock = google(() => ({ ok: false, error: "indisponivel" }));
     const first = new Date("2027-03-03T08:01:00Z");
     assert.equal((await runDuePosts(first, mock.deps)).retried, 1);
     let row = await scheduleOf(accountId, id);
@@ -198,7 +198,7 @@ describe("the cron scheduler", () => {
   it("marks a refused post failed at once with Google's text", async () => {
     const { accountId, id } = await accountWithDraft("2027-03-04", "oferta");
     assert.ok((await schedulePost(accountId, { id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
-    const mock = google(() => ({ ok: false, erro: "recusado", detalhe: "Request contains an invalid argument." }));
+    const mock = google(() => ({ ok: false, error: "recusado", detail: "Request contains an invalid argument." }));
     assert.equal((await runDuePosts(new Date("2027-03-04T08:00:00Z"), mock.deps)).failed, 1);
     const row = await scheduleOf(accountId, id);
     assert.deepEqual([row?.state, row?.attempts, row?.errorCode, row?.errorText], ["failed", 1, "recusado", "Request contains an invalid argument."]);
@@ -242,7 +242,7 @@ describe("the cron scheduler", () => {
     const { accountId, id } = await accountWithDraft("2027-03-07");
     await recordPublication(dirPosts(), accountId, id, { at: "2027-03-01T10:00:00.000Z", googleName: "accounts/1/locations/2/localPosts/5" });
     assert.ok((await schedulePost(accountId, { id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
-    const mock = google(() => ({ ok: false, erro: "nada_mudou" }));
+    const mock = google(() => ({ ok: false, error: "nada_mudou" }));
     assert.equal((await runDuePosts(new Date("2027-03-07T08:00:00Z"), mock.deps)).published, 1);
     assert.equal(mock.calls[0].target, "accounts/1/locations/2/localPosts/5");
     assert.equal((await scheduleOf(accountId, id))?.state, "published");
@@ -263,7 +263,7 @@ describe("an attempt that Google never answered", () => {
 
   async function lostAnswer() {
     const made = await duePost();
-    const mock = google((_call, index) => (index === 1 ? { ok: false, erro: "indisponivel" } : published("accounts/1/locations/1/localPosts/second")));
+    const mock = google((_call, index) => (index === 1 ? { ok: false, error: "indisponivel" } : published("accounts/1/locations/1/localPosts/second")));
     assert.equal((await runDuePosts(DUE, mock.deps)).retried, 1);
     return { ...made, mock };
   }
@@ -284,7 +284,7 @@ describe("an attempt that Google never answered", () => {
 
   it("sends it again when Google does not have it", async () => {
     const { accountId, id, mock } = await lostAnswer();
-    mock.listing.posts = [onGoogle(NAME, "Another text"), { ...onGoogle("accounts/1/locations/1/localPosts/old"), criadaEm: "2020-01-01T08:00:00Z" }];
+    mock.listing.posts = [onGoogle(NAME, "Another text"), { ...onGoogle("accounts/1/locations/1/localPosts/old"), createdAt: "2020-01-01T08:00:00Z" }];
     assert.equal((await runDuePosts(minutes(DUE, 5), mock.deps)).published, 1);
     assert.equal(mock.calls.length, 2);
     await assertPublishedAs(accountId, id, "accounts/1/locations/1/localPosts/second");

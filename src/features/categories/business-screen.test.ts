@@ -201,6 +201,6 @@ describe("the grids used in the comparison", () => {
   it("stops at six keywords", async () => {
     const { accountId, main } = await twoBusinesses();
     for (let i = 1; i <= 8; i += 1) await addGrid(accountId, main, `keyword ${i}`, `2026-12-0${i}T12:00:00Z`, []);
-    assert.deepEqual((await latestGridByKeyword(accountId, main)).map((r) => r.palavra), [8, 7, 6, 5, 4, 3].map((i) => `keyword ${i}`));
+    assert.deepEqual((await latestGridByKeyword(accountId, main)).map((r) => r.keyword), [8, 7, 6, 5, 4, 3].map((i) => `keyword ${i}`));
   });
 });

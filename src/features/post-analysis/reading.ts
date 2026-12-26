@@ -23,7 +23,7 @@ const MAX_RIVALS = 5;
 
 export type SavedReading = { pulse: Pulse; total: number; name: string | null; posts: PostView[]; readAt: Date; freeUntil: Date };
 type LiveReading = { pulse: Pulse; total: number; posts: GooglePost[]; rejected: number };
-export type GoogleView = { kind: "live"; reading: LiveReading } | { kind: "unlinked" } | { kind: "problem"; state: Exclude<EditState, { tipo: "conectado" }> };
+export type GoogleView = { kind: "live"; reading: LiveReading } | { kind: "unlinked" } | { kind: "problem"; state: Exclude<EditState, { type: "conectado" }> };
 export type RivalRow = { key: string; name: string; params: Record<string, string>; read: Rival | null };
 
 const freshSince = () => new Date(Date.now() - CACHE_TTL_DAYS * DAY_MS);
@@ -58,16 +58,16 @@ export async function savedReading(accountId: string, target: Target | null): Pr
 }
 
 function liveReading(posts: GooglePost[]): LiveReading {
-  const shown = posts.filter((post) => post.estado !== REFUSED);
-  const marks = shown.flatMap((post) => (post.criadaEm ? [{ day: dayOfInstant(post.criadaEm), image: Boolean(post.imagem), button: Boolean(post.cta) }] : []));
+  const shown = posts.filter((post) => post.state !== REFUSED);
+  const marks = shown.flatMap((post) => (post.createdAt ? [{ day: dayOfInstant(post.createdAt), image: Boolean(post.image), button: Boolean(post.cta) }] : []));
   return { pulse: pulseOf(marks, todayIn(APP_TIME_ZONE), { capped: posts.length >= MAX_POSTS_PER_PAGE }), total: shown.length, posts, rejected: posts.length - shown.length };
 }
 
 export async function googleView(accountId: string, locale: string, business: ScopedBusiness): Promise<GoogleView> {
   if (!business.googleLocation) return { kind: "unlinked" };
   const state = await editState(accountId, locale, business.googleLocation, MAX_POSTS_PER_PAGE);
-  if (state.tipo === "conectado") return { kind: "live", reading: liveReading(state.postagens) };
-  return state.tipo === "desconectado" ? { kind: "unlinked" } : { kind: "problem", state };
+  if (state.type === "conectado") return { kind: "live", reading: liveReading(state.posts) };
+  return state.type === "desconectado" ? { kind: "unlinked" } : { kind: "problem", state };
 }
 
 export async function nextScheduledPost(accountId: string, profileId: string): Promise<Date | null> {
@@ -80,8 +80,8 @@ export async function nextScheduledPost(accountId: string, profileId: string): P
 }
 
 export async function rivalRows(accountId: string, businessId: string): Promise<RivalRow[]> {
-  const { ultima: latest } = await readCompetitorsState(accountId, businessId);
-  const targets = (latest?.leitura.competitors ?? []).map(({ name, placeId, latitude, longitude }): Target => ({ mode: null, placeId, cid: null, featureId: null, keyword: null, latitude, longitude, name, hotel: false, limit: null }));
+  const { latest } = await readCompetitorsState(accountId, businessId);
+  const targets = (latest?.reading.competitors ?? []).map(({ name, placeId, latitude, longitude }): Target => ({ mode: null, placeId, cid: null, featureId: null, keyword: null, latitude, longitude, name, hotel: false, limit: null }));
   const readable = targets.filter((target) => targetMatches(ENGINE, target));
   const entries = await readyForTargets(accountId, ENGINE, readable.map((target) => targetKey(ENGINE, target)), freshSince());
   const pulses = new Map(entries.map((entry) => [entry.targetKey, savedPulse(entry.result as PostsResult)]));

@@ -81,11 +81,11 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
       </PageHeader>
 
       {!profile ? (
-        <EmptyCard titulo={t("noProfileTitle")} texto={t("noProfileText")} acao={{ href: "/app/profile", rotulo: t("noProfileAction"), principal: true }} />
+        <EmptyCard title={t("noProfileTitle")} text={t("noProfileText")} action={{ href: "/app/profile", label: t("noProfileAction"), principal: true }} />
       ) : !state.domain ? (
         <EmptyCard
-          titulo={state.sharedSite ? t("sharedSiteTitle") : t("noSiteTitle")}
-          texto={state.sharedSite ? t("sharedSiteText", { site: state.sharedSite }) : t("noSiteText")} acao={{ href: "/app/profile", rotulo: t("noSiteAction"), principal: true }} />
+          title={state.sharedSite ? t("sharedSiteTitle") : t("noSiteTitle")}
+          text={state.sharedSite ? t("sharedSiteText", { site: state.sharedSite }) : t("noSiteText")} action={{ href: "/app/profile", label: t("noSiteAction"), principal: true }} />
       ) : (
         <>
           {settings.length > 1 ? (

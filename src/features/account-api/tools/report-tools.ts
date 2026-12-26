@@ -21,7 +21,7 @@ const iso = (date: Date | null) => (date ? date.toISOString() : null);
 
 export function reportView(report: ReportSummary, base: string) {
   const links = reportLinks(base, report.token);
-  return { id: report.id, profileId: report.profileId, period: report.period, language: report.language, builtAt: iso(report.updatedAt), sentAt: iso(report.sentAt), sentTo: report.sentTo, openedAt: iso(report.openedAt), opens: report.opens, passwordProtected: report.passwordProtected, pageUrl: links.pagina, pdfUrl: links.pdf };
+  return { id: report.id, profileId: report.profileId, period: report.period, language: report.language, builtAt: iso(report.updatedAt), sentAt: iso(report.sentAt), sentTo: report.sentTo, openedAt: iso(report.openedAt), opens: report.opens, passwordProtected: report.passwordProtected, pageUrl: links.page, pdfUrl: links.pdf };
 }
 
 export const report = z.object({
@@ -67,7 +67,7 @@ const buildReportAction = defineAction({
   output: report,
   async run({ accountId }, args) {
     const profile = await accountProfile(accountId, args.profile_id);
-    const built = await buildRequestedReport({ accountId, perfilId: profile.id, quando: args.month === "current" ? "atual" : "anterior", idioma: args.language });
+    const built = await buildRequestedReport({ accountId, profileId: profile.id, when: args.month === "current" ? "atual" : "anterior", language: args.language });
     if (!built) return fail("sem_perfil");
     return reportView(reportSummary(built), await publicUrl());
   },
@@ -165,7 +165,7 @@ const listAlertsAction = defineAction({
   async run({ accountId }, args) {
     const [alerts, summary] = await Promise.all([listAlerts(accountId, Number(args.limit)), alertsSummary(accountId)]);
     return {
-      last30Days: { total: summary.recentes, critical: summary.critical },
+      last30Days: { total: summary.recent, critical: summary.critical },
       alerts: alerts.map((a) => ({ id: a.id, kind: ALERT_KIND[a.kind] ?? "other", severity: SEVERITY[a.severity] ?? "info", title: a.title, detail: alertDetail(a.detail), sentVia: a.sentVia, sendError: a.sendError, read: a.read, createdAt: a.createdAt })),
     };
   },

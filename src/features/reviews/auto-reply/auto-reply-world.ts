@@ -68,7 +68,7 @@ export function world(hooks: Hooks = {}) {
     reply: async (_location, name, text) => {
       await hooks.reply?.(name);
       sent.push({ name, text });
-      reviews.set(name, { ...reviews.get(name)!, respostaGoogle: text });
+      reviews.set(name, { ...reviews.get(name)!, googleReply: text });
       return text;
     },
   };
@@ -111,7 +111,7 @@ type Shop = Awaited<ReturnType<typeof shop>>;
 
 export async function arrives(place: Shop, google: World, id: string, options: Partial<ReviewInput> & { at?: number } = {}): Promise<string> {
   const { at, ...fields } = options;
-  const review: ReviewInput = { id: `${place.location}/reviews/${id}`, autor: `Client ${id}`, estrelas: 5, texto: `Great bread ${id}`, criadaEm: new Date(at ?? clock + 1000).toISOString(), respostaGoogle: null, ...fields };
+  const review: ReviewInput = { id: `${place.location}/reviews/${id}`, author: `Client ${id}`, stars: 5, text: `Great bread ${id}`, createdAt: new Date(at ?? clock + 1000).toISOString(), googleReply: null, ...fields };
   google.reviews.set(review.id, review);
   await storeReviews(place.accountId, place.location, [review], now());
   return review.id;

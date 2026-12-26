@@ -17,7 +17,7 @@ export type ProfileView = ProfileIdentity & {
   id: string;
   favorite: boolean;
   costMicroUsd: number;
-  atualizadaEm: Date;
+  updatedAt: Date;
 };
 
 export type ConnectCode = "vazio" | "link" | "saldo";
@@ -25,7 +25,7 @@ export type WarningCode = "consulta_falhou";
 
 export type ConnectResult =
   | { ok: true; profile: ProfileView; warning: string | null; warningCode: WarningCode | null; credits: Credits }
-  | { ok: false; message: string; codigo: ConnectCode };
+  | { ok: false; message: string; code: ConnectCode };
 
 function profileView(row: {
   id: string;
@@ -72,7 +72,7 @@ function profileView(row: {
     origem: row.source === "dataforseo" || row.source === "google_empresa" ? row.source : "manual",
     favorite: row.favorite,
     costMicroUsd: row.costMicroUsd,
-    atualizadaEm: row.updatedAt,
+    updatedAt: row.updatedAt,
   };
 }
 
@@ -88,20 +88,20 @@ export async function readPanel(accountId: string, profileId: string | null): Pr
 
 export async function connectProfile(
   accountId: string,
-  input: { nome: string; cidade: string; link: string },
+  input: { name: string; city: string; link: string },
   options: { makeMain: boolean },
 ): Promise<ConnectResult> {
-  const name = input.nome.trim();
-  const city = input.cidade.trim();
+  const name = input.name.trim();
+  const city = input.city.trim();
   const link = input.link.trim();
-  if (name.length < 2 && !link) return { ok: false, message: "Enter a name or paste a Maps link.", codigo: "vazio" };
+  if (name.length < 2 && !link) return { ok: false, message: "Enter a name or paste a Maps link.", code: "vazio" };
   const mapsHint = link ? readMapsLink(link) : null;
-  if (link && !mapsHint) return { ok: false, message: "That link is not a Google Maps link.", codigo: "link" };
+  if (link && !mapsHint) return { ok: false, message: "That link is not a Google Maps link.", code: "link" };
 
   let identity = manualIdentity({
-    nome: name,
-    cidade: city || null,
-    linkMaps: link || null,
+    name,
+    city: city || null,
+    mapsLink: link || null,
     mapsHint,
   });
   let costMicroUsd = 0;
@@ -181,7 +181,7 @@ export async function connectProfile(
     });
   });
 
-  if (!profile) return { ok: false, message: "Not enough credits.", codigo: "saldo" };
+  if (!profile) return { ok: false, message: "Not enough credits.", code: "saldo" };
   return { ok: true, profile: profileView(profile), warning, warningCode, credits: charged };
 }
 

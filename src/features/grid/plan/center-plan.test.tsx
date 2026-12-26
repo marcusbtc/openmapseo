@@ -26,8 +26,8 @@ describe("moving the grid centre on the plan", () => {
     const middle = plan.pins.find((pin) => pin.row === 0 && pin.column === 0)!;
     const southWest = plan.pins.find((pin) => pin.row === 1 && pin.column === -1)!;
     assert.ok(Math.abs(plan.business.left - southWest.left) < 0.5, `${plan.business.left} ${southWest.left}`);
-    assert.ok(Math.abs(plan.business.topo - southWest.topo) < 0.5);
-    assert.ok(plan.business.left < middle.left && plan.business.topo > middle.topo);
+    assert.ok(Math.abs(plan.business.top - southWest.top) < 0.5);
+    assert.ok(plan.business.left < middle.left && plan.business.top > middle.top);
     assert.equal(inView(plan.business), true);
     assert.equal(inView(planPreview(shiftCenter(BUSINESS, 30_000, 0), 5, 1_000, BUSINESS).business), false);
   });

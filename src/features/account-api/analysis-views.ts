@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Motor } from "@/features/engines/prices";
+import type { Engine } from "@/features/engines/prices";
 import type { AuditResult, CheckId, CheckResult, CheckState, Problem } from "@/features/site-audit/analyze";
 
 type Obj = Record<string, unknown>;
@@ -125,7 +125,7 @@ export const analysisResult = z
   .nullable()
   .describe("null until status is ready. The shape depends on kind: reviews, posts, hotel, or categories_keyword and categories_profile.");
 
-export function analysisResultView(engine: Motor, raw: unknown): z.input<typeof analysisResult> {
+export function analysisResultView(engine: Engine, raw: unknown): z.input<typeof analysisResult> {
   if (raw === null || raw === undefined) return null;
   switch (engine) {
     case "avaliacoes":

@@ -61,8 +61,8 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
   const { profile } = panel;
   const role = session?.user?.role;
   const canEdit = role === "CLIENT_ADMIN" || role === "SUPER_ADMIN";
-  const canWrite = canEdit && (scope ? can(scope.papel, "escrever") : false);
-  const canAdd = scope ? can(scope.papel, "gerirConta") : false;
+  const canWrite = canEdit && (scope ? can(scope.role, "escrever") : false);
+  const canAdd = scope ? can(scope.role, "gerirConta") : false;
   const form = profileFormTexts(t, !!profile);
 
   if (!profile || !business) {
@@ -76,23 +76,23 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
   }
 
   const [latest, stage] = await Promise.all([readLatestReading(user.accountId, profile.id), businessStage(user.accountId, profile.id)]);
-  const card = buildCard(profile, latest ? { lidaEm: latest.readAt, nota: auditProfile(latest.profile).nota, perfil: latest.profile } : null);
-  const saved = card.categoria?.valor ?? null;
+  const card = buildCard(profile, latest ? { readAt: latest.readAt, score: auditProfile(latest.profile).score, profile: latest.profile } : null);
+  const saved = card.category?.value ?? null;
   const source = { business, card, reading: latest?.profile ?? null, stage, canEdit: canWrite };
 
   return (
     <div className="oml-page profile-oml">
       <PageHeader title={t("title")} lede={t("boardLede")}>
         <BusinessSelect />
-        {card.linkMaps ? (
-          <a className="oml-btn2" href={card.linkMaps} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.nome })}>
+        {card.mapsLink ? (
+          <a className="oml-btn2" href={card.mapsLink} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.name })}>
             <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
             {t("openMapsShort")}
           </a>
         ) : null}
       </PageHeader>
 
-      {card.cidade === null ? (
+      {card.city === null ? (
         <p className="oml-notice" data-tone="warn" data-profile="no-city">
           {t("cityMissing")}
         </p>

@@ -39,7 +39,7 @@ describe("default image prompt", () => {
 describe("image prompt safety", () => {
   const refused = (prompt: string) => {
     const result = checkImagePrompt(prompt, facts.name);
-    return result.ok ? null : result.erro;
+    return result.ok ? null : result.error;
   };
 
   it("asks for a few words and caps the length", () => {

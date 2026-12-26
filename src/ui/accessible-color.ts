@@ -2,7 +2,7 @@ type Rgb = { r: number; g: number; b: number };
 
 const MIN_CONTRAST_AA = 4.5;
 
-export function hexParaRgb(hex: string | null | undefined): Rgb | null {
+export function hexToRgb(hex: string | null | undefined): Rgb | null {
   if (!hex) return null;
   const value = hex.trim().replace(/^#/, "");
   const full =
@@ -43,8 +43,8 @@ function rgbContrast(a: Rgb, b: Rgb) {
 }
 
 export function contrast(colorA: string, colorB: string): number {
-  const a = hexParaRgb(colorA);
-  const b = hexParaRgb(colorB);
+  const a = hexToRgb(colorA);
+  const b = hexToRgb(colorB);
   if (!a || !b) return 1;
   return rgbContrast(a, b);
 }
@@ -87,7 +87,7 @@ function hslToRgb({ h, s, l }: { h: number; s: number; l: number }): Rgb {
 }
 
 export type AccessibleColor = {
-  cor: string;
+  color: string;
   text: string;
   contrast: number;
   adjusted: boolean;
@@ -106,8 +106,8 @@ export function accessibleColor(
   const minimum = options.minimum ?? MIN_CONTRAST_AA;
   const lightText = options.lightText ?? "#FFFFFF";
   const darkText = options.darkText ?? "#111111";
-  const backgroundRgb = hexParaRgb(background) ?? { r: 255, g: 255, b: 255 };
-  const original = hexParaRgb(color) ?? hexParaRgb(options.fallback)!;
+  const backgroundRgb = hexToRgb(background) ?? { r: 255, g: 255, b: 255 };
+  const original = hexToRgb(color) ?? hexToRgb(options.fallback)!;
 
   let current = original;
   let adjusted = false;
@@ -127,15 +127,15 @@ export function accessibleColor(
     }
   }
 
-  const light = hexParaRgb(lightText)!;
-  const dark = hexParaRgb(darkText)!;
+  const light = hexToRgb(lightText)!;
+  const dark = hexToRgb(darkText)!;
   const text =
     rgbContrast(current, light) >= rgbContrast(current, dark)
       ? lightText
       : darkText;
 
   return {
-    cor: rgbToHex(current),
+    color: rgbToHex(current),
     text,
     contrast: Math.round(rgbContrast(current, backgroundRgb) * 100) / 100,
     adjusted,

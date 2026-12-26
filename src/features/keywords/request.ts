@@ -26,6 +26,6 @@ export async function keywordForm(accountId: string, profileId: string | null, f
   const form = { market, city, country, service, synonyms, neighborhoods };
   if (!service.trim()) return { ...form, request: null };
   if (market === "online") return { ...form, request: { product: service, country, synonyms: commaSeparatedList(synonyms) } };
-  const request = city ? { service, perfil: { cidade: city, neighborhoods: commaSeparatedList(neighborhoods, MAX_NEIGHBORHOODS) }, synonyms: commaSeparatedList(synonyms) } : null;
+  const request = city ? { service, profile: { city, neighborhoods: commaSeparatedList(neighborhoods, MAX_NEIGHBORHOODS) }, synonyms: commaSeparatedList(synonyms) } : null;
   return { ...form, request };
 }

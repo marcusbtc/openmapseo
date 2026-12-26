@@ -44,15 +44,15 @@ async function setup() {
 describe("what the client sees", () => {
   it("a report already built stops listing the searches that name another business of the account", async () => {
     const { accountId, profileId } = await setup();
-    const report = await buildReport({ accountId, perfilId: profileId, periodo: "2026-11", language: "en", agora: new Date("2026-12-05T12:00:00Z") });
+    const report = await buildReport({ accountId, profileId, period: "2026-11", language: "en", now: new Date("2026-12-05T12:00:00Z") });
     const insights: NonNullable<ReportData["insights"]> = { from: "2026-11-01", to: "2026-11-30", views: 10, search: 5, maps: 5, calls: 1, routes: 1, site: 1, actions: 3, previous: null, terms: ["fetal center", "all talent", "ultrasound"] };
     await db.clientReport.update({ where: { id: report!.id }, data: { dataJson: JSON.stringify({ ...readData(report!.dataJson)!, insights }) } });
-    assert.deepEqual((await reportByToken(report!.token))?.dados.insights?.terms, ["fetal center", "ultrasound"]);
+    assert.deepEqual((await reportByToken(report!.token))?.data.insights?.terms, ["fetal center", "ultrasound"]);
   });
 
   it("hides the next steps of one client only, also in a report already built, and keeps the sending as it was", async () => {
     const { accountId, profileId, otherId } = await setup();
-    const report = await buildReport({ accountId, perfilId: profileId, periodo: "2026-11", language: "en", agora: new Date("2026-12-05T12:00:00Z") });
+    const report = await buildReport({ accountId, profileId, period: "2026-11", language: "en", now: new Date("2026-12-05T12:00:00Z") });
     assert.equal((await reportByToken(report!.token))?.hideNext, false);
     await saveHidesNext({ accountId, profileId }, true, "es");
     assert.equal((await reportByToken(report!.token))?.hideNext, true);
@@ -69,8 +69,8 @@ describe("what the client sees", () => {
   it("a client with last month's report is left out of the ones to build", async () => {
     const { accountId, profileId, otherId } = await setup();
     const now = new Date("2026-12-05T12:00:00Z");
-    await buildReport({ accountId, perfilId: profileId, periodo: "2026-11", language: "en", agora: now });
-    await buildReport({ accountId, perfilId: otherId, periodo: "2026-12", language: "en", agora: now });
+    await buildReport({ accountId, profileId, period: "2026-11", language: "en", now });
+    await buildReport({ accountId, profileId: otherId, period: "2026-12", language: "en", now });
     const left = await withoutLastReport(accountId, [{ id: profileId }, { id: otherId }], now);
     assert.deepEqual(left, [{ id: otherId }]);
   });

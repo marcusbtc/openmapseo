@@ -30,7 +30,7 @@ const loadFor = cache(async (from: string | null, clientView: boolean) => {
   const scope = await currentScope();
   if (!scope || !source) return { scope, deck: null };
   const locale = await getLocale();
-  return { scope, deck: await loadDeck(scope.accountId, scope.perfis, source, isPresentLanguage(locale) ? locale : "en", clientView) };
+  return { scope, deck: await loadDeck(scope.accountId, scope.profiles, source, isPresentLanguage(locale) ? locale : "en", clientView) };
 });
 
 const deckOf = async (searchParams: Props["searchParams"]) => {

@@ -39,17 +39,17 @@ function fakeCheck(answer: "ok" | "saldo" = "ok") {
   const calls: Array<{ accountId: string; profileId: string; key: string; confirmedCost: number }> = [];
   let cited = 0;
   const check: Check = async (accountId, profileId, request) => {
-    calls.push({ accountId, profileId, key: request.chave, confirmedCost: request.confirmedCost });
-    if (answer === "saldo") return { ok: false, codigo: "saldo", saldo: 0, cost: request.confirmedCost };
-    const round = `${profileId}:${request.chave}`;
-    if (await db.aiOverviewCheck.count({ where: { accountId, round } })) return { ok: true, checked: 4, failed: 0, citado: 0, charged: 0, repeated: true };
+    calls.push({ accountId, profileId, key: request.key, confirmedCost: request.confirmedCost });
+    if (answer === "saldo") return { ok: false, codigo: "saldo", balance: 0, cost: request.confirmedCost };
+    const round = `${profileId}:${request.key}`;
+    if (await db.aiOverviewCheck.count({ where: { accountId, round } })) return { ok: true, checked: 4, failed: 0, cited: 0, charged: 0, repeated: true };
     cited += 1;
-    for (const [i, query] of request.buscas.entries()) {
-      for (const engine of request.motores) {
-        await db.aiOverviewCheck.create({ data: { accountId, profileId, round, query, engine, country: request.pais, status: "ok", cited: i < cited, doneAt: new Date() } });
+    for (const [i, query] of request.searches.entries()) {
+      for (const engine of request.engines) {
+        await db.aiOverviewCheck.create({ data: { accountId, profileId, round, query, engine, country: request.country, status: "ok", cited: i < cited, doneAt: new Date() } });
       }
     }
-    return { ok: true, checked: 4, failed: 0, citado: cited, charged: request.confirmedCost, repeated: false };
+    return { ok: true, checked: 4, failed: 0, cited, charged: request.confirmedCost, repeated: false };
   };
   return { check, calls };
 }

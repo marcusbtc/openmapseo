@@ -7,7 +7,7 @@ describe("current prices", () => {
   it("charges the four items at today's amount, not the proposed amount", () => {
     for (const row of PENDING_INCREASES) {
       assert.equal(CURRENT_PRICE[row.item], row.current);
-      assert.notEqual(CURRENT_PRICE[row.item], row.proposto);
+      assert.notEqual(CURRENT_PRICE[row.item], row.proposed);
     }
   });
 

@@ -27,10 +27,10 @@ export const VOLUME_ITEM = "palavrasVolume" as const;
 export const VOLUME_READ_MAX = 500;
 
 export type KeywordsResult =
-  | { readonly tipo: "real"; readonly research: ResearchReady; readonly nivel: LocalAds["level"]; readonly charged: number; readonly related: RelatedKeywords | null }
-  | { readonly tipo: "falha"; readonly motivo: "limite" | "provedor" | "local" }
-  | { readonly tipo: "falha"; readonly motivo: "saldo"; readonly balance: number }
-  | { readonly tipo: "vazio" };
+  | { readonly type: "real"; readonly research: ResearchReady; readonly level: LocalAds["level"]; readonly charged: number; readonly related: RelatedKeywords | null }
+  | { readonly type: "falha"; readonly reason: "limite" | "provedor" | "local" }
+  | { readonly type: "falha"; readonly reason: "saldo"; readonly balance: number }
+  | { readonly type: "vazio" };
 
 type Stored = { readonly at: number; readonly research: ResearchReady; readonly level: LocalAds["level"]; readonly related: RelatedKeywords | null };
 
@@ -49,7 +49,7 @@ function configuration() {
 function cacheKey(request: KeywordRequest, country: string, language: string): string {
   const list = (items: readonly string[]) => items.map(termKey).filter(Boolean).sort();
   if (isOnline(request)) return JSON.stringify(["online", request.country, termKey(request.product), list(request.synonyms)]);
-  return JSON.stringify([country, language, termKey(request.service), termKey(request.perfil.cidade), list(request.perfil.neighborhoods), list(request.synonyms)]);
+  return JSON.stringify([country, language, termKey(request.service), termKey(request.profile.city), list(request.profile.neighborhoods), list(request.synonyms)]);
 }
 
 function keep(key: string, value: Stored) {
@@ -97,7 +97,7 @@ function fresh(key: string): Stored | null {
 }
 
 function alreadyRead({ research, level, related }: Stored): KeywordsResult {
-  return { tipo: "real", research, nivel: level, related, charged: 0 };
+  return { type: "real", research, level, related, charged: 0 };
 }
 
 function chargeReference<Kind extends "keywords" | "keywords-more">(kind: Kind, key: string): `${Kind}:${string}` {
@@ -116,9 +116,9 @@ export function keywordResearchCredits(): number {
 
 export async function researchKeywords(accountId: string | null, request: KeywordRequest): Promise<KeywordsResult> {
   const cred = dataForSeoCredentials();
-  if (!cred || !accountId) return { tipo: "falha", motivo: "provedor" };
+  if (!cred || !accountId) return { type: "falha", reason: "provedor" };
   const market = isOnline(request) ? onlineMarket(request.country) : null;
-  if (isOnline(request) && !market) return { tipo: "falha", motivo: "local" };
+  if (isOnline(request) && !market) return { type: "falha", reason: "local" };
 
   const cfg = configuration();
   const key = cacheKey(request, cfg.country, cfg.language);
@@ -128,7 +128,7 @@ export async function researchKeywords(accountId: string | null, request: Keywor
   const doneItems = await db.providerCall.count({
     where: { accountId, provider: "dataforseo", endpoint: ENDPOINT_VOLUME, createdAt: { gte: new Date(Date.now() - DAY_MS) } },
   });
-  if (doneItems >= cfg.dailyLimit) return { tipo: "falha", motivo: "limite" };
+  if (doneItems >= cfg.dailyLimit) return { type: "falha", reason: "limite" };
 
   let level: LocalAds["level"] = "pais";
   const call = callFrom(accountId, cred);
@@ -136,20 +136,20 @@ export async function researchKeywords(accountId: string | null, request: Keywor
     if (isOnline(request)) return runOnlineResearch(request, market!.language, countrySource(call, market!));
     return runResearch(request, citySource(call, (found) => (level = found)));
   };
-  const answered = (answer: KeywordsResult) => ({ ok: answer.tipo === "real", answer });
+  const answered = (answer: KeywordsResult) => ({ ok: answer.type === "real", answer });
   const { answer } = await chargedWork(
     repeatableCharge({ accountId, item: PRICE_ITEM, reference: chargeReference("keywords", key), source: "real" }),
-    ({ balance }) => answered({ tipo: "falha", motivo: "saldo", balance }),
+    ({ balance }) => answered({ type: "falha", reason: "saldo", balance }),
     async ({ charged }) => {
       try {
         const research = await run();
-        if (!research.ok) return answered({ tipo: "vazio" });
+        if (!research.ok) return answered({ type: "vazio" });
         keep(key, { at: Date.now(), research, level, related: null });
-        return answered({ tipo: "real", research, nivel: level, related: null, charged });
+        return answered({ type: "real", research, level, related: null, charged });
       } catch (e) {
         if (!(e instanceof SourceFailure)) throw e;
         console.error(`[keywords] DataForSEO: ${e.message}`);
-        return answered({ tipo: "falha", motivo: e.motivo });
+        return answered({ type: "falha", reason: e.motivo });
       }
     },
   );
@@ -165,15 +165,15 @@ export function moreKeywordsCredits(): number {
   return quote(MORE_ITEM);
 }
 
-function callForIdeas(accountId: string, access: DataForSeoAccess, request: KeywordRequest, known: ResearchReady["termos"]): Call {
+function callForIdeas(accountId: string, access: DataForSeoAccess, request: KeywordRequest, known: ResearchReady["terms"]): Call {
   const call = callFrom(accountId, access);
-  return "hosted" in access ? ideasInTurn(call, { known: known.map((term) => term.texto), names: namesOf(request) }) : call;
+  return "hosted" in access ? ideasInTurn(call, { known: known.map((term) => term.text), names: namesOf(request) }) : call;
 }
 
 function relatedIdeas(call: Call, request: KeywordRequest, market: OnlineMarket | null) {
   if (!isOnline(request)) {
     const city = citySource(call, () => undefined);
-    return (seeds: readonly string[]) => city.related(seeds, request.perfil.cidade);
+    return (seeds: readonly string[]) => city.related(seeds, request.profile.city);
   }
   const country = countrySource(call, market!);
   return (seeds: readonly string[]) => country.ideas(seeds);
@@ -196,7 +196,7 @@ export async function researchRelated(accountId: string, request: KeywordRequest
     ({ balance }) => ({ ok: false, code: "balance", balance }),
     async ({ charged, giveBack }) => {
       try {
-        const terms = await findRelated(request, research.termos, relatedIdeas(callForIdeas(accountId, cred, request, research.termos), request, market));
+        const terms = await findRelated(request, research.terms, relatedIdeas(callForIdeas(accountId, cred, request, research.terms), request, market));
         const kept = terms.length < RELATED_MIN ? charged - (await giveBack(charged)) : charged;
         const related = { terms, refunded: terms.length < RELATED_MIN && kept === 0 };
         keep(key, { ...base, at: Date.now(), related });

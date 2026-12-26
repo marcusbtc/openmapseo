@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const scope = await currentScope();
   if (!scope) return new Response("Unauthorized", { status: 401 });
-  if (!can(scope.papel, "gerirConta")) return new Response("Forbidden", { status: 403 });
+  if (!can(scope.role, "gerirConta")) return new Response("Forbidden", { status: 403 });
   const filter = readCreditFilter(Object.fromEntries(new URL(req.url).searchParams));
   const t = await getTranslations("app.credits");
   const body = await creditMovementsCsv(

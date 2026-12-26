@@ -75,7 +75,7 @@ export async function reportList(accountId: string, language: ReportLanguage, no
       language: schedule && isLanguage(schedule.language) ? schedule.language : language,
       state,
       stateNote: notes[state](),
-      report: report && links ? { id: report.id, page: `${links.pagina}?v=app`, share: reportLinks(base, report.token).pagina, pdf: links.pdf, locked: report.passwordHash !== null, error: report.sendError } : null,
+      report: report && links ? { id: report.id, page: `${links.page}?v=app`, share: reportLinks(base, report.token).page, pdf: links.pdf, locked: report.passwordHash !== null, error: report.sendError } : null,
       schedule: schedule ? { emails: schedule.emails, day: schedule.day, active: schedule.active && Boolean(schedule.emails), next: schedule.active && schedule.emails ? day(schedule.nextAt) : null } : null,
       hideNext: schedule?.hideNext ?? false,
       contacts: contacts ? { value: contacts.value, change: contacts.change } : null,
@@ -86,7 +86,7 @@ export async function reportList(accountId: string, language: ReportLanguage, no
         .map((item) => {
           const other = reportLinks("", item.token);
           const label = monthName(item.period, language);
-          return { id: item.id, label: item.period === periodOf(now) ? t("monthSoFar", { month: label }) : label, page: `${other.pagina}?v=app`, pdf: other.pdf };
+          return { id: item.id, label: item.period === periodOf(now) ? t("monthSoFar", { month: label }) : label, page: `${other.page}?v=app`, pdf: other.pdf };
         }),
     };
     if (content && data && story) built.push({ row, data, story, brandJson: content.brandJson });

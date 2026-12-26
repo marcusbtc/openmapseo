@@ -112,29 +112,29 @@ const getGrid = defineAction({
     if (!owner) throw failure({ ok: false, codigo: "nao_achou" });
     const { reading: grid, profile } = await readGridState(accountId, String(args.id), owner.profileId);
     if (!profile || !grid || grid.id !== args.id) throw failure({ ok: false, codigo: "nao_achou" });
-    const summary = summarizeGrid(grid.pontos, grid.size);
+    const summary = summarizeGrid(grid.points, grid.size);
     return {
       id: grid.id,
       profileId: owner.profileId,
       profileName: profile.name,
-      keyword: grid.palavra,
+      keyword: grid.keyword,
       size: grid.size,
-      radiusKm: radiusKm(grid.pontos, grid.size, grid.spacing),
+      radiusKm: radiusKm(grid.points, grid.size, grid.spacing),
       level: grid.level,
       center: grid.center,
       gridCenter: grid.gridCenter,
       credits: grid.credits,
-      readAt: grid.lidaEm.toISOString(),
+      readAt: grid.readAt.toISOString(),
       average: summary.media,
       nearbyAverage: summary.nearbyAverage,
       inTop3: summary.noTopo3,
       total: summary.total,
       top3Percent: summary.top3Percent,
-      ...metricsOutput(gridMetrics(grid.pontos, LEVEL_DEPTH[grid.level])),
-      pins: cellOffsets(grid.pontos, grid.size)?.map(([row, col]): [number, number] => [row, col]) ?? null,
+      ...metricsOutput(gridMetrics(grid.points, LEVEL_DEPTH[grid.level])),
+      pins: cellOffsets(grid.points, grid.size)?.map(([row, col]): [number, number] => [row, col]) ?? null,
       spacingKm: spacingKm(grid.spacing),
-      points: grid.pontos.map((p) => ({ row: p.row, column: p.column, latitude: p.latitude, longitude: p.longitude, rank: p.rank })),
-      competitors: grid.concorrentes.map((c) => ({ key: c.key, name: c.name, category: c.category, rating: c.rating, reviews: c.reviews, ranks: c.ranks })),
+      points: grid.points.map((p) => ({ row: p.row, column: p.column, latitude: p.latitude, longitude: p.longitude, rank: p.rank })),
+      competitors: grid.competitors.map((c) => ({ key: c.key, name: c.name, category: c.category, rating: c.rating, reviews: c.reviews, ranks: c.ranks })),
     };
   },
 });

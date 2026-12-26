@@ -13,9 +13,9 @@ import type { ReportLanguage } from "../monthly/report-period";
 async function agencyReportBrand(accountId: string, agency: SavedBrand | null, base: string): Promise<ReportBrand> {
   const overall = await generalConfig();
   if (agency) {
-    const contact = [agency.site?.replace(/^https?:\/\//, ""), agency.email, agency.telefone].filter(Boolean).join(" · ");
+    const contact = [agency.site?.replace(/^https?:\/\//, ""), agency.email, agency.phone].filter(Boolean).join(" · ");
     return normalizeBrand(
-      { name: agency.name, color: agency.color, logoUrl: absoluteLogo(agency.logoUrl, base), footer: agency.rodape || contact || null },
+      { name: agency.name, color: agency.color, logoUrl: absoluteLogo(agency.logoUrl, base), footer: agency.footer || contact || null },
       overall.systemName,
     );
   }

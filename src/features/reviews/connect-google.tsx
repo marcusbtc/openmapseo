@@ -5,7 +5,7 @@ import { PageHeader } from "@/ui/app/page-header";
 
 const CONNECT = "/api/app/connect/google-empresa";
 
-type NotConnected = Exclude<GoogleLink, { tipo: "conectado" }>;
+type NotConnected = Exclude<GoogleLink, { type: "conectado" }>;
 
 export function ConnectGoogle({ google, t }: { google: NotConnected; t: Translate }) {
   return (
@@ -20,8 +20,8 @@ export function ReviewsWithoutBusiness({ google, t, inboxT }: { google: GoogleLi
     <div className="oml-page ap">
       <PageHeader title={t("title")} lede={t("lede")} />
       <section className="oml-empty">
-        <p className="oml-p">{google.tipo === "conectado" ? inboxT("emptyProfiles") : t("emptyDisconnected")}</p>
-        {google.tipo === "conectado" ? (
+        <p className="oml-p">{google.type === "conectado" ? inboxT("emptyProfiles") : t("emptyDisconnected")}</p>
+        {google.type === "conectado" ? (
           <Link className="oml-btn" href="/app/connections/businesses">
             {inboxT("connectProfiles")}
           </Link>

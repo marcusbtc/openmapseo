@@ -8,7 +8,7 @@ const TABS = [
   { href: "/app/extension", key: "extensao" },
 ] as const;
 
-export function AccountTabs({ atual: current, conta: account, ajustes: settings, extensao: extension, aria, admin = false }: { atual: (typeof TABS)[number]["href"]; conta: string; ajustes: string; extensao: string; aria: string; admin?: boolean }) {
+export function AccountTabs({ current, account, settings, extension, aria, admin = false }: { current: (typeof TABS)[number]["href"]; account: string; settings: string; extension: string; aria: string; admin?: boolean }) {
   const label = { conta: account, ajustes: settings, extensao: extension };
   const tabs = roleLinks(TABS, admin);
   if (tabs.length < 2) return null;

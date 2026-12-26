@@ -16,14 +16,14 @@ export type FormTexts = {
   connect: string;
   lookingUp: string;
   connectedOk: string;
-  erroVazio: string;
-  erroLink: string;
-  erroSaldo: string;
+  errorEmpty: string;
+  errorLink: string;
+  errorBalance: string;
   errorGeneric: string;
   lookupNotice: string;
 };
 
-const CODE_ERROR = { vazio: "erroVazio", link: "erroLink", saldo: "erroSaldo" } as const;
+const CODE_ERROR = { vazio: "errorEmpty", link: "errorLink", saldo: "errorBalance" } as const;
 
 export function ProfileFormFields({ initialName, t, embedded = false }: { initialName: string; t: FormTexts; embedded?: boolean }) {
   const router = useRouter();
@@ -42,7 +42,7 @@ export function ProfileFormFields({ initialName, t, embedded = false }: { initia
       try {
         const r = await connectProfileAction(name, city, link);
         if (!r.ok) {
-          setError(t[CODE_ERROR[r.codigo] ?? "erroGenerico"]);
+          setError(t[CODE_ERROR[r.code] ?? "errorGeneric"]);
           return;
         }
         setNotice(r.warningCode === "consulta_falhou" ? t.lookupNotice : t.connectedOk);

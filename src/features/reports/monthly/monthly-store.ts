@@ -127,7 +127,7 @@ async function reportChecks(accountId: string, profileId: string, start: Date, u
 async function healthItems(accountId: string, profileId: string, until: Date): Promise<HealthItemInput[]> {
   const row = await db.healthReading.findFirst({ where: { accountId, profileId, readAt: { lt: until } }, orderBy: { readAt: "desc" }, select: { profileJson: true } });
   const parsed = parseProfile(read<unknown>(row?.profileJson ?? null));
-  return parsed.ok ? auditProfile(parsed.profile).items.map(({ id, estado: state, pointsLost }) => ({ id, state, pointsLost })) : [];
+  return parsed.ok ? auditProfile(parsed.profile).items.map(({ id, state, pointsLost }) => ({ id, state, pointsLost })) : [];
 }
 
 const LOCAL_GOOGLE = /^accounts\/[\w-]+\/locations\/[\w-]+$/;
@@ -151,10 +151,10 @@ async function insightsOfMonth(accountId: string, profile: { id: string; name: s
       const client = performanceClient({ token: c.token, local: localGoogle });
       const [series, terms, namesOther] = await Promise.all([
         client.daily(firstMonthDay(period), windows.until),
-        client.termos(windows.from, windows.until).catch(() => []),
+        client.terms(windows.from, windows.until).catch(() => []),
         otherBusinessesOf(accountId, profile),
       ]);
-      return summarizeMonthInsights(series, terms.filter((term) => !namesOther(term.termo)), windows);
+      return summarizeMonthInsights(series, terms.filter((term) => !namesOther(term.term)), windows);
     },
     dropped,
   ).catch((error: unknown) => {
@@ -170,9 +170,9 @@ async function insightsOfMonth(accountId: string, profile: { id: string; name: s
 
 const INSIGHTS_TIMEOUT_MS = 20_000;
 
-export async function buildReport(input: { accountId: string; perfilId: string; periodo: string; language: ReportLanguage; agora?: Date }): Promise<SavedReport | null> {
-  const { accountId, perfilId: profileId, periodo: period, language } = input;
-  const now = input.agora ?? new Date();
+export async function buildReport(input: { accountId: string; profileId: string; period: string; language: ReportLanguage; now?: Date }): Promise<SavedReport | null> {
+  const { accountId, profileId, period, language } = input;
+  const now = input.now ?? new Date();
   const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId } });
   if (!profile) return null;
   const { start, end } = periodBounds(period);
@@ -205,12 +205,12 @@ export async function buildReport(input: { accountId: string; perfilId: string; 
   });
 }
 
-export async function buildRequestedReport(input: { accountId: string; perfilId: string; quando: unknown; idioma: unknown; now?: Date }): Promise<SavedReport | null> {
+export async function buildRequestedReport(input: { accountId: string; profileId: string; when: unknown; language: unknown; now?: Date }): Promise<SavedReport | null> {
   const now = input.now ?? new Date();
-  const period = input.quando === "atual" ? periodOf(now) : previousPeriod(now);
-  const schedule = await db.reportSchedule.findUnique({ where: { accountId_profileId: { accountId: input.accountId, profileId: input.perfilId } }, select: { language: true } });
-  const language = isLanguage(input.idioma) ? input.idioma : schedule && isLanguage(schedule.language) ? schedule.language : "en";
-  return buildReport({ accountId: input.accountId, perfilId: input.perfilId, periodo: period, language, agora: now });
+  const period = input.when === "atual" ? periodOf(now) : previousPeriod(now);
+  const schedule = await db.reportSchedule.findUnique({ where: { accountId_profileId: { accountId: input.accountId, profileId: input.profileId } }, select: { language: true } });
+  const language = isLanguage(input.language) ? input.language : schedule && isLanguage(schedule.language) ? schedule.language : "en";
+  return buildReport({ accountId: input.accountId, profileId: input.profileId, period, language, now });
 }
 
 export type ReportSummary = { id: string; profileId: string; period: string; token: string; language: string; sentAt: Date | null; sentTo: string | null; openedAt: Date | null; opens: number; sendError: string | null; updatedAt: Date; passwordProtected: boolean };
@@ -243,7 +243,7 @@ export type SendResult = { ok: true; sent: string[] } | { ok: false; code: "semE
 
 export function reportLinks(base: string, token: string) {
   const page = `${base}/report/${encodeURIComponent(token)}`;
-  return { pagina: page, pdf: `${page}/pdf` };
+  return { page, pdf: `${page}/pdf` };
 }
 
 export async function sendReport(rel: SavedReport, emails: string[]): Promise<SendResult> {
@@ -295,7 +295,7 @@ export async function runScheduled(now = new Date(), limit = REPORTS_PER_CALL): 
     const language: ReportLanguage = isLanguage(ag.language) ? ag.language : "en";
     const emails = ag.emails.split(",").map((e) => e.trim()).filter(Boolean);
     try {
-      const rel = await buildReport({ accountId: ag.accountId, perfilId: ag.profileId, periodo: period, language, agora: now });
+      const rel = await buildReport({ accountId: ag.accountId, profileId: ag.profileId, period, language, now });
       const r = rel ? await sendReport(rel, emails) : ({ ok: false, code: "dados" } as const);
       if (r.ok) {
         output.push({ scheduleId: ag.id, period, state: "enviado" });

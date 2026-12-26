@@ -76,7 +76,7 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/tracking/blocks.tsx"), /canSchedule\(\)/);
     assert.match(read("src/features/tracking/schedule-right.ts"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
     assert.match(read("src/features/reviews/inbox/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
-    assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.papel, "escrever"\) : false\}/);
+    assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.role, "escrever"\) : false\}/);
     assert.match(read("src/features/site-audit/hero.tsx"), /\{canRun \? \(\s*<RunAuditButton key=\{profile\.id\}/);
     assert.match(read("src/app/app/grid/page.tsx"), /const readOnly = canWrite \? null/);
   });

@@ -24,5 +24,5 @@ export async function signedInPerson(): Promise<Person | null> {
   if (!user) return null;
   const row = await db.user.findUnique({ where: { id: user.id }, select: { role: true, account: { select: { name: true } } } });
   const role = readRole(row?.role);
-  return { userId: user.id, accountId: user.accountId, email: user.email, name: user.nome, accountName: row?.account.name ?? null, role, mayConnect: can(role, "gerirConta") };
+  return { userId: user.id, accountId: user.accountId, email: user.email, name: user.name, accountName: row?.account.name ?? null, role, mayConnect: can(role, "gerirConta") };
 }

@@ -44,7 +44,7 @@ describe("automatic replies", () => {
     const old = await arrives(place, google, "old", { at: START - HOUR });
     await place.turnOn();
     const lateToArrive = await arrives(place, google, "late", { at: START - 1000 });
-    const answered = await arrives(place, google, "answered", { respostaGoogle: "Thanks!" });
+    const answered = await arrives(place, google, "answered", { googleReply: "Thanks!" });
     const drafted = await arrives(place, google, "drafted");
     await db.profileReview.updateMany({ where: { reviewName: drafted }, data: { state: "awaiting", draft: "Mine" } });
     await runAutoReplies(google.deps);
@@ -290,7 +290,7 @@ describe("automatic replies", () => {
     google.hooks.reply = (name) => {
       const text = "Thank you for the visit, we hope to see you again soon.";
       google.sent.push({ name, text });
-      google.reviews.set(name, { ...google.reviews.get(name)!, respostaGoogle: text });
+      google.reviews.set(name, { ...google.reviews.get(name)!, googleReply: text });
       throw new LocalPostsError("indisponivel");
     };
     await place.turnOn();
@@ -322,7 +322,7 @@ describe("automatic replies", () => {
       const review = await arrives(place, google, "r1");
       const { id } = await row(review);
       if (crash.charged) await spendCredits(place.accountId, "rascunhoIaNossa", 1, `review-auto:${id}`, { source: "real" });
-      if (crash.sent) google.reviews.set(review, { ...google.reviews.get(review)!, respostaGoogle: text });
+      if (crash.sent) google.reviews.set(review, { ...google.reviews.get(review)!, googleReply: text });
       await db.profileReview.update({ where: { id }, data: { autoState: "working", ...crash.data } });
       await runAutoReplies(google.deps);
       assert.equal(await progress(review), "published", step);

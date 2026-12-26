@@ -5,7 +5,7 @@ import { buildInsights, dayPlus, isoDay, REPORT_DELAY_DAYS, reportedWindows, tot
 
 import { completeMonths, coverage, daysFromSeries, DAY_FIELDS, googleFloor, mergeSeries, monthsBetween, seriesFromDays, settledMonths, termsSettledOn, termTotals, trendingTerms, TREND_MONTHS, type Coverage, type DayRow, type TermMonthRow, type Trends } from "./history";
 
-export type HistoryClient = Pick<PerformanceClient, "daily" | "termos">;
+export type HistoryClient = Pick<PerformanceClient, "daily" | "terms">;
 
 export type InsightsWithHistory = Insights & { history: Coverage; trends: Trends };
 
@@ -53,10 +53,10 @@ async function latestDay(accountId: string, location: string): Promise<string | 
 
 async function storeTermMonth(accountId: string, location: string, month: string, terms: readonly Term[], now: Date): Promise<void> {
   const unique = new Map<string, Term>();
-  for (const t of terms) if (!unique.has(t.termo.toLowerCase())) unique.set(t.termo.toLowerCase(), t);
+  for (const t of terms) if (!unique.has(t.term.toLowerCase())) unique.set(t.term.toLowerCase(), t);
   await db.$transaction([
     db.searchTermMonth.deleteMany({ where: { accountId, location, month } }),
-    db.searchTermMonth.createMany({ data: [...unique.values()].map((t) => ({ accountId, location, month, term: t.termo, impressions: t.valor, below: t.below })) }),
+    db.searchTermMonth.createMany({ data: [...unique.values()].map((t) => ({ accountId, location, month, term: t.term, impressions: t.value, below: t.below })) }),
     db.insightsMonth.upsert({ where: { accountId_location_month: { accountId, location, month } }, create: { accountId, location, month, terms: unique.size, fetchedAt: now }, update: { terms: unique.size, fetchedAt: now } }),
   ]);
 }
@@ -76,7 +76,7 @@ async function syncMonths(accountId: string, location: string, client: HistoryCl
   const missing = wanted.filter((m) => !have.has(m)).reverse().slice(0, max);
   let stored = 0;
   for (const month of missing) {
-    const terms = await client.termos(`${month}-01`, lastDayOf(month));
+    const terms = await client.terms(`${month}-01`, lastDayOf(month));
     await storeTermMonth(accountId, location, month, terms, today);
     stored += 1;
   }
@@ -113,7 +113,7 @@ export async function readInsightsWithHistory(accountId: string, location: strin
   const readFrom = dayPlus(j.previousStart, -REPORT_DELAY_DAYS);
   const liveFrom = !since || since > floor || readFrom < floor ? floor : readFrom;
   const termsFrom = j.start < floor ? `${floor.slice(0, 7)}-01` : j.start;
-  const [live, terms] = await Promise.all([client.daily(liveFrom, j.end), client.termos(termsFrom, j.end)]);
+  const [live, terms] = await Promise.all([client.daily(liveFrom, j.end), client.terms(termsFrom, j.end)]);
   await storeDays(accountId, location, daysFromSeries(live, j.end)).catch((error: unknown) => console.warn("[insights-history] days", error instanceof Error ? error.message : error));
   const [stored, firstDay, trends] = await Promise.all([readDays(accountId, location, readFrom, j.end), historySince(accountId, location), readTrends(accountId, location, client, today)]);
   const series = mergeSeries(seriesFromDays(stored), live);
@@ -127,7 +127,7 @@ export async function refreshLocation(accountId: string, location: string, clien
   const wanted = [...settled.filter((month) => !have.has(month)), ...open].reverse();
   for (let i = 0; i < wanted.length; i += MONTHS_AT_ONCE) {
     const months = wanted.slice(i, i + MONTHS_AT_ONCE);
-    const lists = await Promise.all(months.map((month) => client.termos(`${month}-01`, lastDayOf(month))));
+    const lists = await Promise.all(months.map((month) => client.terms(`${month}-01`, lastDayOf(month))));
     for (const [index, month] of months.entries()) await storeTermMonth(accountId, location, month, lists[index]!, today);
   }
   await syncDays(accountId, location, client, today);

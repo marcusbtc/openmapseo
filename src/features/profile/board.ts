@@ -74,13 +74,13 @@ function googleContact({ values, serviceArea }: LiveFields, savedName: string): 
 
 function savedContact(card: Card): Contact {
   return {
-    name: card.nome,
-    claimed: card.reivindicado?.valor ?? null,
-    primaryCategory: card.categoria?.valor.principal ?? null,
-    additionalCategories: card.categoria?.valor.extras ?? [],
-    phone: card.telefone?.valor ?? null,
-    site: card.site?.valor ?? null,
-    place: card.endereco ? { address: card.endereco } : null,
+    name: card.name,
+    claimed: card.claimed?.value ?? null,
+    primaryCategory: card.category?.value.principal ?? null,
+    additionalCategories: card.category?.value.extras ?? [],
+    phone: card.phone?.value ?? null,
+    site: card.site?.value ?? null,
+    place: card.address ? { address: card.address } : null,
     unread: SAVED_CONTACT.filter((id) => card.states[id] === "desconhecido"),
   };
 }
@@ -108,11 +108,11 @@ function fieldOf<T>(state: ItemState | undefined, value: T | null): Field<T> {
 }
 
 export function buildBoard({ card, reading, live, labelsOf }: { card: Card; reading: PublicProfile | null; live: LiveGoogle; labelsOf: (attributes: string[]) => string[] }): Board {
-  const contact = live.fields ? googleContact(live.fields, card.nome) : savedContact(card);
+  const contact = live.fields ? googleContact(live.fields, card.name) : savedContact(card);
   const listing = listingOf(live.listing, reading);
   const album = albumOf(live.photos, reading);
   const amenities = attributesOf(live.fields, reading);
-  const rating = card.nota && { value: card.nota.valor.valor, total: card.nota.valor.total };
+  const rating = card.rating && { value: card.rating.value.value, total: card.rating.value.total };
 
   const unread = new Set([contact, listing, album, amenities].flatMap((source) => source.unread));
   const items = auditProfile({
@@ -127,7 +127,7 @@ export function buildBoard({ card, reading, live, labelsOf }: { card: Card; read
     reviewCount: rating?.total ?? 0,
     services: [...listing.services, ...Array.from({ length: listing.suggested }, () => "suggested")],
   }).items.filter((item) => !unread.has(item.id));
-  const states: Partial<Record<IdItem, ItemState>> = Object.fromEntries(items.map((item) => [item.id, item.estado]));
+  const states: Partial<Record<IdItem, ItemState>> = Object.fromEntries(items.map((item) => [item.id, item.state]));
 
   return {
     name: contact.name,
@@ -145,6 +145,6 @@ export function buildBoard({ card, reading, live, labelsOf }: { card: Card; read
       servicos: fieldOf(states.servicos, listing.services),
       atributos: fieldOf(states.atributos, labelsOf(amenities.attributes)),
     },
-    gaps: items.filter((item) => item.estado !== "ok").sort((a, b) => b.pointsLost - a.pointsLost).map((item) => item.id),
+    gaps: items.filter((item) => item.state !== "ok").sort((a, b) => b.pointsLost - a.pointsLost).map((item) => item.id),
   };
 }

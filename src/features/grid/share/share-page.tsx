@@ -32,7 +32,7 @@ function ShareMap({ mosaic, view, texts }: { mosaic: GridView["mosaic"]; view: S
   const dense = view.size >= 11;
   return (
     <div className="gr-map gs-map" data-dense={dense ? "true" : "false"} style={{ aspectRatio: `${mosaic.width} / ${mosaic.height}` }}>
-      <div className="gr-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.linhas}, 1fr)` }}>
+      <div className="gr-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.rows}, 1fr)` }}>
         {mosaic.tiles.map((tile) => (
           // eslint-disable-next-line @next/next/no-img-element -- map tiles served by OpenStreetMap
           <img key={`${tile.x}-${tile.y}`} alt="" src={tile.url} width={256} height={256} referrerPolicy="origin" />
@@ -45,7 +45,7 @@ function ShareMap({ mosaic, view, texts }: { mosaic: GridView["mosaic"]; view: S
           role="img"
           data-band={RANK_BAND_ATTR[point.band]}
           data-center={point.center ? "true" : undefined}
-          style={{ left: `${point.left}%`, top: `${point.topo}%` }}
+          style={{ left: `${point.left}%`, top: `${point.top}%` }}
           aria-label={pinLabel(point, texts, view.depth)}
           title={pinLabel(point, texts, view.depth)}
         >
@@ -53,7 +53,7 @@ function ShareMap({ mosaic, view, texts }: { mosaic: GridView["mosaic"]; view: S
         </span>
       ))}
       {view.businessSlot ? (
-        <span className="gr-plan-pin" role="img" aria-label={texts.businessPin} style={{ left: `${view.businessSlot.left}%`, top: `${view.businessSlot.topo}%` }}>
+        <span className="gr-plan-pin" role="img" aria-label={texts.businessPin} style={{ left: `${view.businessSlot.left}%`, top: `${view.businessSlot.top}%` }}>
           <BusinessPin />
         </span>
       ) : null}

@@ -15,10 +15,10 @@ export async function verifyAiOverviewAction(request: { profileId: string; searc
   const result = await verifyAccount(
     accountId,
     {
-      buscas: searches,
-      motores: engines,
-      pais: String(request?.country ?? ""),
-      chave: String(request?.key ?? ""),
+      searches,
+      engines,
+      country: String(request?.country ?? ""),
+      key: String(request?.key ?? ""),
       confirmedCost: Number(request?.confirmedCost),
     },
     business.id,

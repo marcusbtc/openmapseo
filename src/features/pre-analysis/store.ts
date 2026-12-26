@@ -57,7 +57,7 @@ function storeDeps(accountId: string): DepsPreReal {
     async debitar(account, request, reference) {
       const item = DEPTH_PRICE_ITEM[request.profundidade];
       const r = await spendCredits(account, item, 1, reference, { source: "real" });
-      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+      return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
   };
 }
@@ -76,7 +76,7 @@ export async function writeAccountPreAnalysis<Document extends object>(accountId
     DEPTH_PRICE_ITEM[request.profundidade],
     preAnalysisReference(request, key),
     () => paidPreAnalysis(input, storeDeps(accountId), async (readings) => ({ readings, document: await write(readings) })),
-    (balance): LivePreAnalysisFailure => ({ ok: false, codigo: "saldo", saldo: balance, preco: charge(request.profundidade).credits }),
+    (balance): LivePreAnalysisFailure => ({ ok: false, codigo: "saldo", balance, price: charge(request.profundidade).credits }),
   );
   if (!result.ok) return result;
   const snapshotId = await saveSnapshot(accountId, request, result.readings).catch(() => null);

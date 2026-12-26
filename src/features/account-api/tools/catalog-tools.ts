@@ -52,7 +52,7 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
     output: many === "products" ? z.object({ summary, products: z.array(offer) }) : z.object({ summary, services: z.array(offer) }),
     async run({ accountId }) {
       const reading = await readOffers(accountId, await mainBusinessId(accountId));
-      if (!reading.ok) return fail(reading.erro);
+      if (!reading.ok) return fail(reading.error);
       const items = reading.offers[kind];
       const counted = summarize(items);
       const totals = { listed: counted.listed, onGoogle: counted.onGoogle, offGoogle: counted.offGoogle, withoutDescription: counted.withoutDescription };
@@ -72,12 +72,12 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
       const id = typeof args.id === "string" ? args.id : null;
       const business = (await mainBusinessId(accountId)) ?? fail("sem_perfil");
       const reading = await readOffers(accountId, business);
-      if (!reading.ok) return fail(reading.erro);
+      if (!reading.ok) return fail(reading.error);
       const current = id === null ? null : (reading.offers[kind].find((item) => item.id === id) ?? fail("nao_achado"));
       const merged = mergeOffer(current, args);
       if (!merged) throw new AccountApiError(400, "invalid_params", id === null ? "name: Required to add an item." : "Send at least one of name, description, price.");
       const read = readInput(merged);
-      if (!read.ok) return fail(read.erro);
+      if (!read.ok) return fail(read.error);
       const newId = randomBytes(8).toString("hex");
       const items = unwrapOffer(await saveAccountOffer(accountId, business, kind, id, read.input, newId));
       const saved = items.find((item) => item.id === (id ?? newId));
@@ -147,7 +147,7 @@ const getBrand = defineAction({
   async run({ accountId }) {
     const [saved, account] = await Promise.all([readSavedBrand(accountId), prisma.account.findUnique({ where: { id: accountId }, select: { name: true } })]);
     const brand = brandForReport(saved, account?.name ?? null);
-    return { customized: !brand.defaultValue, name: brand.nome, logoUrl: brand.logoUrl, color: brand.cor, site: brand.site, email: brand.email, phone: brand.telefone, footer: brand.rodape, showsOpenMapSeo: brand.showOpenMap };
+    return { customized: !brand.defaultValue, name: brand.name, logoUrl: brand.logoUrl, color: brand.color, site: brand.site, email: brand.email, phone: brand.phone, footer: brand.footer, showsOpenMapSeo: brand.showOpenMap };
   },
 });
 

@@ -33,16 +33,16 @@ export function FixList({ fixes, actions, t, ts }: { fixes: readonly HealthItem[
   return (
     <ol className="health-fix-list" data-health="act">
       {fixes.map((item, index) => {
-        const title = t(`fix.${item.detalhe.chave}`);
+        const title = t(`fix.${item.detail.key}`);
         return (
-          <li key={item.id} id={fixId(item.id)} className="health-fix" data-state={STATE_ATTR[item.estado]} data-item={ITEM_ATTR[item.id]}>
+          <li key={item.id} id={fixId(item.id)} className="health-fix" data-state={STATE_ATTR[item.state]} data-item={ITEM_ATTR[item.id]}>
             <span className="health-fix-icon">
               <ItemIcon id={item.id} size={18} />
             </span>
             <span className="health-fix-text">
               <strong>{title}</strong>
               <span className="health-fix-found">
-                <b>{ts(item.estado === "falta" ? "missing" : "partial")}</b> · {t(`detail.${item.detalhe.chave}`, item.detalhe.values)}
+                <b>{ts(item.state === "falta" ? "missing" : "partial")}</b> · {t(`detail.${item.detail.key}`, item.detail.values)}
               </span>
             </span>
             <span className="health-fix-why">{t(`why.${item.id}`)}</span>

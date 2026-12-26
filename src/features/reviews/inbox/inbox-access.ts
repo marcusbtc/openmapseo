@@ -10,5 +10,5 @@ export type InboxAccess = { accountId: string; allowed: string[] | null; canRepl
 export async function inboxAccess(): Promise<InboxAccess | null> {
   const [scope, session] = await Promise.all([currentScope(), auth()]);
   if (!scope) return null;
-  return { accountId: scope.accountId, allowed: scope.perfis, canReply: mayReply(scope.papel, session?.user?.role) };
+  return { accountId: scope.accountId, allowed: scope.profiles, canReply: mayReply(scope.role, session?.user?.role) };
 }

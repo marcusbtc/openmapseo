@@ -23,7 +23,7 @@ const FIRST_GRID_SIZE = 3;
 
 async function othersOf(accountId: string, reading: GridReadingView, own: OwnCategories, canEdit: boolean, balance: number): Promise<Others | null> {
   const center = reading.gridCenter ?? reading.center;
-  const target = readTarget({ mode: "keyword", q: reading.palavra, lat: center.latitude.toFixed(7), lng: center.longitude.toFixed(7) });
+  const target = readTarget({ mode: "keyword", q: reading.keyword, lat: center.latitude.toFixed(7), lng: center.longitude.toFixed(7) });
   if (!targetMatches("categorias-palavra", target)) return null;
   const entry = await latestForTarget(accountId, "categorias-palavra", targetKey("categorias-palavra", target), new Date(Date.now() - CACHE_TTL_DAYS * DAY));
   if (entry?.status === "pronta") {
@@ -47,8 +47,8 @@ export async function CategoriesSection({ accountId, profileId, businessName, sa
   const keywords: KeywordReading[] = await Promise.all(
     readings.map(async (reading) => ({
       id: reading.id,
-      keyword: reading.palavra,
-      date: day.format(reading.lidaEm),
+      keyword: reading.keyword,
+      date: day.format(reading.readAt),
       comparison: compareCategories(reading, own),
       others: await othersOf(accountId, reading, own, canEdit, balance),
     })),

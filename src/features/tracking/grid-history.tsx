@@ -50,14 +50,14 @@ function Chart({ points, locale, aria, width, className }: { points: readonly Gr
 }
 
 export function GridHistory({
-  pontos: points,
-  palavra: keyword,
+  points,
+  keyword,
   others,
   t,
   locale,
 }: {
-  pontos: readonly GridHistoryPoint[];
-  palavra: string;
+  points: readonly GridHistoryPoint[];
+  keyword: string;
   others: ReadonlyArray<{ keyword: string; size: number }>;
   t: Translate;
   locale: string;

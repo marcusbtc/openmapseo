@@ -26,5 +26,5 @@ export async function startCrawlAction(profileId: string, maxPages: number): Pro
 export async function crawlStatusAction(id: string): Promise<{ status: "running" | "done" | "failed"; pages: number } | null> {
   const scope = await currentScope();
   if (!scope) return null;
-  return crawlStatus(scope.accountId, String(id).slice(0, 64), scope.perfis);
+  return crawlStatus(scope.accountId, String(id).slice(0, 64), scope.profiles);
 }

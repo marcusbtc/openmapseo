@@ -112,7 +112,7 @@ const runDomainAnalysis = defineAction({
     ...charge,
   }),
   async run({ accountId }, args) {
-    const done = unwrap(await analyzeAccountDomain(accountId, { dominio: args.domain, pais: upper(args.country), chave: keyOf(args) }, await profileOrMain(accountId, args)));
+    const done = unwrap(await analyzeAccountDomain(accountId, { domain: args.domain, country: upper(args.country), key: keyOf(args) }, await profileOrMain(accountId, args)));
     return { domain: done.domain, overviewRead: done.overview, backlinksRead: done.backlinks, backlinksUnavailable: done.withoutSignature, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
@@ -152,8 +152,8 @@ const getKeywordGap = defineAction({
   }),
   async run({ accountId }, args) {
     const competitors = await readCompetitorsState(accountId, await profileOrMain(accountId, args));
-    if (!competitors.alvo) return fail("sem_perfil");
-    const state = await readGapState(accountId, competitors.alvo.id, competitors.alvo.site, competitors.ultima?.leitura ?? null);
+    if (!competitors.target) return fail("sem_perfil");
+    const state = await readGapState(accountId, competitors.target.id, competitors.target.site, competitors.latest?.reading ?? null);
     return {
       available: state.available,
       credits: state.price,

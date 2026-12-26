@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!finding) return { title: { absolute: "404" }, robots: { index: false, follow: false } };
   const t = reportTranslator(finding.language);
   const open = await reportUnlocked(finding.rel);
-  const title = open ? `${t("title")}: ${finding.dados.client.name} · ${finding.brand.name}` : `${t("title")} · ${finding.brand.name}`;
+  const title = open ? `${t("title")}: ${finding.data.client.name} · ${finding.brand.name}` : `${t("title")} · ${finding.brand.name}`;
   return {
     title: { absolute: title },
     description: t("title"),
@@ -44,7 +44,7 @@ export default async function ClientReportPage({ params, searchParams }: Props) 
   const [{ token }, sp] = await Promise.all([params, searchParams]);
   const finding = await reportByToken(token);
   if (!finding) notFound();
-  const { rel, dados: d, language, brand, hideNext } = finding;
+  const { rel, data: d, language, brand, hideNext } = finding;
   const t = reportTranslator(language);
   if (!(await reportUnlocked(rel))) {
     return (

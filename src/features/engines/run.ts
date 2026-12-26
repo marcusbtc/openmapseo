@@ -8,13 +8,13 @@ import { dataForSeoCredentials, storeDeps } from "./store";
 
 export type EngineStart =
   | { ok: true; id: string; status: Status; charged: number; doCache: boolean }
-  | { ok: false; codigo: "alvo" | "confirmar" | "saldo" | "config"; custo: number; saldo?: number };
+  | { ok: false; codigo: "alvo" | "confirmar" | "saldo" | "config"; cost: number; balance?: number };
 
 export async function startAccountEngine(accountId: string, engine: string, target: Target | null, key: string, confirmedCost: number): Promise<EngineStart> {
-  if (!isEngine(engine)) return { ok: false, codigo: "alvo", custo: 0 };
-  if (!dataForSeoCredentials()) return { ok: false, codigo: "config", custo: 0 };
+  if (!isEngine(engine)) return { ok: false, codigo: "alvo", cost: 0 };
+  if (!dataForSeoCredentials()) return { ok: false, codigo: "config", cost: 0 };
   const r = await start({ accountId, motor: engine, alvo: target, chave: key, confirmedCost }, storeDeps(accountId));
-  if (!r.ok) return r.code === "saldo" ? { ok: false, codigo: "saldo", custo: r.cost, saldo: r.balance } : { ok: false, codigo: r.code, custo: r.cost };
+  if (!r.ok) return r.code === "saldo" ? { ok: false, codigo: "saldo", cost: r.cost, balance: r.balance } : { ok: false, codigo: r.code, cost: r.cost };
   return { ok: true, id: r.registro.id, status: r.registro.status, charged: r.charged, doCache: r.doCache };
 }
 

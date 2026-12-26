@@ -77,7 +77,7 @@ export function AuditHero({ audit, canRun, t, ts, language }: { audit: SiteAudit
       <div className="site-hero-text">
         {audit.kind === "read" ? <Score view={audit.view} reading={audit.reading} t={t} ts={ts} language={language} /> : <Pitch kind={audit.kind} t={t} />}
         <div className="site-hero-foot">
-          {latest ? <p className="site-hero-date">{t("lastRun", { date: when.format(latest.em) })}</p> : null}
+          {latest ? <p className="site-hero-date">{t("lastRun", { date: when.format(latest.at) })}</p> : null}
           {canRun ? (
             <RunAuditButton key={profile.id} profileId={profile.id} first={!latest} />
           ) : null}

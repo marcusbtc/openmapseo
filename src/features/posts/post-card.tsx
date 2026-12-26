@@ -23,7 +23,7 @@ export function PostCard({
   const image = p.imagem ?? null;
   return (
     <article className="cx-post" data-post-item="">
-      <PostImage src={image} alt={alt} aviso={image ? texts.imageBroken : texts.noImage} />
+      <PostImage src={image} alt={alt} notice={image ? texts.imageBroken : texts.noImage} />
       <div className="cx-post-body">
         {p.data ? (
           <p className="cx-post-date">

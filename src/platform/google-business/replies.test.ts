@@ -41,13 +41,13 @@ describe("Google reviews", () => {
   it("reads the v4 Review in the screen format", () => {
     assert.deepEqual(readReviewItem(review("r1", { reviewReply: { comment: " Obrigado! " } })), {
       id: R1,
-      autor: "Pessoa r1",
-      estrelas: 4,
-      texto: "Bom.",
-      criadaEm: "2026-12-01T10:00:00Z",
-      respostaGoogle: "Obrigado!",
+      author: "Pessoa r1",
+      stars: 4,
+      text: "Bom.",
+      createdAt: "2026-12-01T10:00:00Z",
+      googleReply: "Obrigado!",
     });
-    assert.equal(readReviewItem(review("r2", { comment: undefined }))?.texto, "");
+    assert.equal(readReviewItem(review("r2", { comment: undefined }))?.text, "");
     assert.equal(readReviewItem(review("r3", { starRating: "STAR_RATING_UNSPECIFIED" })), null);
     assert.equal(readReviewItem({ ...review("r4"), name: "accounts/1/reviews/x" }), null);
   });
@@ -104,8 +104,8 @@ describe("Google reviews", () => {
         .reply(R1, "oi")
         .then(() => null, (x: unknown) => x);
       assert.ok(e instanceof LocalPostsError);
-      assert.equal(e.codigo, code);
-      assert.doesNotMatch(`${e.message} ${e.detalhe ?? ""}`, /ya29/);
+      assert.equal(e.code, code);
+      assert.doesNotMatch(`${e.message} ${e.detail ?? ""}`, /ya29/);
     }
   });
 });

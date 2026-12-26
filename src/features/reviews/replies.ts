@@ -30,7 +30,7 @@ export async function draftReply(ctx: ReviewsContext, id: string, key: string = 
     const state = await applyAccount(ctx.accountId, (current) => {
       const r = requestDraft(current, id, ctx.origin, ctx.writer);
       ok = r.ok;
-      return r.estado;
+      return r.state;
     });
     return ok ? { ok: true, text: draftTextOf(state, id), charged: 0 } : { ok: false, codigo: "fase" };
   }
@@ -47,7 +47,7 @@ export async function draftReply(ctx: ReviewsContext, id: string, key: string = 
     await applyAccount(ctx.accountId, (state) => {
       const r = requestDraft(state, id, ctx.origin, { source: "real", write: () => text });
       stored = r.ok;
-      return r.estado;
+      return r.state;
     });
     return stored ? { ok: true, text, charged } : { ok: false, codigo: "fase" };
   });
@@ -60,7 +60,7 @@ async function step(accountId: string, change: (state: State) => Result): Promis
   await applyAccount(accountId, (state) => {
     const r = change(state);
     outcome = r.ok ? { ok: true } : { ok: false, codigo: r.error };
-    return r.estado;
+    return r.state;
   });
   return outcome;
 }
@@ -77,8 +77,8 @@ export async function markReviewsSeen(accountId: string, ids?: readonly string[]
   let changed = 0;
   await applyAccount(accountId, (state) => {
     const r = markSeen(state, ids);
-    changed = state.avaliacoes.filter((a, index) => a.sinal !== r.estado.avaliacoes[index]?.sinal).length;
-    return r.estado;
+    changed = state.avaliacoes.filter((a, index) => a.sinal !== r.state.avaliacoes[index]?.sinal).length;
+    return r.state;
   });
   return changed;
 }
@@ -87,10 +87,10 @@ export type GoogleStepFailure = { ok: false; codigo: `g_${GoogleErrorCode}` };
 
 export async function syncGoogleReviews(accountId: string, location: string | null): Promise<{ ok: true; total: number; fetched: number } | GoogleStepFailure> {
   const r = await fetchGoogleReviews(accountId, location);
-  if (!r.ok) return { ok: false, codigo: `g_${r.erro}` };
-  const state = await applyAccount(accountId, (current) => ingest(current, r.valor).estado);
-  await mirrorAccountSync(accountId, r.valor).catch((error: unknown) => console.error("[reviews] mirror into the all-profiles list failed", error));
-  return { ok: true, total: state.avaliacoes.length, fetched: r.valor.length };
+  if (!r.ok) return { ok: false, codigo: `g_${r.error}` };
+  const state = await applyAccount(accountId, (current) => ingest(current, r.value).state);
+  await mirrorAccountSync(accountId, r.value).catch((error: unknown) => console.error("[reviews] mirror into the all-profiles list failed", error));
+  return { ok: true, total: state.avaliacoes.length, fetched: r.value.length };
 }
 
 export async function publishReply(accountId: string, location: string | null, id: string, seen: string): Promise<{ ok: true; text: string } | { ok: false; codigo: "fase" } | GoogleStepFailure> {
@@ -99,7 +99,7 @@ export async function publishReply(accountId: string, location: string | null, i
   const text = current ? publishableText(current) : null;
   if (!text || text !== seen) return { ok: false, codigo: "fase" };
   const r = await replyOnGoogle(accountId, location, id, text);
-  if (!r.ok) return { ok: false, codigo: `g_${r.erro}` };
+  if (!r.ok) return { ok: false, codigo: `g_${r.error}` };
   const done = await step(accountId, (state) => publish(state, id, text, new Date().toISOString()));
   return done.ok ? { ok: true, text } : { ok: false, codigo: "fase" };
 }

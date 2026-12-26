@@ -118,7 +118,7 @@ export type Request = {
   esconderPendencias: boolean;
 };
 
-export type ParsedRequest = { ok: true; pedido: Request } | { ok: false; message: string };
+export type ParsedRequest = { ok: true; request: Request } | { ok: false; message: string };
 
 export type ReadingOrigin = "real" | "exemplo";
 
