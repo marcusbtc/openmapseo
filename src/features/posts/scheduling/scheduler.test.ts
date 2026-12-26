@@ -7,6 +7,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { GooglePost } from "@/platform/google-business/local-posts";
 import type { PublishResult } from "@/platform/google-business/local-posts-api";
 
 registerHooks({
@@ -50,10 +51,13 @@ type Call = { accountId: string; language: string; post: Post; target: string };
 function google(answer: (call: Call, index: number) => PublishResult, delayMs = 0) {
   const calls: Call[] = [];
   const alerts: Array<{ postId: string; title: string; code: string; detail: string | null }> = [];
+  const listing: { posts: GooglePost[] | null } = { posts: [] };
   return {
     calls,
     alerts,
+    listing,
     deps: {
+      list: async () => listing.posts,
       publish: async (accountId: string, language: string, post: Post, target: string) => {
         const call = { accountId, language, post, target };
         calls.push(call);
@@ -67,6 +71,7 @@ function google(answer: (call: Call, index: number) => PublishResult, delayMs = 
   };
 }
 
+const onGoogle = (name: string, text = "Fresh sourdough every Saturday at 7."): GooglePost => ({ name, type: "STANDARD", editable: true, state: "LIVE", createdAt: "2027-03-20T08:00:05Z", link: null, text, cta: null, ctaUrl: null, image: null });
 const published = (name: string): PublishResult => ({ ok: true, post: { name, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, text: "", cta: null, ctaUrl: null, image: null } });
 
 after(async () => {
@@ -242,5 +247,77 @@ describe("the cron scheduler", () => {
     assert.equal(mock.calls[0].target, "accounts/1/locations/2/localPosts/5");
     assert.equal((await scheduleOf(accountId, id))?.state, "published");
     assert.deepEqual(await schedulePost(accountId, { id, time: "09:00", timeZone: "UTC", language: "en" }, NOW, connected), { ok: false, error: "publicado" });
+  });
+});
+
+describe("an attempt that Google never answered", () => {
+  const DUE = new Date("2027-03-20T08:00:00Z");
+  const NAME = "accounts/1/locations/1/localPosts/77";
+
+  async function duePost() {
+    await db.scheduledPost.deleteMany({});
+    const made = await accountWithDraft("2027-03-20");
+    assert.ok((await schedulePost(made.accountId, { id: made.id, time: "08:00", timeZone: "UTC", language: "en" }, NOW, connected)).ok);
+    return made;
+  }
+
+  async function lostAnswer() {
+    const made = await duePost();
+    const mock = google((_call, index) => (index === 1 ? { ok: false, error: "indisponivel" } : published("accounts/1/locations/1/localPosts/second")));
+    assert.equal((await runDuePosts(DUE, mock.deps)).retried, 1);
+    return { ...made, mock };
+  }
+
+  async function assertPublishedAs(accountId: string, id: string, name: string) {
+    const row = await scheduleOf(accountId, id);
+    assert.deepEqual([row?.state, row?.googleName, row?.errorCode], ["published", name, null]);
+    assert.equal((await readPublications(dirPosts(), accountId))[id]?.googleName, name);
+  }
+
+  it("takes the post that is already on Google instead of sending a second one", async () => {
+    const { accountId, id, mock } = await lostAnswer();
+    mock.listing.posts = [onGoogle(NAME, "Fresh sourdough  every Saturday\nat 7.")];
+    assert.equal((await runDuePosts(minutes(DUE, 5), mock.deps)).published, 1);
+    assert.equal(mock.calls.length, 1);
+    await assertPublishedAs(accountId, id, NAME);
+  });
+
+  it("sends it again when Google does not have it", async () => {
+    const { accountId, id, mock } = await lostAnswer();
+    mock.listing.posts = [onGoogle(NAME, "Another text"), { ...onGoogle("accounts/1/locations/1/localPosts/old"), createdAt: "2020-01-01T08:00:00Z" }];
+    assert.equal((await runDuePosts(minutes(DUE, 5), mock.deps)).published, 1);
+    assert.equal(mock.calls.length, 2);
+    await assertPublishedAs(accountId, id, "accounts/1/locations/1/localPosts/second");
+  });
+
+  it("does not take the Google post of another calendar post with the same text", async () => {
+    const { accountId, id, mock } = await lostAnswer();
+    await recordPublication(dirPosts(), accountId, "other-post", { at: DUE.toISOString(), googleName: NAME });
+    mock.listing.posts = [onGoogle(NAME)];
+    await runDuePosts(minutes(DUE, 5), mock.deps);
+    assert.equal(mock.calls.length, 2);
+    await assertPublishedAs(accountId, id, "accounts/1/locations/1/localPosts/second");
+  });
+
+  it("sends nothing while Google does not say what it has, also after the owner schedules it again", async () => {
+    const { accountId, id, mock } = await lostAnswer();
+    mock.listing.posts = null;
+    assert.equal((await runDuePosts(minutes(DUE, 5), mock.deps)).retried, 1);
+    assert.equal((await runDuePosts(minutes(DUE, 20), mock.deps)).failed, 1);
+    assert.ok((await schedulePost(accountId, { id, time: "09:00", timeZone: "UTC", language: "en" }, minutes(DUE, 25), connected)).ok);
+    mock.listing.posts = [onGoogle(NAME)];
+    assert.equal((await runDuePosts(minutes(DUE, 60), mock.deps)).published, 1);
+    assert.equal(mock.calls.length, 1);
+    await assertPublishedAs(accountId, id, NAME);
+  });
+
+  it("publishes an attempt that stopped mid-way when its post is on Google, without an alert", async () => {
+    const { accountId, id } = await duePost();
+    await db.scheduledPost.updateMany({ where: { accountId, postId: id }, data: { status: "publishing", claimedUntil: minutes(DUE, 5) } });
+    const mock = google(() => published("never"));
+    mock.listing.posts = [onGoogle(NAME)];
+    const summary = await runDuePosts(minutes(DUE, 10), mock.deps);
+    assert.deepEqual([summary.stopped, summary.published, mock.calls.length, mock.alerts.length], [0, 1, 0, 0]);
+    await assertPublishedAs(accountId, id, NAME);
   });
 });

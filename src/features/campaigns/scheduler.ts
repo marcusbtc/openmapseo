@@ -41,7 +41,13 @@ type RunFinishedNotice = { campaignId: string; profileId: string; slotAt: Date }
 
 export type SchedulerOptions = { maxGrids: number; budgetMs: number; concurrency: number; campaignId?: string; dueLimit: number };
 
-const SCHEDULER_DEFAULTS: SchedulerOptions = { maxGrids: 20, budgetMs: 50_000, concurrency: 4, dueLimit: 200 };
+const ENDS_BEFORE_THE_NEXT_HOURLY_RUN_MS = 45 * 60_000;
+const ENDS_BEFORE_VERCEL_STOPS_THE_REQUEST_MS = 50_000;
+
+function schedulerDefaults(): SchedulerOptions {
+  const budgetMs = process.env.VERCEL ? ENDS_BEFORE_VERCEL_STOPS_THE_REQUEST_MS : ENDS_BEFORE_THE_NEXT_HOURLY_RUN_MS;
+  return { maxGrids: 400, budgetMs, concurrency: 4, dueLimit: 200 };
+}
 
 const LEASE_MS = 10 * 60_000;
 
@@ -255,7 +261,7 @@ async function processRun(run: Claimed, deps: SchedulerDeps): Promise<{ outcome:
 }
 
 export async function runCampaigns(deps: SchedulerDeps = liveDeps(), options: Partial<SchedulerOptions> = {}): Promise<SchedulerSummary> {
-  const settings = { ...SCHEDULER_DEFAULTS, ...options };
+  const settings = { ...schedulerDefaults(), ...options };
   const started = deps.clock();
   const summary: SchedulerSummary = { adopted: 0, slotsOpened: 0, slotsSkipped: 0, claimed: 0, done: 0, retrying: 0, failed: 0, skippedBalance: 0, stoppedBy: "empty", accounts: 0 };
   if (!settings.campaignId) summary.adopted = await adoptLegacySchedules().catch((error: unknown) => reportFailure(error).then(() => 0));

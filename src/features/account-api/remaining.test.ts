@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
@@ -427,6 +428,18 @@ describe("brand, extension, bug report", () => {
   it("get_extension_code gives no code without the server key", async () => {
     await db.creditMovement.create({ data: { accountId, type: "recarga", credits: 350, item: "payg", reference: "recarga:test", balanceAfter: 400 } });
     assert.deepEqual(await failure(call("get_extension_code")), [503, "not_configured"]);
+  });
+
+  it("the code of get_extension_code stops when the person of the key leaves", async () => {
+    process.env.OPENMAPSEO_EXTENSION_PRIVATE_KEY = randomBytes(32).toString("base64url");
+    const { GET } = await import("@/app/api/extension/[action]/route");
+    const person = await db.user.create({ data: { accountId, name: "Lea Leaving", email: "leaving@remaining.test", role: "gerente" } });
+    const key = await makeKey("leaving", person.id);
+    const { code } = await call("get_extension_code", {}, key);
+    const use = () => GET(new Request("http://localhost/api/extension/account", { headers: { Authorization: `Bearer ${code}` } }), { params: Promise.resolve({ action: "account" }) });
+    assert.equal((await use()).status, 200);
+    await db.user.delete({ where: { id: person.id } });
+    assert.deepEqual(await (await use()).json(), { ok: false, code: "revoked" });
   });
 
   it("send_bug_report validates the report and needs an administrator address", async () => {

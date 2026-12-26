@@ -3,8 +3,9 @@ import "server-only";
 import { editedLocation, rememberAppEdit } from "@/features/alerts/app-changes";
 import { sameName, type OwnCategories, type OwnCategory } from "@/features/categories/compare";
 import { readCache, writeCache } from "@/platform/google-connection/cache";
+import { approveAppEdit, undoAppEdit } from "@/features/profile-protection/app-edits";
 import { liveDeps as protectionDeps, problemOf, type GoogleProblemCode, type GoogleRunner } from "@/features/profile-protection/deps";
-import { OPEN_CHANGE, readApproved, readJson } from "@/features/profile-protection/model";
+import { OPEN_CHANGE, readJson } from "@/features/profile-protection/model";
 import { db } from "@/platform/db/db";
 import { displayLines, type AttributeMeta, type FieldValues, type ProtectedField, type ServiceArea } from "@/platform/google-business/location-fields";
 import type { GoogleCategory, LiveProfile, LocationFieldsClient } from "@/platform/google-business/location-fields-api";
@@ -164,15 +165,8 @@ export type Applied =
   | { ok: false; code: "no_profile" | "no_google" | InputError | EditProblem | "nothing_changed"; written: EditableField[] }
   | { ok: false; code: GoogleProblemCode; detail: string | null; written: EditableField[] };
 
-async function setApproved(accountId: string, profileId: string, values: FieldValues, now: Date): Promise<FieldValues | null> {
-  return db.$transaction(async (tx) => {
-    const row = await tx.profileProtection.findUnique({ where: { accountId_profileId: { accountId, profileId } } });
-    if (!row) return null;
-    const approved = readApproved(row.approvedJson);
-    const previous = Object.fromEntries(Object.keys(values).map((f) => [f, approved[f as keyof FieldValues] ?? null])) as FieldValues;
-    await tx.profileProtection.update({ where: { id: row.id }, data: { approvedJson: JSON.stringify({ ...approved, ...values }), approvedAt: now } });
-    return previous;
-  });
+function approvedValues(diffs: FieldDiff[]): FieldValues {
+  return Object.fromEntries(diffs.map((d) => [d.field, d.after])) as FieldValues;
 }
 
 function primaryLabel(v: unknown): string | null {
@@ -232,7 +226,7 @@ export async function applyProfileEdit(accountId: string, profileId: string, raw
       diffs = fieldDiffs(values, wantedValues(read.input, values, meta));
       if (!diffs.length) return;
       const approvedNow = diffs.filter((d) => isProtectedField(d.field));
-      if (approvedNow.length) previous = await setApproved(accountId, profileId, Object.fromEntries(approvedNow.map((d) => [d.field, d.after])) as FieldValues, now);
+      if (approvedNow.length) previous = await approveAppEdit(accountId, profileId, approvedValues(approvedNow), now);
       const location = diffs.filter((d) => d.field === "address" || d.field === "serviceArea");
       if (location.length) {
         await client.writeLocation(Object.fromEntries(location.map((d) => [d.field, d.after])));
@@ -250,17 +244,9 @@ export async function applyProfileEdit(accountId: string, profileId: string, raw
   const blocked: EditProblem | null = refused;
   if (blocked) return { ok: false, code: blocked, written: [] };
   if (!failure && !diffs.length) return { ok: false, code: "nothing_changed", written: [] };
-  const restore = diffs.filter((d) => !written.includes(d) && isProtectedField(d.field));
+  const notWritten = diffs.filter((d) => !written.includes(d) && isProtectedField(d.field));
   const before: FieldValues | null = previous;
-  if (before && restore.length) {
-    await db.$transaction(async (tx) => {
-      const row = await tx.profileProtection.findUnique({ where: { accountId_profileId: { accountId, profileId } } });
-      if (!row) return;
-      const approved = readApproved(row.approvedJson);
-      for (const d of restore) if (isProtectedField(d.field)) approved[d.field] = before[d.field] ?? null;
-      await tx.profileProtection.update({ where: { id: row.id }, data: { approvedJson: JSON.stringify(approved) } });
-    });
-  }
+  if (before && notWritten.length) await undoAppEdit(accountId, profileId, approvedValues(notWritten), before);
   if (written.length) {
     const fields = written.map((d) => d.field);
     await db.$transaction(async (tx) => {

@@ -86,8 +86,8 @@ describe("one post for many profiles", () => {
       return { ok: true, post: { name: `${calls.at(-1)!.location}/localPosts/${calls.length}`, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, text: post.texto, cta: null, ctaUrl: null, image: null } };
     };
     const later = new Date("2027-03-12T10:00:00Z");
-    const first = await runDuePosts(later, { publish, notify: async () => undefined });
-    const second = await runDuePosts(later, { publish, notify: async () => undefined });
+    const first = await runDuePosts(later, { publish, list: async () => [], notify: async () => undefined });
+    const second = await runDuePosts(later, { publish, list: async () => [], notify: async () => undefined });
     assert.equal(first.published, 3);
     assert.equal(second.published, 0);
     assert.deepEqual(calls.map((call) => call.location).sort(), ["accounts/5/locations/a", "accounts/5/locations/b", "accounts/5/locations/c"]);
