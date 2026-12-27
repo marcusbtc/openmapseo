@@ -21,7 +21,7 @@ const directory = mkdtempSync(path.join(tmpdir(), "separation-"));
 process.chdir(directory);
 
 const { db } = await import("@/platform/db/db");
-const { can, ROLES } = await import("@/features/team/roles");
+const { can, ROLES } = await import("@/platform/auth/roles");
 const { EVERY_ASK } = await import("./asks");
 const { storedRows, touchedBetween, worldOf } = await import("./world");
 
