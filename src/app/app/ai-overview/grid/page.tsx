@@ -12,7 +12,7 @@ import { readPromptSet } from "@/features/ai-prompts/store";
 import { discountInForce } from "@/features/gbp/prices";
 import { EmptyCard } from "@/features/reports/parts";
 import { screenTitle } from "@/demo/health";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { itemScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { currentScope } from "@/features/team/scope";
@@ -59,7 +59,7 @@ export default async function AiGridPage({ searchParams }: { searchParams: Promi
       </PageHeader>
       <AiTabs current="grid" />
       {!profile ? (
-        <EmptyCard titulo={ta("noProfileTitle")} texto={ta("noProfileText")} acao={{ href: "/app/profile", rotulo: ta("noProfileAction"), principal: true }} />
+        <EmptyCard title={ta("noProfileTitle")} text={ta("noProfileText")} action={{ href: "/app/profile", label: ta("noProfileAction"), principal: true }} />
       ) : (
         <>
           <AiGridForm

@@ -32,8 +32,8 @@ function withHints(body: unknown, hints: DataHints | undefined): unknown {
   return hints && Array.isArray(body) ? body.map((task) => (isRecord(task) ? { ...task, ...hints } : task)) : body;
 }
 
-export async function askHostedData({ endpoint, body, metodo, hints }: DataCall, fetcher: typeof fetch): Promise<{ httpStatus: number; body: unknown }> {
-  if (metodo === "GET") {
+export async function askHostedData({ endpoint, body, metodo: method, hints }: DataCall, fetcher: typeof fetch): Promise<{ httpStatus: number; body: unknown }> {
+  if (method === "GET") {
     const answer = await askHosted(`data/${endpoint}`, { timeoutMs: LOOKUP_TIMEOUT_MS, fetcher });
     if (answer.ok) return { httpStatus: 200, body: answer.body };
     throw new Error(reasonOf(answer.failure));

@@ -24,9 +24,9 @@ export function FirstScan({ texts, planTexts, lang, name, place, run, formKey }:
   );
 }
 
-export function NextScan({ texts, planTexts, lang, name, place, run, formKey, leitura }: ScanPlan & { leitura: GridReadingView }) {
-  const nextCenter = place.position ?? { ...leitura.center, source: "exact" as const };
-  const samePlan = run.tamanho === oddSize(leitura.tamanho);
+export function NextScan({ texts, planTexts, lang, name, place, run, formKey, reading }: ScanPlan & { reading: GridReadingView }) {
+  const nextCenter = place.position ?? { ...reading.center, source: "exact" as const };
+  const samePlan = run.size === oddSize(reading.size);
   return (
     <section id="gr-next" className="oml-card gr-next" aria-labelledby="gr-next-title" data-grid="next">
       <div className="gr-who-head">
@@ -44,8 +44,8 @@ export function NextScan({ texts, planTexts, lang, name, place, run, formKey, le
         city={place.city}
         source={nextCenter.source}
         lang={lang}
-        pins={samePlan ? leitura.pins : null}
-        gridCenter={leitura.gridCenter}
+        pins={samePlan ? reading.pins : null}
+        gridCenter={reading.gridCenter}
         run={run}
       />
     </section>

@@ -21,7 +21,7 @@ export type ListDetail = ListSummary & { items: KeywordItem[]; aiClusters: AiClu
 
 type Row = { id: string; name: string; profileId: string | null; country: string | null; itemsJson: string; clustersJson: string | null; createdAt: Date; updatedAt: Date };
 
-const visible = (perfis: readonly string[] | null) => (perfis ? { OR: [{ profileId: null }, { profileId: { in: [...perfis] } }] } : {});
+const visible = (profiles: readonly string[] | null) => (profiles ? { OR: [{ profileId: null }, { profileId: { in: [...profiles] } }] } : {});
 
 function summary(row: Row): ListSummary {
   const items = storedItems(row.itemsJson);
@@ -58,18 +58,18 @@ async function profileOk(accountId: string, profileId: string | null | undefined
   return (await db.googleProfile.count({ where: { id: profileId, accountId, active: true } })) > 0;
 }
 
-export async function listKeywordLists(accountId: string, perfis: readonly string[] | null = null): Promise<ListSummary[]> {
-  const rows = await db.keywordList.findMany({ where: { accountId, ...visible(perfis) }, orderBy: { updatedAt: "desc" }, take: LISTS_MAX });
+export async function listKeywordLists(accountId: string, profiles: readonly string[] | null = null): Promise<ListSummary[]> {
+  const rows = await db.keywordList.findMany({ where: { accountId, ...visible(profiles) }, orderBy: { updatedAt: "desc" }, take: LISTS_MAX });
   return rows.map(summary);
 }
 
-export async function readKeywordList(accountId: string, id: string, businessId: string | null, perfis: readonly string[] | null = null): Promise<ListDetail | null> {
-  const row = await db.keywordList.findFirst({ where: { id, accountId, ...visible(perfis) } });
+export async function readKeywordList(accountId: string, id: string, businessId: string | null, profiles: readonly string[] | null = null): Promise<ListDetail | null> {
+  const row = await db.keywordList.findFirst({ where: { id, accountId, ...visible(profiles) } });
   return row ? detail(accountId, row, businessId) : null;
 }
 
-export async function listBusiness(accountId: string, id: string, perfis: readonly string[] | null): Promise<string | null> {
-  const row = await db.keywordList.findFirst({ where: { id, accountId, ...visible(perfis) }, select: { profileId: true } });
+export async function listBusiness(accountId: string, id: string, profiles: readonly string[] | null): Promise<string | null> {
+  const row = await db.keywordList.findFirst({ where: { id, accountId, ...visible(profiles) }, select: { profileId: true } });
   return row?.profileId && (await profileOk(accountId, row.profileId)) ? row.profileId : null;
 }
 
@@ -90,8 +90,8 @@ export async function createKeywordList(accountId: string, businessId: string | 
 
 export type ListUpdate = { name?: unknown; profileId?: string | null; add?: readonly KeywordItem[]; remove?: readonly string[] };
 
-export async function updateKeywordList(accountId: string, id: string, businessId: string | null, change: ListUpdate, perfis: readonly string[] | null = null): Promise<ListChange> {
-  const row = await db.keywordList.findFirst({ where: { id, accountId, ...visible(perfis) } });
+export async function updateKeywordList(accountId: string, id: string, businessId: string | null, change: ListUpdate, profiles: readonly string[] | null = null): Promise<ListChange> {
+  const row = await db.keywordList.findFirst({ where: { id, accountId, ...visible(profiles) } });
   if (!row) return { ok: false, code: "not_found" };
   const name = change.name === undefined ? row.name : readListName(change.name);
   if (!name) return { ok: false, code: "name" };
@@ -105,8 +105,8 @@ export async function updateKeywordList(accountId: string, id: string, businessI
   return { ok: true, list: await detail(accountId, saved, businessId), added: merged.added, skipped: merged.skipped };
 }
 
-export async function deleteKeywordList(accountId: string, id: string, perfis: readonly string[] | null = null): Promise<boolean> {
-  const gone = await db.keywordList.deleteMany({ where: { id, accountId, ...visible(perfis) } });
+export async function deleteKeywordList(accountId: string, id: string, profiles: readonly string[] | null = null): Promise<boolean> {
+  const gone = await db.keywordList.deleteMany({ where: { id, accountId, ...visible(profiles) } });
   return gone.count > 0;
 }
 
@@ -120,8 +120,8 @@ export function aiClusterCredits(count: number): number {
 
 export type AiClusterOutcome = { ok: true; list: ListDetail; clusters: Cluster[]; charged: number } | { ok: false; error: "not_found" | "empty" | "off" | "balance" | "repeat" | "ai" };
 
-export async function clusterListWithAi(accountId: string, id: string, businessId: string | null, language: string, key: string, perfis: readonly string[] | null = null, given?: AiDeps): Promise<AiClusterOutcome> {
-  const list = await readKeywordList(accountId, id, businessId, perfis);
+export async function clusterListWithAi(accountId: string, id: string, businessId: string | null, language: string, key: string, profiles: readonly string[] | null = null, given?: AiDeps): Promise<AiClusterOutcome> {
+  const list = await readKeywordList(accountId, id, businessId, profiles);
   if (!list) return { ok: false, error: "not_found" };
   if (list.items.length < 2) return { ok: false, error: "empty" };
   if (list.aiClusters && list.aiClusters.language === language) return { ok: true, list, clusters: list.aiClusters.clusters, charged: 0 };
@@ -144,8 +144,8 @@ export async function clusterListWithAi(accountId: string, id: string, businessI
 
 export type ListVolumeOutcome = { ok: true; list: ListDetail; charged: number; level: "city" | "country" } | Exclude<VolumeResult, { ok: true }> | { ok: false; code: "not_found" | "no_city" };
 
-export async function addListVolumes(accountId: string, id: string, businessId: string | null, key: string, perfis: readonly string[] | null = null): Promise<ListVolumeOutcome> {
-  const list = await readKeywordList(accountId, id, businessId, perfis);
+export async function addListVolumes(accountId: string, id: string, businessId: string | null, key: string, profiles: readonly string[] | null = null): Promise<ListVolumeOutcome> {
+  const list = await readKeywordList(accountId, id, businessId, profiles);
   if (!list) return { ok: false, code: "not_found" };
   if (!list.items.length) return { ok: false, code: "empty" };
   const place = list.country ? { country: list.country } : await profileCity(accountId, list.profileId ?? businessId);

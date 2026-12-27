@@ -93,6 +93,7 @@
         "busy": "esta diferencia ya se está procesando.",
         "off": "la protección está apagada en este perfil.",
         "wait": "la última revisión fue hace menos de un minuto. Inténtalo en un momento.",
+        "interrupted": "se detuvo antes de terminar. Inténtalo de nuevo.",
         "failed": "algo salió mal. Inténtalo de nuevo.",
         "role": "tu rol no permite esto."
       },

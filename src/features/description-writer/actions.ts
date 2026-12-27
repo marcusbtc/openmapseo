@@ -2,7 +2,7 @@
 
 import { readEditableFields } from "@/features/profile-edit/service";
 import { isWritingLanguage } from "@/features/posts/ai-writer";
-import { can, sees } from "@/features/team/roles";
+import { can, sees } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { currentLanguage } from "@/platform/i18n/server";
 
@@ -13,8 +13,8 @@ export type WriteDescriptionAnswer = { ok: true; options: string[]; charged: num
 
 export async function writeDescriptionAction(profileId: string, notes: string, language: string, key: string): Promise<WriteDescriptionAnswer> {
   const scope = await currentScope();
-  if (!scope || !can(scope.papel, "escrever")) return { ok: false, code: "role" };
-  if (typeof profileId !== "string" || !sees(scope.perfis, profileId)) return { ok: false, code: "no_profile" };
+  if (!scope || !can(scope.role, "escrever")) return { ok: false, code: "role" };
+  if (typeof profileId !== "string" || !sees(scope.profiles, profileId)) return { ok: false, code: "no_profile" };
   if (typeof key !== "string" || !/^[\w-]{8,80}$/.test(key)) return { ok: false, code: "key" };
   const note = typeof notes === "string" ? notes.trim() : "";
   if ([...note].length > NOTES_MAX) return { ok: false, code: "notes_long" };

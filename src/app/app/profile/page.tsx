@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { CategoriesFrame } from "@/features/categories/categories-card";
@@ -19,7 +19,7 @@ import { LiveBoard, StoredBoard } from "@/features/profile/board-section";
 import { Identifiers, NoProfile } from "@/features/profile/card";
 import { ProfileFormFields } from "@/features/profile/form";
 import { profileFormTexts } from "@/features/profile/form-copy";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { screenTitle } from "@/demo/health";
 import { auth } from "@/platform/auth/auth";
@@ -61,8 +61,8 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
   const { profile } = panel;
   const role = session?.user?.role;
   const canEdit = role === "CLIENT_ADMIN" || role === "SUPER_ADMIN";
-  const canWrite = canEdit && (scope ? can(scope.papel, "escrever") : false);
-  const canAdd = scope ? can(scope.papel, "gerirConta") : false;
+  const canWrite = canEdit && (scope ? can(scope.role, "escrever") : false);
+  const canAdd = scope ? can(scope.role, "gerirConta") : false;
   const form = profileFormTexts(t, !!profile);
 
   if (!profile || !business) {
@@ -76,23 +76,23 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
   }
 
   const [latest, stage] = await Promise.all([readLatestReading(user.accountId, profile.id), businessStage(user.accountId, profile.id)]);
-  const card = buildCard(profile, latest ? { lidaEm: latest.readAt, nota: auditProfile(latest.profile).nota, perfil: latest.profile } : null);
-  const saved = card.categoria?.valor ?? null;
+  const card = buildCard(profile, latest ? { readAt: latest.readAt, score: auditProfile(latest.profile).score, profile: latest.profile } : null);
+  const saved = card.category?.value ?? null;
   const source = { business, card, reading: latest?.profile ?? null, stage, canEdit: canWrite };
 
   return (
     <div className="oml-page profile-oml">
       <PageHeader title={t("title")} lede={t("boardLede")}>
         <BusinessSelect />
-        {card.linkMaps ? (
-          <a className="oml-btn2" href={card.linkMaps} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.nome })}>
+        {card.mapsLink ? (
+          <a className="oml-btn2" href={card.mapsLink} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.name })}>
             <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
             {t("openMapsShort")}
           </a>
         ) : null}
       </PageHeader>
 
-      {card.cidade === null ? (
+      {card.city === null ? (
         <p className="oml-notice" data-tone="warn" data-profile="no-city">
           {t("cityMissing")}
         </p>
@@ -109,13 +109,13 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
       <div className="oml-col profile-folds">
         {canAdd ? (
           <details className="profile-fold">
-            <summary>{form.titulo}</summary>
+            <summary>{form.title}</summary>
             <div className="profile-fold-body">
               <ProfileFormFields initialName={account?.name ?? ""} t={form} embedded />
             </div>
           </details>
         ) : null}
-        <Identifiers cartao={card} t={t} locale={locale} />
+        <Identifiers card={card} t={t} locale={locale} />
         {business.googleLocation ? (
           <Link className="profile-history" href={`/app/profile-protection/${profile.id}`}>
             {t("editHistory")}

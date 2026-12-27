@@ -9,7 +9,7 @@ import { brandForReport } from "@/features/agency/brand-model";
 import { mainBusinessId } from "@/features/businesses/main-id";
 import { readInput, summarize, type OfferItem, type OfferKind } from "@/features/offers/model";
 import { readOffers, removeAccountOffer, saveAccountOffer } from "@/features/offers/store";
-import type { TeamRole } from "@/features/team/roles";
+import type { TeamRole } from "@/platform/auth/roles";
 import { readTeam } from "@/features/team/team";
 import { prisma } from "@/platform/db/prisma";
 
@@ -47,13 +47,12 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
     name: `list_${many}`,
     description: `The ${many} the main business lists in the app, with description, price and whether each is on Google.`,
     scope: "read",
-    method: "GET",
-    path: `/${many}`,
+      path: `/${many}`,
     input: z.object({}),
     output: many === "products" ? z.object({ summary, products: z.array(offer) }) : z.object({ summary, services: z.array(offer) }),
     async run({ accountId }) {
       const reading = await readOffers(accountId, await mainBusinessId(accountId));
-      if (!reading.ok) return fail(reading.erro);
+      if (!reading.ok) return fail(reading.error);
       const items = reading.offers[kind];
       const counted = summarize(items);
       const totals = { listed: counted.listed, onGoogle: counted.onGoogle, offGoogle: counted.offGoogle, withoutDescription: counted.withoutDescription };
@@ -73,12 +72,12 @@ function offerActions(kind: OfferKind, one: string, many: "products" | "services
       const id = typeof args.id === "string" ? args.id : null;
       const business = (await mainBusinessId(accountId)) ?? fail("sem_perfil");
       const reading = await readOffers(accountId, business);
-      if (!reading.ok) return fail(reading.erro);
+      if (!reading.ok) return fail(reading.error);
       const current = id === null ? null : (reading.offers[kind].find((item) => item.id === id) ?? fail("nao_achado"));
       const merged = mergeOffer(current, args);
       if (!merged) throw new AccountApiError(400, "invalid_params", id === null ? "name: Required to add an item." : "Send at least one of name, description, price.");
       const read = readInput(merged);
-      if (!read.ok) return fail(read.erro);
+      if (!read.ok) return fail(read.error);
       const newId = randomBytes(8).toString("hex");
       const items = unwrapOffer(await saveAccountOffer(accountId, business, kind, id, read.input, newId));
       const saved = items.find((item) => item.id === (id ?? newId));
@@ -122,8 +121,8 @@ const listTeamMembers = defineAction({
   async run({ accountId }) {
     const team = await readTeam(accountId);
     return {
-      members: team.membros.map((m) => ({ id: m.id, name: m.name, email: m.email, role: ROLE[m.papel], profileIds: m.perfis, since: m.desde.toISOString() })),
-      invites: team.invites.map((i) => ({ id: i.id, email: i.email, role: ROLE[i.papel], profileIds: i.perfis, state: INVITE_STATE[i.estado], expiresAt: i.expiresAt.toISOString() })),
+      members: team.members.map((m) => ({ id: m.id, name: m.name, email: m.email, role: ROLE[m.role], profileIds: m.profiles, since: m.since.toISOString() })),
+      invites: team.invites.map((i) => ({ id: i.id, email: i.email, role: ROLE[i.role], profileIds: i.profiles, state: INVITE_STATE[i.state], expiresAt: i.expiresAt.toISOString() })),
     };
   },
 });
@@ -132,7 +131,6 @@ const getBrand = defineAction({
   name: "get_brand",
   description: "Brand used on client reports: name, logo, colour, contact details and footer. Read only.",
   scope: "read",
-  method: "GET",
   path: "/brand",
   input: z.object({}),
   output: z.object({
@@ -149,7 +147,7 @@ const getBrand = defineAction({
   async run({ accountId }) {
     const [saved, account] = await Promise.all([readSavedBrand(accountId), prisma.account.findUnique({ where: { id: accountId }, select: { name: true } })]);
     const brand = brandForReport(saved, account?.name ?? null);
-    return { customized: !brand.defaultValue, name: brand.nome, logoUrl: brand.logoUrl, color: brand.cor, site: brand.site, email: brand.email, phone: brand.telefone, footer: brand.rodape, showsOpenMapSeo: brand.showOpenMap };
+    return { customized: !brand.defaultValue, name: brand.name, logoUrl: brand.logoUrl, color: brand.color, site: brand.site, email: brand.email, phone: brand.phone, footer: brand.footer, showsOpenMapSeo: brand.showOpenMap };
   },
 });
 

@@ -2,10 +2,10 @@ import "server-only";
 
 import { z } from "zod";
 
-import { leadsSearchCost } from "@/features/billing/credits/debit";
+import { quote } from "@/features/gbp/prices";
 import { callDataForSeo } from "@/platform/dataforseo/client";
 import { db } from "@/platform/db/db";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { readBalance } from "@/features/gbp/balance";
 import { askThenPay, spendCredits } from "@/features/gbp/charges";
 import { dataForSeoCredentials } from "@/features/engines/store";
@@ -16,7 +16,7 @@ import { EXTENSION_SOURCE, type ExtensionList } from "./extension-list";
 import { replySearch, type SavedSearch, type SearchDeps, type SearchResponse } from "./flow";
 import type { LeadBusiness } from "./types";
 
-export type { SearchResponse as RespostaBusca };
+export type { SearchResponse as SearchAnswer };
 
 const requestSchema = z.object({
   term: z.string().max(80),
@@ -131,7 +131,7 @@ function single(error: unknown): boolean {
 
 function storeDeps(accountId: string): SearchDeps {
   return {
-    custo: leadsSearchCost(),
+    custo: quote("leads"),
     credentials: searchEnabled,
     cityCode: cityLocationCode,
     cityCenter,
@@ -147,6 +147,7 @@ function storeDeps(accountId: string): SearchDeps {
           provider: "dataforseo",
           endpoint,
           costMicroUsd: r.registro.costMicroUsd,
+          durationMs: r.registro.durationMs,
           credits: 0,
           httpStatus: r.registro.statusHttp,
           taskId: r.registro.taskId,
@@ -158,9 +159,9 @@ function storeDeps(accountId: string): SearchDeps {
     async debitar(account, key, finding) {
       try {
         const spend = await spendCredits(account, "leads", 1, `leads:${key}`, finding);
-        return spend.ok ? { ok: true, saldo: spend.balance, charged: spend.charged } : { ok: false, saldo: spend.balance };
+        return spend.ok ? { ok: true, balance: spend.balance, charged: spend.charged } : { ok: false, balance: spend.balance };
       } catch (error) {
-        if (single(error)) return { ok: true, saldo: await readBalance(account), charged: 0 };
+        if (single(error)) return { ok: true, balance: await readBalance(account), charged: 0 };
         throw error;
       }
     },
@@ -179,14 +180,14 @@ function storeDeps(accountId: string): SearchDeps {
             limit: request.limite,
             found: finding.found,
             refunded: finding.items.length,
-            cost: leadsSearchCost(),
+            cost: quote("leads"),
             result: finding.items,
           },
           select: { id: true },
         });
       } catch (error) {
-        const ja = single(error) ? await saved(account, request.chave) : null;
-        if (ja) return { id: ja.id };
+        const existing = single(error) ? await saved(account, request.chave) : null;
+        if (existing) return { id: existing.id };
         throw error;
       }
     },
@@ -197,5 +198,5 @@ export async function executeSearch(accountId: string, input: unknown): Promise<
   const request = requestSchema.safeParse(input);
   if (!request.success) return { ok: false, erro: "consulta_invalida" };
   const { data } = request;
-  return askThenPay(accountId, "leads", `leads:${data.chave}`, () => replySearch(accountId, data, storeDeps(accountId)), (saldo) => ({ ok: false, erro: "saldo_insuficiente", saldo }));
+  return askThenPay(accountId, "leads", `leads:${data.chave}`, () => replySearch(accountId, data, storeDeps(accountId)), (balance) => ({ ok: false, erro: "saldo_insuficiente", balance }));
 }

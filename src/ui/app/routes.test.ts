@@ -20,7 +20,7 @@ describe("top bar routes", () => {
   });
 
   it("shows each screen under the same group as the menu", () => {
-    const menu = readFileSync(new URL("src/ui/app/sidebar.tsx", root), "utf8");
+    const menu = readFileSync(new URL("src/features/shell/sidebar.tsx", root), "utf8");
     const groups = [...menu.matchAll(/label: (?:null|t\("(group\w+)"\)),\s*items: \[([\s\S]*?)\],\n/g)];
     const items = groups.flatMap(([, group, block]) => [...block.matchAll(/href: "([^"]+)"/g)].map(([, href]) => ({ href, group: group ? `nav.${group}` : undefined })));
     assert.equal(items.length, [...menu.matchAll(/\{ href: "/g)].length);

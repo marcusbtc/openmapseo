@@ -2,36 +2,32 @@ import "server-only";
 
 import { z } from "zod";
 
-import { roleOf } from "@/features/admin/role";
+import { roleOf } from "@/platform/auth/admin-role";
 import { locationsCsv, sortLocations } from "@/features/agency/locations";
 import { readLocations } from "@/features/agency/locations-store";
-import { purchaseView, readSessionId } from "@/features/billing/purchase";
-import { readPackCheckout } from "@/features/billing/stripe/pack-checkout";
-import { creditedForSession } from "@/features/billing/stripe/subscription-store";
 import { extensionOpen } from "@/features/extension/access";
 import { issueForAccount } from "@/features/extension/connect";
-import { readBalance } from "@/features/gbp/balance";
 import { connectProfile } from "@/features/gbp/charges";
-import { paraCsv } from "@/features/leads/csv";
+import { toCsv } from "@/features/leads/csv";
 import { readSearch } from "@/features/leads/run";
-import { accountHasPaid } from "@/features/paywall/store";
 import { BUG_FREQUENCIES, BUG_SCREENS, MAX_EXTRA, MAX_TEXT, MIN_TEXT } from "@/features/reports/bug-report/bug-options";
 import { readBugReportFields } from "@/features/reports/bug-report/bug";
 import { deliverBugReport } from "@/features/reports/bug-report/bug-send";
 import { publicUrl } from "@/platform/config";
 import { prisma } from "@/platform/db/prisma";
-import { setPrimary } from "@/platform/google-business/locations-store";
+import { setPrimary } from "@/features/businesses/locations-store";
 import { englishTranslator } from "@/platform/i18n/translator";
+import { accountHasPaid } from "@/platform/selling/account";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { keyOwner } from "@/features/account-api/owner";
 import { fail, idempotencyKey, isoDate } from "@/features/account-api/shared";
+import { CHECKOUT_ACTIONS } from "@/features/account-api/tools/purchase-tools";
 
 const setMainProfile = defineAction({
   name: "set_main_profile",
   description: "Make a profile the main one: the one actions use when profile_id is left out, and the Google business the connection works on when the profile is linked to Google. The business each person opens in the app does not change. Needs a key from an owner or manager. Free.",
   scope: "write",
-  method: "POST",
   path: "/profiles/{id}/main",
   input: z.object({ id: z.string().min(1).max(64).describe("Profile id from list_profiles.") }),
   output: z.object({ id: z.string(), name: z.string(), main: z.literal(true), googleLinked: z.boolean().describe("true when the profile is a business of the Google connection, so Google actions now work on it.") }),
@@ -49,7 +45,6 @@ const connectProfileAction = defineAction({
   name: "connect_profile",
   description: "Add a business profile to the account from its name, city and Google Maps link. Only the first profile of an account becomes the main one. Spends the connectProfile price in get_credits. Send idempotency_key so a retry does not add it twice.",
   scope: "run",
-  method: "POST",
   path: "/profiles",
   idempotency: "replay",
   input: z.object({
@@ -73,8 +68,8 @@ const connectProfileAction = defineAction({
     creditsCharged: z.number(),
   }),
   async run(context, args) {
-    const done = await connectProfile(context.accountId, { nome: String(args.name), cidade: String(args.city), link: String(args.maps_link) }, { makeMain: false });
-    if (!done.ok) return fail(done.codigo === "saldo" ? "saldo" : `conectar_${done.codigo}`);
+    const done = await connectProfile(context.accountId, { name: String(args.name), city: String(args.city), link: String(args.maps_link) }, { makeMain: false });
+    if (!done.ok) return fail(done.code === "saldo" ? "saldo" : `conectar_${done.code}`);
     const p = done.profile;
     return { id: p.id, name: p.nome, city: p.cidade, address: p.endereco, phone: p.telefone, website: p.site, category: p.categoria, placeId: p.placeId, mapsLink: p.linkMaps, main: p.favorite, lookupFailed: done.warningCode !== null, creditsCharged: done.credits };
   },
@@ -84,7 +79,6 @@ const getExtensionCode = defineAction({
   name: "get_extension_code",
   description: "The download address of the Chrome extension, and a pairing code valid for 7 days. Only extension 0.3.0 and older ask for the code: newer ones use the session of the app in the same browser. Free. Only for accounts that may use the extension, as in the app.",
   scope: "write",
-  method: "POST",
   path: "/extension/code",
   input: z.object({}),
   output: z.object({ code: z.string().describe("For extension 0.3.0 and older."), expiresAt: isoDate, downloadUrl: z.string() }),
@@ -102,7 +96,6 @@ const sendBugReportAction = defineAction({
   name: "send_bug_report",
   description: "Send a bug report to the people who run this server, by email or Telegram, from the person who created this key. Free. Up to 5 per hour.",
   scope: "write",
-  method: "POST",
   path: "/bug-reports",
   input: z.object({
     what_happened: z.string().min(MIN_TEXT).max(MAX_TEXT),
@@ -117,58 +110,11 @@ const sendBugReportAction = defineAction({
     const owner = await keyOwner(context);
     const account = owner ? null : await prisma.account.findUnique({ where: { id: context.accountId }, select: { email: true, name: true } });
     const read = readBugReportFields({ oQue: args.what_happened, onde: args.where, frequencia: args.how_often, esperado: args.expected, passos: args.steps, tecnico: args.include_technical });
-    if (!read.ok) return fail(`bug_${read.erro}`);
-    const sender = { id: owner?.userId ?? context.key.id, email: owner?.email ?? account?.email ?? "", nome: owner?.name ?? account?.name ?? null, accountId: context.accountId };
+    if (!read.ok) return fail(`bug_${read.error}`);
+    const sender = { id: owner?.userId ?? context.key.id, email: owner?.email ?? account?.email ?? "", name: owner?.name ?? account?.name ?? null, accountId: context.accountId };
     const sent = await deliverBugReport(sender, read.bugReport, `account API key ${context.key.prefix}`);
-    if (!sent.ok) return fail(`bug_${sent.codigo}`);
+    if (!sent.ok) return fail(`bug_${sent.code}`);
     return { sent: true as const };
-  },
-});
-
-type CheckoutStatus = { status: "open" | "paid" | "expired"; creditsAdded: number; creditsLanded: boolean; expiresAt: string | null };
-
-async function checkoutStatus(accountId: string, sessionId: string): Promise<CheckoutStatus> {
-  const credited = await creditedForSession(prisma, sessionId);
-  if (credited && credited.accountId !== accountId) return fail("nao_achou");
-  const view = purchaseView({ sessionId, accountId, credited, balance: 0, startedAt: null, now: Date.now() });
-  if (view.state === "done") return { status: "paid", creditsAdded: view.credits, creditsLanded: true, expiresAt: null };
-  const remote = await readPackCheckout(sessionId);
-  if (!remote.ok) return fail(remote.code === "chave" ? "sem_cobranca" : "nao_achou");
-  if (remote.accountId !== accountId) return fail("nao_achou");
-  const status = remote.paid ? "paid" : remote.status === "expired" ? "expired" : "open";
-  return { status, creditsAdded: 0, creditsLanded: false, expiresAt: remote.expiresAt.toISOString() };
-}
-
-const WAIT_STEP_MS = 2000;
-
-const getCheckout = defineAction({
-  name: "get_checkout",
-  description: "Status of a checkout from create_checkout: open (not paid yet), paid or expired, the credits it added (for a monthly plan, the first month) and the balance now. Send wait_seconds to wait up to 30 seconds for the payment before answering, instead of polling. Works before the first purchase.",
-  scope: "read",
-  method: "GET",
-  path: "/checkouts/{id}",
-  input: z.object({
-    id: z.string().regex(/^cs_(test|live)_[A-Za-z0-9]{10,200}$/).describe("sessionId from create_checkout."),
-    wait_seconds: z.coerce.number().int().min(0).max(30).default(0).describe("Wait this long for the payment to land while the checkout is open."),
-  }),
-  output: z.object({
-    id: z.string(),
-    status: z.enum(["open", "paid", "expired"]),
-    creditsAdded: z.number().describe("Credits this checkout added. 0 until they land."),
-    creditsLanded: z.boolean().describe("true once the credits are in the balance. A paid checkout lands within seconds."),
-    balance: z.number(),
-    expiresAt: isoDate.nullable().describe("When an open checkout stops working. null once the credits landed."),
-  }),
-  async run({ accountId }, args) {
-    const sessionId = readSessionId(String(args.id));
-    if (!sessionId) return fail("invalido");
-    const deadline = Date.now() + Number(args.wait_seconds) * 1000;
-    let state = await checkoutStatus(accountId, sessionId);
-    while ((state.status === "open" || (state.status === "paid" && !state.creditsLanded)) && Date.now() + WAIT_STEP_MS <= deadline) {
-      await new Promise((resolve) => setTimeout(resolve, WAIT_STEP_MS));
-      state = await checkoutStatus(accountId, sessionId);
-    }
-    return { id: sessionId, ...state, balance: await readBalance(accountId) };
   },
 });
 
@@ -178,7 +124,6 @@ const exportLeadSearchCsv = defineAction({
   name: "export_lead_search_csv",
   description: "The businesses of one lead search as CSV, the same file the app downloads: name, category, address, phone, website, rating, reviews, claimed, Place ID and Google Maps link.",
   scope: "read",
-  method: "GET",
   path: "/lead-searches/{id}/csv",
   format: "csv",
   input: z.object({ id: z.string().min(1).max(64).describe("Search id from list_lead_searches.") }),
@@ -186,7 +131,7 @@ const exportLeadSearchCsv = defineAction({
   async run({ accountId }, args) {
     const items = await readSearch(accountId, String(args.id));
     if (!items) return fail("nao_achou");
-    return { filename: `leads-${String(args.id).slice(0, 40)}.csv`, csv: paraCsv(items) };
+    return { filename: `leads-${String(args.id).slice(0, 40)}.csv`, csv: toCsv(items) };
   },
 });
 
@@ -194,7 +139,6 @@ const exportLocationsCsv = defineAction({
   name: "export_locations_csv",
   description: "Every location of the account as CSV, the same file the app downloads: location, city, category, group, status, health, rating, reviews, last reading and team.",
   scope: "read",
-  method: "GET",
   path: "/locations/csv",
   format: "csv",
   input: z.object({}),
@@ -207,4 +151,4 @@ const exportLocationsCsv = defineAction({
   },
 });
 
-export const SETUP_ACTIONS: AccountAction[] = [setMainProfile, connectProfileAction, getExtensionCode, sendBugReportAction, getCheckout, exportLeadSearchCsv, exportLocationsCsv];
+export const SETUP_ACTIONS: AccountAction[] = [setMainProfile, connectProfileAction, getExtensionCode, sendBugReportAction, ...CHECKOUT_ACTIONS, exportLeadSearchCsv, exportLocationsCsv];

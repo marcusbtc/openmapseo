@@ -422,6 +422,19 @@ describe("profile protection: keep and restore", () => {
 });
 
 describe("profile protection: automatic restore", () => {
+  it("leaves the edit alone that Google already showed when it was turned on, and restores a later one", async () => {
+    const { accountId, profileId } = await account(200);
+    google.state.googleUpdated = { patch: { websiteUri: "https://seen-by-google.example" }, diffMask: "websiteUri" };
+    await service.enableProtection(accountId, profileId, { autoRestore: true }, deps());
+    const { id } = await protectionRow(accountId, profileId);
+    const quiet = await checks.checkProtection(id, deps());
+    assert.deepEqual([quiet.checked, quiet.changes, google.patches().length], [true, 0, 0]);
+    google.state.googleUpdated = { patch: { websiteUri: "https://other.example" }, diffMask: "websiteUri" };
+    const later = await checks.checkProtection(id, deps());
+    assert.deepEqual([later.changes, later.restored], [1, 1]);
+    assert.equal(google.state.location.websiteUri, "https://seen-by-google.example");
+  });
+
   it("restores in the next run, tells everything of a check at once, and stops at the daily cap", async () => {
     const { accountId, profileId } = await account(100);
     await service.enableProtection(accountId, profileId, { autoRestore: true }, deps());

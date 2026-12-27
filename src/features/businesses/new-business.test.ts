@@ -32,7 +32,7 @@ describe("adding a business", () => {
 
   it("makes it the main one when asked, and then only that one is", async () => {
     const { accountId } = await twoBusinesses();
-    const added = await connectProfile(accountId, { nome: "Third bakery", cidade: "Asunción", link: "" }, { makeMain: true });
+    const added = await connectProfile(accountId, { name: "Third bakery", city: "Asunción", link: "" }, { makeMain: true });
     assert.ok(added.ok, JSON.stringify(added));
     assert.deepEqual(await mainOnes(accountId), [added.profile.id]);
   });

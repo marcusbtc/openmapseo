@@ -43,7 +43,7 @@ export async function runCompetitorThemesAction(requested: string, placeIds: str
   if (!scoped) return { ok: false, message: t("err.noAccess") };
   const { account, profileId } = scoped;
   const state = await readCompetitorsState(account, profileId);
-  const chosen = (state.ultima?.leitura.competitors ?? []).filter((competitor) => placeIds.includes(competitor.placeId)).slice(0, COMPETITORS_PER_RUN);
+  const chosen = (state.latest?.reading.competitors ?? []).filter((competitor) => placeIds.includes(competitor.placeId)).slice(0, COMPETITORS_PER_RUN);
   if (!chosen.length) return { ok: false, message: t("err.pickCompetitor") };
   const deps = await liveSentimentDeps(account);
   const each = confirmedCost / chosen.length;
@@ -64,6 +64,6 @@ export async function advanceThemesAction(ids: string[]): Promise<SentimentView[
   const scope = await requirePermission("escrever").catch(() => null);
   if (!scope) return [];
   const deps = await liveSentimentDeps(scope.accountId);
-  const views = await Promise.all(ids.slice(0, 10).map((id) => advanceSentiment(scope.accountId, id, deps, scope.perfis)));
+  const views = await Promise.all(ids.slice(0, 10).map((id) => advanceSentiment(scope.accountId, id, deps, scope.profiles)));
   return views.filter((view): view is SentimentView => view !== null);
 }

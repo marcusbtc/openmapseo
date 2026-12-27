@@ -134,7 +134,6 @@ const listCampaignsAction = defineAction({
   name: "list_campaigns",
   description: "Campaigns of the account: scheduled rank grids with their keywords, grid shape, level, frequency, next run, credits per run and the result of the last run. Each campaign run lands in list_grids with its keyword.",
   scope: "read",
-  method: "GET",
   path: "/campaigns",
   input: z.object({ profile_id: profileId.describe("Only campaigns of this profile. Omit for every profile.") }),
   output: z.object({ campaigns: z.array(campaign) }),
@@ -148,7 +147,6 @@ const createCampaignAction = defineAction({
   name: "create_campaign",
   description: `Schedule rank grids for 1 to ${KEYWORDS_MAX} keywords of a profile, with the same shape, level and spacing as run_grid. ${PRICES} A run is skipped, with an alert, when the balance does not cover all its grids. first_run now queues the first run right away.`,
   scope: "run",
-  method: "POST",
   path: "/campaigns",
   idempotency: "replay",
   input: z.object({
@@ -180,7 +178,7 @@ const createCampaignAction = defineAction({
     });
     if (typeof parsed === "string") invalid(parsed);
     const saved = await createCampaign(context.accountId, profile.id, parsed, { runNow: args.first_run === "now" });
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return view(saved.campaign);
   },
 });
@@ -189,7 +187,6 @@ const updateCampaignAction = defineAction({
   name: "update_campaign",
   description: "Change a campaign: keywords, profile, grid shape, level, spacing, grid centre, frequency, weekday, hour or time zone. Fields left out keep their value; center null puts the grid back on the business. Changing the weekday, hour or frequency moves the next run to the new time.",
   scope: "run",
-  method: "POST",
   path: "/campaigns/{id}",
   input: z.object({
     id: campaignId,
@@ -218,7 +215,7 @@ const updateCampaignAction = defineAction({
     const center = args.center === undefined ? undefined : readCenterInput(args.center);
     if (center === "invalid") invalid("center");
     const saved = await updateCampaign(context.accountId, current.id, { shape, schedule, ...(parsed ? { keywords: parsed.keywords } : {}), ...(typeof args.language === "string" ? { language: args.language } : {}), ...(profile ? { profileId: profile.id } : {}), ...(center === undefined ? {} : { center }) });
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return view(saved.campaign);
   },
 });
@@ -227,7 +224,6 @@ const pauseCampaign = defineAction({
   name: "pause_campaign",
   description: "Pause a campaign. Grids still queued for it are cancelled and nothing more is charged until it is resumed. The history stays.",
   scope: "write",
-  method: "POST",
   path: "/campaigns/{id}/pause",
   input: z.object({ id: campaignId }),
   output: campaign,
@@ -235,7 +231,7 @@ const pauseCampaign = defineAction({
     const current = await owned(context.accountId, args.id);
     await requireKeyWriter(context, current.profileId);
     const saved = await setCampaignActive(context.accountId, current.id, false);
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return view(saved.campaign);
   },
 });
@@ -244,7 +240,6 @@ const resumeCampaign = defineAction({
   name: "resume_campaign",
   description: "Resume a paused campaign. The next run is the next chosen weekday and hour; missed runs are not made up.",
   scope: "run",
-  method: "POST",
   path: "/campaigns/{id}/resume",
   input: z.object({ id: campaignId }),
   output: campaign,
@@ -252,7 +247,7 @@ const resumeCampaign = defineAction({
     const current = await owned(context.accountId, args.id);
     await requireKeyWriter(context, current.profileId);
     const saved = await setCampaignActive(context.accountId, current.id, true);
-    if (!saved.ok) return fail(saved.codigo);
+    if (!saved.ok) return fail(saved.code);
     return view(saved.campaign);
   },
 });
@@ -261,7 +256,6 @@ const deleteCampaignAction = defineAction({
   name: "delete_campaign",
   description: "Delete a campaign and its queued grids. Grids it already made stay in list_grids.",
   scope: "write",
-  method: "POST",
   path: "/campaigns/{id}/delete",
   destructive: true,
   input: z.object({ id: campaignId }),
@@ -278,7 +272,6 @@ const runCampaignNow = defineAction({
   name: "run_campaign_now",
   description: `Run every keyword of a campaign now, outside its schedule. ${PRICES} Refused with insufficient_credits when the balance does not cover the whole run. Grids that do not finish within this call keep running at the next scheduler call. Send idempotency_key so a retry cannot run it twice.`,
   scope: "run",
-  method: "POST",
   path: "/campaigns/{id}/run",
   idempotency: "replay",
   input: z.object({ id: campaignId, idempotency_key: idempotencyKey }),
@@ -291,9 +284,9 @@ const runCampaignNow = defineAction({
     await requireKeyWriter(context, current.profileId);
     const queued = await queueCampaignNow(context.accountId, current.id, new Date());
     if (!queued.ok) {
-      if (queued.codigo === "saldo") return fail("saldo");
-      if (queued.codigo === "pausada") throw new AccountApiError(409, "paused", "The campaign is paused. Call resume_campaign first.");
-      return fail(queued.codigo === "sem_perfil" ? "sem_perfil" : "nao_achou");
+      if (queued.code === "saldo") return fail("saldo");
+      if (queued.code === "pausada") throw new AccountApiError(409, "paused", "The campaign is paused. Call resume_campaign first.");
+      return fail(queued.code === "sem_perfil" ? "sem_perfil" : "nao_achou");
     }
     await runCampaigns(liveDeps(), { campaignId: current.id, budgetMs: RUN_NOW_BUDGET_MS, maxGrids: KEYWORDS_MAX, concurrency: 4 });
     const [after, runs] = await Promise.all([readCampaign(context.accountId, current.id), slotRuns(current.id, queued.slotAt)]);

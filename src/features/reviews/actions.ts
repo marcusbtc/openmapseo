@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/platform/auth/auth";
 
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import { businessForAction, type ScopedBusiness } from "@/features/businesses/scoped-business";
 import { currentScope } from "@/features/team/scope";
 
@@ -26,7 +26,7 @@ async function openWork(form: FormData): Promise<Work> {
   const [ctx, scope] = await Promise.all([reviewsContext(), currentScope()]);
   if (!ctx || !scope) redirect("/app");
   const { business } = await businessForAction(form.get("business"));
-  return { ...ctx, business, owns: await reviewsOf(ctx.accountId, business, scope.perfis !== null), back: destination(form, business.id) };
+  return { ...ctx, business, owns: await reviewsOf(ctx.accountId, business, scope.profiles !== null), back: destination(form, business.id) };
 }
 
 function withError(back: string, error: string): string {

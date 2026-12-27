@@ -93,6 +93,7 @@
         "busy": "this difference is already being handled.",
         "off": "protection is off for this profile.",
         "wait": "it was checked less than a minute ago. Try again in a moment.",
+        "interrupted": "it stopped before it ended. Try again.",
         "failed": "something went wrong. Try again.",
         "role": "your role cannot do this."
       },

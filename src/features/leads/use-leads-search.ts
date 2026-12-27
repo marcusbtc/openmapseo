@@ -18,7 +18,7 @@ type ListLabel = { term: string; city: string; source: LeadSource };
 export type LeadsSetup = {
   initialBalance: number;
   history: SearchSummary[];
-  custo: number;
+  cost: number;
   enabled: boolean;
   defaults: LeadDefaults;
   initialList: OpenedList | null;
@@ -43,28 +43,28 @@ export function useLeadsSearch({ initialBalance, defaults, initialList }: LeadsS
   const [error, setError] = useState<AppError | null>(null);
   const [pending, start] = useTransition();
 
-  function show(list: LeadBusiness[], de: ListLabel) {
+  function show(list: LeadBusiness[], nextLabel: ListLabel) {
     setItems(list);
     setActiveFilter("all");
-    setLabel(de);
+    setLabel(nextLabel);
     requestAnimationFrame(() => resultRef.current?.focus());
   }
 
   function search() {
     setError(null);
     setCharged(null);
-    const de: ListLabel = { term: term.trim(), city: city.trim(), source: "search" };
+    const nextLabel: ListLabel = { term: term.trim(), city: city.trim(), source: "search" };
     start(async () => {
-      const r = await searchLeadsAction({ term: de.term, city: de.city, country, limite: limit, chave: crypto.randomUUID() });
+      const r = await searchLeadsAction({ term: nextLabel.term, city: nextLabel.city, country, limite: limit, chave: crypto.randomUUID() });
       if (!r.ok) {
         setError(r.erro);
-        if (typeof r.saldo === "number") setBalance(r.saldo);
+        if (typeof r.balance === "number") setBalance(r.balance);
         return;
       }
-      if (r.saldo !== null) setBalance(r.saldo);
-      setCharged(r.custo);
-      show(r.items, de);
-      if (r.custo > 0) router.refresh();
+      if (r.balance !== null) setBalance(r.balance);
+      setCharged(r.cost);
+      show(r.items, nextLabel);
+      if (r.cost > 0) router.refresh();
     });
   }
 

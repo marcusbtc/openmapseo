@@ -4,22 +4,22 @@ export type Values = Record<string, string | number>;
 
 export class TranslatableError extends Error {
   readonly ns: string;
-  readonly chave: string;
-  readonly valores: Values;
+  readonly key: string;
+  readonly values: Values;
   readonly prefix: string;
-  readonly sufixo: string;
+  readonly suffix: string;
 
   constructor(ns: string, key: string, values: Values = {}, prefix = "", suffix = "") {
     super(`${prefix}${englishTranslator(ns)(key, values)}${suffix}`);
     this.name = "TranslatableError";
     this.ns = ns;
-    this.chave = key;
-    this.valores = values;
+    this.key = key;
+    this.values = values;
     this.prefix = prefix;
-    this.sufixo = suffix;
+    this.suffix = suffix;
   }
 
-  traduzido(t: Translate): string {
-    return `${this.prefix}${t(this.chave, this.valores)}${this.sufixo}`;
+  translated(t: Translate): string {
+    return `${this.prefix}${t(this.key, this.values)}${this.suffix}`;
   }
 }

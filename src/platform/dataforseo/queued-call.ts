@@ -1,10 +1,9 @@
 import "server-only";
 
-import { callDataForSeo } from "@/platform/dataforseo/client";
+import { callDataForSeo, dataForSeoCredentials } from "@/platform/dataforseo/client";
 import { callDataForSeoLogged } from "@/platform/dataforseo/logged-call";
 import { runHeldTasks, runQueuedTasks, type QueueEndpoints, type QueuedTask } from "@/platform/dataforseo/queue";
-import { microUsd } from "@/features/gbp/money";
-import { dataForSeoCredentials } from "@/features/engines/store";
+import { microUsd } from "@/platform/money";
 
 const QUEUE_TIMEOUT_MS = 4 * 60_000;
 const QUEUE_INTERVAL_MS = 10_000;

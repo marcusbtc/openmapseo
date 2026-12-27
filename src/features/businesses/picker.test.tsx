@@ -13,32 +13,32 @@ type Loc = keyof typeof MSG;
 
 const l = (id: string, title: string, extra: Partial<ListedLocation> = {}): ListedLocation => ({
   id,
-  contaGoogle: "accounts/1",
-  contaNome: "Ana Exemplo",
-  contaTipo: "PERSONAL",
-  title: title,
-  endereco: "Rua Exemplo 10, Foz do Iguaçu, PR",
+  googleAccount: "accounts/1",
+  accountName: "Ana Exemplo",
+  accountType: "PERSONAL",
+  title,
+  address: "Rua Exemplo 10, Foz do Iguaçu, PR",
   city: "Foz do Iguaçu",
   category: "Pet store",
-  verificada: true,
-  fechada: false,
-  selecionada: false,
+  verified: true,
+  closed: false,
+  selected: false,
   ...extra,
 });
 
 const LOCATIONS: ListedLocation[] = [
-  l("a", "Beta Pet", { selecionada: true }),
+  l("a", "Beta Pet", { selected: true }),
   l("b", "Alfa Pet"),
-  l("c", "Gama Vet", { contaGoogle: "accounts/2", contaNome: "Grupo Foz", contaTipo: "LOCATION_GROUP", verificada: false }),
-  l("d", "Delta Antiga", { contaGoogle: "accounts/2", contaNome: "Grupo Foz", contaTipo: "LOCATION_GROUP", fechada: true, endereco: null, city: null }),
+  l("c", "Gama Vet", { googleAccount: "accounts/2", accountName: "Grupo Foz", accountType: "LOCATION_GROUP", verified: false }),
+  l("d", "Delta Antiga", { googleAccount: "accounts/2", accountName: "Grupo Foz", accountType: "LOCATION_GROUP", closed: true, address: null, city: null }),
 ];
 
 const action = async () => ({ ok: true as const });
 
-function html(loc: Loc, extra: { podeEditar?: boolean; primeiraVez?: boolean } = {}) {
+function html(loc: Loc, extra: { canEdit?: boolean; firstTime?: boolean } = {}) {
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={loc} messages={MSG[loc]} timeZone="America/Sao_Paulo">
-      <BusinessPicker locais={LOCATIONS} listedAt="3 de dez., 18:00" podeEditar={extra.podeEditar ?? true} primeiraVez={extra.primeiraVez ?? false} listNotice={null} save={action} />
+      <BusinessPicker locations={LOCATIONS} listedAt="3 de dez., 18:00" canEdit={extra.canEdit ?? true} firstTime={extra.firstTime ?? false} listNotice={null} save={action} />
     </NextIntlClientProvider>,
   );
 }
@@ -78,21 +78,21 @@ describe("business selection (screen)", () => {
   });
 
   it("a non-owner only views: disabled boxes and no buttons", () => {
-    const h = html("pt-BR", { podeEditar: false });
+    const h = html("pt-BR", { canEdit: false });
     assert.equal((h.match(/disabled=""/g) ?? []).length, 4);
     assert.doesNotMatch(h, /Salvar seleção|Atualizar lista|Marcar todas/);
     assert.match(h, /Só o dono da conta escolhe as empresas/);
   });
 
   it("first time: asks to pick", () => {
-    assert.match(html("pt-BR", { primeiraVez: true }), /Google conectado\. Quais empresas você quer usar\?/);
+    assert.match(html("pt-BR", { firstTime: true }), /Google conectado\. Quais empresas você quer usar\?/);
     assert.doesNotMatch(html("pt-BR"), /data-businesses="first-time"/);
   });
 
   it("EN and ES without stray Portuguese", () => {
     const pt = /Salvar|Atualizar|Conta pessoal|Não verificada|Fechada|Lista lida|em uso|Sem endereço/;
     for (const loc of ["en", "es"] as const) {
-      const h = html(loc, { primeiraVez: true }).replace(/Rua Exemplo|Foz do Iguaçu|Alfa Pet|Beta Pet|Gama Vet|Delta Antiga|Ana Exemplo|Grupo Foz|Pet store|<[^>]*>/g, " ");
+      const h = html(loc, { firstTime: true }).replace(/Rua Exemplo|Foz do Iguaçu|Alfa Pet|Beta Pet|Gama Vet|Delta Antiga|Ana Exemplo|Grupo Foz|Pet store|<[^>]*>/g, " ");
       assert.doesNotMatch(h, pt, loc);
     }
     assert.match(html("en"), /Personal account<\/h2><span class="oml-s biz-oml-group-count">1 of 2</);

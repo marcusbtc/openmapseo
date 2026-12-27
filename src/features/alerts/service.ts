@@ -5,9 +5,9 @@ import { randomUUID } from "node:crypto";
 import { translator } from "@/platform/i18n/translator";
 import { publicUrl } from "@/platform/config";
 import { db } from "@/platform/db/db";
-import { withConnection } from "@/features/connections/accounts";
+import { withConnection } from "@/platform/google-connection/connection";
 import { get as getGoogle } from "@/platform/google-business";
-import { isTokenFailure } from "@/features/connections/types";
+import { isTokenFailure } from "@/platform/google-connection/types";
 
 import { sendPaidEmails, type EmailOutcome } from "./email-charge";
 import { guardListing, protectionView } from "./protected-listing";
@@ -32,7 +32,7 @@ import {
 } from "./rules";
 import { readPreferences, enabledKind, type Preferences } from "./preferences";
 import { publishErrorKey } from "@/features/posts/publish-errors";
-import type { ReviewInput } from "@/features/reviews/machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import { forwardAlerts } from "@/features/webhooks/alerts-bridge";
 import { reportJobError } from "@/platform/observability/jobs";
@@ -153,10 +153,10 @@ async function storeNew(accountId: string, alerts: readonly NewAlert[], tries = 
   }
 }
 
-async function storeAndSend(accountId: string, p: Preferences, alerts: readonly NewAlert[]): Promise<{ novos: number; sent: string[] }> {
+async function storeAndSend(accountId: string, p: Preferences, alerts: readonly NewAlert[]): Promise<{ newAlerts: number; sent: string[] }> {
   const stored = await storeNew(accountId, alerts);
   const delivery = await sendAlerts(accountId, p, stored);
-  return { novos: stored.length, sent: delivery.channels };
+  return { newAlerts: stored.length, sent: delivery.channels };
 }
 
 async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert & { id: string }>): Promise<SendResult> {
@@ -178,10 +178,10 @@ async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert
 }
 
 export type WatchResult = {
-  perfis: number;
-  tentados: number;
-  lidos: number;
-  novos: number;
+  profiles: number;
+  attempted: number;
+  checked: number;
+  newAlerts: number;
   sent: string[];
   errors: string[];
   charged: number;
@@ -190,7 +190,7 @@ export type WatchResult = {
 const PER_RUN = 8;
 
 export async function watchAccount(accountId: string, now = new Date()): Promise<WatchResult> {
-  const res: WatchResult = { perfis: 0, tentados: 0, lidos: 0, novos: 0, sent: [], errors: [], charged: 0 };
+  const res: WatchResult = { profiles: 0, attempted: 0, checked: 0, newAlerts: 0, sent: [], errors: [], charged: 0 };
   const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { validatedAt: true } });
   if (!con?.validatedAt) return res;
   const allProfiles = await db.googleProfile.findMany({
@@ -198,7 +198,7 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
     select: { id: true, name: true, googleLocation: true },
     orderBy: [{ favorite: "desc" }, { createdAt: "asc" }],
   });
-  res.perfis = allProfiles.length;
+  res.profiles = allProfiles.length;
   if (!allProfiles.length) return res;
   const photos = await db.profileWatch.findMany({ where: { accountId, profileId: { in: allProfiles.map((x) => x.id) } } });
   const byProfile = new Map(photos.map((f) => [f.profileId, f]));
@@ -209,7 +209,7 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
   const all: Array<Alert & { id: string }> = [];
 
   for (const profile of profiles) {
-    res.tentados += 1;
+    res.attempted += 1;
     let reading;
     try {
       reading = await withConnection(accountId, NETWORK, (c) => readSnapshot((url, api) => getGoogle(c.token, url, api), profile.googleLocation!, isTokenFailure));
@@ -227,15 +227,15 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
       if (stored) await db.profileWatch.update({ where: { id: stored.id }, data: { error, readAt: now } });
       continue;
     }
-    res.lidos += 1;
+    res.checked += 1;
     const view = await protectionView(accountId, profile.id, before?.listing ?? null, stored?.readAt ?? null);
     const guarded = guardListing(before?.listing ?? null, reading.snapshot.listing, view, stored?.readAt ?? null);
     const alerts = compareSnapshots(profile.name, profile.id, before, { ...reading.snapshot, listing: guarded.compared }, p, day, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind));
-    const prox = nextSnapshot(before, { ...reading.snapshot, listing: guarded.stored });
+    const next = nextSnapshot(before, { ...reading.snapshot, listing: guarded.stored });
     const data = {
-      profileCardJson: JSON.stringify(prox.listing),
-      reviewsJson: JSON.stringify(prox.seenReviews),
-      status: prox.status,
+      profileCardJson: JSON.stringify(next.listing),
+      reviewsJson: JSON.stringify(next.seenReviews),
+      status: next.status,
       readAt: now,
       error,
     };
@@ -247,7 +247,7 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
     all.push(...(await storeNew(accountId, ofProfile(profile.id, alerts))));
   }
 
-  res.novos = all.length;
+  res.newAlerts = all.length;
   if (all.length) {
     const delivery = await sendAlerts(accountId, p, all);
     res.sent = delivery.channels;
@@ -266,7 +266,7 @@ export async function watchAll(): Promise<{ contas: number; novos: number; error
   await forEachLimited(accounts, ACCOUNTS_WATCHED_AT_ONCE, async (c) => {
     try {
       const r = await watchAccount(c.accountId);
-      newItems += r.novos;
+      newItems += r.newAlerts;
       errors += r.errors.length;
     } catch (e) {
       errors += 1;
@@ -276,11 +276,11 @@ export async function watchAll(): Promise<{ contas: number; novos: number; error
   return { contas: accounts.length, novos: newItems, errors };
 }
 
-export async function alertRankDrop(accountId: string, profileId: string, readings: RankReading[], now = new Date()): Promise<{ novos: number; sent: string[] }> {
+export async function alertRankDrop(accountId: string, profileId: string, readings: RankReading[], now = new Date()): Promise<{ newAlerts: number; sent: string[] }> {
   const p = await readAccountPreferences(accountId);
-  if (!p.kinds.rank || !readings.length) return { novos: 0, sent: [] };
+  if (!p.kinds.rank || !readings.length) return { newAlerts: 0, sent: [] };
   const profile = await db.googleProfile.findFirst({ where: { id: profileId, accountId }, select: { name: true } });
-  if (!profile) return { novos: 0, sent: [] };
+  if (!profile) return { newAlerts: 0, sent: [] };
   const alerts = rankDropAlerts(profile.name, profileId, readings, p.rankDrop, now.toISOString().slice(0, 10), translator(p.language, "alertas"));
   return storeAndSend(accountId, p, ofProfile(profileId, alerts));
 }
@@ -288,26 +288,26 @@ export async function alertRankDrop(accountId: string, profileId: string, readin
 export type ProfileReviews = { profile: { id: string; name: string }; reviews: readonly ReviewInput[] };
 
 function reviewAlerts({ profile, reviews }: ProfileReviews, p: Preferences): NewAlert[] {
-  const parsed = reviews.map((r) => ({ id: reviewIdOf(r.id), author: r.autor.slice(0, 80), rating: r.estrelas, text: originalReviewText(r.texto).slice(0, 600), date: r.criadaEm, answered: r.respostaGoogle !== null }));
+  const parsed = reviews.map((r) => ({ id: reviewIdOf(r.id), author: r.author.slice(0, 80), rating: r.stars, text: originalReviewText(r.text).slice(0, 600), date: r.createdAt, answered: r.googleReply !== null }));
   return ofProfile(profile.id, newReviewAlerts(profile.name, profile.id, parsed, p, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind)));
 }
 
-export async function alertNewReviews(accountId: string, found: readonly ProfileReviews[]): Promise<{ novos: number; sent: string[] }> {
-  if (!found.some(({ reviews }) => reviews.length)) return { novos: 0, sent: [] };
+export async function alertNewReviews(accountId: string, found: readonly ProfileReviews[]): Promise<{ newAlerts: number; sent: string[] }> {
+  if (!found.some(({ reviews }) => reviews.length)) return { newAlerts: 0, sent: [] };
   const p = await readAccountPreferences(accountId);
   return storeAndSend(accountId, p, found.flatMap((item) => reviewAlerts(item, p)));
 }
 
 export type { CampaignBalanceNotice };
 
-export async function alertCampaignBalance(accountId: string, notice: CampaignBalanceNotice): Promise<{ novos: number; sent: string[] }> {
+export async function alertCampaignBalance(accountId: string, notice: CampaignBalanceNotice): Promise<{ newAlerts: number; sent: string[] }> {
   const p = await readAccountPreferences(accountId);
   const profile = await db.googleProfile.findFirst({ where: { id: notice.profileId, accountId }, select: { name: true } });
   const alert = campaignBalanceAlert(profile?.name ?? "", notice, translator(p.language, "alertas"));
   return storeAndSend(accountId, p, ofProfile(notice.profileId, [alert]));
 }
 
-export async function alertPostFailed(accountId: string, failure: { postId: string; title: string; code: string; detail: string | null }, now = new Date()): Promise<{ novos: number; sent: string[] }> {
+export async function alertPostFailed(accountId: string, failure: { postId: string; title: string; code: string; detail: string | null }, now = new Date()): Promise<{ newAlerts: number; sent: string[] }> {
   const p = await readAccountPreferences(accountId);
   const reason = translator(p.language, "app.calendario")(`publishError.${publishErrorKey(failure.code)}`);
   const alert = postFailedAlert(failure, reason, translator(p.language, "alertas"), now);
@@ -338,7 +338,7 @@ function protectionAlert(notice: ProtectionNotice, p: Preferences): NewAlert {
   };
 }
 
-export async function alertProtection(accountId: string, notices: readonly ProtectionNotice[]): Promise<{ novos: number; sent: string[] }> {
+export async function alertProtection(accountId: string, notices: readonly ProtectionNotice[]): Promise<{ newAlerts: number; sent: string[] }> {
   const p = await readAccountPreferences(accountId);
   return storeAndSend(accountId, p, notices.map((notice) => protectionAlert(notice, p)));
 }
@@ -356,11 +356,11 @@ export async function sendTest(accountId: string): Promise<TestResult> {
   return { ...r, to: emails[0] ?? null };
 }
 
-export async function alertsSummary(accountId: string, now = new Date()): Promise<{ recentes: number; critical: number }> {
+export async function alertsSummary(accountId: string, now = new Date()): Promise<{ recent: number; critical: number }> {
   const since = new Date(now.getTime() - 30 * 86_400_000);
   const [recentItems, critical] = await Promise.all([
     db.profileAlert.count({ where: { accountId, createdAt: { gte: since } } }),
     db.profileAlert.count({ where: { accountId, createdAt: { gte: since }, severity: "critico" } }),
   ]);
-  return { recentes: recentItems, critical };
+  return { recent: recentItems, critical };
 }

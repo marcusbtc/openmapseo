@@ -4,55 +4,55 @@ export type LocationState = "sem_leitura" | "ruim" | "atencao" | "ok";
 
 export type LocationRow = {
   id: string;
-  nome: string;
-  cidade: string | null;
-  categoria: string | null;
-  grupo: string | null;
+  name: string;
+  city: string | null;
+  category: string | null;
+  group: string | null;
   principal: boolean;
-  nota: number | null;
-  avaliacoes: number | null;
-  saude: number | null;
-  prontos: number | null;
+  rating: number | null;
+  reviewCount: number | null;
+  health: number | null;
+  ready: number | null;
   total: number | null;
-  lidaEm: Date | null;
-  estado: LocationState;
+  readAt: Date | null;
+  state: LocationState;
   owners: string[];
 };
 
 export const ORDERS = ["precisa", "nome", "cidade", "saude", "nota", "avaliacoes", "leitura"] as const;
 export type LocationsOrder = (typeof ORDERS)[number];
 
-export type LocationsFilter = { q: string; estado: LocationState | null; cidade: string | null; grupo: string | null; ordem: LocationsOrder; pagina: number };
+export type LocationsFilter = { q: string; state: LocationState | null; city: string | null; group: string | null; order: LocationsOrder; page: number };
 
 const STATES: readonly LocationState[] = ["sem_leitura", "ruim", "atencao", "ok"];
 const PER_PAGE = 50;
 
-const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() ?? "";
+const firstValue = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() ?? "";
 
 export function readFilter(sp: Record<string, string | string[] | undefined>): LocationsFilter {
-  const state = um(sp.estado);
-  const order = um(sp.ordem);
-  const page = Number.parseInt(um(sp.pagina), 10);
+  const state = firstValue(sp.estado);
+  const order = firstValue(sp.ordem);
+  const page = Number.parseInt(firstValue(sp.pagina), 10);
   return {
-    q: um(sp.q).slice(0, 100),
-    estado: (STATES as readonly string[]).includes(state) ? (state as LocationState) : null,
-    cidade: um(sp.cidade).slice(0, 100) || null,
-    grupo: um(sp.grupo).slice(0, 200) || null,
-    ordem: (ORDERS as readonly string[]).includes(order) ? (order as LocationsOrder) : "precisa",
-    pagina: Number.isFinite(page) && page > 0 ? Math.min(page, 10_000) : 1,
+    q: firstValue(sp.q).slice(0, 100),
+    state: (STATES as readonly string[]).includes(state) ? (state as LocationState) : null,
+    city: firstValue(sp.cidade).slice(0, 100) || null,
+    group: firstValue(sp.grupo).slice(0, 200) || null,
+    order: (ORDERS as readonly string[]).includes(order) ? (order as LocationsOrder) : "precisa",
+    page: Number.isFinite(page) && page > 0 ? Math.min(page, 10_000) : 1,
   };
 }
 
 const normal = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-export function filterLocations(rows: readonly LocationRow[], f: Pick<LocationsFilter, "q" | "estado" | "cidade" | "grupo">): LocationRow[] {
+export function filterLocations(rows: readonly LocationRow[], f: Pick<LocationsFilter, "q" | "state" | "city" | "group">): LocationRow[] {
   const term = normal(f.q.trim());
   return rows.filter(
     (l) =>
-      (!term || normal([l.nome, l.cidade, l.categoria, l.grupo].filter(Boolean).join(" ")).includes(term)) &&
-      (!f.estado || l.estado === f.estado) &&
-      (!f.cidade || l.cidade === f.cidade) &&
-      (!f.grupo || l.grupo === f.grupo),
+      (!term || normal([l.name, l.city, l.category, l.group].filter(Boolean).join(" ")).includes(term)) &&
+      (!f.state || l.state === f.state) &&
+      (!f.city || l.city === f.city) &&
+      (!f.group || l.group === f.group),
   );
 }
 
@@ -60,23 +60,23 @@ const WEIGHT: Record<LocationState, number> = { ruim: 0, sem_leitura: 1, atencao
 const desc = (a: number | null, b: number | null) => (a === null ? (b === null ? 0 : 1) : b === null ? -1 : b - a);
 
 export function sortLocations(rows: readonly LocationRow[], order: LocationsOrder, locale: string): LocationRow[] {
-  const name = (a: LocationRow, b: LocationRow) => a.nome.localeCompare(b.nome, locale);
+  const name = (a: LocationRow, b: LocationRow) => a.name.localeCompare(b.name, locale);
   const list = [...rows];
   switch (order) {
     case "nome":
       return list.sort(name);
     case "cidade":
-      return list.sort((a, b) => (a.cidade ?? "￿").localeCompare(b.cidade ?? "￿", locale) || name(a, b));
+      return list.sort((a, b) => (a.city ?? "￿").localeCompare(b.city ?? "￿", locale) || name(a, b));
     case "saude":
-      return list.sort((a, b) => desc(a.saude, b.saude) || name(a, b));
+      return list.sort((a, b) => desc(a.health, b.health) || name(a, b));
     case "nota":
-      return list.sort((a, b) => desc(a.nota, b.nota) || name(a, b));
+      return list.sort((a, b) => desc(a.rating, b.rating) || name(a, b));
     case "avaliacoes":
-      return list.sort((a, b) => desc(a.avaliacoes, b.avaliacoes) || name(a, b));
+      return list.sort((a, b) => desc(a.reviewCount, b.reviewCount) || name(a, b));
     case "leitura":
-      return list.sort((a, b) => desc(a.lidaEm?.getTime() ?? null, b.lidaEm?.getTime() ?? null) || name(a, b));
+      return list.sort((a, b) => desc(a.readAt?.getTime() ?? null, b.readAt?.getTime() ?? null) || name(a, b));
     default:
-      return list.sort((a, b) => WEIGHT[a.estado] - WEIGHT[b.estado] || (a.saude ?? 0) - (b.saude ?? 0) || name(a, b));
+      return list.sort((a, b) => WEIGHT[a.state] - WEIGHT[b.state] || (a.health ?? 0) - (b.health ?? 0) || name(a, b));
   }
 }
 
@@ -84,47 +84,47 @@ export type LocationsSummary = {
   total: number;
   byState: Record<LocationState, number>;
   averageHealth: number | null;
-  lidos: number;
+  readCount: number;
   averageRating: number | null;
-  avaliacoes: number;
+  reviews: number;
 };
 
 export function summarizeLocations(rows: readonly LocationRow[]): LocationsSummary {
   const byState: Record<LocationState, number> = { sem_leitura: 0, ruim: 0, atencao: 0, ok: 0 };
-  for (const l of rows) byState[l.estado] += 1;
-  const readItems = rows.filter((l) => l.saude !== null);
-  const withRating = rows.filter((l) => l.nota !== null);
-  const pesos = withRating.map((l) => Math.max(1, l.avaliacoes ?? 0));
-  const somaPesos = pesos.reduce((s, p) => s + p, 0);
+  for (const l of rows) byState[l.state] += 1;
+  const readItems = rows.filter((l) => l.health !== null);
+  const withRating = rows.filter((l) => l.rating !== null);
+  const weights = withRating.map((l) => Math.max(1, l.reviewCount ?? 0));
+  const weightSum = weights.reduce((s, p) => s + p, 0);
   return {
     total: rows.length,
     byState,
-    averageHealth: readItems.length ? Math.round(readItems.reduce((s, l) => s + (l.saude ?? 0), 0) / readItems.length) : null,
-    lidos: readItems.length,
-    averageRating: withRating.length ? Math.round((withRating.reduce((s, l, i) => s + (l.nota ?? 0) * pesos[i], 0) / somaPesos) * 10) / 10 : null,
-    avaliacoes: rows.reduce((s, l) => s + (l.avaliacoes ?? 0), 0),
+    averageHealth: readItems.length ? Math.round(readItems.reduce((s, l) => s + (l.health ?? 0), 0) / readItems.length) : null,
+    readCount: readItems.length,
+    averageRating: withRating.length ? Math.round((withRating.reduce((s, l, i) => s + (l.rating ?? 0) * weights[i], 0) / weightSum) * 10) / 10 : null,
+    reviews: rows.reduce((s, l) => s + (l.reviewCount ?? 0), 0),
   };
 }
 
-export function options(rows: readonly LocationRow[], field: "cidade" | "grupo", locale: string): string[] {
+export function options(rows: readonly LocationRow[], field: "city" | "group", locale: string): string[] {
   return [...new Set(rows.map((l) => l[field]).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, locale));
 }
 
-export function paginate<T>(rows: readonly T[], page: number, by = PER_PAGE): { items: T[]; pagina: number; paginas: number } {
+export function paginate<T>(rows: readonly T[], page: number, by = PER_PAGE): { items: T[]; page: number; pages: number } {
   const pages = Math.max(1, Math.ceil(rows.length / by));
   const current = Math.min(Math.max(1, page), pages);
-  return { items: rows.slice((current - 1) * by, current * by), pagina: current, paginas: pages };
+  return { items: rows.slice((current - 1) * by, current * by), page: current, pages };
 }
 
 export function locationsLink(f: LocationsFilter, changes: Partial<LocationsFilter>): string {
-  const n = { ...f, ...changes, pagina: changes.pagina ?? 1 };
+  const n = { ...f, ...changes, page: changes.page ?? 1 };
   const q = new URLSearchParams();
   if (n.q) q.set("q", n.q);
-  if (n.estado) q.set("estado", n.estado);
-  if (n.cidade) q.set("cidade", n.cidade);
-  if (n.grupo) q.set("grupo", n.grupo);
-  if (n.ordem !== "precisa") q.set("ordem", n.ordem);
-  if (n.pagina > 1) q.set("pagina", String(n.pagina));
+  if (n.state) q.set("estado", n.state);
+  if (n.city) q.set("cidade", n.city);
+  if (n.group) q.set("grupo", n.group);
+  if (n.order !== "precisa") q.set("ordem", n.order);
+  if (n.page > 1) q.set("pagina", String(n.page));
   const s = q.toString();
   return s ? `/app/locations?${s}` : "/app/locations";
 }
@@ -135,14 +135,14 @@ export function locationsCsvHeader(t: (key: string, values?: Record<string, stri
   return CSV_COLUMNS.map((key) => (key === "csvRead" ? t(key, { zone: APP_TIME_ZONE }) : t(key)));
 }
 
-export function locationsCsv(rows: readonly LocationRow[], cabecalho: readonly string[], stateLabel: (e: LocationState) => string = (e) => e): string {
+export function locationsCsv(rows: readonly LocationRow[], header: readonly string[], stateLabel: (e: LocationState) => string = (e) => e): string {
   const field = (v: string | number | null) => {
     const s = v === null ? "" : String(v);
     const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
     return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   const body = rows.map((l) =>
-    [l.nome, l.cidade, l.categoria, l.grupo, stateLabel(l.estado), l.saude, l.nota, l.avaliacoes, l.lidaEm ? isoInZone(l.lidaEm) : null, l.owners.join("; ")].map(field).join(","),
+    [l.name, l.city, l.category, l.group, stateLabel(l.state), l.health, l.rating, l.reviewCount, l.readAt ? isoInZone(l.readAt) : null, l.owners.join("; ")].map(field).join(","),
   );
-  return [cabecalho.map(field).join(","), ...body].join("\n") + "\n";
+  return [header.map(field).join(","), ...body].join("\n") + "\n";
 }

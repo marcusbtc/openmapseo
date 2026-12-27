@@ -1,7 +1,7 @@
 import "server-only";
 
-import type { Chargeable } from "@/features/billing/credits/source";
-import { isBillingOn } from "@/features/billing/mode";
+import type { Chargeable } from "@/features/credits/source";
+import { isBillingOn } from "@/platform/credits/mode";
 import type { ChargeReference, DirectReference } from "@/features/gbp/charge-kinds";
 import { freeLookupOrder, hostedOrder, hostedReference, type Bought } from "@/features/gbp/hosted-order";
 import { refundTarget } from "@/features/gbp/ledger";

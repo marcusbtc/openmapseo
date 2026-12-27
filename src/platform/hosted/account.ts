@@ -1,6 +1,6 @@
 import "server-only";
 
-import { PRICE_NAMES } from "@/features/account-api/price-names";
+import { PRICE_NAMES } from "./price-names";
 import { logError } from "@/platform/observability/errors";
 
 import { hostedAddress } from "./address";

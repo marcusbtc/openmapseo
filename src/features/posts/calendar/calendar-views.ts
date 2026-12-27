@@ -4,7 +4,7 @@ import type { ScheduleView } from "../schedule-rules";
 export const CALENDAR_VIEWS = ["month", "week", "day", "list"] as const;
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
 
-export type Vista = "calendario" | "escrever";
+export type PostsView = "calendario" | "escrever";
 
 export const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
@@ -39,8 +39,8 @@ export function shiftDay(day: string, days: number): Day {
   return dayText(date);
 }
 
-export function addMes(mes: string, n: number): string {
-  const [year, monthNumber] = mes.split("-").map(Number);
+export function addMonth(month: string, n: number): string {
+  const [year, monthNumber] = month.split("-").map(Number);
   const data = new Date(Date.UTC(year, monthNumber - 1 + n, 1));
   return `${data.getUTCFullYear()}-${String(data.getUTCMonth() + 1).padStart(2, "0")}`;
 }
@@ -60,10 +60,10 @@ export function calendarHref(view: CalendarView, day: string): string {
   return `/app/posts?${query}`;
 }
 
-export function hrefVista(vista: Vista, mes: string, id: string | null): string {
+export function viewHref(view: PostsView, month: string, id: string | null): string {
   const q = new URLSearchParams();
-  q.set("mes", mes);
-  if (vista === "escrever") {
+  q.set("mes", month);
+  if (view === "escrever") {
     q.set("ver", "escrever");
     if (id) q.set("id", id);
   }
@@ -104,9 +104,9 @@ export function nudgeTarget(post: Post, schedule: ScheduleView | null, key: stri
 }
 
 export function shortDay(day: string, locale: string): string {
-  const [year, mes, d] = day.split("-").map(Number);
-  if (!year || !mes || !d) return day;
-  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(Date.UTC(year, mes - 1, d)));
+  const [year, month, d] = day.split("-").map(Number);
+  if (!year || !month || !d) return day;
+  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(Date.UTC(year, month - 1, d)));
 }
 
 export function dayAndMonth(day: string, locale: string): string {

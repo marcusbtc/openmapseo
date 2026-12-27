@@ -5,14 +5,14 @@ import { screenTitle } from "@/demo/health";
 import { AccountTabs } from "@/features/account/tabs";
 import { blockUnlessAdmin } from "@/features/admin/admin-access";
 import { readNotice } from "@/features/connections/connect-route";
-import { isOAuthEnabled } from "@/features/connections/oauth";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { HostedCard } from "@/features/hosted/card";
 import { OrHosted } from "@/features/hosted/offer";
 import { readHostedView } from "@/features/hosted/view";
 import { AiConnection } from "@/features/settings/ai-connection";
 import { ElsewhereCard } from "@/features/settings/elsewhere-card";
 import { InstallCard } from "@/features/settings/install-card";
-import { group, provider } from "@/features/settings/integration-catalog";
+import { group, provider } from "@/platform/integration-catalog";
 import { IntegrationForm } from "@/features/settings/integration-form";
 import { ServerSetup } from "@/features/settings/server-setup";
 import { ServiceBoard, serviceDialog } from "@/features/settings/service-board";
@@ -74,7 +74,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   return (
     <div className="oml-page oml-settings">
       <PageHeader title={t("title")} lede={t("lede")}>
-        <AccountTabs atual="/app/settings" conta={ta("title")} ajustes={ta("settings")} extensao={ta("extension")} aria={ta("aria")} admin />
+        <AccountTabs current="/app/settings" account={ta("title")} settings={ta("settings")} extension={ta("extension")} aria={ta("aria")} admin />
       </PageHeader>
 
       {appSecretIgnored() ? (

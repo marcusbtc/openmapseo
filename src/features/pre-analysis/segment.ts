@@ -20,9 +20,9 @@ export type Segment = {
 export function segmentOf(readings: Readings): Segment | null {
   const places = readings.segment?.places ?? [];
   if (places.length === 0) return null;
-  const ownCount = readings.ficha.totalAvaliacoes;
+  const ownCount = readings.listing.totalAvaliacoes;
   const ranked = [
-    { name: readings.ficha.nome, rating: readings.ficha.nota, reviewCount: ownCount, own: true },
+    { name: readings.listing.nome, rating: readings.listing.nota, reviewCount: ownCount, own: true },
     ...places.map(({ name, rating, reviewCount }) => ({ name, rating, reviewCount, own: false })),
   ]
     .sort((a, b) => b.reviewCount - a.reviewCount)
@@ -49,5 +49,5 @@ export function mapPointsOf(readings: Readings): MapPoint[] {
   if (others.length === 0) return [];
   const distances = others.map(away).sort((a, b) => a - b);
   const limit = distances[Math.floor(distances.length / 2)] * FAR;
-  return [...others.filter((place) => away(place) <= limit), { ...own, name: readings.ficha.nome, own: true }];
+  return [...others.filter((place) => away(place) <= limit), { ...own, name: readings.listing.nome, own: true }];
 }

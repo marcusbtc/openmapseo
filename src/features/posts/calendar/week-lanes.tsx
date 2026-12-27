@@ -18,8 +18,8 @@ function weekRange({ start, end }: PostWeek, locale: string): string {
 }
 
 export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup: CalendarSetup; calendar: PostCalendarState }) {
-  const { hoje, schedules } = setup;
-  const { statusFor, statusLabel, pieceName, irPara } = calendar;
+  const { today, schedules } = setup;
+  const { statusFor, statusLabel, pieceName, goTo } = calendar;
   const t = useTranslations("app.calendario.dash");
   const locale = useLocale();
 
@@ -34,7 +34,7 @@ export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup
       {weeks.map((week, index) => {
         const range = weekRange(week, locale);
         const name = index === 0 ? t("thisWeek") : index === 1 ? t("nextWeek") : t("inWeeks", { n: index });
-        const shown = week.posts.length > SHOWN ? [...week.posts].sort((a, b) => Number(a.dia < hoje) - Number(b.dia < hoje)).slice(0, SHOWN) : week.posts;
+        const shown = week.posts.length > SHOWN ? [...week.posts].sort((a, b) => Number(a.dia < today) - Number(b.dia < today)).slice(0, SHOWN) : week.posts;
         const more = week.posts.length - shown.length;
         return (
           <li key={week.start} className="pd-week" data-covered={week.covered ? "true" : undefined}>
@@ -50,7 +50,7 @@ export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup
             {shown.map((post) => {
               const status = statusFor(post);
               return (
-                <button key={post.id} type="button" className="pd-post" data-status={status} aria-label={pieceName(post)} onClick={() => irPara("escrever", post.id)}>
+                <button key={post.id} type="button" className="pd-post" data-status={status} aria-label={pieceName(post)} onClick={() => goTo("escrever", post.id)}>
                   <PostThumb post={post} size={26} />
                   <span className="pd-post-text">
                     <strong>{post.titulo}</strong>
@@ -65,7 +65,7 @@ export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup
             })}
             {more > 0 ? <p className="pd-more">{t("more", { n: more })}</p> : null}
             {!week.posts.length ? (
-              <button type="button" className="pd-gap" aria-label={t("writeForWeek", { week: range })} onClick={() => irPara("escrever", null, { day: week.start < hoje ? hoje : week.start })}>
+              <button type="button" className="pd-gap" aria-label={t("writeForWeek", { week: range })} onClick={() => goTo("escrever", null, { day: week.start < today ? today : week.start })}>
                 <Plus size={20} strokeWidth={1.5} aria-hidden="true" />
                 {t("gap")}
               </button>

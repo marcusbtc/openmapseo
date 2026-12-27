@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { userIsAdmin } from "@/features/admin/admin-access";
 import { extensionOpen } from "@/features/extension/access";
-import { accountHasPaid } from "@/features/paywall/store";
+import { accountHasPaid } from "@/platform/selling/account";
 import { buttonPrices } from "@/features/extension/start";
 import { extensionFiles, extensionVersion, withServer, zipStore } from "@/features/extension/zip";
 import { getAppSession } from "@/platform/auth/app-session";

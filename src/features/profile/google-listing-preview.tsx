@@ -8,17 +8,17 @@ import type { Edit, GoogleListing } from "@/platform/google-business/listing";
 import { HoursTable } from "./google-listing-hours";
 import { ServiceChanges } from "./google-listing-service-changes";
 
-type PreviewProps = { ficha: GoogleListing; edit: Edit; businessName: string; erro?: string; pending: boolean; send: () => void; back: () => void };
+type PreviewProps = { listing: GoogleListing; edit: Edit; businessName: string; error?: string; pending: boolean; send: () => void; back: () => void };
 
-export function GoogleListingPreview({ ficha, edit: e, businessName, erro, pending, send, back }: PreviewProps) {
+export function GoogleListingPreview({ listing, edit: e, businessName, error, pending, send, back }: PreviewProps) {
   const t = useTranslations("app.fichaGoogle");
   let before: ReactNode = null;
   let after: ReactNode = null;
   if (e.descricao !== undefined) {
-    before = <p className="oml-p profile-desc">{ficha.descricao || t("empty")}</p>;
+    before = <p className="oml-p profile-desc">{listing.description || t("empty")}</p>;
     after = <p className="oml-p profile-desc">{e.descricao || t("empty")}</p>;
   } else if (e.horario) {
-    before = <HoursTable hours={ficha.horario} />;
+    before = <HoursTable hours={listing.hours} />;
     after = <HoursTable hours={e.horario} />;
   }
 
@@ -29,7 +29,7 @@ export function GoogleListingPreview({ ficha, edit: e, businessName, erro, pendi
       </h3>
       <p className="oml-s">{t("confirmText")}</p>
       {e.servicos ? (
-        <ServiceChanges before={ficha.servicos} after={e.servicos} />
+        <ServiceChanges before={listing.services} after={e.servicos} />
       ) : (
         <div className="oml-g2 fg-compare">
           <div className="oml-col fg-side">
@@ -42,10 +42,10 @@ export function GoogleListingPreview({ ficha, edit: e, businessName, erro, pendi
           </div>
         </div>
       )}
-      {e.servicos && ficha.estruturados ? <p className="oml-s">{t("structuredKept", { n: ficha.estruturados })}</p> : null}
-      {erro ? (
+      {e.servicos && listing.structuredCount ? <p className="oml-s">{t("structuredKept", { n: listing.structuredCount })}</p> : null}
+      {error ? (
         <p className="oml-p oml-bad" role="alert">
-          {erro}
+          {error}
         </p>
       ) : null}
       <div className="oml-row">

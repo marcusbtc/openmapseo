@@ -13,9 +13,9 @@ import type { ReportLanguage } from "../monthly/report-period";
 async function agencyReportBrand(accountId: string, agency: SavedBrand | null, base: string): Promise<ReportBrand> {
   const overall = await generalConfig();
   if (agency) {
-    const contact = [agency.site?.replace(/^https?:\/\//, ""), agency.email, agency.telefone].filter(Boolean).join(" · ");
+    const contact = [agency.site?.replace(/^https?:\/\//, ""), agency.email, agency.phone].filter(Boolean).join(" · ");
     return normalizeBrand(
-      { name: agency.nome, color: agency.cor, logoUrl: absoluteLogo(agency.logoUrl, base), footer: agency.rodape || contact || null },
+      { name: agency.name, color: agency.color, logoUrl: absoluteLogo(agency.logoUrl, base), footer: agency.footer || contact || null },
       overall.systemName,
     );
   }
@@ -39,7 +39,7 @@ export async function reportBrand(accountId: string, profileId: string | null = 
 
 export async function clientBrand(accountId: string, snapshot: ReportBrand | null = null, profileId: string | null = null): Promise<ClientBrand> {
   const agency = await readSavedBrand(accountId);
-  const hideProduct = agency?.ocultarOpenMap ?? false;
+  const hideProduct = agency?.hideOpenMap ?? false;
   if (snapshot && !hideProduct) return clientBrandOf(snapshot, snapshot, false);
   return clientBrandOf(snapshot, await brandFrom(accountId, agency, profileId), hideProduct);
 }

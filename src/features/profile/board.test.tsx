@@ -9,7 +9,8 @@ import type { ProfileView } from "@/features/gbp/record";
 import { parseProfile, type PublicProfile } from "@/features/health/health";
 import { DAYS, type GoogleListing, type Period } from "@/platform/google-business/listing";
 
-import { attributeIds, buildBoard, weekOf, type Board, type LiveGoogle } from "./board";
+import { attributeIds, buildBoard, type Board, type LiveGoogle } from "./board";
+import { weekOf } from "./board-reading";
 import { Hours, Photos } from "./board-cards";
 import { panelOf, type GoogleLink } from "./panel";
 import { PlaceCard } from "./place-card";
@@ -20,7 +21,7 @@ const messages = JSON.parse(readFileSync(new URL("../../../messages/en.json", im
 const saved: ProfileView = {
   id: "p1", nome: "Sample Cafe", cidade: "Austin", endereco: "1 Sample St", telefone: "+1 555 0100", site: "https://www.old.example/", categoria: "Cafe", categoriasAdicionais: [],
   placeId: "ChIJexemplo0001", cid: null, linkMaps: null, reivindicado: true, notaCentesimos: 460, totalAvaliacoes: 128, origem: "dataforseo", favorite: true, costMicroUsd: 0,
-  atualizadaEm: new Date("2026-11-20T12:00:00Z"),
+  updatedAt: new Date("2026-11-20T12:00:00Z"),
 };
 
 function reading(): PublicProfile {
@@ -32,8 +33,8 @@ function reading(): PublicProfile {
   return parsed.profile;
 }
 
-const monday: Period = { dia: DAYS[0], abre: "08:00", fecha: "18:00" };
-const listing = { descricao: "Live text.", horario: [monday], servicos: [{ nome: "Brunch" }, { nome: "Coffee" }], estruturados: 0, canServices: true } as unknown as GoogleListing;
+const monday: Period = { day: DAYS[0], opens: "08:00", closes: "18:00" };
+const listing = { description: "Live text.", hours: [monday], services: [{ name: "Brunch" }, { name: "Coffee" }], structuredCount: 0, canServices: true } as unknown as GoogleListing;
 const live: LiveGoogle = {
   listing,
   fields: { values: { title: "Live Cafe", phone: null, website: "https://live.example", address: null, attributes: [] } as never, serviceArea: null },
@@ -72,14 +73,14 @@ describe("business profile board", () => {
   });
 
   it("counts the days with hours, not the periods of a split day", () => {
-    const week = (days: number): Period[] => DAYS.slice(0, days).flatMap((dia) => [{ dia, abre: "08:00", fecha: "12:00" }, { dia, abre: "14:00", fecha: "18:00" }]);
-    const hours = (days: number) => board({ ...live, listing: { ...listing, horario: week(days) } }).fields.horario.state;
+    const week = (days: number): Period[] => DAYS.slice(0, days).flatMap((day) => [{ day, opens: "08:00", closes: "12:00" }, { day, opens: "14:00", closes: "18:00" }]);
+    const hours = (days: number) => board({ ...live, listing: { ...listing, hours: week(days) } }).fields.horario.state;
     assert.deepEqual([0, 4, 5].map(hours), ["falta", "parcial", "ok"]);
   });
 
   it("counts the services that Google suggested, which have no name to show", () => {
-    const { servicos } = board({ ...live, listing: { ...listing, servicos: [], estruturados: 3 } }).fields;
-    assert.deepEqual(servicos, { state: "ok", value: [] });
+    const { servicos: services } = board({ ...live, listing: { ...listing, services: [], structuredCount: 3 } }).fields;
+    assert.deepEqual(services, { state: "ok", value: [] });
   });
 
   it("shows the areas served only when there is no address", () => {
@@ -92,8 +93,8 @@ describe("business profile board", () => {
   it("completes the photos and the attributes of Google with the last reading", () => {
     const photo = { name: "one", url: "https://photos.example/1.jpg", thumbnailUrl: "https://photos.example/1.jpg", category: "COVER" };
     const read = { ...reading(), photoCount: 6, hasCover: false };
-    const { fotos, capa, atributos } = board({ listing: null, fields: { values: {}, serviceArea: null }, photos: [photo] }, read).fields;
-    assert.deepEqual([fotos.value, capa.value, atributos.value], [6, true, ["has_wi_fi"]]);
+    const { fotos: photos, capa: cover, atributos: attributes } = board({ listing: null, fields: { values: {}, serviceArea: null }, photos: [photo] }, read).fields;
+    assert.deepEqual([photos.value, cover.value, attributes.value], [6, true, ["has_wi_fi"]]);
     assert.equal(board({ ...NOTHING_LIVE, photos: [] }, read).fields.capa.state, "falta");
   });
 
@@ -114,7 +115,7 @@ describe("business profile board", () => {
   });
 
   it("draws the week on one scale, with split days and a day that closes after midnight", () => {
-    const week = weekOf([{ dia: DAYS[0], abre: "08:00", fecha: "12:00" }, { dia: DAYS[0], abre: "14:00", fecha: "20:00" }, { dia: DAYS[1], abre: "20:00", fecha: "02:00" }], DAYS);
+    const week = weekOf([{ day: DAYS[0], opens: "08:00", closes: "12:00" }, { day: DAYS[0], opens: "14:00", closes: "20:00" }, { day: DAYS[1], opens: "20:00", closes: "02:00" }], DAYS);
     assert.equal(week.length, 7);
     assert.deepEqual(week[0].bars, [{ start: 0, end: 25 }, { start: 37.5, end: 75 }]);
     assert.deepEqual(week[1].bars, [{ start: 75, end: 100 }]);

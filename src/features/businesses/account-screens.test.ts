@@ -128,7 +128,7 @@ describe("the report list", () => {
     const world = await twoBusinesses();
     const { buildReport } = await import("@/features/reports/monthly/monthly-store");
     const { previousPeriod } = await import("@/features/reports/monthly/report-period");
-    await buildReport({ accountId: world.accountId, perfilId: world.second, periodo: previousPeriod(new Date()), language: "en" });
+    await buildReport({ accountId: world.accountId, profileId: world.second, period: previousPeriod(new Date()), language: "en" });
     const html = await open(import("@/app/app/reports/page"), `/app/reports?business=${world.main}`, await menuOf(world.accountId));
     for (const part of ["health", "grid", "insights", "reviews", "posts", "ai-overview"]) assert.ok(html.includes(`href="/app/${part}?business=${world.second}"`), part);
   });

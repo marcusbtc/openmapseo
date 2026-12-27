@@ -3,14 +3,14 @@ import "server-only";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isGoogleSignInEnabled } from "@/features/access/google-sign-in";
-import { signupOpen } from "@/features/access/signup";
-import { isOAuthEnabled } from "@/features/connections/oauth";
+import { isGoogleSignInEnabled } from "@/platform/auth/google-sign-in";
+import { signupOpen } from "@/platform/auth/signup";
+import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { publicUrl } from "@/platform/config";
 
 import { authorizeParams } from "./consent-query";
 import { readConnectTicket } from "./connect-ticket";
-import { AUTHORIZE_PATH, GOOGLE_CONNECT_PATH, GOOGLE_CONNECTED_PATH, GOOGLE_TARGET } from "./paths";
+import { AUTHORIZE_PATH, GOOGLE_CONNECT_PATH, GOOGLE_CONNECTED_PATH, GOOGLE_TARGET } from "@/platform/auth/agents/paths";
 import { signedInPerson } from "./person";
 import { rememberReturn } from "./return-path";
 import { safeReturnPath, signInDestination } from "./return-rule";

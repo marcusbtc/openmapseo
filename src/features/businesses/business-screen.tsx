@@ -7,7 +7,7 @@ import Link from "@/ui/app/link";
 import { currentScope, type Scope } from "@/features/team/scope";
 import { freshHostedState } from "@/platform/hosted/account";
 
-import { addressWith, BUSINESS_PARAM, type PageQuery } from "./address";
+import { addressWith, BUSINESS_PARAM, type PageQuery } from "@/ui/app/business-address";
 import { hasBusiness } from "./main-id";
 import { requestedBusiness, scopedBusiness, type ScopedBusiness } from "./scoped-business";
 
@@ -32,7 +32,7 @@ export async function businessScreen(pathname: string, query: PageQuery, asked =
   const scope = await currentScope();
   if (!scope) return WITHOUT_BUSINESS;
   const screen = await openedScreen(scope, pathname, query, asked);
-  const nothingToShow = !screen.notice && !screen.business && scope.perfis && (await hasBusiness(scope.accountId));
+  const nothingToShow = !screen.notice && !screen.business && scope.profiles && (await hasBusiness(scope.accountId));
   return nothingToShow ? { notice: <NoBusinessYet />, business: null } : screen;
 }
 

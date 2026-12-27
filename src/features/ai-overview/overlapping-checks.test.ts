@@ -3,7 +3,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { describe, it } from "node:test";
 
 import { AUSTIN } from "@/features/gbp/paid-features/world";
-import { balanceOf, payingAccount, START_BALANCE } from "@/features/gbp/test-ledger";
+import { balanceOf, payingAccount, START_BALANCE } from "@/platform/credits/test-ledger";
 
 const { runAccountAiGrid } = await import("@/features/ai-grid/store");
 const { quote } = await import("@/features/gbp/prices");
@@ -19,7 +19,7 @@ const GRID = quote("visaoIaBusca", 9);
 const PAID: Record<string, Paid> = {
   "AI check": {
     price: CHECK,
-    ask: ({ accountId, profileId }) => verifyAccount(accountId, { buscas: ["best bakery in austin", "birthday cakes in austin"], motores: ["google"], pais: "US", chave: KEY, confirmedCost: CHECK }, profileId),
+    ask: ({ accountId, profileId }) => verifyAccount(accountId, { searches: ["best bakery in austin", "birthday cakes in austin"], engines: ["google"], country: "US", key: KEY, confirmedCost: CHECK }, profileId),
   },
   "AI grid": {
     price: GRID,

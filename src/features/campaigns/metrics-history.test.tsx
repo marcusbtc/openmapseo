@@ -39,7 +39,7 @@ const point = (day: number, ranks: Array<number | null>) => ({
 
 describe("the named metrics over time", () => {
   it("the grid history lists ARP, ATRP and SoLV for each run", () => {
-    const html = renderToStaticMarkup(<GridHistory pontos={[point(1, [1, null, 4, 2]), point(8, [null, null, null, null])]} palavra="padaria" others={[]} t={translate(en.app.tracking)} locale="en" />);
+    const html = renderToStaticMarkup(<GridHistory points={[point(1, [1, null, 4, 2]), point(8, [null, null, null, null])]} keyword="padaria" others={[]} t={translate(en.app.tracking)} locale="en" />);
     assert.match(html, /<th scope="col">ARP<\/th><th scope="col">ATRP<\/th><th scope="col">SoLV<\/th>/);
     assert.match(html, /<td class="oml-mono">2\.3<\/td><td class="oml-mono">7\.0<\/td><td class="oml-mono">50%<\/td>/);
     assert.match(html, /<td class="oml-mono">–<\/td><td class="oml-mono">21\.0<\/td><td class="oml-mono">0%<\/td>/);

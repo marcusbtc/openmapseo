@@ -70,7 +70,7 @@
       "run": "Revisar ahora",
       "running": "Revisando…",
       "runningNote": "Cada respuesta tarda hasta un minuto. Puedes dejar la página abierta.",
-      "topUp": "Ver planes y precios",
+      "topUp": "Agregar créditos",
       "done": "Listo: {done, plural, one {# respuesta leída} other {# respuestas leídas}}, te nombraron en {cited}.{credits, plural, =0 {} one { # crédito usado.} other { # créditos usados.}}",
       "donePartial": "{failed, plural, one {# consulta falló y sus créditos volvieron.} other {# consultas fallaron y sus créditos volvieron.}}",
       "doneRepeated": "Esa revisión ya se hizo. No se cobró de nuevo.",

@@ -32,7 +32,6 @@ const getProfileBrand = defineAction({
   name: "get_profile_brand",
   description: "Brand of one business: logo, colours, and the style and reference photos for AI post images. Read only.",
   scope: "read",
-  method: "GET",
   path: "/profile-brand",
   input: z.object({ profile_id: profileId }),
   output: profileBrandOutput,
@@ -45,7 +44,7 @@ const getProfileBrand = defineAction({
 const FIELD_FAILURES = { color: "marca_cor", accent: "marca_cor", imageStyle: "marca_estilo" } as const;
 
 function imageFailure(error: Error, field: "logo" | "referencia"): never {
-  return fail(error instanceof TranslatableError && error.chave === "grande" ? `${field}_grande` : `${field}_formato`);
+  return fail(error instanceof TranslatableError && error.key === "grande" ? `${field}_grande` : `${field}_formato`);
 }
 
 function checkReference(change: ReferenceChange): void {
@@ -63,7 +62,6 @@ const saveProfileBrandTool = defineAction({
   name: "save_profile_brand",
   description: "Change the brand of one business. Only the fields sent change. use_on_reports puts this logo and colour on its next monthly reports in place of the agency's. Free. Owner or manager key only.",
   scope: "write",
-  method: "POST",
   path: "/profile-brand",
   input: z.object({
     profile_id: profileId,

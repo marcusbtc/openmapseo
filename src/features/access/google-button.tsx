@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { continueWithGoogle } from "@/features/access/actions";
-import { googleSignInError, isGoogleSignInEnabled } from "@/features/access/google-sign-in";
+import { googleSignInError, isGoogleSignInEnabled } from "@/platform/auth/google-sign-in";
 import type { SignInIntent } from "@/features/access/intent";
 
 function GoogleMark() {

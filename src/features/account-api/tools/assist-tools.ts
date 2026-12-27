@@ -50,7 +50,6 @@ const getProfileRecommendations = defineAction({
   name: "get_profile_recommendations",
   description: "The stored What to do next list of a profile: 5 to 8 actions built by AI from its latest stored readings (health, grids, reviews, posts, insights, competitors), each with the app screen that does it. Free. upToDate says whether new readings arrived since it was built.",
   scope: "read",
-  method: "GET",
   path: "/profile/recommendations",
   input: z.object({ profile_id: profileId }),
   output: recommendationsOutput,
@@ -66,7 +65,6 @@ const runProfileRecommendations = defineAction({
   name: "run_profile_recommendations",
   description: `Build the What to do next list of a profile with AI from its latest stored readings. Makes no new paid read. Costs ${priceOf(AI_DRAFT_ITEM)} (reviewDraft in get_credits); ${PRICE_NOTE} The list is kept per profile: while no new reading arrives, running again in the same language answers the kept list for free. A failed run is not charged. The monthly report shows the list when its language matches.`,
   scope: "run",
-  method: "POST",
   path: "/profile/recommendations",
   idempotency: "replay",
   input: z.object({ profile_id: profileId, language: z.enum(["en", "pt-BR", "es"]).default("en").describe("Language of the actions."), idempotency_key: idempotencyKey }),
@@ -95,7 +93,6 @@ const calculateReviewGoal = defineAction({
   name: "calculate_review_goal",
   description: "How many new five-star reviews take a rating to a target, and how the profile compares with its top 3 stored competitors. Free, no AI. Leave rating and review_count out to use the profile's stored values; the comparison needs a stored competitors reading (run_competitors).",
   scope: "read",
-  method: "GET",
   path: "/reviews/goal",
   input: z.object({
     profile_id: profileId,

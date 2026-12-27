@@ -2,24 +2,22 @@ import "server-only";
 
 import { z } from "zod";
 
-import { PURCHASE_PATH } from "@/features/billing/purchase";
-import { createPortalSession } from "@/features/billing/stripe/offer-checkout";
 import { connectNetwork } from "@/features/connections/accounts";
 import { readMonth, readTimeZone } from "@/features/credit-history/model";
 import { creditMovementsCsv } from "@/features/credit-history/store";
 import { activeAgents, grantOwner, revokeGrant } from "@/features/mcp-auth/store";
-import { redirectHost } from "@/features/mcp-auth/redirect-uri";
-import { can, type TeamRole } from "@/features/team/roles";
-import { publicUrl } from "@/platform/config";
+import { redirectHost } from "@/platform/auth/agents/redirect-uri";
+import { can, type TeamRole } from "@/platform/auth/roles";
 import { prisma } from "@/platform/db/prisma";
 import { englishTranslator } from "@/platform/i18n/translator";
 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
-import { AccountApiError, failure } from "@/features/account-api/failures";
+import { AccountApiError } from "@/features/account-api/failures";
 import { keyOwner, requireKeyOwner, type KeyOwner } from "@/features/account-api/owner";
 import { MOVEMENT_TYPE_LIST, type MovementType } from "@/features/account-api/price-names";
-import { GRANT_SCOPES } from "@/features/account-api/scopes";
+import { GRANT_SCOPES } from "@/platform/auth/agents/account-scopes";
 import { fail, flag, isoDate } from "@/features/account-api/shared";
+import { PORTAL_ACTIONS } from "@/features/account-api/tools/purchase-tools";
 
 const ROLE_NAMES = { dono: "owner", gerente: "manager", analista: "analyst", leitor: "viewer" } as const satisfies Record<TeamRole, string>;
 const NO_PERSON = new AccountApiError(403, "no_person", "This key was not created by a person in the app, so it has no personal profile. Use a key that a person created under Connections.");
@@ -48,7 +46,6 @@ const getMyProfile = defineAction({
   name: "get_my_profile",
   description: "The person who created this key, as in My account in the app: name, email, whether email alerts are on, and their role. Free.",
   scope: "read",
-  method: "GET",
   path: "/me",
   input: z.object({}),
   output: myProfile,
@@ -61,7 +58,6 @@ const updateMyProfile = defineAction({
   name: "update_my_profile",
   description: "Change the name or email alerts of the person who created this key, as in My account in the app. Send only the fields to change. Free. The email address and the password stay in the app.",
   scope: "write",
-  method: "POST",
   path: "/me",
   input: z.object({
     name: z.string().trim().min(2).max(80).optional(),
@@ -94,7 +90,6 @@ const listConnectedAgents = defineAction({
   name: "list_connected_agents",
   description: "AI agents connected to the account by sign-in (OAuth), as in Connections in the app: name, hosts, access, who connected each one and when it was last used. Never returns a token. Owner or manager key only.",
   scope: "read",
-  method: "GET",
   path: "/agents",
   input: z.object({}),
   output: z.object({ agents: z.array(agentView) }),
@@ -120,7 +115,6 @@ const revokeConnectedAgent = defineAction({
   name: "revoke_connected_agent",
   description: "Disconnect an AI agent from the account: its access and refresh tokens stop working at once and it must ask for access again. Owner or manager key; a manager may disconnect only the agents they connected. confirm must be true.",
   scope: "write",
-  method: "POST",
   path: "/agents/{id}/revoke",
   destructive: true,
   input: z.object({ id: z.string().min(1).max(64).describe("Agent id from list_connected_agents."), confirm: z.literal(true).describe("Must be true.") }),
@@ -136,26 +130,10 @@ const revokeConnectedAgent = defineAction({
   },
 });
 
-const getBillingPortalLink = defineAction({
-  name: "get_billing_portal_link",
-  description: "A Stripe link where a person changes the card, sees invoices or cancels the monthly plan, the same page as Manage subscription in the app. Show it to the person; it works for a short time. Free. Owner or manager key only.",
-  scope: "billing",
-  method: "POST",
-  path: "/subscription/portal",
-  input: z.object({}),
-  output: z.object({ url: z.string().describe("Stripe page for the person to open.") }),
-  async run(context) {
-    const portal = await createPortalSession(context.accountId, `${await publicUrl()}${PURCHASE_PATH}`);
-    if (!portal.ok) throw portal.code === "chave" ? failure({ ok: false, codigo: "sem_cobranca" }) : new AccountApiError(404, "no_customer", "This account has not paid through Stripe yet, so there is nothing to manage. create_checkout starts a payment.");
-    return { url: portal.url };
-  },
-});
-
 const exportCreditMovementsCsv = defineAction({
   name: "export_credit_movements_csv",
   description: "The credit history as CSV, the same file the app downloads under Credits: date, type, what it was for, profile, credits, balance after and the type code (spend, refund, top_up, adjustment, payment_reversal or other), which does not change with the language. Filter by type and month as in list_credit_movements. Owner or manager key only.",
   scope: "read",
-  method: "GET",
   path: "/credit-movements/csv",
   format: "csv",
   input: z.object({
@@ -188,7 +166,6 @@ const connectGoogleWithToken = defineAction({
   name: "connect_google_with_token",
   description: "Connect Google Business with an access or refresh token instead of the Google sign-in link, as the manual option under Connections in the app. The token is checked first; one that does not work changes nothing. A working one replaces the current Google connection, so confirm must be true. Call test_connection first to see which Google account it belongs to. Owner or manager key only.",
   scope: "write",
-  method: "POST",
   path: "/connections/google/token",
   destructive: true,
   input: z.object({
@@ -205,4 +182,4 @@ const connectGoogleWithToken = defineAction({
   },
 });
 
-export const ACCOUNT_SELF_ACTIONS: AccountAction[] = [getMyProfile, updateMyProfile, listConnectedAgents, revokeConnectedAgent, connectGoogleWithToken, getBillingPortalLink, exportCreditMovementsCsv];
+export const ACCOUNT_SELF_ACTIONS: AccountAction[] = [getMyProfile, updateMyProfile, listConnectedAgents, revokeConnectedAgent, connectGoogleWithToken, ...PORTAL_ACTIONS, exportCreditMovementsCsv];

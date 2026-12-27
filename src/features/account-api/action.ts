@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import type { Permission } from "@/features/team/roles";
+import type { Permission } from "@/platform/auth/roles";
 import type { AccountApiKey as AccountKey } from "@/generated/prisma/client";
 
-import type { AccountScope } from "./scopes";
+import type { AccountScope } from "@/platform/auth/agents/account-scopes";
 
 export type AccountContext = { accountId: string; key: AccountKey; locked: boolean };
 
@@ -29,12 +29,18 @@ export type AccountAction = {
   run: (context: AccountContext, args: Record<string, unknown>) => Promise<unknown>;
 };
 
-type Definition<O extends z.ZodType> = Omit<AccountAction, "output" | "run" | "permission"> & {
+type Definition<O extends z.ZodType> = Omit<AccountAction, "output" | "run" | "permission" | "method"> & {
   permission?: KeyPermission;
+  method?: AccountAction["method"];
   output: O;
   run: (context: AccountContext, args: Record<string, unknown>) => Promise<z.input<O>>;
 };
 
 export function defineAction<O extends z.ZodType>(definition: Definition<O>): AccountAction {
-  return { ...definition, permission: definition.permission ?? KEY_HOLDER_PERMISSION, input: definition.input.strict() };
+  return {
+    ...definition,
+    permission: definition.permission ?? KEY_HOLDER_PERMISSION,
+    method: definition.method ?? (definition.scope === "read" ? "GET" : "POST"),
+    input: definition.input.strict(),
+  };
 }

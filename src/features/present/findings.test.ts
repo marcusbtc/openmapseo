@@ -9,7 +9,7 @@ import { presentTranslator } from "./copy";
 import { findingsFromPreAnalysis, findingsFromReadings, firstSteps, withoutOpenItems } from "./findings";
 
 const PRE: Readings = {
-  ficha: {
+  listing: {
     nome: "Padaria do Largo",
     endereco: "Rua A, 10, Centro, Campinas - SP, 13010-000",
     telefone: "+55 19 3232-4545",

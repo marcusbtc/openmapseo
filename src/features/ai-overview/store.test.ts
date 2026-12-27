@@ -37,7 +37,7 @@ describe("the state of the AI overview", () => {
     await save("third", 3, "bread", "google", false, false);
 
     const state = await readAiOverviewState(accountId, profileId);
-    assert.deepEqual(state.linhas.map((row) => [row.motor, row.leitura?.cited, row.citedBefore]).sort(), [["chatgpt", false, true], ["google", false, undefined]]);
-    assert.deepEqual(state.runs.map((run) => [run.run, run.verificadas, run.answered, run.citado]), [["first", 1, 1, 0], ["second", 1, 1, 1], ["third", 2, 1, 0]]);
+    assert.deepEqual(state.rows.map((row) => [row.engine, row.reading?.cited, row.citedBefore]).sort(), [["chatgpt", false, true], ["google", false, undefined]]);
+    assert.deepEqual(state.runs.map((run) => [run.run, run.checked, run.answered, run.cited]), [["first", 1, 1, 0], ["second", 1, 1, 1], ["third", 2, 1, 0]]);
   });
 });

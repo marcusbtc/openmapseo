@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isBillingOn } from "@/features/billing/mode";
+import { isBillingOn } from "@/platform/credits/mode";
 import { loopbackBase } from "@/platform/google-business/google-request";
 
 import { SERVES_INSTALLS } from "./role";

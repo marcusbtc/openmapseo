@@ -6,30 +6,23 @@ import { profilesFilter } from "@/features/team/scope";
 import { prisma } from "@/platform/db/prisma";
 import { auditProfile, parseProfile } from "@/features/health/health";
 import { ownRating, type ReadRating } from "@/features/gbp/own-rating";
+import { parseJson } from "@/platform/json";
 
 import { profileState, ratingsByGroup, type HomeProfile, type ProfileHealth } from "./model";
 
 export type HomeData = {
-  perfis: HomeProfile[];
-  comGoogle: boolean;
-  saldo: number;
-  agora: Date;
+  profiles: HomeProfile[];
+  googleConnected: boolean;
+  balance: number;
+  now: Date;
 };
-
-function readJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-}
 
 export async function countHomeProfiles(accountId: string | null): Promise<number> {
   return accountId ? prisma.googleProfile.count({ where: { accountId, active: true, ...(await profilesFilter()) } }) : 0;
 }
 
 export async function readHome(accountId: string | null): Promise<HomeData> {
-  if (!accountId) return { perfis: [], comGoogle: false, saldo: 0, agora: new Date() };
+  if (!accountId) return { profiles: [], googleConnected: false, balance: 0, now: new Date() };
   return readAccountHome(accountId, await profilesFilter());
 }
 
@@ -56,15 +49,15 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
       let health: ProfileHealth | null = null;
       let read: ReadRating | null = null;
       for (const l of readings) {
-        const parsed = parseProfile(readJson(l.profileJson));
+        const parsed = parseProfile(parseJson(l.profileJson));
         if (!parsed.ok) continue;
         read = { readAt: l.readAt, googleRating: parsed.profile.googleRating, reviewCount: parsed.profile.reviewCount };
         const a = auditProfile(parsed.profile);
         health = {
-          nota: a.nota,
-          prontos: a.items.filter((i) => i.estado === "ok").length,
+          score: a.score,
+          ready: a.items.filter((i) => i.state === "ok").length,
           total: a.items.length,
-          lidaEm: l.readAt,
+          readAt: l.readAt,
           items: a.items,
           groups: ratingsByGroup(a.items),
         };
@@ -73,17 +66,17 @@ export async function readAccountHome(accountId: string, scope: { id?: { in: str
       const rating = ownRating(p, read);
       return {
         id: p.id,
-        nome: p.name,
-        cidade: p.city,
-        categoria: p.category,
+        name: p.name,
+        city: p.city,
+        category: p.category,
         favorite: p.favorite,
-        nota: rating.rating,
-        avaliacoes: rating.reviewCount,
-        saude: health,
-        estado: profileState(health),
+        rating: rating.rating,
+        reviewCount: rating.reviewCount,
+        health,
+        state: profileState(health),
       };
     }),
   );
 
-  return { perfis: profiles, comGoogle: google > 0, saldo: balance, agora: now };
+  return { profiles, googleConnected: google > 0, balance, now };
 }

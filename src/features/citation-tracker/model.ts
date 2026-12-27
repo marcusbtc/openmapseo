@@ -66,8 +66,8 @@ export function readCustom(raw: unknown): { ok: true; custom: CustomDirectory } 
 export type TrackedDirectory = { id: string; name: string; signupUrl: string; custom: boolean };
 
 export function trackedDirectories(country: Country, customs: ReadonlyArray<{ directory: string; customName: string | null; customUrl: string | null }>, used: readonly string[], all: readonly Directory[] = []): TrackedDirectory[] {
-  const own = countryDirectories(country).map((d) => ({ id: d.id, name: d.nome, signupUrl: d.cadastro, custom: false }));
-  const others = all.filter((d) => used.includes(d.id) && !own.some((o) => o.id === d.id)).map((d) => ({ id: d.id, name: d.nome, signupUrl: d.cadastro, custom: false }));
+  const own = countryDirectories(country).map((d) => ({ id: d.id, name: d.name, signupUrl: d.signupUrl, custom: false }));
+  const others = all.filter((d) => used.includes(d.id) && !own.some((o) => o.id === d.id)).map((d) => ({ id: d.id, name: d.name, signupUrl: d.signupUrl, custom: false }));
   const extra = customs.filter((c) => c.directory.startsWith("custom:") && c.customName && c.customUrl).map((c) => ({ id: c.directory, name: c.customName!, signupUrl: c.customUrl!, custom: true }));
   return [...own, ...others, ...extra];
 }

@@ -4,10 +4,10 @@ import Link from "@/ui/app/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
-import { WhenBilling } from "@/features/billing/when-billing";
-import type { Discount } from "@/features/billing/discount";
+import { WhenBilling } from "@/features/credits/when-billing";
+import type { Discount } from "@/platform/selling/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { AI_COUNTRIES, GRID_ENGINES, type AiCountry, type GridEngine } from "@/features/ai-overview/read";
 import { SPACING_METERS, type SpacingMeters } from "@/features/grid/lattice";
 

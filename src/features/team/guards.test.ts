@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { routePermission } from "./roles";
+import { routePermission } from "@/platform/auth/roles";
 
 const root = new URL("../../../", import.meta.url);
 const read = (c: string) => readFileSync(new URL(c, root), "utf8");
@@ -76,7 +76,7 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/tracking/blocks.tsx"), /canSchedule\(\)/);
     assert.match(read("src/features/tracking/schedule-right.ts"), /role === "SUPER_ADMIN"\) && \(await hasPermission\("gerirConta"\)\)/);
     assert.match(read("src/features/reviews/inbox/inbox-screen.tsx"), /<AutoSyncPanel setting=\{autoSync\} canEdit=\{access\.canReply && access\.allowed === null\}/);
-    assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.papel, "escrever"\) : false\}/);
+    assert.match(read("src/app/app/health/page.tsx"), /canRun=\{scope \? can\(scope\.role, "escrever"\) : false\}/);
     assert.match(read("src/features/site-audit/hero.tsx"), /\{canRun \? \(\s*<RunAuditButton key=\{profile\.id\}/);
     assert.match(read("src/app/app/grid/page.tsx"), /const readOnly = canWrite \? null/);
   });
@@ -115,13 +115,12 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/agency/brand-actions.ts"), /requirePermission\("gerirConta"\)/);
     assert.match(read("src/features/clients/actions.ts"), /hasPermission\("gerirConta"\)/);
     assert.equal(read("src/features/alerts/actions.ts").match(/await requirePermission\("gerirConta"\);\s*const \{ accountId \} = await writerAccount\(\);/g)?.length, 5);
-    assert.match(read("src/platform/auth/app-session.ts"), /requirePermission\("escrever"\);/);
+    assert.match(read("src/features/team/scope.ts"), /requirePermission\("escrever"\);/);
     assert.match(read("src/features/connections/connect-route.ts"), /hasPermission\("gerirConta"\)/);
     assert.match(read("src/features/businesses/actions.ts"), /hasPermission\("gerirConta"\)\) \|\| !\(await canViewProfile/);
     assert.match(read("src/features/businesses/actions.ts"), /canViewProfile\(profileId\)/);
     assert.match(read("src/features/businesses/actions.ts"), /scopedBusiness\(scope, profileId\)/);
     for (const f of ["src/features/connections/owner-guard.ts", "src/features/account-api/actions.ts"]) assert.match(read(f), /hasPermission\("gerirConta"\)/, f);
-    assert.match(read("src/features/billing/pricing-actions.ts"), /userHasPermission\(user\.id, "gerirConta"\)/);
     assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);
     for (const name of ["prepareGooglePost", "publishGooglePost", "listProfilePhotosAction"]) assert.match(read("src/features/posts/google-post/google-actions.ts"), new RegExp(`function ${name}\\([^{]*\\{\\s*const d = await ownerBusiness\\(profileId\\);`), name);
     assert.match(read("src/features/posts/owner.ts"), /hasPermission\("escrever"\)/);

@@ -35,7 +35,7 @@ export function SiteHero({ analysis, previous, readAt, number, t, children }: { 
               <span>{t("strengthOf")}</span>
             </p>
             <h2 className="dom-score-text" id="dom-strength">
-              {t("strengthText", { domain: analysis.dominio })}
+              {t("strengthText", { domain: analysis.domain })}
             </h2>
             <Change now={links.authority} previous={previous} format={(value) => number.format(value)} t={t} />
             <p className="dom-total">
@@ -63,7 +63,7 @@ export function SiteHero({ analysis, previous, readAt, number, t, children }: { 
         ) : (
           <>
             <h2 className="dom-score-text" id="dom-strength">
-              {t("strengthMissing", { domain: analysis.dominio })}
+              {t("strengthMissing", { domain: analysis.domain })}
             </h2>
             <p className="dom-quiet">{analysis.withoutSignature ? t("noSubscription") : t("partFailed")}</p>
           </>
@@ -73,7 +73,7 @@ export function SiteHero({ analysis, previous, readAt, number, t, children }: { 
           <p className="dom-quiet">{t("readAt", { when: readAt })}</p>
         </div>
       </div>
-      <LinkOrbit domain={analysis.dominio} links={items} total={links?.domains ?? 0} t={t} />
+      <LinkOrbit domain={analysis.domain} links={items} total={links?.domains ?? 0} t={t} />
     </section>
   );
 }

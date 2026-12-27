@@ -33,7 +33,7 @@ export function useMapReading({ businessId, size, spacingKm }: { businessId: str
     if (attempt.current?.keyword !== keyword) attempt.current = { keyword, key: `g${crypto.randomUUID().replaceAll("-", "")}` };
     const { key } = attempt.current;
     begin(async () => {
-      const result = await runGridAction({ profileId: businessId, palavra: keyword, tamanho: size, spacingKm, chave: key }).catch(() => null);
+      const result = await runGridAction({ profileId: businessId, keyword, size, spacingKm, key }).catch(() => null);
       if (!result) {
         setProblem(grid("errDropped"));
         return;
@@ -43,7 +43,7 @@ export function useMapReading({ businessId, size, spacingKm }: { businessId: str
         router.refresh();
         return;
       }
-      if (result.codigo === "saldo") setProblem(grid("errBalance", { balance: result.saldo, requested: result.pedido }));
+      if (result.codigo === "saldo") setProblem(grid("errBalance", { balance: result.balance, requested: result.request }));
       else setProblem(grid(result.codigo in REFUSALS ? REFUSALS[result.codigo as keyof typeof REFUSALS] : "errApi", { km: CENTER_REACH_KM }));
     });
   }

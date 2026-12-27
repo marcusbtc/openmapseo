@@ -2,7 +2,6 @@ export const APP_ONLY_LIMIT = 17;
 
 export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = {
   "features/account-api/actions#revokeAccountKeyAction": ["revoke_api_key"],
-  "features/account-api/activate-actions#revokeActivationKeyAction": ["revoke_api_key"],
   "features/account/actions#saveProfile": ["get_my_profile", "update_my_profile"],
   "features/account/actions#savePreferences": ["get_my_profile", "update_my_profile"],
   "features/agency/brand-actions#saveBrandAction": ["get_brand", "save_brand"],
@@ -23,8 +22,6 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/alerts/actions#checkNowAction": ["check_alerts"],
   "features/alerts/actions#testAlertsAction": ["send_test_alert"],
   "features/alerts/actions#markReadAction": ["mark_alerts_read"],
-  "features/billing/pricing-actions#payAction": ["list_credit_packs", "create_checkout", "get_checkout"],
-  "features/billing/pricing-actions#manageSubscriptionAction": ["get_billing_portal_link", "get_subscription", "cancel_subscription"],
   "features/businesses/actions#saveBusinessesAction": ["list_google_businesses", "save_google_businesses"],
   "features/businesses/actions#updateBusinessesAction": ["refresh_google_businesses"],
   "features/businesses/actions#refreshStaleBusinessesAction": ["refresh_google_businesses"],
@@ -155,7 +152,6 @@ export const APP_ONLY_SERVER_ACTIONS: Readonly<Record<string, string>> = {
   "features/account-api/actions#createAccountKeyAction": "A key must not mint keys: a signed-in owner or manager creates each key, so a leaked key cannot spread.",
   "features/businesses/actions#chooseBusinessAction": "Remembers the business one person looks at in the browser; every tool names its business with profile_id.",
   "features/data-feed/actions#createFeedTokenAction": "A key must not mint credentials: a signed-in owner or manager creates or rotates the feed token, so a leaked key cannot keep reading after it is revoked.",
-  "features/account-api/activate-actions#createActivationKeyAction": "A key must not mint keys: the owner of a new account creates its first key on the activation screen.",
   "features/account/actions#deleteAccount": "Deleting the account erases every profile and cannot be undone, so the owner types the confirmation word in the app.",
   "features/mcp-auth/consent-actions#approveAgent": "OAuth consent must come from the person in the browser, never from an agent.",
   "features/mcp-auth/consent-actions#declineAgent": "OAuth consent must come from the person in the browser, never from an agent.",

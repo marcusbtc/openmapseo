@@ -21,10 +21,10 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
   if (!invite) {
     return (
       <AccessScreen
-        sobrelinha={t("inviteStep")}
-        titulo={t("inviteGoneTitle")}
+        eyebrow={t("inviteStep")}
+        title={t("inviteGoneTitle")}
         sub={t("inviteGoneSub")}
-        rodape={
+        footer={
           <Link href="/login" className="ac-back">
             {t("inviteGoLogin")}
           </Link>
@@ -36,10 +36,10 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
   }
   return (
     <AccessScreen
-      sobrelinha={t("inviteStep")}
-      titulo={t("inviteTitle", { agency: invite.accountName })}
-      sub={t("inviteSub", { email: invite.email, role: te(`role.${invite.papel}`) })}
-      rodape={
+      eyebrow={t("inviteStep")}
+      title={t("inviteTitle", { agency: invite.accountName })}
+      sub={t("inviteSub", { email: invite.email, role: te(`role.${invite.role}`) })}
+      footer={
         <Link href="/login" className="ac-back">
           {t("inviteHaveAccount")}
         </Link>

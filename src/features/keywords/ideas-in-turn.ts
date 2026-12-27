@@ -8,8 +8,8 @@ const NAMES_MAX = 20;
 
 export type HintedCall = (endpoint: string, body?: unknown, hints?: DataHints) => Promise<CallResponse>;
 
-function keywordsIn({ ok, corpo }: CallResponse): string[] {
-  const task = (corpo as { tasks?: ReadonlyArray<{ result?: unknown }> } | null)?.tasks?.[0];
+function keywordsIn({ ok, corpo: body }: CallResponse): string[] {
+  const task = (body as { tasks?: ReadonlyArray<{ result?: unknown }> } | null)?.tasks?.[0];
   return ok && Array.isArray(task?.result) ? readGoogleAdsResult(task.result).map(({ keyword }) => keyword) : [];
 }
 

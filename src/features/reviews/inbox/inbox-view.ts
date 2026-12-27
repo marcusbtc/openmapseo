@@ -1,4 +1,4 @@
-import type { InboxSearch } from "./inbox";
+import { one, type InboxSearch } from "./inbox";
 
 const GOOGLE_REASONS = ["token", "permissao", "api_desligada", "limite", "recusado", "nao_encontrado", "indisponivel", "interrompido"] as const;
 const INBOX_ERRORS = ["dono", "sem_perfil", "vazio", "muitos", "confirmar"] as const;
@@ -12,10 +12,6 @@ export function inboxErrorKey(code: string | undefined): string | null {
   if (!code) return null;
   if ((INBOX_ERRORS as readonly string[]).includes(code)) return code;
   return code.startsWith("g_") ? `g.${reasonKey(code)}` : "other";
-}
-
-function one(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 export function countParam(sp: InboxSearch, key: string): number | null {

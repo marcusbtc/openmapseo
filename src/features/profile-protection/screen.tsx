@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { CheckNowButton } from "./controls";

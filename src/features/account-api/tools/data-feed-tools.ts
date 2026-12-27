@@ -14,7 +14,6 @@ const getDataFeed = defineAction({
   name: "get_data_feed",
   description: `The account's read-only data feed for Google Sheets and Looker Studio: whether a token is active, and the link of each table (CSV or JSON). The token itself is shown once, when an owner or manager creates it in the app under Connections, API and MCP. Feed links allow ${FEED_PER_HOUR} requests an hour per token and ${FEED_IP_PER_HOUR} per IP address.`,
   scope: "read",
-  method: "GET",
   path: "/data-feed",
   input: z.object({}),
   output: z.object({
@@ -41,7 +40,6 @@ const revokeDataFeedToken = defineAction({
   name: "revoke_data_feed_token",
   description: "Revoke the account's data feed token. Every Google Sheets or Looker Studio link that uses it stops working at once and answers 401. A new token is created in the app.",
   scope: "write",
-  method: "POST",
   path: "/data-feed/revoke",
   destructive: true,
   input: z.object({}),
@@ -55,7 +53,6 @@ const getDataFeedTable = defineAction({
   name: "get_data_feed_table",
   description: "One table of the data feed as rows, the same data the feed links return: grids (ARP, ATRP and SoLV per run and keyword), campaign-runs, reviews-daily, insights-daily, health or credits. Dates are UTC; about 400 days back.",
   scope: "read",
-  method: "GET",
   path: "/data-feed/{table}",
   input: z.object({ table: z.enum(FEED_TABLES) }),
   output: z.object({ table: z.enum(FEED_TABLES), columns: z.array(z.string()), rows: z.array(z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]))) }),

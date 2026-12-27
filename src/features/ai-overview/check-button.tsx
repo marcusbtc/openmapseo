@@ -1,8 +1,8 @@
 "use client";
 
 import { Bot, Play, Search, Sparkles } from "lucide-react";
-import { WhenBilling } from "@/features/billing/when-billing";
-import type { Discount } from "@/features/billing/discount";
+import { WhenBilling } from "@/features/credits/when-billing";
+import type { Discount } from "@/platform/selling/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -11,7 +11,7 @@ import { useRef, useState, useTransition } from "react";
 import { verifyAiOverviewAction, type VerifyActionResult } from "@/features/ai-overview/actions";
 import { clearSearches, MAX_SEARCHES, MAX_SEARCH_LENGTH, AI_ENGINES, AI_COUNTRIES, type MotorIa, type AiCountry } from "@/features/ai-overview/read";
 import { BoardPreview } from "@/features/ai-overview/board-preview";
-import { PURCHASE_PATH } from "@/features/billing/purchase";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 
 function newKey(): string {
   return `v${crypto.randomUUID().replace(/-/g, "")}`;
@@ -65,7 +65,7 @@ function CountryPicker({ country, choose }: { country: AiCountry; choose: (count
   );
 }
 
-type Notice = { tom: "ok" | "erro"; texto: string; saldo?: boolean };
+type Notice = { tone: "ok" | "erro"; text: string; balance?: boolean };
 
 export function VerifyAi({
   profileId,
@@ -74,7 +74,7 @@ export function VerifyAi({
   initialCountry,
   enginePrice,
   discount = null,
-  saldo: balance,
+  balance,
   configured,
   previewFor,
 }: {
@@ -84,7 +84,7 @@ export function VerifyAi({
   initialCountry: AiCountry;
   enginePrice: Record<MotorIa, number>;
   discount?: Discount | null;
-  saldo: number;
+  balance: number;
   configured: boolean;
   previewFor?: string;
 }) {
@@ -107,27 +107,27 @@ export function VerifyAi({
 
   function message(r: VerifyActionResult): Notice {
     if (r.ok) {
-      if (r.repetida) return { tom: "ok", texto: t("doneRepeated") };
-      const base = t("done", { done: r.feitas, cited: r.citado, credits: r.charged });
-      return { tom: "ok", texto: r.falharam > 0 ? `${base} ${t("donePartial", { failed: r.falharam })}` : base };
+      if (r.repeated) return { tone: "ok", text: t("doneRepeated") };
+      const base = t("done", { done: r.checked, cited: r.cited, credits: r.charged });
+      return { tone: "ok", text: r.failed > 0 ? `${base} ${t("donePartial", { failed: r.failed })}` : base };
     }
     switch (r.codigo) {
       case "saldo":
-        return { tom: "erro", texto: t("errorBalance", { balance: r.saldo, cost: r.custo }), saldo: true };
+        return { tone: "erro", text: t("errorBalance", { balance: r.balance, cost: r.cost }), balance: true };
       case "confirmar":
-        return { tom: "erro", texto: t("errorPrice", { cost: r.custo }) };
+        return { tone: "erro", text: t("errorPrice", { cost: r.cost }) };
       case "sem_acesso":
-        return { tom: "erro", texto: t("errorNoAccess") };
+        return { tone: "erro", text: t("errorNoAccess") };
       case "sem_buscas":
-        return { tom: "erro", texto: t("errorNoSearches") };
+        return { tone: "erro", text: t("errorNoSearches") };
       case "sem_motor":
-        return { tom: "erro", texto: t("errorNoEngine") };
+        return { tone: "erro", text: t("errorNoEngine") };
       case "sem_perfil":
-        return { tom: "erro", texto: t("errorNoProfile") };
+        return { tone: "erro", text: t("errorNoProfile") };
       case "invalido":
-        return { tom: "erro", texto: t("errorInvalid") };
+        return { tone: "erro", text: t("errorInvalid") };
       default:
-        return { tom: "erro", texto: t("errorApi") };
+        return { tone: "erro", text: t("errorApi") };
     }
   }
 
@@ -139,9 +139,9 @@ export function VerifyAi({
     begin(async () => {
       let r: VerifyActionResult;
       try {
-        r = await verifyAiOverviewAction({ profileId, buscas: searches, motores: engines, pais: country, chave: used, confirmedCost: cost });
+        r = await verifyAiOverviewAction({ profileId, searches, engines, country, key: used, confirmedCost: cost });
       } catch {
-        setNotice({ tom: "erro", texto: t("errorApi") });
+        setNotice({ tone: "erro", text: t("errorApi") });
         return;
       }
       key.current = null;
@@ -192,9 +192,9 @@ export function VerifyAi({
       </div>
       {pending ? <p className="oml-s">{t("runningNote")}</p> : null}
       {notice ? (
-        <p className={notice.tom === "ok" ? "oml-p oml-ok" : "oml-p oml-bad cx-report-error"} role="status">
-          {notice.texto}{" "}
-          {notice.saldo ? <Link href={PURCHASE_PATH}>{t("topUp")}</Link> : null}
+        <p className={notice.tone === "ok" ? "oml-p oml-ok" : "oml-p oml-bad cx-report-error"} role="status">
+          {notice.text}{" "}
+          {notice.balance ? <Link href={PURCHASE_PATH}>{t("topUp")}</Link> : null}
         </p>
       ) : null}
     </div>

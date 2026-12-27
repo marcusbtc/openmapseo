@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { crc32 } from "node:zlib";
 
 const SKIP_FOLDERS = new Set(["test", "node_modules", "sample", "script", "dist"]);
 const SKIP_FILES = new Set(["package.json", "package-lock.json", "tsconfig.json", "chrome-types.d.ts"]);
@@ -10,15 +11,6 @@ const MANIFEST_FILE = "manifest.json";
 export type ZipInput = { name: string; data: Uint8Array };
 
 export type Server = { origin: string; quick: number | null; full: number | null };
-
-export function crc32(data: Uint8Array): number {
-  let c = ~0;
-  for (const byte of data) {
-    c ^= byte;
-    for (let i = 0; i < 8; i += 1) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return ~c >>> 0;
-}
 
 export function extensionFiles(root: string, base = ""): ZipInput[] {
   const output: ZipInput[] = [];

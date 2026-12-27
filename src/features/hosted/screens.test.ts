@@ -34,7 +34,7 @@ before(async () => {
 beforeEach(async () => {
   process.env.BILLING = "off";
   process.env.APP_URL = "http://localhost:3000";
-  signInAs({ id: "owner", nome: "Ada", email: ADMIN, accountId: account });
+  signInAs({ id: "owner", name: "Ada", email: ADMIN, accountId: account });
   await forgetConnection();
   await loadHostedState();
 });
@@ -143,7 +143,7 @@ describe("the credits of an install", () => {
 
   it("are bought by the administrator, so another person is sent to them", async () => {
     await connected();
-    signInAs({ id: "member", nome: "Bia", email: "bia@example.com", accountId: account });
+    signInAs({ id: "member", name: "Bia", email: "bia@example.com", accountId: account });
     const html = await open("/app/purchase");
     assert.match(textOf(html), /120 credits Ask the administrator of this install to buy credits/);
     assert.equal(html.includes("ada@example.com"), false);

@@ -8,7 +8,7 @@ import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import type { AiAnswer } from "@/platform/ai/text";
-import type { ReviewInput } from "./machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -36,7 +36,7 @@ type LocationsGoogle = import("@/platform/google-business/replies").LocationsGoo
 const LOCATIONS = ["accounts/9/locations/centro", "accounts/9/locations/norte", "accounts/9/locations/sul"];
 
 function review(location: string, id: string, stars: number, text: string, day: string, reply: string | null = null): ReviewInput {
-  return { id: `${location}/reviews/${id}`, autor: `Client ${id}`, estrelas: stars, texto: text, criadaEm: `${day}T10:00:00Z`, respostaGoogle: reply };
+  return { id: `${location}/reviews/${id}`, author: `Client ${id}`, stars, text, createdAt: `${day}T10:00:00Z`, googleReply: reply };
 }
 
 function mockGoogle(data: Record<string, ReviewInput[]>, options: { failList?: Record<string, Error>; failReply?: Record<string, Error>; delayMs?: number } = {}) {
@@ -345,8 +345,8 @@ describe("bulk approval", () => {
       google.open(accountId, (g) => run({ ...g, reply: async (location, review, text) => (stamps.push([location, now]), g.reply(location, review, text)) }));
     const done = await approveMany(accountId, all, names.map((id) => ({ id })), { open, pace, now: () => new Date(clock), perRun: 20 });
     assert.ok(done.ok && done.published === 3);
-    const centro = stamps.filter(([location]) => location === LOCATIONS[0]).map(([, at]) => at);
-    assert.ok(centro[1]! - centro[0]! >= LOCATION_GAP_MS);
+    const downtown = stamps.filter(([location]) => location === LOCATIONS[0]).map(([, at]) => at);
+    assert.ok(downtown[1]! - downtown[0]! >= LOCATION_GAP_MS);
   });
 
   it("never publishes over a reply that arrived on Google after the draft", async () => {

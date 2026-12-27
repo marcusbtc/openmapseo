@@ -4,13 +4,13 @@ import { describe, it } from "node:test";
 import type { RunState, UnreadPages } from "./actions";
 import { runStatus } from "./run-status";
 
-type Failure = Exclude<NonNullable<RunState["erro"]>, "site_bloqueado">;
+type Failure = Exclude<NonNullable<RunState["error"]>, "site_bloqueado">;
 
 const FAILURES: Record<Failure, true> = { sem_perfil: true, sem_site: true, endereco: true, fora_do_ar: true, sem_leitura: true, plano: true, espera: true, falhou: true };
 const UNREAD: Record<UnreadPages, true> = { no_profile: true, no_site: true, site_address: true, running: true, daily_limit: true, wait: true, failed: true };
 
-const failedWith = (erro: RunState["erro"]): RunState => ({ ok: false, erro, em: 0 });
-const readWith = (unreadPages?: UnreadPages): RunState => ({ ok: true, erro: null, em: 0, unreadPages });
+const failedWith = (error: RunState["error"]): RunState => ({ ok: false, error, at: 0 });
+const readWith = (unreadPages?: UnreadPages): RunState => ({ ok: true, error: null, at: 0, unreadPages });
 
 describe("what the button of the site audit says about its check", () => {
   it("is ready before the first check and after one that read everything", () => {
@@ -31,7 +31,7 @@ describe("what the button of the site audit says about its check", () => {
   });
 
   it("has every line in every language", async () => {
-    const failures = [...Object.keys(FAILURES).map((erro) => failedWith(erro as Failure)), ...Object.keys(UNREAD).map((code) => readWith(code as UnreadPages))];
+    const failures = [...Object.keys(FAILURES).map((error) => failedWith(error as Failure)), ...Object.keys(UNREAD).map((code) => readWith(code as UnreadPages))];
     const lines = [runStatus(null, false), runStatus(null, true), ...failures.map((state) => runStatus(state, false))].map((status) => status.line);
     for (const locale of ["en", "pt-BR", "es"]) {
       const { default: messages } = await import(`../../../messages/${locale}.json`, { with: { type: "json" } });

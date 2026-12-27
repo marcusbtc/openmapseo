@@ -11,7 +11,9 @@ export class AccountApiError extends Error {
   }
 }
 
-export type Failed = { ok: false; codigo: string; saldo?: number; pedido?: number; preco?: number; custo?: number };
+type Amounts = { balance?: number; request?: number; price?: number; cost?: number };
+
+export type Failed = { ok: false; codigo: string } & Amounts;
 
 type Known = { status: number; code: string; message: string; retryAfter?: () => number };
 
@@ -136,10 +138,6 @@ const KNOWN: Record<string, Known> = {
   nao_encontrada: NOT_FOUND,
   nao_encontrado: NOT_FOUND,
   fora: NOT_FOUND,
-  pacote: { status: 404, code: "unknown_pack", message: "Unknown plan. list_credit_packs has the plan ids." },
-  oferta: invalid("Send plan_id for a monthly plan or amount_usd to pay as you go, not both."),
-  assinatura: { status: 409, code: "already_subscribed", message: "This account already has a monthly plan; get_subscription has it. A new plan can start once it ends, and pay as you go (amount_usd) works at any time." },
-  sem_plano_mensal: { status: 404, code: "no_subscription", message: "This account has no monthly plan to cancel." },
   plano_nada: invalid("Send at least one field."),
   plano_step: invalid("done_step is not a step of the plan."),
   plano_who: invalid("audience is not supported."),
@@ -213,7 +211,6 @@ const KNOWN: Record<string, Known> = {
   kw_base: { status: 409, code: "research_first", message: "Run the same research without more first. No credit was spent." },
   kw_local: { status: 422, code: "no_location", message: "The place was not found for keyword research." },
   espera: { status: 429, code: "too_soon", message: "This was run a moment ago. Wait two minutes and try again.", retryAfter: () => AUDIT_WAIT_SECONDS },
-  sem_cobranca: { status: 503, code: "billing_off", message: "This server does not sell credits." },
   sem_permissao: { status: 403, code: "forbidden", message: "This account cannot run this read." },
   api: { status: 502, code: "provider_failed", message: "The data provider failed. No credit was spent. Try again." },
   busca: { status: 502, code: "provider_failed", message: "The search failed. No credit was spent. Try again." },
@@ -258,10 +255,15 @@ export function errorBody(error: AccountApiError): { code: string; status: numbe
 
 export const INTERNAL_ERROR = new AccountApiError(500, "internal", "Something failed on our side. Try again.");
 
+function amountText(label: string, amounts: ReadonlyArray<number | undefined>): string {
+  const amount = amounts.find((value) => typeof value === "number");
+  return amount === undefined ? "" : ` ${label}: ${amount}.`;
+}
+
 export function failure(result: Failed): AccountApiError {
   const known = (Object.hasOwn(KNOWN, result.codigo) ? KNOWN[result.codigo] : undefined) ?? { status: 422, code: "failed", message: "The read could not be completed." };
-  const balance = typeof result.saldo === "number" ? ` Balance: ${result.saldo}.` : "";
-  const needed = typeof result.pedido === "number" ? ` Needed: ${result.pedido}.` : typeof result.preco === "number" ? ` Needed: ${result.preco}.` : typeof result.custo === "number" ? ` Needed: ${result.custo}.` : "";
+  const balance = amountText("Balance", [result.balance]);
+  const needed = amountText("Needed", [result.request, result.price, result.cost]);
   const retryAfter = known.status === 429 ? (known.retryAfter?.() ?? DEFAULT_RETRY_SECONDS) : null;
   return new AccountApiError(known.status, known.code, `${known.message}${balance}${needed}`, retryAfter);
 }

@@ -9,7 +9,7 @@ import { RefreshButton } from "@/features/insights/refresh-button";
 import { storedInsightsState } from "@/features/insights/stored-state";
 import { hasPermission } from "@/features/team/scope";
 import { requireUser } from "@/platform/auth/session";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 
@@ -37,7 +37,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>
         <BusinessSelect />
-        {ready ? <InsightsPeriods atual={days} meta={meta} titulo={t("period")} rotulo={(n) => periodLabel(t, readInsightsPeriod(n))} /> : null}
+        {ready ? <InsightsPeriods current={days} meta={meta} title={t("period")} label={(n) => periodLabel(t, readInsightsPeriod(n))} /> : null}
         {ready && state.connected ? refresh : null}
       </PageHeader>
       <ProfileInsights state={state} meta={meta} refresh={refresh} />

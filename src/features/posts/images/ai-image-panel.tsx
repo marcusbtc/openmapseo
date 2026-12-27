@@ -55,7 +55,7 @@ export function AiImagePanel({ profileId, setup, current, disabled, errorText, o
     setMessage(null);
     start(async () => {
       const answer = await generatePostImageAction({ profileId, subject, language, recipe, references: chosen, logo: logo && logoUrl !== null });
-      if (!answer.ok) return setMessage({ tone: "bad", text: answer.erro });
+      if (!answer.ok) return setMessage({ tone: "bad", text: answer.error });
       setMade((now) => [answer.url, ...now]);
       setShown(answer.url);
       setMessage({ tone: "ok", text: t("charged", { credits: answer.charged }) });

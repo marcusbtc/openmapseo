@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, beforeEach, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import type { ReviewInput } from "../machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
@@ -38,7 +38,7 @@ let clock = Date.parse("2027-02-01T12:07:00Z");
 let serial = 0;
 
 function review(location: string, id: string, stars: number, iso: string): ReviewInput {
-  return { id: `${location}/reviews/${id}`, autor: `Client ${id}`, estrelas: stars, texto: `Text ${id}`, criadaEm: iso, respostaGoogle: null };
+  return { id: `${location}/reviews/${id}`, author: `Client ${id}`, stars, text: `Text ${id}`, createdAt: iso, googleReply: null };
 }
 
 function fakeGoogle(data: Record<string, ReviewInput[]>, failure: Error | null = null) {
@@ -182,8 +182,8 @@ describe("review auto-sync", () => {
     const fresh = review(profile.location, "Xy9", 2, new Date(clock).toISOString());
     const first = await alertNewReviews(shop.accountId, [{ profile, reviews: [fresh] }]);
     const again = await alertNewReviews(shop.accountId, [{ profile, reviews: [fresh] }]);
-    assert.equal(first.novos, 1);
-    assert.equal(again.novos, 0);
+    assert.equal(first.newAlerts, 1);
+    assert.equal(again.newAlerts, 0);
     const stored = await db.profileAlert.findMany({ where: { accountId: shop.accountId } });
     assert.deepEqual(
       stored.map((a) => [a.type, a.key, a.profileId]),

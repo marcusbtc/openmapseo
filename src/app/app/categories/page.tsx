@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { screenTitle } from "@/demo/health";
-import { BUSINESS_PARAM, withBusiness, type PageQuery } from "@/features/businesses/address";
+import { BUSINESS_PARAM, withBusiness, type PageQuery } from "@/ui/app/business-address";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");

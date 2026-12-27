@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { readCreditFilter } from "@/features/credit-history/model";
 import { creditMovementsCsv } from "@/features/credit-history/store";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const scope = await currentScope();
   if (!scope) return new Response("Unauthorized", { status: 401 });
-  if (!can(scope.papel, "gerirConta")) return new Response("Forbidden", { status: 403 });
+  if (!can(scope.role, "gerirConta")) return new Response("Forbidden", { status: 403 });
   const filter = readCreditFilter(Object.fromEntries(new URL(req.url).searchParams));
   const t = await getTranslations("app.credits");
   const body = await creditMovementsCsv(

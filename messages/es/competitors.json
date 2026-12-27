@@ -16,7 +16,7 @@
       "done": "Listo: {total} competidores encontrados",
       "repeated": "Esa búsqueda ya se había hecho. No se cobró de nuevo.",
       "errBalance": "Saldo insuficiente: la búsqueda cuesta {price} créditos y tienes {balance}.",
-      "topUp": "Ver planes y precios",
+      "topUp": "Agregar créditos",
       "errSearch": "La búsqueda en Maps no respondió. No se cobró nada. Intenta de nuevo en unos minutos.",
       "errEmpty": "Maps no mostró ningún otro negocio en esa búsqueda. No se cobró nada.",
       "errMissing": "Al perfil le falta la categoría o la ciudad",

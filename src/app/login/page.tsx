@@ -5,9 +5,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { EmailSection } from "@/features/access/email-section";
 import { GoogleSignIn } from "@/features/access/google-button";
 import { AccessScreen } from "@/features/access/screen";
-import { signupOpen } from "@/features/access/signup";
+import { signupOpen } from "@/platform/auth/signup";
 import { TermsLine } from "@/features/access/terms-line";
-import { localizedPath } from "@/features/site/locale-route";
+import { localizedPath } from "@/platform/i18n/locale-route";
 import { pageOpenGraph } from "@/features/site/public";
 import { isInstalled } from "@/platform/config";
 import { parseLocale } from "@/platform/i18n/locale";
@@ -34,8 +34,8 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const demo = sitePath("/demo");
   return (
     <AccessScreen
-      titulo={t("loginTitle")}
-      rodape={
+      title={t("loginTitle")}
+      footer={
         signupOpen() ? (
           <p className="ac-footer">
             {t("loginNoAccount")}{" "}

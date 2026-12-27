@@ -1,4 +1,4 @@
-import { shareCredits, sharesOf } from "@/features/billing/credits/share";
+import { shareCredits, sharesOf } from "@/features/credits/share";
 import { chargedWork, type Paid } from "@/features/gbp/charged-work";
 import { rateFor, type PriceItem } from "@/features/gbp/prices";
 
@@ -13,7 +13,7 @@ export function enginePrices(): Record<MotorIa, number> {
 
 export type AiReference = `visao-ia:${string}` | `ai-grid:${string}`;
 
-export type Debit = (accountId: string, item: PriceItem, quantity: number, reference: AiReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+export type Debit = (accountId: string, item: PriceItem, quantity: number, reference: AiReference) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
 
 export type Refund = (accountId: string, credits: number, reference: string, item: PriceItem) => Promise<void>;
 
@@ -36,9 +36,9 @@ export function chargedGroups<Refused extends { ok: boolean }, Outcome extends {
     const part = groupReference(reference, item);
     return chargedWork(
       { reference: part, book: () => deps.debitar(accountId, item, quantity, part), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference, item) },
-      async ({ saldo }) => {
+      async ({ balance }) => {
         for (const earlier of paid) await earlier.giveBack(earlier.charged, "reembolso-saldo");
-        return refused(saldo);
+        return refused(balance);
       },
       (work) => chargeFrom(index + 1, [...paid, { ...work, item }]),
     );

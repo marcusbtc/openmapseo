@@ -1,8 +1,15 @@
-import type { ReviewInput } from "@/features/reviews/machine";
-
 import { loopbackBase, type Fetch } from "./google-request";
-import { list, obj, str } from "./json";
+import { list, obj, str } from "@/platform/json";
 import { LocalPostsError, myBusinessCaller, V4 } from "./local-posts-api";
+
+export type ReviewInput = {
+  id: string;
+  author: string;
+  stars: number;
+  text: string;
+  createdAt: string;
+  googleReply: string | null;
+};
 
 export const RESPONSE_MAX_BYTES = 4096;
 const PAGES_MAX = 4;
@@ -24,11 +31,11 @@ export function readReviewItem(v: unknown): ReviewInput | null {
   if (!isGoogleReview(id) || !stars || !createdAt) return null;
   return {
     id,
-    autor: str(obj(r.reviewer).displayName) ?? "Cliente",
-    estrelas: stars,
-    texto: str(r.comment) ?? "",
-    criadaEm: createdAt,
-    respostaGoogle: str(obj(r.reviewReply).comment),
+    author: str(obj(r.reviewer).displayName) ?? "Cliente",
+    stars,
+    text: str(r.comment) ?? "",
+    createdAt,
+    googleReply: str(obj(r.reviewReply).comment),
   };
 }
 

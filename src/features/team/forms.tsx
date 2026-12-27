@@ -5,7 +5,7 @@ import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 
 import { RemoveButton } from "@/features/settings/settings-form";
 import type { TeamResult } from "@/features/team/actions";
-import { asksClients, ROLES, type TeamRole } from "@/features/team/roles";
+import { asksClients, ROLES, type TeamRole } from "@/platform/auth/roles";
 import { ProtectedEmailText } from "@/features/site/protected-email";
 import Link from "@/ui/app/link";
 
@@ -103,7 +103,7 @@ function TeamForm({ action, submitLabel, onDone, children }: { action: FormActio
     startTransition(async () => {
       const result = await action(null, form);
       if (result?.ok) onDone(result);
-      else setError(result?.mensagem ?? t("errGeneric"));
+      else setError(result?.message ?? t("errGeneric"));
     });
   }
   return (

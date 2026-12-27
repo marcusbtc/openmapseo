@@ -8,9 +8,9 @@ import { reviewCard } from "@/features/extension/target";
 import { readPanel } from "@/features/gbp/record";
 import { readLatestReading } from "@/features/health/store";
 import { readHome } from "@/features/home/data";
-import { listingState } from "@/platform/google-business/google-listing";
+import { listingState } from "@/features/profile/google-listing";
 import { DAYS } from "@/platform/google-business/listing";
-import { insightsState } from "@/platform/google-business/performance";
+import { insightsState } from "@/features/insights/live-state";
 import { readInsightsPeriod, PERIODS } from "@/platform/google-business/performance-api";
 
 import { defineAction, type AccountAction } from "@/features/account-api/action";
@@ -31,7 +31,6 @@ const getProfile = defineAction({
   name: "get_profile",
   description: "One business profile in full: address, phone, website, categories, Google ids, rating, and the latest health reading with the public data read from Google.",
   scope: "read",
-  method: "GET",
   path: "/profiles/{id}",
   input: z.object({ id: z.string().min(1).max(64).describe("Profile id from list_profiles.") }),
   output: z.object({
@@ -73,8 +72,8 @@ const getProfile = defineAction({
       rating: rating(profile.notaCentesimos),
       reviewCount: profile.totalAvaliacoes,
       main: profile.favorite,
-      updatedAt: profile.atualizadaEm.toISOString(),
-      latestHealth: reading ? { readAt: reading.readAt.toISOString(), score: reading.nota, readings: reading.total, data: reading.profile } : null,
+      updatedAt: profile.updatedAt.toISOString(),
+      latestHealth: reading ? { readAt: reading.readAt.toISOString(), score: reading.score, readings: reading.total, data: reading.profile } : null,
     };
   },
 });
@@ -83,7 +82,6 @@ const listLocations = defineAction({
   name: "list_locations",
   description: "Every location of the account with its Google group, rating, review count, health score, how many health items are ready, and the team members assigned to it.",
   scope: "read",
-  method: "GET",
   path: "/locations",
   input: z.object({}),
   output: z.object({
@@ -110,17 +108,17 @@ const listLocations = defineAction({
     return {
       locations: rows.map((row) => ({
         id: row.id,
-        name: row.nome,
-        city: row.cidade,
-        category: row.categoria,
-        group: row.grupo,
+        name: row.name,
+        city: row.city,
+        category: row.category,
+        group: row.group,
         main: row.principal,
-        rating: row.nota,
-        reviewCount: row.avaliacoes,
-        healthScore: row.saude,
-        readyItems: row.prontos,
+        rating: row.rating,
+        reviewCount: row.reviewCount,
+        healthScore: row.health,
+        readyItems: row.ready,
         totalItems: row.total,
-        healthReadAt: row.lidaEm ? row.lidaEm.toISOString() : null,
+        healthReadAt: row.readAt ? row.readAt.toISOString() : null,
         owners: row.owners,
       })),
     };
@@ -131,7 +129,6 @@ const getOverview = defineAction({
   name: "get_overview",
   description: "The Home screen in one call: the balance, whether Google Business Profile is connected, and each profile with rating and latest health score by group.",
   scope: "read",
-  method: "GET",
   path: "/overview",
   input: z.object({}),
   output: z.object({
@@ -155,18 +152,18 @@ const getOverview = defineAction({
   async run({ accountId }) {
     const home = await readHome(accountId);
     return {
-      balance: home.saldo,
-      googleConnected: home.comGoogle,
-      profiles: home.perfis.map((p) => ({
+      balance: home.balance,
+      googleConnected: home.googleConnected,
+      profiles: home.profiles.map((p) => ({
         id: p.id,
-        name: p.nome,
-        city: p.cidade,
-        category: p.categoria,
+        name: p.name,
+        city: p.city,
+        category: p.category,
         main: p.favorite,
-        rating: p.nota,
-        reviewCount: p.avaliacoes,
-        health: p.saude
-          ? { score: p.saude.nota, readyItems: p.saude.prontos, totalItems: p.saude.total, readAt: p.saude.lidaEm.toISOString(), groups: p.saude.groups.map((g) => ({ group: HEALTH_GROUP[g.grupo], score: g.nota })) }
+        rating: p.rating,
+        reviewCount: p.reviewCount,
+        health: p.health
+          ? { score: p.health.score, readyItems: p.health.ready, totalItems: p.health.total, readAt: p.health.readAt.toISOString(), groups: p.health.groups.map((g) => ({ group: HEALTH_GROUP[g.group], score: g.score })) }
           : null,
       })),
     };
@@ -177,7 +174,6 @@ const getGoogleListing = defineAction({
   name: "get_google_listing",
   description: "The connected Google Business listing read live from Google: title, description, opening hours, services and category. Needs Google Business connected. Works on the Google profile linked to the chosen profile.",
   scope: "read",
-  method: "GET",
   path: "/google-listing",
   input: z.object({ language, profile_id: listingProfileId }),
   output: z.object({
@@ -203,20 +199,20 @@ const getGoogleListing = defineAction({
     const state = await listingState(accountId, business, String(args.language));
     requireLink(state);
     const connected = googleConnection(state);
-    if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, listing: null };
-    const listing = state.ficha;
+    if (state.type !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, listing: null };
+    const listing = state.listing;
     return {
       connection: connected,
       location: state.local,
       listing: {
-        title: listing.titulo,
-        description: listing.descricao,
-        category: listing.categoria,
-        hours: listing.horario.map((p) => ({ day: p.dia, opens: p.abre, closes: p.fecha })),
-        services: listing.servicos.map((s) => ({ name: s.nome, description: s.descricao })),
-        structuredServices: listing.estruturados,
+        title: listing.title,
+        description: listing.description,
+        category: listing.category,
+        hours: listing.hours.map((p) => ({ day: p.day, opens: p.opens, closes: p.closes })),
+        services: listing.services.map((s) => ({ name: s.name, description: s.description })),
+        structuredServices: listing.structuredCount,
         servicesEditable: listing.canServices,
-        mapsLink: listing.linkMaps,
+        mapsLink: listing.mapsLink,
       },
     };
   },
@@ -226,7 +222,6 @@ const getProfileInsights = defineAction({
   name: "get_profile_insights",
   description: "Google Business performance of the connected business: views, searches, calls, direction requests, website clicks and bookings for the period, compared with the period before. Needs Google Business connected. Works on the Google profile linked to the chosen profile. Every day read is stored, so 365 and 545 days (12 and 18 months) also count days Google no longer keeps; history says where the stored data starts. searchTermTrends compares the last 3 full months with the 3 before.",
   scope: "read",
-  method: "GET",
   path: "/insights",
   input: z.object({
     days: z.coerce
@@ -264,7 +259,7 @@ const getProfileInsights = defineAction({
     const state = await insightsState(accountId, business, readInsightsPeriod(args.days));
     requireLink(state);
     const connected = googleConnection(state);
-    if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, insights: null };
+    if (state.type !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, insights: null };
     return { connection: connected, location: state.local, insights: insightsView(state.insights) };
   },
 });
@@ -273,7 +268,6 @@ const listConnectionsAction = defineAction({
   name: "list_connections",
   description: "The Google Business connection of the account: connected Google account, when it was last verified, and how many of its businesses are in use. Never returns tokens.",
   scope: "read",
-  method: "GET",
   path: "/connections",
   input: z.object({}),
   output: z.object({
@@ -309,7 +303,6 @@ const getReviewCard = defineAction({
   name: "get_review_card",
   description: "The link customers open to write a Google review for a profile, and a QR code of it as SVG. Free.",
   scope: "read",
-  method: "GET",
   path: "/review-card",
   input: z.object({ profile_id: profileId }),
   output: z.object({ profile: z.object({ id: z.string(), name: z.string() }), link: z.string(), qrSvg: z.string().describe("The QR code as an SVG document.") }),

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { dataForSeoCredentials } from "@/features/engines/store";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { callDataForSeo } from "@/platform/dataforseo/client";
 
 import { chooseLocation } from "./dataforseo";
@@ -31,7 +31,7 @@ export async function cityLocationCode(country: string, city: string): Promise<n
   }
   try {
     const found = chooseLocation(await list, city, iso);
-    return found?.nivel === "cidade" ? found.codigo : null;
+    return found?.level === "cidade" ? found.code : null;
   } catch {
     return null;
   }

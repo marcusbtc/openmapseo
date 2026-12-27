@@ -6,7 +6,7 @@ import { AUTH_BASE_PATH, CONSENT_PAGE } from "@/platform/auth/better-auth";
 import { authServer } from "@/platform/auth/server";
 import { publicUrl } from "@/platform/config";
 
-import { withOfflineScope } from "./agent-rules";
+import { withOfflineScope } from "@/platform/auth/agents/agent-rules";
 import { AUTHORIZE_LIMIT, clientIp, CORS, oauthError, overLimit, rateLimited, REGISTER_LIMIT, TOKEN_LIMIT, type Limit } from "./http";
 import { answeredScope, parseRegistration } from "./registration";
 

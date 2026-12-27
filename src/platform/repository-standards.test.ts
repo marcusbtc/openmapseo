@@ -183,6 +183,13 @@ describe("labels", () => {
     assert.deepEqual(areaLabels(files), ["area: site"]);
   });
 
+  it("puts the credits and the questions about sales in the billing area", () => {
+    for (const path of ["src/platform/selling/account.ts", "src/platform/credits/mode.ts", "src/features/credits/share.ts", "src/features/gbp/ledger.ts"]) {
+      assert.deepEqual(areaLabels([{ path, changes: 5 }]), ["area: billing"], path);
+    }
+    assert.deepEqual(areaLabels([{ path: "src/platform/config.ts", changes: 5 }]), ["area: platform"]);
+  });
+
   it("gives every label in use a definition", () => {
     const defined = new Set(LABELS.map((label) => label.name));
     const config = readFileSync(".github/release.yml", "utf8");

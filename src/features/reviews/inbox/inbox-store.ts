@@ -6,7 +6,7 @@ import { addReview, STORED_REVIEW } from "../add-review";
 import { correction, leaveToPerson, takeOver, WORKING } from "../auto-reply/auto-reply-rows";
 import { inboxRow, inboxWhere, locationsOf, visibleProfiles, type InboxFilter, type InboxProfile, type InboxRow, type InboxState } from "./inbox";
 import { reviewLocation, seedRows, storedReviewText } from "./inbox-seed";
-import type { ReviewInput } from "../machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 import { dropAccountDrafts, storedStages } from "../sync/stage-sync";
 import { IN_FLIGHT, isInFlight, rowRank } from "../stages";
 import { accountReviewsRoot, readFrom } from "../store";
@@ -179,24 +179,24 @@ export async function storeReviews(accountId: string, location: string, inputs: 
   const created = new Set<ReviewInput>();
   await db.$transaction(async (tx) => {
     for (const input of inNameOrder(inputs, (item) => item.id)) {
-      const reviewedAt = new Date(input.criadaEm);
+      const reviewedAt = new Date(input.createdAt);
       if (Number.isNaN(reviewedAt.getTime())) continue;
       const fields = {
         location,
-        author: input.autor.slice(0, 120),
-        stars: input.estrelas,
-        text: storedReviewText(input.texto),
+        author: input.author.slice(0, 120),
+        stars: input.stars,
+        text: storedReviewText(input.text),
         reviewedAt,
         syncedAt: now,
       };
-      const current = byName.get(input.id) ?? (await addReview(tx, { accountId, reviewName: input.id, googleReply: input.respostaGoogle, ...fields }));
+      const current = byName.get(input.id) ?? (await addReview(tx, { accountId, reviewName: input.id, googleReply: input.googleReply, ...fields }));
       if (!current) {
         created.add(input);
         continue;
       }
-      const googleReply = input.respostaGoogle ?? (current.state === "published" ? current.googleReply : null);
+      const googleReply = input.googleReply ?? (current.state === "published" ? current.googleReply : null);
       await tx.profileReview.update({ where: { accountId_reviewName: { accountId, reviewName: input.id } }, data: { ...fields, googleReply } });
-      const corrected = correction(current.draft, current, { ...fields, reply: input.respostaGoogle }, now);
+      const corrected = correction(current.draft, current, { ...fields, reply: input.googleReply }, now);
       if (corrected) await tx.profileReview.updateMany({ where: { accountId, reviewName: input.id, state: { in: ["awaiting", "approved", "failed"] }, autoState: { in: [...corrected.from] } }, data: corrected.data });
     }
   });

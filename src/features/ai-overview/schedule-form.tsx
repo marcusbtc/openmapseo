@@ -3,9 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
-import { discounted, type Discount } from "@/features/billing/discount";
+import { discounted, type Discount } from "@/platform/selling/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 
 import { AI_COUNTRIES, AI_ENGINES, MAX_SEARCHES, clearSearches, type AiCountry, type MotorIa } from "./read";
 import { saveAiScheduleAction } from "./schedule-actions";

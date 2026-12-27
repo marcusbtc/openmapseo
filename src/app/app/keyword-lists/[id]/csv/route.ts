@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import { requestedBusiness } from "@/features/businesses/scoped-business";
 import { keywordListCsv } from "@/features/keyword-lists/model";
 import { freeClusters, readKeywordList } from "@/features/keyword-lists/store";
@@ -18,7 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!scope) return new Response("Unauthorized", { status: 401 });
   const query = new URL(req.url).searchParams;
   const open = await requestedBusiness(scope, query.get(BUSINESS_PARAM) ?? undefined);
-  const list = open.state === "refused" ? null : await readKeywordList(scope.accountId, (await params).id, open.state === "found" ? open.business.id : null, scope.perfis);
+  const list = open.state === "refused" ? null : await readKeywordList(scope.accountId, (await params).id, open.state === "found" ? open.business.id : null, scope.profiles);
   if (!list) return new Response("Not found", { status: 404 });
   const t = await getTranslations("app.keywordLists");
   const useAi = query.get("groups") === "ai" && list.aiClusters !== null;

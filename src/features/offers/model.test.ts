@@ -7,8 +7,7 @@ import {
   SAMPLE_OFFERS,
   isOfferKind,
   filter,
-  initials,
-  itemDe,
+  itemOf,
   readInput,
   offersOf,
   removeItem,
@@ -25,15 +24,15 @@ describe("offers: input", () => {
       ok: true,
       input: { name: "Banho e tosa", description: "Corte\nunhas", price: "₲ 1" },
     });
-    assert.deepEqual(readInput({ name: "   " }), { ok: false, erro: "nome_vazio" });
-    assert.deepEqual(readInput(null), { ok: false, erro: "nome_vazio" });
+    assert.deepEqual(readInput({ name: "   " }), { ok: false, error: "nome_vazio" });
+    assert.deepEqual(readInput(null), { ok: false, error: "nome_vazio" });
   });
 
   it("respects the size limits", () => {
-    assert.deepEqual(readInput({ name: "x".repeat(141) }), { ok: false, erro: "nome_longo" });
-    assert.deepEqual(readInput({ name: "a", description: "x".repeat(DESCRIPTION_MAX + 1) }), { ok: false, erro: "descricao_longa" });
+    assert.deepEqual(readInput({ name: "x".repeat(141) }), { ok: false, error: "nome_longo" });
+    assert.deepEqual(readInput({ name: "a", description: "x".repeat(DESCRIPTION_MAX + 1) }), { ok: false, error: "descricao_longa" });
     assert.equal(readInput({ name: "a", description: "x".repeat(DESCRIPTION_MAX) }).ok, true);
-    assert.deepEqual(readInput({ name: "a", price: "x".repeat(61) }), { ok: false, erro: "preco_longo" });
+    assert.deepEqual(readInput({ name: "a", price: "x".repeat(61) }), { ok: false, error: "preco_longo" });
   });
 
   it("recognizes only the two kinds", () => {
@@ -46,8 +45,8 @@ describe("offers: input", () => {
 describe("offers: what is stored", () => {
   it("keeps the address of a stored product photo and drops any other", () => {
     const photo = "/api/uploads/products/photo-1.jpg";
-    assert.equal(itemDe(item("a", { photo }))?.photo, photo);
-    for (const other of ["https://example.com/a.jpg", "/api/uploads/products/../posts/a.jpg", "javascript:alert(1)"]) assert.equal(itemDe(item("a", { photo: other }))?.photo, undefined);
+    assert.equal(itemOf(item("a", { photo }))?.photo, photo);
+    for (const other of ["https://example.com/a.jpg", "/api/uploads/products/../posts/a.jpg", "javascript:alert(1)"]) assert.equal(itemOf(item("a", { photo: other }))?.photo, undefined);
   });
 
   it("reads the lists and rejects what it does not understand", () => {
@@ -56,9 +55,9 @@ describe("offers: what is stored", () => {
     assert.equal(offersOf({ products: [item("a"), item("a")] }), null);
     assert.equal(offersOf({ products: "x" }), null);
     assert.equal(offersOf([]), null);
-    assert.equal(itemDe({ ...item("../x") }), null);
-    assert.equal(itemDe({ ...item("a"), photos: -1 })?.photos, 0);
-    assert.equal(itemDe({ ...item("a"), onGoogle: "sim" })?.onGoogle, false);
+    assert.equal(itemOf({ ...item("../x") }), null);
+    assert.equal(itemOf({ ...item("a"), photos: -1 })?.photos, 0);
+    assert.equal(itemOf({ ...item("a"), onGoogle: "sim" })?.onGoogle, false);
   });
 
   it("the sample passes its own validation", () => {
@@ -103,10 +102,5 @@ describe("offers: summary and search", () => {
     assert.deepEqual(filter(SAMPLE_OFFERS.services, "ASUNCION").map((i) => i.id), ["ex-entrega"]);
     assert.deepEqual(filter(SAMPLE_OFFERS.services, "  ").length, 4);
     assert.deepEqual(filter(SAMPLE_OFFERS.products, "litter").map((i) => i.id), ["ex-areia"]);
-  });
-
-  it("takes the initials", () => {
-    assert.equal(initials("banho e tosa"), "BA");
-    assert.equal(initials("(?)"), "?");
   });
 });

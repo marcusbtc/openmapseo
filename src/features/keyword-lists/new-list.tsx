@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 
 import { createKeywordListAction, type ListAnswer } from "./actions";
 import { AddWords } from "./add-words";

@@ -3,27 +3,27 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import { connectProfileAction } from "@/features/gbp/identity-actions";
 
 export type FormTexts = {
-  titulo: string;
+  title: string;
   lede: string;
-  nome: string;
-  cidade: string;
+  name: string;
+  city: string;
   cityPlaceholder: string;
   link: string;
-  conectar: string;
+  connect: string;
   lookingUp: string;
   connectedOk: string;
-  erroVazio: string;
-  erroLink: string;
-  erroSaldo: string;
-  erroGenerico: string;
+  errorEmpty: string;
+  errorLink: string;
+  errorBalance: string;
+  errorGeneric: string;
   lookupNotice: string;
 };
 
-const CODE_ERROR = { vazio: "erroVazio", link: "erroLink", saldo: "erroSaldo" } as const;
+const CODE_ERROR = { vazio: "errorEmpty", link: "errorLink", saldo: "errorBalance" } as const;
 
 export function ProfileFormFields({ initialName, t, embedded = false }: { initialName: string; t: FormTexts; embedded?: boolean }) {
   const router = useRouter();
@@ -42,13 +42,13 @@ export function ProfileFormFields({ initialName, t, embedded = false }: { initia
       try {
         const r = await connectProfileAction(name, city, link);
         if (!r.ok) {
-          setError(t[CODE_ERROR[r.codigo] ?? "erroGenerico"]);
+          setError(t[CODE_ERROR[r.code] ?? "errorGeneric"]);
           return;
         }
         setNotice(r.warningCode === "consulta_falhou" ? t.lookupNotice : t.connectedOk);
         router.push(withBusiness("/app/profile", r.profile.id));
       } catch {
-        setError(t.erroGenerico);
+        setError(t.errorGeneric);
       }
     });
   }
@@ -59,16 +59,16 @@ export function ProfileFormFields({ initialName, t, embedded = false }: { initia
         <p className="oml-s">{t.lede}</p>
       ) : (
         <div className="profile-form-head">
-          <h2 className="oml-h2">{t.titulo}</h2>
+          <h2 className="oml-h2">{t.title}</h2>
           <p className="oml-s">{t.lede}</p>
         </div>
       )}
       <label className="oml-lb">
-        <span>{t.nome}</span>
+        <span>{t.name}</span>
         <input className="oml-in" value={name} onChange={(e) => setName(e.target.value)} autoComplete="organization" aria-invalid={Boolean(error)} />
       </label>
       <label className="oml-lb">
-        <span>{t.cidade}</span>
+        <span>{t.city}</span>
         <input className="oml-in" value={city} onChange={(e) => setCity(e.target.value)} placeholder={t.cityPlaceholder} aria-invalid={Boolean(error)} />
       </label>
       <label className="oml-lb">
@@ -86,7 +86,7 @@ export function ProfileFormFields({ initialName, t, embedded = false }: { initia
         </p>
       ) : null}
       <button type="submit" className={embedded ? "oml-btn2 profile-button" : "oml-btn profile-button"} disabled={searching} aria-busy={searching}>
-        {searching ? t.lookingUp : t.conectar}
+        {searching ? t.lookingUp : t.connect}
       </button>
     </form>
   );

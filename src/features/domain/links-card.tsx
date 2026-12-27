@@ -1,6 +1,6 @@
 import { bandOf, isNewLink, strongestFirst } from "./board";
 import { NAMED } from "./orbit";
-import { dataDaApi, type Backlink } from "./read";
+import { apiDate, type Backlink } from "./read";
 import type { AnalysisView } from "./store";
 import { linkAnchor, type DomainTexts } from "./texts";
 
@@ -8,7 +8,7 @@ function Links({ links, first, readAt, month, t }: { links: readonly Backlink[];
   return (
     <ul className="dom-links">
       {links.map((link, index) => {
-        const seen = dataDaApi(link.firstSeen);
+        const seen = apiDate(link.firstSeen);
         return (
           <li key={`${link.domain}|${link.url}`} id={linkAnchor(first + index)}>
             <span className="dom-strength" data-band={bandOf(link.strength)}>
@@ -40,7 +40,7 @@ function Links({ links, first, readAt, month, t }: { links: readonly Backlink[];
 export function LinksCard({ analysis, month, t }: { analysis: AnalysisView; month: Intl.DateTimeFormat; t: DomainTexts }) {
   const reading = analysis.backlinks;
   const links = strongestFirst(reading?.items ?? []);
-  const list = { readAt: analysis.feitaEm, month, t };
+  const list = { readAt: analysis.checkedAt, month, t };
   return (
     <section className="oml-card" aria-labelledby="dom-links">
       <div className="dom-title">

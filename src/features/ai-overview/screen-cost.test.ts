@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
-import { activeDiscount, discounted } from "@/features/billing/discount";
+import { activeDiscount, discounted } from "@/platform/selling/discount";
 import { rateFor } from "@/features/gbp/prices";
 import { runCost as rankCost } from "@/features/organic-rank/track";
 

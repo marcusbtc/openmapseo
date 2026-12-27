@@ -42,7 +42,7 @@ function profileOf(partial: Record<string, unknown> = {}) {
   return read.profile;
 }
 
-const ratingOf = (partial: Record<string, unknown> = {}) => auditProfile(profileOf(partial)).nota;
+const ratingOf = (partial: Record<string, unknown> = {}) => auditProfile(profileOf(partial)).score;
 
 function item(partial: Record<string, unknown>, id: string) {
   const finding = auditProfile(profileOf(partial)).items.find((i) => i.id === id);
@@ -52,7 +52,7 @@ function item(partial: Record<string, unknown>, id: string) {
 
 describe("listing reading", () => {
   it("rejects an empty object and a blank place id", () => {
-    assert.deepEqual(parseProfile({}), { ok: false, erro: "perfil_invalido" });
+    assert.deepEqual(parseProfile({}), { ok: false, error: "perfil_invalido" });
     assert.equal(parseProfile(listing({ placeId: "  " })).ok, false);
     assert.equal(parseProfile(listing({ placeId: "" })).ok, false);
   });
@@ -73,10 +73,10 @@ describe("listing score", () => {
     assert.equal(read.ok, true);
     if (!read.ok) return;
     const audit = auditProfile(read.profile);
-    assert.equal(audit.nota, 74);
-    assert.equal(SAMPLE_HISTORY.at(-1)?.nota, audit.nota);
-    assert.equal(audit.items.filter((i) => i.estado === "falta").map((i) => i.id).join(","), "servicos,atributos");
-    assert.equal(audit.items.filter((i) => i.estado === "parcial").map((i) => i.id).join(","), "descricao,fotos");
+    assert.equal(audit.score, 74);
+    assert.equal(SAMPLE_HISTORY.at(-1)?.score, audit.score);
+    assert.equal(audit.items.filter((i) => i.state === "falta").map((i) => i.id).join(","), "servicos,atributos");
+    assert.equal(audit.items.filter((i) => i.state === "parcial").map((i) => i.id).join(","), "descricao,fotos");
   });
 
   it("does not use the Google rating", () => {
@@ -85,57 +85,57 @@ describe("listing score", () => {
   });
 
   it("treats a short description as partial and an empty description as missing", () => {
-    assert.equal(item({ description: "Banho e tosa." }, "descricao").estado, "parcial");
+    assert.equal(item({ description: "Banho e tosa." }, "descricao").state, "parcial");
     assert.equal(ratingOf({ description: "Banho e tosa." }), 95);
-    assert.equal(item({ description: "A".repeat(79) }, "descricao").estado, "parcial");
-    assert.equal(item({ description: "A".repeat(80) }, "descricao").estado, "ok");
-    assert.equal(item({ description: "   " }, "descricao").estado, "falta");
+    assert.equal(item({ description: "A".repeat(79) }, "descricao").state, "parcial");
+    assert.equal(item({ description: "A".repeat(80) }, "descricao").state, "ok");
+    assert.equal(item({ description: "   " }, "descricao").state, "falta");
     assert.equal(ratingOf({ description: null }), 90);
   });
 
   it("treats photos, services and attributes by the limits", () => {
-    assert.equal(item({ photoCount: 0 }, "fotos").estado, "falta");
-    assert.equal(item({ photoCount: 9 }, "fotos").estado, "parcial");
-    assert.equal(item({ photoCount: 10 }, "fotos").estado, "ok");
+    assert.equal(item({ photoCount: 0 }, "fotos").state, "falta");
+    assert.equal(item({ photoCount: 9 }, "fotos").state, "parcial");
+    assert.equal(item({ photoCount: 10 }, "fotos").state, "ok");
     assert.equal(ratingOf({ photoCount: 4 }), 95);
-    assert.equal(item({ services: [] }, "servicos").estado, "falta");
-    assert.equal(item({ services: ["Banho", "Tosa"] }, "servicos").estado, "parcial");
+    assert.equal(item({ services: [] }, "servicos").state, "falta");
+    assert.equal(item({ services: ["Banho", "Tosa"] }, "servicos").state, "parcial");
     assert.equal(ratingOf({ services: ["Banho"] }), 96);
-    assert.equal(item({ services: ["", "  ", "Banho"] }, "servicos").detalhe.valores?.n, 1);
-    assert.equal(item({ attributes: [] }, "atributos").estado, "falta");
+    assert.equal(item({ services: ["", "  ", "Banho"] }, "servicos").detail.values?.n, 1);
+    assert.equal(item({ attributes: [] }, "atributos").state, "falta");
     assert.equal(ratingOf({ claimed: false }), 88);
   });
 
   it("hours: one closed day in the week does not lower the score", () => {
-    assert.equal(item({ daysWithHours: 6 }, "horario").estado, "ok");
-    assert.equal(item({ daysWithHours: 5 }, "horario").estado, "ok");
+    assert.equal(item({ daysWithHours: 6 }, "horario").state, "ok");
+    assert.equal(item({ daysWithHours: 5 }, "horario").state, "ok");
     assert.equal(ratingOf({ daysWithHours: 6 }), 100);
-    assert.equal(item({ daysWithHours: 4 }, "horario").estado, "parcial");
-    assert.equal(item({ daysWithHours: 1 }, "horario").estado, "parcial");
-    assert.equal(item({ daysWithHours: 0 }, "horario").estado, "falta");
-    assert.equal(item({ daysWithHours: 4 }, "horario").detalhe.valores?.n, 4);
+    assert.equal(item({ daysWithHours: 4 }, "horario").state, "parcial");
+    assert.equal(item({ daysWithHours: 1 }, "horario").state, "parcial");
+    assert.equal(item({ daysWithHours: 0 }, "horario").state, "falta");
+    assert.equal(item({ daysWithHours: 4 }, "horario").detail.values?.n, 4);
   });
 
   it("unknown claimed leaves the score instead of counting as missing", () => {
     const unknownValue = auditProfile(profileOf({ claimed: null }));
     assert.equal(unknownValue.items.some((i) => i.id === "reivindicado"), false);
-    assert.equal(unknownValue.nota, 100);
+    assert.equal(unknownValue.score, 100);
     const withoutDescription = auditProfile(profileOf({ claimed: null, description: null }));
-    assert.equal(withoutDescription.nota, 89);
+    assert.equal(withoutDescription.score, 89);
   });
 
   it("a primary category ok counts the extras without repeating the primary", () => {
-    assert.equal(item({ additionalCategories: ["Pet shop", "Banho e tosa", " "] }, "categoria").detalhe.valores?.extras, 1);
-    assert.equal(item({ primaryCategory: "  " }, "categoria").estado, "falta");
+    assert.equal(item({ additionalCategories: ["Pet shop", "Banho e tosa", " "] }, "categoria").detail.values?.extras, 1);
+    assert.equal(item({ primaryCategory: "  " }, "categoria").state, "falta");
   });
 
   it("says how many points each item takes off, on the score scale", () => {
     const read = parseProfile(rawSampleProfile);
     assert.equal(read.ok, true);
     if (!read.ok) return;
-    const { items, nota } = auditProfile(read.profile);
-    const lost = items.reduce((soma, i) => soma + i.pointsLost, 0);
-    assert.ok(Math.abs(lost - (100 - nota)) <= 2, `${lost} perdidos para nota ${nota}`);
+    const { items, score } = auditProfile(read.profile);
+    const lost = items.reduce((sum, i) => sum + i.pointsLost, 0);
+    assert.ok(Math.abs(lost - (100 - score)) <= 2, `${lost} perdidos para nota ${score}`);
     assert.equal(items.find((i) => i.id === "reivindicado")?.pointsLost, 0);
     assert.equal(items.find((i) => i.id === "servicos")?.pointsLost, 8);
   });
@@ -149,9 +149,9 @@ describe("listing score", () => {
 describe("screen", () => {
   it("charges the credit table price for the reading (3)", () => {
     assert.equal(healthCredits(), 3);
-    const screen = buildScreen(profileOf(), [{ em: "2026-12-01", nota: 100 }], "leitura");
-    assert.equal(screen.creditos, 3);
-    assert.equal(screen.origem, "leitura");
+    const screen = buildScreen(profileOf(), [{ at: "2026-12-01", score: 100 }], "leitura");
+    assert.equal(screen.credits, 3);
+    assert.equal(screen.origin, "leitura");
   });
 
   it("sorts by what takes most off the score, missing before partial on a tie", () => {
@@ -162,13 +162,13 @@ describe("screen", () => {
     const losses = screen.items.map((i) => i.pointsLost);
     assert.deepEqual(losses, [...losses].sort((a, b) => b - a));
     assert.deepEqual(screen.items.slice(0, 4).map((i) => i.id), ["servicos", "atributos", "descricao", "fotos"]);
-    assert.equal(screen.faltas, 2);
-    assert.equal(screen.parciais, 2);
+    assert.equal(screen.missing, 2);
+    assert.equal(screen.partial, 2);
     assert.deepEqual(screen.biggestGains.map((g) => g.id), ["servicos", "atributos", "descricao"]);
   });
 
   it("with nothing missing, there are no biggest gains", () => {
-    const screen = buildScreen(profileOf(), [{ em: "2026-12-01", nota: 100 }], "leitura");
+    const screen = buildScreen(profileOf(), [{ at: "2026-12-01", score: 100 }], "leitura");
     assert.deepEqual(screen.biggestGains, []);
   });
 
@@ -180,9 +180,9 @@ describe("screen", () => {
   it("builds the Ask checklist with the manual FAQ, and without a reading does not invent a state", () => {
     const ask = askRows(auditProfile(profileOf({ services: [] })).items);
     assert.deepEqual(ask.map((l) => l.id), ["descricao", "servicos", "atributos", "horario", "faq-site"]);
-    assert.equal(ask[1]?.origem === "nota" && ask[1].estado, "falta");
-    assert.equal(ask[4]?.origem, "manual");
+    assert.equal(ask[1]?.source === "nota" && ask[1].state, "falta");
+    assert.equal(ask[4]?.source, "manual");
     const withoutHours = askRows(auditProfile(profileOf()).items.filter((i) => i.id !== "horario"));
-    assert.equal(withoutHours[3]?.origem === "nota" && withoutHours[3].estado, "sem_leitura");
+    assert.equal(withoutHours[3]?.source === "nota" && withoutHours[3].state, "sem_leitura");
   });
 });

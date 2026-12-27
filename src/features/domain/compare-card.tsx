@@ -16,13 +16,13 @@ export function CompareCard({ sites, own, current, number, t, children }: { site
         <p className="oml-s">{t("compareLede")}</p>
       </div>
       <ul className="dom-compare">
-        {ranked.map(({ dominio, backlinks }) => (
-          <li key={dominio} data-own={dominio === own ? "" : undefined}>
+        {ranked.map(({ domain, backlinks }) => (
+          <li key={domain} data-own={domain === own ? "" : undefined}>
             <span className="dom-compare-name">
-              <Link className="dom-link" href={`/app/domain?d=${encodeURIComponent(dominio)}`} aria-current={dominio === current ? "page" : undefined}>
-                {dominio}
+              <Link className="dom-link" href={`/app/domain?d=${encodeURIComponent(domain)}`} aria-current={domain === current ? "page" : undefined}>
+                {domain}
               </Link>
-              {dominio === own ? <span className="oml-chip">{t("yourSite")}</span> : null}
+              {domain === own ? <span className="oml-chip">{t("yourSite")}</span> : null}
             </span>
             <span className="oml-s">{backlinks ? t("compareSites", { n: backlinks.domains, count: number.format(backlinks.domains) }) : t("compareUnread")}</span>
             <strong className="dom-compare-value">{backlinks?.authority ?? "—"}</strong>

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { OffersPage } from "@/features/offers/offers-page";
 import { screenTitle } from "@/demo/health";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
@@ -11,5 +11,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<PageQuery> }) {
-  return <OffersPage tipo="services" query={await searchParams} />;
+  return <OffersPage type="services" query={await searchParams} />;
 }

@@ -15,21 +15,21 @@ const HOTEL = readTarget({ cid: "2976489948592493099", lat: "37.99", lng: "23.75
 
 type World = {
   deps: FlowDeps;
-  saldo: () => number;
-  movimentos: Array<{ reference: string; creditos: number }>;
+  balance: () => number;
+  movements: Array<{ reference: string; credits: number }>;
   calls: string[];
-  ajustes: Array<{ taskId: string; costMicroUsd: number }>;
+  adjustments: Array<{ taskId: string; costMicroUsd: number }>;
   entries: LogEntry[];
-  relogio: { agora: Date };
+  clock: { now: Date };
 };
 
 function world(initialBalance: number, responses: Record<string, unknown | (() => unknown)>): World {
   let balance = initialBalance;
-  const entries: World["movimentos"] = [];
+  const entries: World["movements"] = [];
   const calls: string[] = [];
-  const adjustments: World["ajustes"] = [];
+  const adjustments: World["adjustments"] = [];
   const loggedEntries: LogEntry[] = [];
-  const clock = { agora: new Date("2026-11-30T04:00:00Z") };
+  const clock = { now: new Date("2026-11-30T04:00:00Z") };
   const call: CallFn = async (endpoint, body) => {
     calls.push(endpoint);
     const key = Object.keys(responses).find((k) => endpoint.includes(k));
@@ -40,7 +40,7 @@ function world(initialBalance: number, responses: Record<string, unknown | (() =
     return { ok: true, body: value, costMicroUsd: Math.round(((value as { cost?: number }).cost ?? 0) * 1e6), error: null };
   };
   const deps: FlowDeps = {
-    now: () => clock.agora,
+    now: () => clock.now,
     call,
     async byKey(accountId, key) {
       return loggedEntries.find((r) => r.accountId === accountId && r.key === key) ?? null;
@@ -48,8 +48,8 @@ function world(initialBalance: number, responses: Record<string, unknown | (() =
     async porId(accountId, id) {
       return loggedEntries.find((r) => r.accountId === accountId && r.id === id) ?? null;
     },
-    async emCache(accountId, motor, target, since) {
-      return loggedEntries.find((r) => r.accountId === accountId && r.engine === motor && r.targetKey === target && r.status === "pronta" && r.createdAt >= since) ?? null;
+    async emCache(accountId, engine, target, since) {
+      return loggedEntries.find((r) => r.accountId === accountId && r.engine === engine && r.targetKey === target && r.status === "pronta" && r.createdAt >= since) ?? null;
     },
     async create(data) {
       if (loggedEntries.some((r) => r.accountId === data.accountId && r.key === data.key)) throw new Error("Unique constraint");
@@ -67,7 +67,7 @@ function world(initialBalance: number, responses: Record<string, unknown | (() =
       if (entries.some((m) => m.reference === reference)) return { ok: true, charged: 0 };
       if (credits > balance) return { ok: false, balance, requested: credits };
       balance -= credits;
-      entries.push({ reference, creditos: -credits });
+      entries.push({ reference, credits: -credits });
       return { ok: true, charged: credits };
     },
     async adjustCallCost(_accountId, taskId, costMicroUsd) {
@@ -76,10 +76,10 @@ function world(initialBalance: number, responses: Record<string, unknown | (() =
     async refund(_accountId, credits, reference) {
       if (entries.some((m) => m.reference === reference)) return;
       balance += credits;
-      entries.push({ reference, creditos: credits });
+      entries.push({ reference, credits });
     },
   };
-  return { deps, saldo: () => balance, movimentos: entries, calls, ajustes: adjustments, entries: loggedEntries, relogio: clock };
+  return { deps, balance: () => balance, movements: entries, calls, adjustments, entries: loggedEntries, clock };
 }
 
 const pending = { status_code: 20000, tasks: [{ id: "tarefa-avaliacoes-1", status_code: 40602, status_message: "Task In Queue.", result: null }] };
@@ -108,8 +108,8 @@ describe("billing flow", () => {
     const m = world(50, { "serp/google/maps": fx("maps") });
     const r = await start({ accountId: "a1", motor: "categorias-palavra", alvo: KEYWORD, chave: "k1", confirmedCost: 4 }, m.deps);
     assert.equal(r.ok, false);
-    assert.equal(r.ok ? null : r.codigo, "confirmar");
-    assert.equal(m.saldo(), 50);
+    assert.equal(r.ok ? null : r.code, "confirmar");
+    assert.equal(m.balance(), 50);
     assert.deepEqual(m.calls, []);
   });
 
@@ -117,10 +117,10 @@ describe("billing flow", () => {
     const m = world(50, { "serp/google/maps": fx("maps") });
     const a = await start({ accountId: "a1", motor: "categorias-palavra", alvo: KEYWORD, chave: "k1", confirmedCost: 5 }, m.deps);
     assert.ok(a.ok && a.registro.status === "pronta");
-    assert.equal(m.saldo(), 45);
+    assert.equal(m.balance(), 45);
     const b = await start({ accountId: "a1", motor: "categorias-palavra", alvo: KEYWORD, chave: "k1", confirmedCost: 5 }, m.deps);
     assert.ok(b.ok && b.registro.id === (a.ok ? a.registro.id : ""));
-    assert.equal(m.saldo(), 45);
+    assert.equal(m.balance(), 45);
     assert.equal(m.calls.length, 1);
     assert.equal(a.ok ? a.registro.costMicroUsd : 0, 2000);
   });
@@ -130,17 +130,17 @@ describe("billing flow", () => {
     await start({ accountId: "a1", motor: "categorias-palavra", alvo: KEYWORD, chave: "k1", confirmedCost: 5 }, m.deps);
     const c = await start({ accountId: "a1", motor: "categorias-palavra", alvo: KEYWORD, chave: "k2", confirmedCost: 5 }, m.deps);
     assert.ok(c.ok && c.doCache && c.charged === 0);
-    assert.equal(m.saldo(), 45);
-    m.relogio.agora = new Date(m.relogio.agora.getTime() + (CACHE_TTL_DAYS + 1) * 86_400_000);
+    assert.equal(m.balance(), 45);
+    m.clock.now = new Date(m.clock.now.getTime() + (CACHE_TTL_DAYS + 1) * 86_400_000);
     const d = await start({ accountId: "a1", motor: "categorias-palavra", alvo: KEYWORD, chave: "k3", confirmedCost: 5 }, m.deps);
     assert.ok(d.ok && !d.doCache);
-    assert.equal(m.saldo(), 40);
+    assert.equal(m.balance(), 40);
   });
 
   it("insufficient balance: does not call the API", async () => {
     const m = world(3, { "serp/google/maps": fx("maps") });
     const r = await start({ accountId: "a1", motor: "categorias-palavra", alvo: KEYWORD, chave: "k1", confirmedCost: 5 }, m.deps);
-    assert.equal(r.ok ? null : r.codigo, "saldo");
+    assert.equal(r.ok ? null : r.code, "saldo");
     assert.deepEqual(m.calls, []);
   });
 
@@ -148,10 +148,10 @@ describe("billing flow", () => {
     const m = world(50, { "serp/google/maps": "erro" });
     const r = await start({ accountId: "a1", motor: "categorias-palavra", alvo: KEYWORD, chave: "k1", confirmedCost: 5 }, m.deps);
     assert.ok(r.ok && r.registro.status === "falhou");
-    assert.equal(m.saldo(), 50);
+    assert.equal(m.balance(), 50);
     await start({ accountId: "a1", motor: "categorias-palavra", alvo: KEYWORD, chave: "k1", confirmedCost: 5 }, m.deps);
-    assert.equal(m.saldo(), 50);
-    assert.equal(m.movimentos.filter((x) => x.creditos > 0).length, 1);
+    assert.equal(m.balance(), 50);
+    assert.equal(m.movements.filter((x) => x.credits > 0).length, 1);
   });
 
   it("task engine (reviews): posts, waits in the queue and finishes on polling", async () => {
@@ -162,7 +162,7 @@ describe("billing flow", () => {
     });
     const r = await start({ accountId: "a1", motor: "avaliacoes", alvo: { ...PLACE, limit: 300 }, chave: "k1", confirmedCost: 6 }, m.deps);
     assert.ok(r.ok && r.registro.status === "rodando");
-    assert.equal(m.saldo(), 44);
+    assert.equal(m.balance(), 44);
     const id = r.ok ? r.registro.id : "";
     assert.equal((await advance("a1", id, m.deps))?.status, "rodando");
     ready = true;
@@ -180,21 +180,21 @@ describe("billing flow", () => {
     const r = await start({ accountId: "a1", motor: "postagens", alvo: PLACE, chave: "k1", confirmedCost: 5 }, m.deps);
     const end = await advance("a1", r.ok ? r.registro.id : "", m.deps);
     assert.equal(end?.status, "falhou");
-    assert.equal(m.saldo(), 50);
+    assert.equal(m.balance(), 50);
   });
 
   it("a profile without posts or reviews (40102) is an answer, not a failure: finishes empty and keeps the charge", async () => {
-    for (const [motor, base, cost] of [["postagens", "my_business_updates", 5], ["avaliacoes", "reviews", 2]] as const) {
+    for (const [engine, base, cost] of [["postagens", "my_business_updates", 5], ["avaliacoes", "reviews", 2]] as const) {
       const m = world(50, {
-        [`${base}/task_post`]: posted(`t-${motor}`),
-        [`${base}/task_get`]: { status_code: 20000, tasks: [{ id: `t-${motor}`, status_code: 40102, status_message: "No Search Results.", result: [{ items_count: 0, items: null }] }] },
+        [`${base}/task_post`]: posted(`t-${engine}`),
+        [`${base}/task_get`]: { status_code: 20000, tasks: [{ id: `t-${engine}`, status_code: 40102, status_message: "No Search Results.", result: [{ items_count: 0, items: null }] }] },
       });
-      const target = motor === "avaliacoes" ? ({ ...PLACE, limit: 100 } as Target) : PLACE;
-      const r = await start({ accountId: "a1", motor, alvo: target, chave: "k1", confirmedCost: cost }, m.deps);
+      const target = engine === "avaliacoes" ? ({ ...PLACE, limit: 100 } as Target) : PLACE;
+      const r = await start({ accountId: "a1", motor: engine, alvo: target, chave: "k1", confirmedCost: cost }, m.deps);
       const end = await advance("a1", r.ok ? r.registro.id : "", m.deps);
-      assert.equal(end?.status, "pronta", motor);
-      assert.equal((end?.result as { total?: number; coletadas?: number }).coletadas ?? (end?.result as { total: number }).total, 0, motor);
-      assert.equal(m.saldo(), 50 - cost, motor);
+      assert.equal(end?.status, "pronta", engine);
+      assert.equal((end?.result as { total?: number; coletadas?: number }).coletadas ?? (end?.result as { total: number }).total, 0, engine);
+      assert.equal(m.balance(), 50 - cost, engine);
     }
   });
 
@@ -222,8 +222,8 @@ describe("billing flow", () => {
     const m = world(50, {});
     const withoutCoord = readTarget({ mode: "keyword", q: "pet shop" }) as Target;
     const r = await start({ accountId: "a1", motor: "categorias-palavra", alvo: withoutCoord, chave: "k1", confirmedCost: 5 }, m.deps);
-    assert.equal(r.ok ? null : r.codigo, "alvo");
-    assert.equal(m.saldo(), 50);
+    assert.equal(r.ok ? null : r.code, "alvo");
+    assert.equal(m.balance(), 50);
   });
 });
 
@@ -303,13 +303,13 @@ describe("engine screens", () => {
     assert.match(read("posts/analyze/page.tsx"), /<PostAnalysisScreen/);
     const screen = readFileSync(new URL("../post-analysis/screen.tsx", import.meta.url), "utf8");
     assert.match(screen, /const ENGINE = "postagens"/);
-    assert.match(screen, /<EnginePanel motor=\{ENGINE\}/);
+    assert.match(screen, /<EnginePanel engine=\{ENGINE\}/);
   });
   it("the panel only calls the paid action from the confirm button", () => {
     const panel = readFileSync(new URL("./engine-panel.tsx", import.meta.url), "utf8");
     assert.equal(panel.match(/startEngine\(/g)?.length, 1);
     assert.match(panel, /const confirm = \(key: string\)/);
-    assert.match(panel, /onClick=\{\(\) => confirm\(phase\.chave\)\}/);
+    assert.match(panel, /onClick=\{\(\) => confirm\(phase\.key\)\}/);
   });
 });
 
@@ -343,8 +343,8 @@ describe("real cost of posts (my_business_updates)", () => {
     assert.equal(end?.status, "pronta");
     assert.equal((end?.result as { total: number }).total, 4);
     assert.equal(end?.costMicroUsd, 2250);
-    assert.deepEqual(m.ajustes, [{ taskId: "00000000-0000-0000-0000-0000000000a1", costMicroUsd: 2250 }]);
-    assert.equal(m.saldo(), 45);
+    assert.deepEqual(m.adjustments, [{ taskId: "00000000-0000-0000-0000-0000000000a1", costMicroUsd: 2250 }]);
+    assert.equal(m.balance(), 45);
   });
 
   it("a profile without posts (real 40102) also costs 1 block: US$ 0.00225", async () => {
@@ -353,7 +353,7 @@ describe("real cost of posts (my_business_updates)", () => {
     const end = await advance("a1", r.ok ? r.registro.id : "", m.deps);
     assert.equal(end?.status, "pronta");
     assert.equal(end?.costMicroUsd, 2250);
-    assert.deepEqual(m.ajustes, [{ taskId: "00000000-0000-0000-0000-0000000000a1", costMicroUsd: 2250 }]);
+    assert.deepEqual(m.adjustments, [{ taskId: "00000000-0000-0000-0000-0000000000a1", costMicroUsd: 2250 }]);
   });
 
   it("reviews keep the task_post cost (the real one matched the proof: depth 100 = US$ 0.0075)", async () => {
@@ -362,6 +362,6 @@ describe("real cost of posts (my_business_updates)", () => {
     const end = await advance("a1", r.ok ? r.registro.id : "", m.deps);
     assert.equal(end?.status, "pronta");
     assert.equal(end?.costMicroUsd, 7500);
-    assert.deepEqual(m.ajustes, []);
+    assert.deepEqual(m.adjustments, []);
   });
 });

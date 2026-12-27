@@ -5,23 +5,23 @@ import type { Prisma } from "@/generated/prisma/client";
 import { randomToken, sha256 } from "@/platform/crypto/crypto";
 import { db } from "@/platform/db/db";
 
-import { inviteState, readRole, readProfilesJson, asksClients, rejectChange, INVITE_TTL_MS, type InviteState, type RejectionReason, type TeamRole } from "./roles";
+import { inviteState, readRole, readProfilesJson, asksClients, rejectChange, INVITE_TTL_MS, type InviteState, type RejectionReason, type TeamRole } from "@/platform/auth/roles";
 
 export type Member = {
   id: string;
   name: string;
   email: string;
-  foto: string | null;
-  papel: TeamRole;
-  perfis: string[];
-  desde: Date;
+  photo: string | null;
+  role: TeamRole;
+  profiles: string[];
+  since: Date;
 };
 
-export type InviteView = { id: string; email: string; papel: TeamRole; perfis: string[]; estado: InviteState; expiresAt: Date; createdAt: Date };
+export type InviteView = { id: string; email: string; role: TeamRole; profiles: string[]; state: InviteState; expiresAt: Date; createdAt: Date };
 
 export type ClientOption = { id: string; name: string; city: string | null };
 
-export async function readTeam(accountId: string): Promise<{ membros: Member[]; invites: InviteView[]; clients: ClientOption[] }> {
+export async function readTeam(accountId: string): Promise<{ members: Member[]; invites: InviteView[]; clients: ClientOption[] }> {
   const now = new Date();
   const [users, invites, clients] = await Promise.all([
     db.user.findMany({
@@ -33,24 +33,24 @@ export async function readTeam(accountId: string): Promise<{ membros: Member[]; 
     db.googleProfile.findMany({ where: { accountId, active: true }, orderBy: { name: "asc" }, select: { id: true, name: true, city: true } }),
   ]);
   return {
-    membros: users.map((u) => {
+    members: users.map((u) => {
       const role = readRole(u.role);
       return {
         id: u.id,
         name: [u.name, u.lastName].filter(Boolean).join(" "),
         email: u.email,
-        foto: u.profilePhoto,
-        papel: role,
-        perfis: asksClients(role) ? u.profileAccesses.map((a) => a.profileId) : [],
-        desde: u.createdAt,
+        photo: u.profilePhoto,
+        role,
+        profiles: asksClients(role) ? u.profileAccesses.map((a) => a.profileId) : [],
+        since: u.createdAt,
       };
     }),
     invites: invites.map((c) => ({
       id: c.id,
       email: c.email,
-      papel: readRole(c.role),
-      perfis: readProfilesJson(c.profilesJson),
-      estado: inviteState(c, now),
+      role: readRole(c.role),
+      profiles: readProfilesJson(c.profilesJson),
+      state: inviteState(c, now),
       expiresAt: c.expiresAt,
       createdAt: c.createdAt,
     })),
@@ -64,13 +64,13 @@ async function validProfiles(accountId: string, role: TeamRole, ids: readonly st
   return rows.map((l) => l.id);
 }
 
-export type InviteResult = { ok: true; token: string; id: string } | { ok: false; codigo: "ja_membro" | "email_em_uso" | "sem_clientes" };
+export type InviteResult = { ok: true; token: string; id: string } | { ok: false; code: "ja_membro" | "email_em_uso" | "sem_clientes" };
 
 export async function createInvite(accountId: string, createdById: string, email: string, role: TeamRole, profiles: readonly string[]): Promise<InviteResult> {
   const existing = await db.user.findUnique({ where: { email }, select: { accountId: true } });
-  if (existing) return { ok: false, codigo: existing.accountId === accountId ? "ja_membro" : "email_em_uso" };
+  if (existing) return { ok: false, code: existing.accountId === accountId ? "ja_membro" : "email_em_uso" };
   const validItems = await validProfiles(accountId, role, profiles);
-  if (asksClients(role) && validItems.length === 0) return { ok: false, codigo: "sem_clientes" };
+  if (asksClients(role) && validItems.length === 0) return { ok: false, code: "sem_clientes" };
   const token = randomToken(32);
   const data = { role, profilesJson: JSON.stringify(validItems), hash: sha256(token), createdById, expiresAt: new Date(Date.now() + INVITE_TTL_MS) };
   const c = await db.$transaction(async (tx) => {
@@ -84,13 +84,13 @@ export async function revokeInvite(accountId: string, id: string): Promise<void>
   await db.teamInvite.deleteMany({ where: { id, accountId, acceptedAt: null } });
 }
 
-export type OpenInvite = { id: string; email: string; papel: TeamRole; accountName: string };
+export type OpenInvite = { id: string; email: string; role: TeamRole; accountName: string };
 
 export async function openInvite(token: string): Promise<OpenInvite | null> {
   if (typeof token !== "string" || token.length < 20 || token.length > 100) return null;
   const c = await db.teamInvite.findUnique({ where: { hash: sha256(token) }, include: { account: { select: { name: true, agencyBrand: { select: { name: true } } } } } });
   if (!c || inviteState(c, new Date()) !== "pendente") return null;
-  return { id: c.id, email: c.email, papel: readRole(c.role), accountName: c.account.agencyBrand?.name || c.account.name };
+  return { id: c.id, email: c.email, role: readRole(c.role), accountName: c.account.agencyBrand?.name || c.account.name };
 }
 
 export type MemberResult = { ok: true } | { ok: false; codigo: RejectionReason | "nao_achou" | "sem_clientes" };
@@ -101,7 +101,7 @@ function lockAccount(tx: Prisma.TransactionClient, accountId: string) {
 
 async function teamSummary(tx: Prisma.TransactionClient, accountId: string) {
   const rows = await tx.user.findMany({ where: { accountId }, select: { id: true, role: true } });
-  return rows.map((l) => ({ id: l.id, papel: readRole(l.role) }));
+  return rows.map((l) => ({ id: l.id, role: readRole(l.role) }));
 }
 
 function changeTeam(accountId: string, who: string, target: string, role: TeamRole | null, write: (tx: Prisma.TransactionClient) => Promise<MemberResult>): Promise<MemberResult> {

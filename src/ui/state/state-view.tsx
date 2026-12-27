@@ -1,7 +1,7 @@
 import { Check, CircleHelp, Minus, X } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 
-import type { Translate } from "@/features/health/types";
+import type { Translate } from "@/platform/i18n/translator";
 import { STATE_ATTR, sum, type Count, type VisualState } from "@/ui/state/state";
 
 const ICON: Record<VisualState, ComponentType<{ size?: number; strokeWidth?: number; "aria-hidden"?: boolean | "true" | "false" }>> = {
@@ -15,11 +15,11 @@ const KEY: Record<VisualState, string> = { ok: "ok", parcial: "partial", falta: 
 
 const ORDER: VisualState[] = ["falta", "parcial", "desconhecido", "ok"];
 
-export function StateIcon({ estado, tamanho = 16 }: { estado: VisualState; tamanho?: number }) {
-  const Icon = ICON[estado];
+export function StateIcon({ state, size = 16 }: { state: VisualState; size?: number }) {
+  const Icon = ICON[state];
   return (
-    <span className="state-icon" data-state={STATE_ATTR[estado]} aria-hidden="true">
-      <Icon size={tamanho} strokeWidth={2.5} aria-hidden="true" />
+    <span className="state-icon" data-state={STATE_ATTR[state]} aria-hidden="true">
+      <Icon size={size} strokeWidth={2.5} aria-hidden="true" />
     </span>
   );
 }
@@ -34,7 +34,7 @@ export function Summary({ count, ts }: { count: Count; ts: Translate }) {
       <ul className="state-counts">
         {presentItems.map((e) => (
           <li key={e} data-state={STATE_ATTR[e]}>
-            <StateIcon estado={e} tamanho={14} />
+            <StateIcon state={e} size={14} />
             <strong>{count[e]}</strong>
             <span>{ts(KEY[e])}</span>
           </li>
@@ -49,10 +49,10 @@ export function Summary({ count, ts }: { count: Count; ts: Translate }) {
   );
 }
 
-export function More({ resumo, children }: { resumo: ReactNode; children: ReactNode }) {
+export function More({ summary, children }: { summary: ReactNode; children: ReactNode }) {
   return (
     <details className="state-more">
-      <summary>{resumo}</summary>
+      <summary>{summary}</summary>
       {children}
     </details>
   );

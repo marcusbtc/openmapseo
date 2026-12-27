@@ -2,8 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
-import { withConnection } from "@/features/connections/accounts";
-import { isTokenFailure } from "@/features/connections/types";
+import { withConnection } from "@/platform/google-connection/connection";
+import { isTokenFailure } from "@/platform/google-connection/types";
 import { readLocationHistory, readStoredTrends, syncLocation } from "@/features/insights/history-store";
 import { performanceClient, PerformanceError } from "@/platform/google-business/performance-api";
 import { prisma } from "@/platform/db/prisma";
@@ -32,7 +32,6 @@ const getInsightsHistory = defineAction({
   description:
     "Stored Google Business performance of a profile, month by month, for the last 3, 6, 12 or 18 full months, and its rising and falling search terms (the last 3 full months against the 3 before). Free. Every daily figure and monthly search term count read from Google is kept, and a daily job adds the rest, so the history goes back further than Google's own window as time passes. The call first reads what is new from Google when the account is connected.",
   scope: "read",
-  method: "GET",
   path: "/insights/history",
   input: z.object({
     profile_id: profileId,

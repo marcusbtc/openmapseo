@@ -14,7 +14,7 @@ const config: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   images: { formats: ["image/avif", "image/webp"] },
   serverExternalPackages: ["better-sqlite3", "@prisma/adapter-better-sqlite3", "pg", "sharp"],
-  experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: "6mb" } },
+  experimental: { agentUpgrade: false, staleTimes: { static: 30 }, serverActions: { bodySizeLimit: "6mb" } },
   poweredByHeader: false,
   distDir: process.env.APP_DIST || ".next",
   async redirects() {

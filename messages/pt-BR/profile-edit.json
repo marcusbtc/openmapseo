@@ -143,7 +143,7 @@
         "caps": "Escreva as palavras em letra normal, não em maiúsculas."
       },
       "errors": {
-        "balance": "Créditos insuficientes. Compre mais em Planos e créditos.",
+        "balance": "Créditos insuficientes. Adicione mais em Créditos.",
         "off": "A escrita com IA não está configurada neste servidor.",
         "ai": "A IA não conseguiu escrever as opções. O crédito foi devolvido. Tente de novo.",
         "refused": "A IA recusou essas observações. Descreva o negócio nas observações e tente de novo. O crédito foi devolvido.",

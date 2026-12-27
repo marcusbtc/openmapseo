@@ -4,63 +4,63 @@ import type { ProfileView } from "@/features/gbp/record";
 import { auditProfile, type PublicProfile } from "@/features/health/health";
 
 type FieldSource = "perfil" | "leitura";
-type Field<T> = { valor: T; fonte: FieldSource } | null;
+type Field<T> = { value: T; source: FieldSource } | null;
 
 export type FieldKey = "endereco" | "categoria" | "telefone" | "site" | "reivindicado" | "nota";
 
-export type CardReading = { lidaEm: Date; nota: number; perfil: PublicProfile };
+export type CardReading = { readAt: Date; score: number; profile: PublicProfile };
 
 export type Card = {
-  nome: string;
-  cidade: string | null;
+  name: string;
+  city: string | null;
   favorite: boolean;
-  origem: IdentityOrigin;
-  linkMaps: string | null;
+  source: IdentityOrigin;
+  mapsLink: string | null;
   placeId: string | null;
   cid: string | null;
-  endereco: string | null;
+  address: string | null;
   connectedAt: Date;
-  categoria: Field<{ principal: string; extras: string[] }>;
-  telefone: Field<string>;
+  category: Field<{ principal: string; extras: string[] }>;
+  phone: Field<string>;
   site: Field<string>;
-  reivindicado: Field<boolean>;
-  nota: Field<{ valor: number; total: number }>;
+  claimed: Field<boolean>;
+  rating: Field<{ value: number; total: number }>;
   states: Record<FieldKey, VisualState>;
   count: Count;
-  leitura: null | {
+  reading: null | {
     count: Count;
-    lidaEm: Date;
+    readAt: Date;
     healthScore: number;
-    fotos: number;
-    servicos: number;
-    atributos: number;
-    diasComHorario: number;
+    photos: number;
+    services: number;
+    attributes: number;
+    daysWithHours: number;
     descriptionLength: number;
-    capa: boolean;
+    hasCover: boolean;
   };
 };
 
 const text = (v: string | null | undefined): string | null => (v && v.trim() ? v.trim() : null);
 
 function choose<T>(stored: T | null, read: T | null, latestReading: boolean): Field<T> {
-  if (latestReading && read !== null) return { valor: read, fonte: "leitura" };
-  if (stored !== null) return { valor: stored, fonte: "perfil" };
-  if (read !== null) return { valor: read, fonte: "leitura" };
+  if (latestReading && read !== null) return { value: read, source: "leitura" };
+  if (stored !== null) return { value: stored, source: "perfil" };
+  if (read !== null) return { value: read, source: "leitura" };
   return null;
 }
 
 export function buildCard(profile: ProfileView, reading: CardReading | null): Card {
-  const read = reading?.perfil ?? null;
-  const newest = reading !== null && reading.lidaEm.getTime() > profile.atualizadaEm.getTime();
+  const read = reading?.profile ?? null;
+  const newest = reading !== null && reading.readAt.getTime() > profile.updatedAt.getTime();
 
   const storedPrimary = text(profile.categoria);
   const parsedPrimary = text(read?.primaryCategory);
-  const extrasDe = (principal: string, list: readonly string[]) => [...new Set(list.map((c) => c.trim()).filter((c) => c && c !== principal))];
-  const storedCategory = storedPrimary ? { principal: storedPrimary, extras: extrasDe(storedPrimary, profile.categoriasAdicionais) } : null;
-  const readCategory = parsedPrimary && read ? { principal: parsedPrimary, extras: extrasDe(parsedPrimary, read.additionalCategories) } : null;
+  const extrasOf = (principal: string, list: readonly string[]) => [...new Set(list.map((c) => c.trim()).filter((c) => c && c !== principal))];
+  const storedCategory = storedPrimary ? { principal: storedPrimary, extras: extrasOf(storedPrimary, profile.categoriasAdicionais) } : null;
+  const readCategory = parsedPrimary && read ? { principal: parsedPrimary, extras: extrasOf(parsedPrimary, read.additionalCategories) } : null;
 
-  const storedRating = profile.notaCentesimos === null ? null : { valor: profile.notaCentesimos / 100, total: profile.totalAvaliacoes ?? 0 };
-  const parsedRating = read && read.googleRating !== null ? { valor: read.googleRating, total: read.reviewCount } : null;
+  const storedRating = profile.notaCentesimos === null ? null : { value: profile.notaCentesimos / 100, total: profile.totalAvaliacoes ?? 0 };
+  const parsedRating = read && read.googleRating !== null ? { value: read.googleRating, total: read.reviewCount } : null;
 
   const category = choose(storedCategory, readCategory, newest);
   const phone = choose(text(profile.telefone), text(read?.phone), newest);
@@ -76,40 +76,40 @@ export function buildCard(profile: ProfileView, reading: CardReading | null): Ca
     categoria: present(category),
     telefone: present(phone),
     site: present(site),
-    reivindicado: claimed ? (claimed.valor ? "ok" : "falta") : "desconhecido",
+    reivindicado: claimed ? (claimed.value ? "ok" : "falta") : "desconhecido",
     nota: rating ? "ok" : profile.origem === "google_empresa" && reading === null ? "desconhecido" : missing,
   };
   const audit = read ? auditProfile(read) : null;
 
   return {
-    nome: profile.nome,
-    cidade: text(profile.cidade),
+    name: profile.nome,
+    city: text(profile.cidade),
     favorite: profile.favorite,
-    origem: profile.origem,
-    linkMaps: text(profile.linkMaps),
+    source: profile.origem,
+    mapsLink: text(profile.linkMaps),
     placeId: text(profile.placeId),
     cid: text(profile.cid),
-    endereco: address,
-    connectedAt: profile.atualizadaEm,
-    categoria: category,
-    telefone: phone,
+    address,
+    connectedAt: profile.updatedAt,
+    category,
+    phone,
     site,
-    reivindicado: claimed,
-    nota: rating,
+    claimed,
+    rating,
     states,
     count: count(Object.values(states)),
-    leitura:
+    reading:
       reading && read && audit
         ? {
-            count: count([...audit.items.map((i): VisualState => i.estado), ...audit.semDado.map((): VisualState => "desconhecido")]),
-            lidaEm: reading.lidaEm,
-            healthScore: reading.nota,
-            fotos: read.photoCount,
-            servicos: read.services.filter((s) => s.trim()).length,
-            atributos: read.attributes.filter((s) => s.trim()).length,
-            diasComHorario: read.daysWithHours,
+            count: count([...audit.items.map((i): VisualState => i.state), ...audit.noData.map((): VisualState => "desconhecido")]),
+            readAt: reading.readAt,
+            healthScore: reading.score,
+            photos: read.photoCount,
+            services: read.services.filter((s) => s.trim()).length,
+            attributes: read.attributes.filter((s) => s.trim()).length,
+            daysWithHours: read.daysWithHours,
             descriptionLength: (read.description ?? "").trim().length,
-            capa: read.hasCover,
+            hasCover: read.hasCover,
           }
         : null,
   };

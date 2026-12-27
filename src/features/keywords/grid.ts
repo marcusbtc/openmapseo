@@ -1,6 +1,6 @@
-export function startGridHref(input: { palavra: string }): string {
+export function startGridHref(input: { keyword: string }): string {
   const q = new URLSearchParams();
-  q.set("q", input.palavra);
+  q.set("q", input.keyword);
   return `/app/grid?${q.toString()}`;
 }
 

@@ -86,16 +86,16 @@ export function closestIdeas<T extends { readonly keyword: string }>(ideas: read
 
 export async function runOnlineResearch(request: OnlineRequest, language: OnlineLanguage | null, source: CountrySource): Promise<KeywordResearch> {
   const product = spaces(request.product);
-  if (acceptedKeywords([product]).length === 0) return { ok: false, motivo: "servico_vazio" };
+  if (acceptedKeywords([product]).length === 0) return { ok: false, reason: "servico_vazio" };
   const synonyms = request.synonyms.map(spaces).filter(Boolean);
   const seeds = [product, ...synonyms];
   const phrases = onlinePhrases(product, synonyms, language);
   const ideas = closestIdeas(readGoogleAdsResult(await source.ideas(seeds)), seeds);
   const candidates = mergeFolded([
-    ...phrases.map((texto): Candidate => ({ texto, origem: "variacao", localIntent: mentionsNearby(texto) })),
-    ...ideas.map((idea): Candidate => ({ texto: spaces(idea.keyword), origem: "ideia_google", localIntent: mentionsNearby(idea.keyword) })),
+    ...phrases.map((text): Candidate => ({ text, origin: "variacao", localIntent: mentionsNearby(text) })),
+    ...ideas.map((idea): Candidate => ({ text: spaces(idea.keyword), origin: "ideia_google", localIntent: mentionsNearby(idea.keyword) })),
   ]);
   const lookups = volumeLookups([...phrases, ...ideas.map((idea) => idea.keyword)]);
   const volumes = volumesByFold(readGoogleAdsResult(await source.volume(lookups)));
-  return { ok: true, service: product, cidade: null, termos: sort(candidates.map((candidate) => ({ ...candidate, ...termFields(candidate.texto, volumes), boaParaGrade: false }))) };
+  return { ok: true, service: product, city: null, terms: sort(candidates.map((candidate) => ({ ...candidate, ...termFields(candidate.text, volumes), goodForGrid: false }))) };
 }

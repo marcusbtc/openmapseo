@@ -30,7 +30,6 @@ const markReviewsSeenAction = defineAction({
   name: "mark_reviews_seen",
   description: "Mark new and changed reviews as seen, so list_reviews with changed=true stops returning them. Send ids to mark only those; omit them for every review. Free.",
   scope: "write",
-  method: "POST",
   path: "/reviews/seen",
   input: z.object({ ids: z.array(reviewId).min(1).max(500).optional().describe("Review ids from list_reviews. Omit for every review.") }),
   output: z.object({ marked: z.number().describe("Reviews that were new or changed and are now seen.") }),
@@ -43,14 +42,13 @@ const uploadPostPhotoAction = defineAction({
   name: "upload_post_photo",
   description: "Upload a photo for a Google post and get the https address to pass to publish_google_post as image_url. JPEG, PNG or WebP, at least 250 pixels on a side; it is turned into a JPEG of at most 2048 pixels. Free. Nothing is sent to Google.",
   scope: "write",
-  method: "POST",
   path: "/google-posts/photos",
   idempotency: "replay",
   input: z.object({ photo_base64: base64Field(PHOTO_INPUT_MAX, "The photo"), idempotency_key: idempotencyKey }),
   output: z.object({ url: z.string().describe("Public https address of the photo."), width: z.number(), height: z.number() }),
   async run(_context, args) {
     const done = await uploadPostPhoto(new Uint8Array(decodeBase64(String(args.photo_base64), "photo_base64")));
-    if (!done.ok) return fail(done.erro);
+    if (!done.ok) return fail(done.error);
     return { url: done.url, width: done.width, height: done.height };
   },
 });

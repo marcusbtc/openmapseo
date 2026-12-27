@@ -8,7 +8,7 @@ import { calendarHref, dropPlan, hourOf, isCalendarView, nudgeTarget, readView, 
 function post(day: string, approved = false): Post {
   const made = createDraft({ id: "bread-01", tipo: "novidade", titulo: "Sourdough", texto: "Fresh at 7.", dia: day, cta: { tipo: "nenhum" } });
   assert.ok(made.ok);
-  return approved ? approve(made.valor, "2027-03-01T12:00:00.000Z") : made.valor;
+  return approved ? approve(made.value, "2027-03-01T12:00:00.000Z") : made.value;
 }
 
 function schedule(day: string, time: string, state: ScheduleView["state"] = "scheduled"): ScheduleView {

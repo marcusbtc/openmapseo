@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { withBusiness } from "@/features/businesses/address";
-import { useCurrentBusiness } from "@/features/businesses/business-context";
+import { withBusiness } from "@/ui/app/business-address";
+import { useCurrentBusiness } from "@/ui/app/business-context";
 import type { Center } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
 import { planFrom, planRequest, type PlanState } from "@/features/grid/plan/plan";
@@ -78,7 +78,7 @@ export function useCampaignForm({ t, initial, profiles, place }: CampaignSetup) 
           id: initial.id,
           profileId,
           keywords: keywords.join("\n"),
-          size: request.tamanho,
+          size: request.size,
           pins: request.pins,
           spacingKm: request.spacingKm,
           level,
@@ -99,7 +99,7 @@ export function useCampaignForm({ t, initial, profiles, place }: CampaignSetup) 
         router.refresh();
         return;
       }
-      setError(t.errors[result.codigo] ?? t.errors.falhou!);
+      setError(t.errors[result.code] ?? t.errors.falhou!);
     });
   }
 

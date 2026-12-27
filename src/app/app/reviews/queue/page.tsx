@@ -2,7 +2,7 @@ import { screenTitle } from "@/demo/health";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { inboxAccess } from "@/features/reviews/inbox/inbox-access";
 import { QueueScreen } from "@/features/reviews/queue-screen";

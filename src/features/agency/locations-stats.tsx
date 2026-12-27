@@ -18,7 +18,7 @@ export function LocationsStats({ t, locale, num, filter: f, summary: r }: { t: T
           </span>
         </div>
         <p className="oml-num">{r.total.toLocaleString(locale)}</p>
-        <p className="oml-s">{t("kpiRead", { n: r.lidos })}</p>
+        <p className="oml-s">{t("kpiRead", { n: r.readCount })}</p>
       </div>
       {r.averageHealth === null ? null : (
         <div className="oml-tile">
@@ -41,10 +41,10 @@ export function LocationsStats({ t, locale, num, filter: f, summary: r }: { t: T
             </span>
           </div>
           <p className="oml-num">{num.format(r.averageRating)}</p>
-          <p className="oml-s">{t("kpiRatingNote", { n: r.avaliacoes.toLocaleString(locale) })}</p>
+          <p className="oml-s">{t("kpiRatingNote", { n: r.reviews.toLocaleString(locale) })}</p>
         </div>
       )}
-      <Link className="oml-tile lc-tile-link" href={locationsLink(f, { q: "", estado: null, cidade: null, grupo: null, ordem: "precisa" })}>
+      <Link className="oml-tile lc-tile-link" href={locationsLink(f, { q: "", state: null, city: null, group: null, order: "precisa" })}>
         <div className="oml-tile-head">
           <p className="oml-s">{t("kpiAttention")}</p>
           <span className="oml-tile-icon" aria-hidden="true">

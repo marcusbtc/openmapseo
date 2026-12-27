@@ -241,7 +241,7 @@ describe("REST answers", () => {
   });
 
   it("answers 405 with a JSON body and an Allow header for a wrong method on a known route", async () => {
-    for (const [method, route, allow] of [["POST", "/overview", "GET"], ["DELETE", "/products/abc", ""], ["DELETE", "/products/abc/delete", "POST"], ["PUT", "/alerts/settings", "GET, POST"], ["GET", "/checkouts", "POST"], ["PATCH", "/posts/some-post", "GET, POST"]] as const) {
+    for (const [method, route, allow] of [["POST", "/overview", "GET"], ["DELETE", "/products/abc", ""], ["DELETE", "/products/abc/delete", "POST"], ["PUT", "/alerts/settings", "GET, POST"], ["GET", "/bug-reports", "POST"], ["PATCH", "/posts/some-post", "GET, POST"]] as const) {
       const response = await rest(method, route, method === "GET" ? undefined : "{}");
       if (!allow) {
         assert.equal(response.status, 404, `${method} ${route}`);
@@ -329,55 +329,6 @@ describe("REST answers", () => {
   });
 });
 
-describe("an account that has not bought credits yet", () => {
-  let lockedKey: Context["key"];
-
-  before(async () => {
-    const account = await db.account.create({ data: { name: "Locked account" } });
-    lockedKey = await createKey(account.id, "locked");
-  });
-
-  it("answers 402 payment_required on REST, and still lists packs, reads credits and reaches the checkout", async () => {
-    const refused = await rest("GET", "/profiles", undefined, bearer.locked);
-    assert.equal(refused.status, 402);
-    assert.equal(((await refused.json()) as { error: { code: string } }).error.code, "payment_required");
-    const account = await rest("GET", "/", undefined, bearer.locked);
-    assert.equal(account.status, 200);
-    const discovery = (await account.json()) as { locked: boolean; nextSteps: string[]; actions: Array<{ name: string }> };
-    assert.equal(discovery.locked, true);
-    assert.ok(discovery.nextSteps.some((step) => step.includes("create_checkout")));
-    assert.deepEqual(discovery.actions.map((action) => action.name).sort(), ["create_checkout", "get_account", "get_checkout", "get_credits", "list_credit_packs"]);
-    const packs = await rest("GET", "/credit-packs", undefined, bearer.locked);
-    assert.equal(packs.status, 200);
-    const offer = (await packs.json()) as { plans: Array<{ id: string }>; payAsYouGo: { minUsd: number; minCredits: number } };
-    assert.equal(offer.plans.length, 3);
-    assert.deepEqual([offer.payAsYouGo.minUsd, offer.payAsYouGo.minCredits], [10, 625]);
-    const credits = await rest("GET", "/credits", undefined, bearer.locked);
-    assert.equal(credits.status, 200);
-    assert.equal(((await credits.json()) as { balance: number }).balance, 0);
-    const checkout = await rest("POST", "/checkouts", JSON.stringify({ plan_id: offer.plans[0]!.id }), bearer.locked);
-    assert.equal(((await checkout.json()) as { error: { code: string } }).error.code, "billing_off");
-    const payg = await rest("POST", "/checkouts", JSON.stringify({ amount_usd: offer.payAsYouGo.minUsd }), bearer.locked);
-    assert.equal(((await payg.json()) as { error: { code: string } }).error.code, "billing_off");
-    const below = await rest("POST", "/checkouts", JSON.stringify({ amount_usd: offer.payAsYouGo.minUsd - 1 }), bearer.locked);
-    assert.equal(below.status, 400);
-    assert.match(((await below.json()) as { error: { message: string } }).error.message, /^amount_usd/);
-  });
-
-  it("answers the same code on MCP", async () => {
-    const [reply] = await handleMcpMessages({ accountId: lockedKey.accountId, key: lockedKey, locked: true }, [{ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "list_profiles", arguments: {} } }]);
-    const result = (reply as { result: { isError: boolean; structuredContent?: unknown; _meta: { error: { code: string; status: number } } } }).result;
-    assert.equal(result.isError, true);
-    assert.equal(result.structuredContent, undefined);
-    assert.deepEqual([result._meta.error.code, result._meta.error.status], ["payment_required", 402]);
-  });
-
-  it("opens once an admin grants credits", async () => {
-    await db.creditMovement.create({ data: { accountId: lockedKey.accountId, type: "ajuste", credits: 5, item: "ajuste:grant", reference: "ajuste:grant", balanceAfter: 5 } });
-    assert.equal((await rest("GET", "/profiles", undefined, bearer.locked)).status, 200);
-  });
-});
-
 describe("MCP answers", () => {
   let key: Context["key"];
   before(async () => {
@@ -421,10 +372,6 @@ describe("MCP answers", () => {
       ["list_reviews", { stars: 9 }, 400, "invalid_params"],
       ["update_alert_settings", { rank_drop: 3, unknown_field: 1 }, 400, "invalid_params"],
       ["get_health", { profile_id: "nope" }, 404, "no_profile"],
-      ["create_checkout", { plan_id: "nope" }, 404, "unknown_pack"],
-      ["create_checkout", { plan_id: "omseo_sub_1250_monthly", amount_usd: 10 }, 400, "invalid_params"],
-      ["create_checkout", {}, 400, "invalid_params"],
-      ["create_checkout", { amount_usd: 9 }, 400, "invalid_params"],
       ["sync_reviews", {}, 503, "google_not_connected"],
     ];
     for (const [name, args, status, code] of cases) {
@@ -445,7 +392,7 @@ describe("MCP answers", () => {
     assert.deepEqual([refused.status, refused.code], [403, "missing_scope"]);
     const refusals: Array<{ code: string; status: number; retryAfterSeconds?: number }> = [];
     for (let index = 0; index < 61; index += 1) {
-      const result = await mcp(readOnly, "tools/call", { name: "list_credit_packs", arguments: {} });
+      const result = await mcp(readOnly, "tools/call", { name: "get_credits", arguments: {} });
       if (result.isError) refusals.push((result._meta as { error: unknown }).error as (typeof refusals)[number]);
     }
     const limited = refusals.at(-1);

@@ -16,7 +16,7 @@ import { googleFailure, realPublishDeps, type PublishDeps } from "../bulk-publis
 import { storedReviewText } from "../inbox/inbox-seed";
 import { copyFromAccountReviews, releaseStale, storeReviews } from "../inbox/inbox-store";
 import { unexpected } from "../inbox/inbox-sync";
-import type { ReviewInput } from "../machine";
+import type { ReviewInput } from "@/platform/google-business/replies-api";
 import { IN_FLIGHT } from "../stages";
 
 const JOB = "review-auto-reply";
@@ -116,9 +116,9 @@ class ProfileRun {
     const live = await this.readLive(row);
     if (!live.ok) return this.googleFailed(row, live.code);
     await storeReviews(row.accountId, row.location, [live.review], this.now());
-    if (live.review.respostaGoogle !== null) return this.alreadyAnswered(row, live.review.respostaGoogle);
-    if (live.review.estrelas < AUTO_REPLY_MIN_STARS) return this.giveUp(row, "low_rating");
-    const current = { ...row, stars: live.review.estrelas, text: storedReviewText(live.review.texto) };
+    if (live.review.googleReply !== null) return this.alreadyAnswered(row, live.review.googleReply);
+    if (live.review.stars < AUTO_REPLY_MIN_STARS) return this.giveUp(row, "low_rating");
+    const current = { ...row, stars: live.review.stars, text: storedReviewText(live.review.text) };
     const result = await writeAutoDraft(this.target, current, this.deps.draft);
     switch (result) {
       case "drafted":

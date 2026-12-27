@@ -4,7 +4,7 @@ import { BrandMark } from "@/features/reports/brand/brand-mark";
 import { textColor, type ClientBrand } from "@/features/reports/brand/brand-base";
 import { contrast } from "@/ui/accessible-color";
 
-import type { PointView, VistaGrade } from "../grid-view";
+import type { PointView, GridView } from "../grid-view";
 import { BusinessPin } from "../plan/business-pin";
 import { RANK_BAND_ATTR, type RankBand } from "../model";
 import { fillText, shareDateLine, shareReading, shareView, type ShareTexts, type ShareView } from "./share-model";
@@ -28,11 +28,11 @@ export function shareDate(date: Date | null, lang: string): string {
   return date ? dateFormatter(lang, { dateStyle: "long" }).format(date) : "";
 }
 
-function ShareMap({ mosaic, view, texts }: { mosaic: VistaGrade["mosaic"]; view: ShareView; texts: ShareTexts }) {
+function ShareMap({ mosaic, view, texts }: { mosaic: GridView["mosaic"]; view: ShareView; texts: ShareTexts }) {
   const dense = view.size >= 11;
   return (
     <div className="gr-map gs-map" data-dense={dense ? "true" : "false"} style={{ aspectRatio: `${mosaic.width} / ${mosaic.height}` }}>
-      <div className="gr-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.linhas}, 1fr)` }}>
+      <div className="gr-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.rows}, 1fr)` }}>
         {mosaic.tiles.map((tile) => (
           // eslint-disable-next-line @next/next/no-img-element -- map tiles served by OpenStreetMap
           <img key={`${tile.x}-${tile.y}`} alt="" src={tile.url} width={256} height={256} referrerPolicy="origin" />
@@ -45,7 +45,7 @@ function ShareMap({ mosaic, view, texts }: { mosaic: VistaGrade["mosaic"]; view:
           role="img"
           data-band={RANK_BAND_ATTR[point.band]}
           data-center={point.center ? "true" : undefined}
-          style={{ left: `${point.left}%`, top: `${point.topo}%` }}
+          style={{ left: `${point.left}%`, top: `${point.top}%` }}
           aria-label={pinLabel(point, texts, view.depth)}
           title={pinLabel(point, texts, view.depth)}
         >
@@ -53,7 +53,7 @@ function ShareMap({ mosaic, view, texts }: { mosaic: VistaGrade["mosaic"]; view:
         </span>
       ))}
       {view.businessSlot ? (
-        <span className="gr-plan-pin" role="img" aria-label={texts.businessPin} style={{ left: `${view.businessSlot.left}%`, top: `${view.businessSlot.topo}%` }}>
+        <span className="gr-plan-pin" role="img" aria-label={texts.businessPin} style={{ left: `${view.businessSlot.left}%`, top: `${view.businessSlot.top}%` }}>
           <BusinessPin />
         </span>
       ) : null}
@@ -61,8 +61,8 @@ function ShareMap({ mosaic, view, texts }: { mosaic: VistaGrade["mosaic"]; view:
   );
 }
 
-export function GridSharePage({ vista, brand, texts, lang, pdfHref }: { vista: VistaGrade; brand: ClientBrand; texts: ShareTexts; lang: string; pdfHref: string }) {
-  const view = shareView(vista);
+export function GridSharePage({ grid, brand, texts, lang, pdfHref }: { grid: GridView; brand: ClientBrand; texts: ShareTexts; lang: string; pdfHref: string }) {
+  const view = shareView(grid);
   const one = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const kilometers = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const accent = brand.color;
@@ -129,7 +129,7 @@ export function GridSharePage({ vista, brand, texts, lang, pdfHref }: { vista: V
           <h2 id="gs-map-title" className="rp-section-title">
             {texts.mapTitle}
           </h2>
-          <ShareMap mosaic={vista.mosaic} view={view} texts={texts} />
+          <ShareMap mosaic={grid.mosaic} view={view} texts={texts} />
           {view.centerKm !== null ? (
             <p className="gs-credit" data-share="center-note">
               {fillText(texts.centerNote, { km: kilometers.format(view.centerKm) })}

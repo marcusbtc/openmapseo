@@ -6,10 +6,10 @@ import { SERVICE_DESCRIPTION_MAX, SERVICE_NAME_MAX, type GoogleService } from "@
 
 import type { Fields } from "./google-listing-fields";
 
-export function ServicesFields({ campos, changes }: { campos: Extract<Fields, { parte: "servicos" }>; changes: (c: Fields) => void }) {
+export function ServicesFields({ fields, changes }: { fields: Extract<Fields, { part: "servicos" }>; changes: (c: Fields) => void }) {
   const t = useTranslations("app.fichaGoogle");
-  const list = campos.servicos;
-  const swap = (n: number, s: Partial<GoogleService>) => changes({ ...campos, servicos: list.map((x, k) => (k === n ? { ...x, ...s } : x)) });
+  const list = fields.services;
+  const swap = (n: number, s: Partial<GoogleService>) => changes({ ...fields, services: list.map((x, k) => (k === n ? { ...x, ...s } : x)) });
 
   return (
     <div className="oml-col fg-services">
@@ -23,10 +23,10 @@ export function ServicesFields({ campos, changes }: { campos: Extract<Fields, { 
               maxLength={SERVICE_NAME_MAX}
               aria-label={t("serviceName")}
               placeholder={t("serviceName")}
-              value={s.nome}
-              onChange={(e) => swap(n, { nome: e.target.value })}
+              value={s.name}
+              onChange={(e) => swap(n, { name: e.target.value })}
             />
-            <button type="button" className="oml-btn3 oml-sm" onClick={() => changes({ ...campos, servicos: list.filter((_, k) => k !== n) })}>
+            <button type="button" className="oml-btn3 oml-sm" onClick={() => changes({ ...fields, services: list.filter((_, k) => k !== n) })}>
               {t("removeService")}
             </button>
           </div>
@@ -36,12 +36,12 @@ export function ServicesFields({ campos, changes }: { campos: Extract<Fields, { 
             maxLength={SERVICE_DESCRIPTION_MAX}
             aria-label={t("serviceDescription")}
             placeholder={t("serviceDescription")}
-            value={s.descricao}
-            onChange={(e) => swap(n, { descricao: e.target.value })}
+            value={s.description}
+            onChange={(e) => swap(n, { description: e.target.value })}
           />
         </div>
       ))}
-      <button type="button" className="oml-btn2 oml-sm fg-more" onClick={() => changes({ ...campos, servicos: [...list, { nome: "", descricao: "" }] })}>
+      <button type="button" className="oml-btn2 oml-sm fg-more" onClick={() => changes({ ...fields, services: [...list, { name: "", description: "" }] })}>
         {t("addService")}
       </button>
     </div>

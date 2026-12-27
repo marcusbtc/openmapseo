@@ -1,8 +1,8 @@
 import "server-only";
 
-import { cancelAccountPlans, storedPlans, type PlanCanceller } from "@/features/billing/stripe/cancel-plans";
 import { PAIRING_KEY_PREFIX } from "@/features/extension/pairing-key";
 import { db } from "@/platform/db/db";
+import { endLivePlans } from "@/platform/selling/account";
 
 import { configKeysToDelete, draftConfigKey } from "./config-keys";
 import { MODELS_WITHOUT_RELATION } from "./unrelated-models";
@@ -22,9 +22,8 @@ export async function removeAccountData(accountId: string) {
   });
 }
 
-export async function deleteAccountAfterPlans(accountId: string, stripe: PlanCanceller | null, beforeDelete: () => Promise<void> = async () => {}): Promise<"deleted" | "plan_not_canceled"> {
-  const outcome = await cancelAccountPlans(stripe, await storedPlans(db, accountId));
-  if (!outcome.ok) return "plan_not_canceled";
+export async function deleteAccountAfterPlans(accountId: string, beforeDelete: () => Promise<void> = async () => {}, endPlans: (accountId: string) => Promise<boolean> = endLivePlans): Promise<"deleted" | "plan_not_canceled"> {
+  if (!(await endPlans(accountId))) return "plan_not_canceled";
   await beforeDelete();
   await removeAccountData(accountId);
   return "deleted";

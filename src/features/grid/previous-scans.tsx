@@ -18,7 +18,7 @@ export function PreviousScans({
   previous: GridState["previous"];
   currentId: string;
 }) {
-  const um = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const oneDecimal = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const data = dateFormatter(lang, { dateStyle: "medium" });
   return (
     <nav className="oml-card gr-previous" aria-label={texts.earlier}>
@@ -31,8 +31,8 @@ export function PreviousScans({
             </Link>{" "}
             <span className="oml-s">
               {a.custom || a.spacing !== DEFAULT_SPACING
-                ? fill(texts.earlierPins, { keyword: a.keyword, total: a.total, step: kilometers.format(a.spacing / 1000), average: um.format(a.nearAverage) })
-                : fill(texts.earlierItem, { keyword: a.keyword, n: a.size, average: um.format(a.nearAverage) })}
+                ? fill(texts.earlierPins, { keyword: a.keyword, total: a.total, step: kilometers.format(a.spacing / 1000), average: oneDecimal.format(a.nearAverage) })
+                : fill(texts.earlierItem, { keyword: a.keyword, n: a.size, average: oneDecimal.format(a.nearAverage) })}
               {a.level === "ultra" ? ` · ${texts.levelUltra}` : a.level === "premium" ? ` · ${texts.levelPremium}` : ""}</span>
           </li>
         ))}

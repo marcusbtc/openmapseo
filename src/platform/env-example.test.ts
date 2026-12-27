@@ -11,10 +11,7 @@ const SOURCE = /\.(ts|tsx|mjs|cjs|js)$/;
 const TEST = /\.test\.[a-z]+$/;
 
 const HOSTED_ONLY = [
-  "STRIPE_MODE",
   "STRIPE_SECRET_KEY",
-  "STRIPE_WEBHOOK_SECRET",
-  "STRIPE_FEE_PERCENT",
   "OPEN_SIGNUP",
   "RESEND_API_KEY",
   "EMAIL_FROM",
@@ -31,20 +28,21 @@ const HOSTED_ONLY = [
 const FROM_PLATFORM = new Set(["NODE_ENV", "NEXT_RUNTIME", "VERCEL", "pm_id"]);
 
 const INDIRECT: Record<string, RegExp | null> = {
-  "src/features/connections/oauth.ts": /\benv\("(\w+)"\)/g,
+  "src/platform/google-connection/oauth.ts": /\benv\("(\w+)"\)/g,
   "src/platform/db/database-url.mjs": /\benv\.(\w+)/g,
   "scripts/backup.mjs": null,
   "scripts/db.mjs": null,
   "scripts/setup.mjs": null,
   "scripts/test.mjs": null,
+  "src/features/speed-budget/run.ts": null,
 };
 
 const DIRECT = /process\.env(?:\.([A-Za-z_]\w*)|\[\s*["'](\w+)["']\s*\])/g;
 const NO_NAME = /process\.env(?!\.[A-Za-z_]|\[\s*["'])/;
 
-function sources(pasta: string): string[] {
-  return readdirSync(path.join(ROOT, pasta), { withFileTypes: true }).flatMap((item) => {
-    const routePath = `${pasta}/${item.name}`;
+function sources(folder: string): string[] {
+  return readdirSync(path.join(ROOT, folder), { withFileTypes: true }).flatMap((item) => {
+    const routePath = `${folder}/${item.name}`;
     if (item.isDirectory()) return OUTSIDE.includes(routePath) ? [] : sources(routePath);
     return SOURCE.test(item.name) && !TEST.test(item.name) ? [routePath] : [];
   });

@@ -1,14 +1,16 @@
+import { obj, type Obj } from "@/platform/json";
+
 const DOMAIN_COUNTRIES = {
-  BR: { codigo: 2076, lingua: "pt" },
-  PY: { codigo: 2600, lingua: "es" },
-  AR: { codigo: 2032, lingua: "es" },
-  UY: { codigo: 2858, lingua: "es" },
-  CL: { codigo: 2152, lingua: "es" },
-  MX: { codigo: 2484, lingua: "es" },
-  CO: { codigo: 2170, lingua: "es" },
-  PT: { codigo: 2620, lingua: "pt" },
-  ES: { codigo: 2724, lingua: "es" },
-  US: { codigo: 2840, lingua: "en" },
+  BR: { code: 2076, languageCode: "pt" },
+  PY: { code: 2600, languageCode: "es" },
+  AR: { code: 2032, languageCode: "es" },
+  UY: { code: 2858, languageCode: "es" },
+  CL: { code: 2152, languageCode: "es" },
+  MX: { code: 2484, languageCode: "es" },
+  CO: { code: 2170, languageCode: "es" },
+  PT: { code: 2620, languageCode: "pt" },
+  ES: { code: 2724, languageCode: "es" },
+  US: { code: 2840, languageCode: "en" },
 } as const;
 export type DomainCountry = keyof typeof DOMAIN_COUNTRIES;
 export const DOMAIN_COUNTRY_LIST = Object.keys(DOMAIN_COUNTRIES) as DomainCountry[];
@@ -56,30 +58,28 @@ export function normalizeDomain(input: unknown): string | null {
   return labels.every((r) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(r)) ? host : null;
 }
 
-export type DomainRequest = { parte: DomainPart; endpoint: string; corpo: unknown };
+export type DomainRequest = { part: DomainPart; endpoint: string; corpo: unknown };
 
 export function overviewRequests(domain: string, country: DomainCountry): DomainRequest[] {
-  const { codigo, lingua } = DOMAIN_COUNTRIES[country];
-  const base = { target: domain, location_code: codigo, language_code: lingua };
+  const { code, languageCode } = DOMAIN_COUNTRIES[country];
+  const base = { target: domain, location_code: code, language_code: languageCode };
   return [
-    { parte: "visao", endpoint: DOMAIN_ENDPOINTS.visao, corpo: [base] },
-    { parte: "paginas", endpoint: DOMAIN_ENDPOINTS.paginas, corpo: [{ ...base, limit: MAX_PAGES, order_by: ["metrics.organic.etv,desc"] }] },
+    { part: "visao", endpoint: DOMAIN_ENDPOINTS.visao, corpo: [base] },
+    { part: "paginas", endpoint: DOMAIN_ENDPOINTS.paginas, corpo: [{ ...base, limit: MAX_PAGES, order_by: ["metrics.organic.etv,desc"] }] },
   ];
 }
 
 export function backlinksRequests(domain: string): DomainRequest[] {
   return [
-    { parte: "resumo", endpoint: DOMAIN_ENDPOINTS.resumo, corpo: [{ target: domain, rank_scale: "one_hundred", internal_list_limit: 1 }] },
+    { part: "resumo", endpoint: DOMAIN_ENDPOINTS.resumo, corpo: [{ target: domain, rank_scale: "one_hundred", internal_list_limit: 1 }] },
     {
-      parte: "lista",
+      part: "lista",
       endpoint: DOMAIN_ENDPOINTS.lista,
       corpo: [{ target: domain, mode: "one_per_domain", rank_scale: "one_hundred", limit: MAX_BACKLINKS, order_by: ["domain_from_rank,desc"] }],
     },
   ];
 }
 
-type Obj = Record<string, unknown>;
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
 const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter((x): x is Obj => Boolean(x) && typeof x === "object" && !Array.isArray(x)) : []);
 const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 const numberOrNull = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -95,7 +95,7 @@ export function overallStatus(body: unknown): number | null {
   return typeof code === "number" ? code : null;
 }
 
-function resultado0(body: unknown): Obj | null {
+function firstResult(body: unknown): Obj | null {
   const task = list(obj(body).tasks)[0];
   if (!task) return null;
   return list(task.result)[0] ?? null;
@@ -117,7 +117,7 @@ export type DomainPage = { url: string; traffic: number; keywords: number; top3:
 export type OverviewReading = { organic: OrganicOverview; pages: DomainPage[] };
 
 export function readOverview(body: unknown): OrganicOverview | null {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return null;
   const item = list(r.items)[0];
   const org = obj(obj(item?.metrics).organic);
@@ -135,7 +135,7 @@ export function readOverview(body: unknown): OrganicOverview | null {
 }
 
 export function readPages(body: unknown): DomainPage[] {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return [];
   return list(r.items)
     .map((i) => {
@@ -173,7 +173,7 @@ export function listIsWhole(reading: BacklinksReading): boolean {
 }
 
 export function readBacklinksSummary(body: unknown): Omit<BacklinksReading, "items"> | null {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return null;
   return {
     authority: Math.round(num(r.rank)),
@@ -192,7 +192,7 @@ function url(v: unknown): string {
 }
 
 export function readBacklinksList(body: unknown): Backlink[] {
-  const r = resultado0(body);
+  const r = firstResult(body);
   if (!r) return [];
   return list(r.items)
     .map((i) => ({
@@ -209,7 +209,7 @@ export function readBacklinksList(body: unknown): Backlink[] {
     .slice(0, MAX_BACKLINKS);
 }
 
-export function dataDaApi(v: string | null): Date | null {
+export function apiDate(v: string | null): Date | null {
   if (!v) return null;
   const d = new Date(v.replace(" ", "T").replace(/ \+00:00$/, "Z"));
   return Number.isNaN(d.getTime()) ? null : d;

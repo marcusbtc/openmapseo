@@ -1,6 +1,6 @@
 import "server-only";
 
-import { can, readRole, sees, visibleProfiles, type TeamRole } from "@/features/team/roles";
+import { can, readRole, sees, visibleProfiles, type TeamRole } from "@/platform/auth/roles";
 import { prisma } from "@/platform/db/prisma";
 
 import { KEY_HOLDER_PERMISSION, type AccountContext, type KeyPermission } from "./action";

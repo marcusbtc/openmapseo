@@ -47,7 +47,6 @@ const getStarterPlan = defineAction({
   name: "get_starter_plan",
   description: "The setup answers and the first steps they gave. Free.",
   scope: "read",
-  method: "GET",
   path: "/starter-plan",
   input: z.object({}),
   output: starterPlan,
@@ -60,7 +59,6 @@ const saveStarterPlan = defineAction({
   name: "save_starter_plan",
   description: "Answer the setup questions, check a step off, or hide the plan on Home. Fields left out keep their value. Add the business with connect_profile. Free.",
   scope: "write",
-  method: "POST",
   path: "/starter-plan",
   input: z.object({
     audience: z.enum(AUDIENCES).optional(),

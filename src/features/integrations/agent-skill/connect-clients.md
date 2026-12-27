@@ -140,6 +140,6 @@ Open Map SEO accepts any app that can add a remote MCP server, from any provider
 If the tools are missing after the sign-in, the person starts a new chat or a new session of the app.
 
 1. Call `get_account`, then `list_profiles`, and tell the person which profiles are connected.
-2. If the account is locked, call `list_credit_packs`. When the person picks one, call `create_checkout` and give them the payment link.
+2. If the answer of `get_account` has `locked: true`, do its `nextSteps` with the person first. They name the tools to call and open the account.
 3. If no profile is connected, call `connect_google_business` and give the person the link.
 4. Follow the rules below on every call.

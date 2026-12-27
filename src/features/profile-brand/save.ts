@@ -35,7 +35,7 @@ export async function saveProfileBrand(accountId: string, profileId: string, inp
 export type ReferenceChange = { ok: true; references: string[] } | { ok: false; reason: "full" | "busy" } | { ok: false; image: Error };
 
 async function changeReferences(accountId: string, profileId: string, change: (current: string[]) => string[] | null): Promise<ReferenceChange> {
-  await db.profileBrand.upsert({ where: { profileId }, create: { profileId, accountId }, update: {} });
+  await db.profileBrand.upsert({ where: { profileId }, create: { profileId, accountId }, update: { accountId } });
   for (let attempt = 0; attempt < WRITE_TRIES; attempt += 1) {
     const { referencesJson } = await db.profileBrand.findFirstOrThrow({ where: { profileId, accountId }, select: { referencesJson: true } });
     const references = change(readReferences(referencesJson));

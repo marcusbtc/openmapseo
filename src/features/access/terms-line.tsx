@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { sourceCodeUrl } from "@/features/site/legal";
-import { localizedPath } from "@/features/site/locale-route";
+import { localizedPath } from "@/platform/i18n/locale-route";
 import type { Locale } from "@/platform/i18n/locale";
 import { sitePath } from "@/platform/public-site/links";
 

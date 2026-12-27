@@ -12,7 +12,7 @@ const LOGO_MAX_WIDTH = 800;
 
 export type LogoChange = { kind: "keep" } | { kind: "remove" } | { kind: "file"; file: File } | { kind: "bytes"; bytes: Buffer } | { kind: "url"; url: string };
 
-export type BrandSave = { ok: true; brand: SavedBrand } | { ok: false; campo: BrandError } | { ok: false; logo: TranslatableError | Error };
+export type BrandSave = { ok: true; brand: SavedBrand } | { ok: false; field: BrandError } | { ok: false; logo: TranslatableError | Error };
 
 export async function storedLogo(change: LogoChange, current: string | null): Promise<string | null> {
   switch (change.kind) {
@@ -45,7 +45,7 @@ export async function saveBrand(accountId: string, input: BrandInput, logo: Logo
   } catch (e) {
     return { ok: false, logo: e instanceof Error ? e : new Error("logo") };
   }
-  const brand = { ...v.dados, logoUrl };
+  const brand = { ...v.data, logoUrl };
   await storeBrand(accountId, brand);
   if (current?.logoUrl !== logoUrl) await dropLogo(accountId, current?.logoUrl);
   return { ok: true, brand };

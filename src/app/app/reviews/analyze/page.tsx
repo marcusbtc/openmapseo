@@ -9,7 +9,7 @@ import { screenTarget } from "@/features/extension/business-target";
 import { cameFromLink } from "@/features/extension/target";
 
 import "@/ui/app/reviews-posts.css";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 
@@ -52,7 +52,7 @@ export default async function ReviewAnalysis({ searchParams }: { searchParams: P
           </Link>
         </nav>
       </PageHeader>
-      <EngineScreen motor={hotel ? "hotel" : "avaliacoes"} alvo={target} own={own} businessId={businessId} doLink={cameFromLink(sp)} />
+      <EngineScreen engine={hotel ? "hotel" : "avaliacoes"} target={target} own={own} businessId={businessId} doLink={cameFromLink(sp)} />
     </div>
   );
 }

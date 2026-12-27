@@ -1,4 +1,4 @@
-export type SignedInUser = { id: string; nome: string; email: string; accountId: string };
+export type SignedInUser = { id: string; name: string; email: string; accountId: string };
 
 let current: SignedInUser | null = null;
 

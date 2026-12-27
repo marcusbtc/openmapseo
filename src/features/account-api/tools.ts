@@ -3,8 +3,8 @@ import "server-only";
 import { z } from "zod";
 
 import { MAIN_FIRST } from "@/features/businesses/main-id";
-import { actionOpenWhileLocked, LOCKED_STEPS } from "@/features/paywall/rule";
 import { prisma } from "@/platform/db/prisma";
+import { actionOpenWhileLocked, LOCKED_STEPS } from "@/platform/selling/account";
 
 import { defineAction, type AccountAction, type AccountContext } from "./action";
 import { AccountApiError } from "./failures";
@@ -47,7 +47,7 @@ import { SITE_CRAWL_ACTIONS } from "./tools/site-crawl-tools";
 import { STARTER_PLAN_ACTIONS } from "./tools/starter-plan-tools";
 import { PROFILE_BRAND_ACTIONS } from "./tools/profile-brand-tools";
 import { TEAM_ACTIONS } from "./tools/team-tools";
-import { ACCOUNT_SCOPES, scopesOf } from "./scopes";
+import { ACCOUNT_SCOPES, scopesOf } from "@/platform/auth/agents/account-scopes";
 import { GOOGLE_CONNECT_ACTIONS } from "./tools/google-connect-tools";
 import { GRID_CENTER_ACTIONS } from "./tools/grid-center-tools";
 import { THEME_ACTIONS } from "./tools/theme-tools";
@@ -69,7 +69,7 @@ export async function usableActions(context: AccountContext): Promise<AccountAct
 
 const getAccount = defineAction({
   name: "get_account",
-  description: "Account name, this key's name and scopes, whether the account is locked until its first purchase, what to do next, and the list of actions the key can reach now. Start here.",
+  description: "Account name, this key's name and scopes, whether the account is locked, what to do next, and the list of actions the key can reach now. Start here.",
   scope: "any",
   method: "GET",
   path: "/",
@@ -77,7 +77,7 @@ const getAccount = defineAction({
   output: z.object({
     account: z.string().nullable().describe("Account name."),
     key: z.object({ name: z.string(), scopes: z.array(z.enum(ACCOUNT_SCOPES)) }),
-    locked: z.boolean().describe("true until the first payment, a monthly plan or pay as you go. Only the actions listed work until then."),
+    locked: z.boolean().describe("true while only the actions listed work. nextSteps says how to open the account."),
     nextSteps: z.array(z.string()).describe("What to do now. Empty when the account is open."),
     actions: z.array(z.object({ name: z.string(), method: z.enum(["GET", "POST"]), path: z.string().describe("Path under /api/account/v1."), description: z.string() })),
   }),
@@ -98,7 +98,6 @@ const listProfiles = defineAction({
   name: "list_profiles",
   description: "Google Business Profiles linked to this account, with rating and review count. The one marked main is used when an action is called without profile_id.",
   scope: "read",
-  method: "GET",
   path: "/profiles",
   input: z.object({}),
   output: z.object({

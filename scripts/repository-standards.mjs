@@ -16,7 +16,7 @@ export const TYPES = {
 const AREAS = [
   { label: "area: site", paths: ["src/app/page.tsx", "src/features/site/", "src/platform/public-site/"] },
   { label: "area: api", paths: ["src/features/account-api/", "src/features/mcp-auth/", "docs/account-api.md"] },
-  { label: "area: billing", paths: ["src/features/billing/", "src/features/gbp/ledger", "src/features/gbp/record", "src/features/gbp/prices"] },
+  { label: "area: billing", paths: ["src/platform/selling/", "src/platform/credits/", "src/features/credits/", "src/features/gbp/ledger", "src/features/gbp/record", "src/features/gbp/prices"] },
   { label: "area: extension", paths: ["extension/"] },
   { label: "area: platform", paths: ["src/platform/", "prisma/"] },
   { label: "area: deploy", paths: ["Dockerfile", "docker/", "docker-compose.yml", "ecosystem.config.cjs", "scripts/"] },
@@ -36,7 +36,7 @@ export const LABELS = [
   { name: "type: maintenance", color: "bfc5cc", description: "Tests, build, CI, dependencies and tooling" },
   { name: "area: site", color: "c2e0c6", description: "Sign-in entry, link previews and public addresses" },
   { name: "area: api", color: "c2e0c6", description: "Account API and MCP" },
-  { name: "area: billing", color: "c2e0c6", description: "Credits, ledger and payments" },
+  { name: "area: billing", color: "c2e0c6", description: "Credits, prices and the ledger" },
   { name: "area: extension", color: "c2e0c6", description: "Chrome extension" },
   { name: "area: platform", color: "c2e0c6", description: "Shared infrastructure and database" },
   { name: "area: deploy", color: "c2e0c6", description: "Docker, boot and operations scripts" },

@@ -27,21 +27,21 @@ export function isInFlight(state: string): boolean {
 }
 
 function storedPhase(review: Review, row: StoredStage): Phase | null {
-  const origem = review.fase.tipo === "sem_rascunho" ? "nossa" : review.fase.origem;
-  const creditos: 0 | 1 = row.draftCredits > 0 ? 1 : 0;
+  const origin = review.fase.tipo === "sem_rascunho" ? "nossa" : review.fase.origem;
+  const credits: 0 | 1 = row.draftCredits > 0 ? 1 : 0;
   if (row.state === "none") return { tipo: "sem_rascunho" };
-  if (row.state === "awaiting") return row.draft ? { tipo: "aguardando", texto: row.draft, creditos, origem } : null;
-  if (row.state === "approved" || row.state === "failed" || row.state === "publishing") return row.draft ? { tipo: "aprovada", texto: row.draft, creditos, origem } : null;
+  if (row.state === "awaiting") return row.draft ? { tipo: "aguardando", texto: row.draft, creditos: credits, origem: origin } : null;
+  if (row.state === "approved" || row.state === "failed" || row.state === "publishing") return row.draft ? { tipo: "aprovada", texto: row.draft, creditos: credits, origem: origin } : null;
   if (row.state !== "published") return null;
-  const texto = row.googleReply ?? row.draft;
-  if (!texto) return null;
-  const em = row.publishedAt?.toISOString() ?? (review.fase.tipo === "publicada" ? review.fase.em : new Date(0).toISOString());
-  return { tipo: "publicada", texto, creditos, origem, em };
+  const text = row.googleReply ?? row.draft;
+  if (!text) return null;
+  const at = row.publishedAt?.toISOString() ?? (review.fase.tipo === "publicada" ? review.fase.em : new Date(0).toISOString());
+  return { tipo: "publicada", texto: text, creditos: credits, origem: origin, em: at };
 }
 
-function withText(phase: Phase, texto: string): Phase {
-  if (phase.tipo === "sem_rascunho" || phase.texto === texto) return phase;
-  return { ...phase, texto };
+function withText(phase: Phase, text: string): Phase {
+  if (phase.tipo === "sem_rascunho" || phase.texto === text) return phase;
+  return { ...phase, texto: text };
 }
 
 export function mergedReview(review: Review, row: StoredStage | undefined): Review {
@@ -73,10 +73,10 @@ const DRAFT_PHASES: readonly PhaseKind[] = ["aguardando", "aprovada"];
 
 export function withoutDrafts(state: State, names: ReadonlySet<string>): { state: State; changed: number } {
   let changed = 0;
-  const avaliacoes = state.avaliacoes.map((review) => {
+  const reviews = state.avaliacoes.map((review) => {
     if (!names.has(review.id) || !DRAFT_PHASES.includes(review.fase.tipo)) return review;
     changed += 1;
     return { ...review, fase: { tipo: "sem_rascunho" } as const };
   });
-  return { state: { ...state, avaliacoes }, changed };
+  return { state: { ...state, avaliacoes: reviews }, changed };
 }

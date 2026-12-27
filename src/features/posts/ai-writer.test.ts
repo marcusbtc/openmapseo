@@ -16,12 +16,12 @@ describe("AI post topic check", () => {
   });
 
   it("refuses empty, too short, too long and keyboard mash before any credit is spent", () => {
-    assert.deepEqual(checkTopic(" "), { ok: false, erro: "short" });
-    assert.deepEqual(checkTopic("ab"), { ok: false, erro: "short" });
-    assert.deepEqual(checkTopic("a".repeat(301)), { ok: false, erro: "long" });
-    assert.deepEqual(checkTopic("1234 5678 !!!"), { ok: false, erro: "nonsense" });
-    assert.deepEqual(checkTopic("qwrtzxcvbnmlkjhg"), { ok: false, erro: "nonsense" });
-    assert.deepEqual(checkTopic("aaaaaaaaaa sale"), { ok: false, erro: "nonsense" });
+    assert.deepEqual(checkTopic(" "), { ok: false, error: "short" });
+    assert.deepEqual(checkTopic("ab"), { ok: false, error: "short" });
+    assert.deepEqual(checkTopic("a".repeat(301)), { ok: false, error: "long" });
+    assert.deepEqual(checkTopic("1234 5678 !!!"), { ok: false, error: "nonsense" });
+    assert.deepEqual(checkTopic("qwrtzxcvbnmlkjhg"), { ok: false, error: "nonsense" });
+    assert.deepEqual(checkTopic("aaaaaaaaaa sale"), { ok: false, error: "nonsense" });
     assert.deepEqual(checkTopic("", true), { ok: true, topic: "" });
   });
 });
@@ -87,9 +87,9 @@ describe("AI post answer", () => {
   });
 
   it("returns a refusal or an unreadable answer as a failure", () => {
-    assert.deepEqual(readAiPost(answer({ refused: true, reason: "abusive" }), FACTS, "novidade"), { ok: false, erro: "refused" });
-    assert.deepEqual(readAiPost("I cannot help with that.", FACTS, "novidade"), { ok: false, erro: "invalid" });
-    assert.deepEqual(readAiPost(answer({ title: "Hi", text: "short" }), FACTS, "novidade"), { ok: false, erro: "invalid" });
+    assert.deepEqual(readAiPost(answer({ refused: true, reason: "abusive" }), FACTS, "novidade"), { ok: false, error: "refused" });
+    assert.deepEqual(readAiPost("I cannot help with that.", FACTS, "novidade"), { ok: false, error: "invalid" });
+    assert.deepEqual(readAiPost(answer({ title: "Hi", text: "short" }), FACTS, "novidade"), { ok: false, error: "invalid" });
   });
 
   it("cuts a text at a sentence end when it can", () => {

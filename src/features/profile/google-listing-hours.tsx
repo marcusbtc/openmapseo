@@ -10,10 +10,10 @@ export function HoursTable({ hours }: { hours: readonly Period[] }) {
   const t = useTranslations("app.fichaGoogle");
   const dayName = (d: Day) => t(`days.${d}`);
   const dayRow = (day: Day) => {
-    const ofDay = hours.filter((p) => p.dia === day);
+    const ofDay = hours.filter((p) => p.day === day);
     if (!ofDay.length) return t("closed");
-    if (ofDay.length === 1 && ofDay[0].abre === "00:00" && ofDay[0].fecha === "24:00") return t("allDay");
-    return ofDay.map((p) => `${p.abre}–${p.fecha}`).join(", ");
+    if (ofDay.length === 1 && ofDay[0].opens === "00:00" && ofDay[0].closes === "24:00") return t("allDay");
+    return ofDay.map((p) => `${p.opens}–${p.closes}`).join(", ");
   };
 
   return (
@@ -28,16 +28,16 @@ export function HoursTable({ hours }: { hours: readonly Period[] }) {
   );
 }
 
-export function HoursFields({ campos, changes }: { campos: Extract<Fields, { parte: "horario" }>; changes: (c: Fields) => void }) {
+export function HoursFields({ fields, changes }: { fields: Extract<Fields, { part: "horario" }>; changes: (c: Fields) => void }) {
   const t = useTranslations("app.fichaGoogle");
-  const days = campos.dias;
-  const swap = (day: Day, d: Partial<EditedDay>) => changes({ ...campos, dias: { ...days, [day]: { ...days[day], ...d } } });
+  const days = fields.days;
+  const swap = (day: Day, d: Partial<EditedDay>) => changes({ ...fields, days: { ...days, [day]: { ...days[day], ...d } } });
   const copyFirst = () => {
     const base = DAYS.map((d) => days[d]).find((d) => d.open);
     if (!base) return;
-    const nova = { ...days };
-    for (const d of DAYS) if (nova[d].open) nova[d] = { ...base, intervals: base.intervals.map((i) => ({ ...i })) };
-    changes({ ...campos, dias: nova });
+    const updated = { ...days };
+    for (const d of DAYS) if (updated[d].open) updated[d] = { ...base, intervals: base.intervals.map((i) => ({ ...i })) };
+    changes({ ...fields, days: updated });
   };
 
   return (
@@ -67,8 +67,8 @@ export function HoursFields({ campos, changes }: { campos: Extract<Fields, { par
                       type="time"
                       required
                       aria-label={t("opensAt", { day: t(`days.${day}`) })}
-                      value={iv.abre}
-                      onChange={(e) => swap(day, { intervals: d.intervals.map((x, k) => (k === n ? { ...x, abre: e.target.value } : x)) })}
+                      value={iv.opens}
+                      onChange={(e) => swap(day, { intervals: d.intervals.map((x, k) => (k === n ? { ...x, opens: e.target.value } : x)) })}
                     />
                     <span aria-hidden="true">–</span>
                     <input
@@ -76,8 +76,8 @@ export function HoursFields({ campos, changes }: { campos: Extract<Fields, { par
                       type="time"
                       required
                       aria-label={t("closesAt", { day: t(`days.${day}`) })}
-                      value={iv.fecha}
-                      onChange={(e) => swap(day, { intervals: d.intervals.map((x, k) => (k === n ? { ...x, fecha: e.target.value } : x)) })}
+                      value={iv.closes}
+                      onChange={(e) => swap(day, { intervals: d.intervals.map((x, k) => (k === n ? { ...x, closes: e.target.value } : x)) })}
                     />
                     {d.intervals.length > 1 ? (
                       <button type="button" className="oml-btn3 oml-sm" onClick={() => swap(day, { intervals: d.intervals.filter((_, k) => k !== n) })}>
@@ -90,7 +90,7 @@ export function HoursFields({ campos, changes }: { campos: Extract<Fields, { par
                   <button
                     type="button"
                     className="oml-btn3 oml-sm fg-more"
-                    onClick={() => swap(day, { intervals: [...d.intervals, { abre: d.intervals.at(-1)?.fecha ?? DEFAULT_INTERVAL.abre, fecha: DEFAULT_INTERVAL.fecha }] })}
+                    onClick={() => swap(day, { intervals: [...d.intervals, { opens: d.intervals.at(-1)?.closes ?? DEFAULT_INTERVAL.opens, closes: DEFAULT_INTERVAL.closes }] })}
                   >
                     {t("addInterval")}
                   </button>

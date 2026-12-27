@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
-import { PENDING_INCREASES, CURRENT_PRICE, PENDING_CLOUD_PROPOSAL, PRICE_ITEMS, listPrice, quote, regularPrice, packById, unitsPerPrice } from "./prices";
+import { PENDING_INCREASES, CURRENT_PRICE, PRICE_ITEMS, listPrice, quote, regularPrice, unitsPerPrice } from "./prices";
 
 describe("current prices", () => {
   it("charges the four items at today's amount, not the proposed amount", () => {
     for (const row of PENDING_INCREASES) {
-      assert.equal(CURRENT_PRICE[row.item], row.atual);
-      assert.notEqual(CURRENT_PRICE[row.item], row.proposto);
+      assert.equal(CURRENT_PRICE[row.item], row.current);
+      assert.notEqual(CURRENT_PRICE[row.item], row.proposed);
     }
   });
 
@@ -23,27 +23,6 @@ describe("current prices", () => {
     assert.equal(quote("gradePontoPremium", 225), 450);
     assert.equal(quote("gradePontoUltra", 225), 900);
     assert.equal(listPrice("gradePonto", 49), quote("gradePonto", 49));
-  });
-
-  it("charges only the four approved packs (the Stripe mode comes from STRIPE_MODE)", () => {
-    assert.deepEqual(
-      ["opengbp_credits_350", "opengbp_credits_1250", "opengbp_credits_4000", "opengbp_credits_10000"].map((id) => {
-        const pack = packById(id);
-        return pack && { id: pack.id, usdCents: pack.usdCents, creditos: pack.credits };
-      }),
-      [
-        { id: "opengbp_credits_350", usdCents: 700, creditos: 350 },
-        { id: "opengbp_credits_1250", usdCents: 2000, creditos: 1250 },
-        { id: "opengbp_credits_4000", usdCents: 5000, creditos: 4000 },
-        { id: "opengbp_credits_10000", usdCents: 10000, creditos: 10000 },
-      ],
-    );
-    assert.equal(packById("avulso-7"), null);
-    assert.equal(packById("cloud-9"), null);
-    assert.equal(PENDING_CLOUD_PROPOSAL.cobra, false);
-    assert.equal(PENDING_CLOUD_PROPOSAL.monthlyCents, 900);
-    assert.equal(PENDING_CLOUD_PROPOSAL.extraLocationCents, 300);
-    assert.equal(PENDING_CLOUD_PROPOSAL.agencyMonthlyCents, 4900);
   });
 
   it("keeps the prices in force for pre-analysis, categories, reviews and the fallback", () => {
@@ -105,5 +84,10 @@ describe("what a read is charged", () => {
   it("is 0 with billing off", () => {
     process.env.BILLING = "off";
     for (const item of PRICE_ITEMS) assert.equal(quote(item, 7), 0, item);
+  });
+
+  it("still rejects a bad quantity with billing off", () => {
+    process.env.BILLING = "off";
+    assert.throws(() => quote("saude", 0), TypeError);
   });
 });

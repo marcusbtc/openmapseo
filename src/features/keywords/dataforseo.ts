@@ -25,7 +25,7 @@ export class SourceFailure extends Error {
   }
 }
 
-export type LocalAds = { readonly codigo: number; readonly nivel: "cidade" | "pais" };
+export type LocalAds = { readonly code: number; readonly level: "cidade" | "pais" };
 
 const taskSchema = z.object({
   status_code: z.number(),
@@ -63,9 +63,9 @@ export function chooseLocation(list: readonly unknown[], city: string, country: 
   const shortest = Math.min(...cities.map((l) => l.location_name.split(",").length));
   const plain = cities.filter((l) => l.location_type === "City" && l.location_name.split(",").length === shortest);
   const chosen = cities.length === 1 ? cities : plain;
-  if (chosen.length === 1) return { codigo: chosen[0]!.location_code, nivel: "cidade" };
+  if (chosen.length === 1) return { code: chosen[0]!.location_code, level: "cidade" };
   const localCountry = locations.find((l) => l.location_type === "Country");
-  return localCountry ? { codigo: localCountry.location_code, nivel: "pais" } : null;
+  return localCountry ? { code: localCountry.location_code, level: "pais" } : null;
 }
 
 export function acceptedKeywords(keywords: readonly string[]): string[] {
@@ -107,7 +107,7 @@ export function dataForSeoSource(deps: DataForSeoSourceDeps): CitySource {
     return list;
   }
 
-  function localDe(city: City): Promise<LocalAds> {
+  function localAdsOf(city: City): Promise<LocalAds> {
     const key = foldKey(city);
     let local = locations.get(key);
     if (!local) {
@@ -124,9 +124,9 @@ export function dataForSeoSource(deps: DataForSeoSourceDeps): CitySource {
 
   async function ask(endpoint: string, keywords: readonly string[], city: City, extra: Record<string, unknown> = {}) {
     if (keywords.length === 0) return [];
-    const local = await localDe(city);
+    const local = await localAdsOf(city);
     return taskResult(
-      await deps.chamar(endpoint, [{ keywords, location_code: local.codigo, language_code: deps.idioma, ...extra }]),
+      await deps.chamar(endpoint, [{ keywords, location_code: local.code, language_code: deps.idioma, ...extra }]),
     );
   }
 
@@ -136,7 +136,7 @@ export function dataForSeoSource(deps: DataForSeoSourceDeps): CitySource {
     },
     async ideas(input) {
       const service = spaces(input.service);
-      const ideas = await ask(IDEAS_ENDPOINT, acceptedKeywords([service, `${service} ${input.cidade}`]), input.cidade, {
+      const ideas = await ask(IDEAS_ENDPOINT, acceptedKeywords([service, `${service} ${input.city}`]), input.city, {
         sort_by: "search_volume",
       });
       return ideas.slice(0, MAX_IDEAS);

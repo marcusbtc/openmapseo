@@ -6,13 +6,13 @@ import en from "../../../messages/en.json";
 import es from "../../../messages/es.json";
 import ptBR from "../../../messages/pt-BR.json";
 
-import { offeredScopes } from "@/features/account-api/scopes";
+import { offeredScopes } from "@/platform/auth/agents/account-scopes";
 
-import { NEW_PERSON_STEPS } from "./instructions";
-import { withOfflineScope } from "./agent-rules";
-import { OFFLINE_SCOPE, requestedScopes, scopeSubset, shownScopes, storedScopes } from "./oauth-scopes";
-import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "./redirect-uri";
-import { acceptedResources, canonicalResource, resourceAccepted } from "./resource";
+import { MCP_INSTRUCTIONS, NEW_PERSON_STEPS } from "./instructions";
+import { withOfflineScope } from "@/platform/auth/agents/agent-rules";
+import { OFFLINE_SCOPE, requestedScopes, shownScopes, storedScopes } from "@/platform/auth/agents/oauth-scopes";
+import { isLocalRedirect, redirectHost, redirectUriMatches, redirectUriProblem } from "@/platform/auth/agents/redirect-uri";
+import { acceptedResources, canonicalResource, resourceAccepted } from "@/platform/auth/agents/resource";
 import { answeredScope, parseRegistration } from "./registration";
 import { safeReturnPath, signInDestination } from "./return-rule";
 
@@ -108,8 +108,6 @@ describe("scopes", () => {
     assert.deepEqual(requestedScopes("offline_access"), ["read", "write", "run", "billing"]);
     assert.deepEqual(requestedScopes("run read"), ["read", "run"]);
     assert.equal(requestedScopes("admin"), null);
-    assert.ok(scopeSubset("read", ["read", "write"]));
-    assert.ok(!scopeSubset("billing", ["read"]));
   });
 
   it("give the permission of another install only when the request names it", () => {
@@ -165,8 +163,9 @@ describe("texts", () => {
   });
 
   it("the MCP instructions tell a new person's agent the order of the first steps", () => {
-    const order = ["Sign in", "Buy credits", "Connect Google", "Choose businesses", "use the tools"].map((step) => NEW_PERSON_STEPS.indexOf(step));
+    const order = ["Sign in", "Connect Google", "Choose businesses", "use the tools"].map((step) => NEW_PERSON_STEPS.indexOf(step));
     assert.ok(order.every((position, index) => position >= 0 && (index === 0 || position > order[index - 1]!)), String(order));
-    assert.match(readFileSync(new URL("../account-api/mcp.ts", import.meta.url), "utf8"), /NEW_PERSON_STEPS/);
+    assert.match(readFileSync(new URL("../account-api/mcp.ts", import.meta.url), "utf8"), /instructions: MCP_INSTRUCTIONS/);
+    assert.ok(MCP_INSTRUCTIONS.startsWith(NEW_PERSON_STEPS));
   });
 });

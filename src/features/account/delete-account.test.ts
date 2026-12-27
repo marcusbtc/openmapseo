@@ -1,35 +1,53 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { rmSync } from "node:fs";
+import { after, describe, it } from "node:test";
+
+import { prepareDatabase, setTestEnvironment, stubNextRequest } from "@/platform/auth/test-support";
 
 import { readBaseSchema } from "../../../scripts/prisma-schema.mjs";
 import { configKeysToDelete } from "./config-keys";
 import { MODELS_WITHOUT_RELATION } from "./unrelated-models";
 
-const schema = readBaseSchema(process.cwd());
-const models = [...schema.matchAll(/model (\w+) \{([\s\S]*?)\n\}/g)].map(([, name, body]) => ({ nome: name, corpo: body }));
+stubNextRequest();
+setTestEnvironment();
+delete process.env.STRIPE_SECRET_KEY;
+const { directory, root } = prepareDatabase("delete-account-");
+process.chdir(directory);
+
+const { db } = await import("@/platform/db/db");
+const { deleteAccountAfterPlans } = await import("./delete-account");
+
+after(async () => {
+  await db.$disconnect();
+  process.chdir(root);
+  rmSync(directory, { recursive: true, force: true });
+});
+
+const schema = readBaseSchema(root);
+const models = [...schema.matchAll(/model (\w+) \{([\s\S]*?)\n\}/g)].map(([, name, body]) => ({ name, body }));
 const delegated = (name: string) => name[0].toLowerCase() + name.slice(1);
 
 describe("delete account", () => {
   it("every model with accountId cascades or is on the list", () => {
     const missingItems = models
-      .filter((m) => /^\s+accountId\s/m.test(m.corpo))
-      .filter((m) => !/\bAccount\s+@relation\([^)]*onDelete: Cascade/.test(m.corpo))
-      .map((m) => delegated(m.nome))
+      .filter((m) => /^\s+accountId\s/m.test(m.body))
+      .filter((m) => !/\bAccount\s+@relation\([^)]*onDelete: Cascade/.test(m.body))
+      .map((m) => delegated(m.name))
       .filter((d) => !(MODELS_WITHOUT_RELATION as readonly string[]).includes(d));
     assert.deepEqual(missingItems, []);
   });
 
   it("the list only has models that exist and store accountId", () => {
     for (const d of MODELS_WITHOUT_RELATION) {
-      const m = models.find((x) => delegated(x.nome) === d);
+      const m = models.find((x) => delegated(x.name) === d);
       assert.ok(m, d);
-      assert.match(m.corpo, /^\s+accountId\s/m, d);
+      assert.match(m.body, /^\s+accountId\s/m, d);
     }
   });
 
   it("models tied to the user go with it", () => {
-    for (const m of models.filter((x) => /^\s+userId\s/m.test(x.corpo))) {
-      assert.match(m.corpo, /\bUser\??\s+@relation\([^)]*onDelete: Cascade/, m.nome);
+    for (const m of models.filter((x) => /^\s+userId\s/m.test(x.body))) {
+      assert.match(m.body, /\bUser\??\s+@relation\([^)]*onDelete: Cascade/, m.name);
     }
   });
 
@@ -46,5 +64,54 @@ describe("delete account", () => {
       { key: "integration.email.resend", value: JSON.stringify({ accountId: "acc-1" }) },
     ];
     assert.deepEqual(configKeysToDelete("acc-1", rows), ["ficha.rascunho.acc-1", "extension.jti-active", "extension.jti-revoked"]);
+  });
+});
+
+describe("an account goes only after its plan has ended", () => {
+  const exists = async (accountId: string) => (await db.account.count({ where: { id: accountId } })) > 0;
+
+  async function newAccount(planStatus?: string): Promise<string> {
+    const { id } = await db.account.create({ data: { name: "Shop" } });
+    if (planStatus) await db.billingSubscription.create({ data: { id: `sub-${id}`, accountId: id, customerId: `cus-${id}`, status: planStatus } });
+    return id;
+  }
+
+  it("ends the plan first, then signs the person out, then deletes the account", async () => {
+    const account = await newAccount("active");
+    const steps: string[] = [];
+    const step = (name: string) => async () => {
+      steps.push(`${name}, account ${(await exists(account)) ? "kept" : "gone"}`);
+      return true;
+    };
+    const signOut = async () => void (await step("sign-out")());
+    assert.equal(await deleteAccountAfterPlans(account, signOut, step("plan")), "deleted");
+    assert.deepEqual(steps, ["plan, account kept", "sign-out, account kept"]);
+    assert.equal(await exists(account), false);
+  });
+
+  it("keeps the account and signs nobody out when the plan could not be ended", async () => {
+    const account = await newAccount("active");
+    let signedOut = false;
+    const signOut = async () => {
+      signedOut = true;
+    };
+    assert.equal(await deleteAccountAfterPlans(account, signOut, async () => false), "plan_not_canceled");
+    assert.equal(await exists(account), true);
+    assert.equal(signedOut, false);
+    assert.equal(await db.billingSubscription.count({ where: { accountId: account } }), 1);
+  });
+
+  it("keeps an account with a stored live plan when the app cannot reach the payments", async () => {
+    const account = await newAccount("trialing");
+    assert.equal(await deleteAccountAfterPlans(account), "plan_not_canceled");
+    assert.equal(await exists(account), true);
+  });
+
+  it("deletes an account without a plan, or with one that has ended", async () => {
+    for (const planStatus of [undefined, "canceled"]) {
+      const account = await newAccount(planStatus);
+      assert.equal(await deleteAccountAfterPlans(account), "deleted", planStatus);
+      assert.equal(await exists(account), false);
+    }
   });
 });

@@ -22,7 +22,7 @@ const VIEW_CHANGES: Record<ReviewsView, Changes> = {
   changed: { m: "1" },
 };
 
-export function um(value: string | string[] | undefined): string | undefined {
+export function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
@@ -40,16 +40,16 @@ function phaseOf(value: string | undefined): PhaseKind | null {
 
 export function filterOf(sp: Search): Filter {
   return {
-    estrelas: ratingsOf(um(sp.e)),
-    fase: phaseOf(um(sp.f)),
-    changeOnly: um(sp.m) === "1",
-    onlyUnansweredGoogle: um(sp.s) === "1",
-    onlyAnsweredGoogle: um(sp.s) === "2",
+    stars: ratingsOf(firstValue(sp.e)),
+    phase: phaseOf(firstValue(sp.f)),
+    changeOnly: firstValue(sp.m) === "1",
+    onlyUnansweredGoogle: firstValue(sp.s) === "1",
+    onlyAnsweredGoogle: firstValue(sp.s) === "2",
   };
 }
 
 export function sortOf(sp: Search): SortOrder {
-  const value = um(sp.o);
+  const value = firstValue(sp.o);
   return value === "oldest" || value === "lowest" ? value : "newest";
 }
 
@@ -58,14 +58,14 @@ export function viewOf(filter: Filter): ReviewsView | null {
   if (filter.changeOnly) active.push("changed");
   if (filter.onlyUnansweredGoogle) active.push("waiting");
   if (filter.onlyAnsweredGoogle) active.push("answered");
-  if (filter.fase === "aguardando") active.push("drafts");
-  if (filter.fase === "aprovada") active.push("approved");
-  if (active.length === 0) return filter.fase ? null : "all";
-  return active.length === 1 && (!filter.fase || active[0] === "drafts" || active[0] === "approved") ? active[0]! : null;
+  if (filter.phase === "aguardando") active.push("drafts");
+  if (filter.phase === "aprovada") active.push("approved");
+  if (active.length === 0) return filter.phase ? null : "all";
+  return active.length === 1 && (!filter.phase || active[0] === "drafts" || active[0] === "approved") ? active[0]! : null;
 }
 
 export function shownOf(sp: Search): number {
-  const wanted = Number(um(sp.n));
+  const wanted = Number(firstValue(sp.n));
   return Number.isInteger(wanted) && wanted > REVIEWS_PER_STEP ? wanted : REVIEWS_PER_STEP;
 }
 
@@ -78,11 +78,11 @@ export function sortReviews(list: readonly Review[], order: SortOrder): Review[]
   return [...list].sort(newestFirst);
 }
 
-export function hrefDe(sp: Search, changes: Changes): string {
+export function hrefOf(sp: Search, changes: Changes): string {
   const kept: Search = "n" in changes || Object.keys(changes).length === 0 ? sp : { ...sp, n: undefined };
   const q = new URLSearchParams();
   for (const key of KEYS) {
-    const value = key in changes ? changes[key] : um(kept[key]);
+    const value = key in changes ? changes[key] : firstValue(kept[key]);
     if (value) q.set(key, value);
   }
   const text = q.toString();
@@ -90,5 +90,5 @@ export function hrefDe(sp: Search, changes: Changes): string {
 }
 
 export function viewHref(sp: Search, view: ReviewsView): string {
-  return hrefDe(sp, { f: null, m: null, s: null, ...VIEW_CHANGES[view] });
+  return hrefOf(sp, { f: null, m: null, s: null, ...VIEW_CHANGES[view] });
 }

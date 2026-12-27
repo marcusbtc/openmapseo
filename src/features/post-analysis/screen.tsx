@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { EnginePanel } from "@/features/engines/engine-panel";
 import { panelTexts } from "@/features/engines/panel-texts";
@@ -40,12 +40,12 @@ async function editorTexts(): Promise<EditorTexts> {
 async function RunReading({ accountId, target, running }: { accountId: string; target: Target; running: string | null }) {
   const cost = engineCost(ENGINE, target);
   const balance = await readBalance(accountId);
-  return <EnginePanel motor={ENGINE} key={targetKey(ENGINE, target)} params={targetParams(target)} custo={cost} saldo={balance} rodando={running} texts={await panelTexts(cost, balance)} />;
+  return <EnginePanel engine={ENGINE} key={targetKey(ENGINE, target)} params={targetParams(target)} cost={cost} balance={balance} running={running} texts={await panelTexts(cost, balance)} />;
 }
 
 async function SavedSource({ reading }: { reading: SavedReading }) {
   const t = await getTranslations("app.motores");
-  return <SavedAt modelo={t.raw("saved") as string} criadaEm={reading.readAt.toISOString()} ate={reading.freeUntil.toISOString()} />;
+  return <SavedAt model={t.raw("saved") as string} createdAt={reading.readAt.toISOString()} until={reading.freeUntil.toISOString()} />;
 }
 
 function PostsTitle({ t }: { t: PostTexts }) {
@@ -79,8 +79,8 @@ async function GoogleProblem({ google }: { google: GoogleView }) {
   const texts = await editorTexts();
   const { state } = google;
   return (
-    <div className="oml-notice pa-notice" data-tone="warn" data-editor-google={state.tipo}>
-      <p>{state.tipo === "erro" ? (texts.errors[state.codigo] ?? texts.errors.indisponivel) : texts.dropped}</p>
+    <div className="oml-notice pa-notice" data-tone="warn" data-editor-google={state.type}>
+      <p>{state.type === "erro" ? (texts.errors[state.code] ?? texts.errors.indisponivel) : texts.dropped}</p>
       <a className="oml-btn2 oml-sm" href={state.oauth ? CONNECT : "/app/connections"} data-connect-google="">
         {state.oauth ? texts.connect : texts.openConnections}
       </a>
@@ -187,7 +187,7 @@ export async function PostAnalysisScreen({ query, business }: { query: PageQuery
       </div>
       {live ? (
         <PostsCard>
-          <EditorGoogle title={<PostsTitle t={t} />} profileId={business.id} postagens={live.posts} texts={await editorTexts()} />
+          <EditorGoogle title={<PostsTitle t={t} />} profileId={business.id} posts={live.posts} texts={await editorTexts()} />
         </PostsCard>
       ) : ownSaved.reading ? (
         <SavedPosts reading={ownSaved.reading} t={t} />

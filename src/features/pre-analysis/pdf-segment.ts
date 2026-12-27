@@ -3,7 +3,7 @@ import { MARGIN, NAVY, UTIL } from "@/features/reports/pdf-kit";
 import type { PreAnalysisCopy } from "./copy";
 import type { PdfSheet } from "./pdf-sheet";
 import { mapPointsOf } from "./segment";
-import type { SegmentVista } from "./segment-view";
+import type { SegmentView } from "./segment-view";
 import type { Readings } from "./types";
 
 const MUTED = "#5b6b78";
@@ -51,7 +51,7 @@ function drawMap(sheet: PdfSheet, readings: Readings, { t }: PreAnalysisCopy) {
   sheet.put(t("report.segment.others"), MARGIN + 142, sheet.y, { size: 9, hex: MUTED });
 }
 
-function drawTop(sheet: PdfSheet, segment: SegmentVista, { t }: PreAnalysisCopy) {
+function drawTop(sheet: PdfSheet, segment: SegmentView, { t }: PreAnalysisCopy) {
   sheet.room(60);
   sheet.space(12);
   sheet.text(t("report.segment.topTitle"), { size: 11, bold: true, hex: NAVY });
@@ -66,7 +66,7 @@ function drawTop(sheet: PdfSheet, segment: SegmentVista, { t }: PreAnalysisCopy)
   }
 }
 
-function drawBars(sheet: PdfSheet, segment: SegmentVista, { t }: PreAnalysisCopy) {
+function drawBars(sheet: PdfSheet, segment: SegmentView, { t }: PreAnalysisCopy) {
   sheet.room(CHART_HEIGHT + 78);
   sheet.space(12);
   sheet.text(t("report.segment.barsTitle"), { size: 11, bold: true, hex: NAVY });
@@ -80,7 +80,7 @@ function drawBars(sheet: PdfSheet, segment: SegmentVista, { t }: PreAnalysisCopy
   sheet.line(MARGIN, sheet.y + (CHART_HEIGHT * segment.averageShare) / 100, UTIL, NAVY, "[3 3] 0");
 }
 
-export function drawSegment(sheet: PdfSheet, readings: Readings, segment: SegmentVista, copy: PreAnalysisCopy) {
+export function drawSegment(sheet: PdfSheet, readings: Readings, segment: SegmentView, copy: PreAnalysisCopy) {
   sheet.text(segment.summary, { size: 10, hex: MUTED });
   drawMap(sheet, readings, copy);
   drawTop(sheet, segment, copy);

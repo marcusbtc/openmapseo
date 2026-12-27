@@ -5,13 +5,15 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { ITEM_ATTR } from "@/features/health/fixes";
-import { MIN_PHOTOS, type IdItem } from "@/features/health/health";
+import type { IdItem } from "@/features/health/health";
+import { MIN_PHOTOS } from "@/features/health/minimums";
 import { ItemIcon } from "@/features/health/item-icon";
 import { DAYS, DESCRIPTION_MAX } from "@/platform/google-business/listing";
 import type { ProfilePhoto } from "@/platform/google-business/media";
 import { STATE_ATTR, type VisualState } from "@/ui/state/state";
 
-import { isUnread, weekOf, type Board, type Field, type OpeningHours } from "./board";
+import type { Board, Field, OpeningHours } from "./board";
+import { isUnread, weekOf } from "./board-reading";
 import { GOOGLE, type EditableItem } from "./panel";
 import type { BoardEdits } from "./use-board-edits";
 
@@ -82,7 +84,7 @@ export function Hours({ hours }: { hours: Field<OpeningHours> }) {
             <dd className="bp-times">
               {periods.length
                 ? periods.map((period) => (
-                    <span key={period.abre}>{period.abre === "00:00" && period.fecha === "24:00" ? listing("allDay") : `${period.abre} – ${period.fecha}`}</span>
+                    <span key={period.opens}>{period.opens === "00:00" && period.closes === "24:00" ? listing("allDay") : `${period.opens} – ${period.closes}`}</span>
                   ))
                 : listing("closed")}
             </dd>
@@ -136,10 +138,10 @@ export function Chips({ names: { value: values, state }, checked = false }: { na
   );
 }
 
-export function Photos({ fields: { fotos, capa }, photos }: { fields: Board["fields"]; photos: ProfilePhoto[] }) {
+export function Photos({ fields: { fotos: photoCount, capa: cover }, photos }: { fields: Board["fields"]; photos: ProfilePhoto[] }) {
   const t = useTranslations("app.profile");
-  if (isUnread(fotos)) return <Nothing state={fotos.state} />;
-  const count = fotos.value ?? 0;
+  if (isUnread(photoCount)) return <Nothing state={photoCount.state} />;
+  const count = photoCount.value ?? 0;
   const shown = photos.slice(0, PHOTOS_SHOWN);
   return (
     <>
@@ -158,7 +160,7 @@ export function Photos({ fields: { fotos, capa }, photos }: { fields: Board["fie
       )}
       <p className="oml-p">
         {t("photosCount", { n: count })}
-        {capa.state === "falta" ? ` · ${t("coverNo")}` : null}
+        {cover.state === "falta" ? ` · ${t("coverNo")}` : null}
         {count < MIN_PHOTOS ? ` · ${t("photosGoal", { n: MIN_PHOTOS })}` : null}
       </p>
     </>

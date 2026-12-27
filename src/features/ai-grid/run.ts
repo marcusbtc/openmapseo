@@ -1,9 +1,9 @@
 import { chargedGroups, keptTotal, refundKept, settlePieces, type Debit, type PaidGroup, type Refund } from "@/features/ai-overview/charges";
 import { withAnalysis } from "@/features/ai-overview/mentions";
 import { groupsCost, priceGroups } from "@/features/ai-overview/price-groups";
-import { aiRequest, ENGINE_PRICE_ITEM, isAiCountry, readResponse, taskStatus, type AiCountry, type GridEngine, type MotorIa } from "@/features/ai-overview/read";
+import { aiRequest, ENGINE_PRICE_ITEM, isAiCountry, readResponse, type AiCountry, type GridEngine, type MotorIa } from "@/features/ai-overview/read";
 import type { Center, SpacingMeters } from "@/features/grid/lattice";
-import { inBatches } from "@/platform/dataforseo/queue";
+import { firstTaskStatus, inBatches } from "@/platform/dataforseo/queue";
 
 import { aiGridSize, aiGridSpacing, cleanPrompt, CELL_TEXT, gridEngines, gridPoints, summarizeGrid, type AiGridCell, type AiGridSize, type GridSummary } from "./model";
 
@@ -106,7 +106,7 @@ async function askAndSave(input: AskedGrid, paid: readonly PaidGroup[], deps: Ai
     try {
       const reply = await deps.call(aiRequest(engine, prompt, country, { point }), engine);
       spent += reply.costMicroUsd;
-      const status = taskStatus(reply.corpo);
+      const status = firstTaskStatus(reply.corpo);
       const read = reply.ok && (status === null || status === 20000) ? readResponse(engine, reply.corpo, input.profile) : null;
       if (!read) return empty;
       const reading = withAnalysis(read, input.profile.name, known);

@@ -70,7 +70,7 @@
       "run": "Verificar agora",
       "running": "Verificando…",
       "runningNote": "Cada resposta leva até um minuto. Pode deixar a tela aberta.",
-      "topUp": "Ver planos e preços",
+      "topUp": "Adicionar créditos",
       "done": "Pronto: {done, plural, one {# resposta lida} other {# respostas lidas}}, você foi citado em {cited}.{credits, plural, =0 {} one { # crédito usado.} other { # créditos usados.}}",
       "donePartial": "{failed, plural, one {# consulta falhou e os créditos dela voltaram.} other {# consultas falharam e os créditos delas voltaram.}}",
       "doneRepeated": "Essa verificação já foi feita. Nada foi cobrado de novo.",

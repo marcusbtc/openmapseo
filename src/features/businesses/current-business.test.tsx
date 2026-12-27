@@ -12,8 +12,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 const { BusinessProvider } = await import("./current-business");
 const { BusinessSelect } = await import("./business-select");
 const { default: Link } = await import("@/ui/app/link");
-const { Topbar } = await import("@/ui/app/topbar");
-const { Sidebar } = await import("@/ui/app/sidebar");
+const { Topbar } = await import("@/features/shell/topbar");
+const { Sidebar } = await import("@/features/shell/sidebar");
 const { MobileTabs } = await import("@/ui/app/mobile-tabs");
 
 const messages = JSON.parse(readFileSync(new URL("../../../messages/en.json", import.meta.url), "utf8")) as Messages;

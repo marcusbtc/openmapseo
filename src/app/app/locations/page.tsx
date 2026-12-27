@@ -9,10 +9,10 @@ import { LocationsStats } from "@/features/agency/locations-stats";
 import { readLocations } from "@/features/agency/locations-store";
 import { LocationsTable } from "@/features/agency/locations-table";
 import { NotInUseNotice } from "@/features/businesses/not-in-use";
-import { locationsSummary } from "@/platform/google-business/locations-store";
+import { locationsSummary } from "@/features/businesses/locations-store";
 import { screenTitle } from "@/demo/health";
 import { currentScope } from "@/features/team/scope";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 
@@ -30,22 +30,22 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
   if (!e) return null;
   const [sp, t, tb, locale] = await Promise.all([searchParams, getTranslations("app.locais"), getTranslations("app.business"), getLocale()]);
   const f = readFilter(sp);
-  const managesBusinesses = can(e.papel, "gerirConta") && !e.perfis;
-  const [all, googleList] = await Promise.all([readLocations(e.accountId, can(e.papel, "verTodos")), managesBusinesses ? locationsSummary(e.accountId) : null]);
-  const filtered = sortLocations(filterLocations(all, f), f.ordem, locale);
-  const { items, pagina, paginas } = paginate(filtered, f.pagina);
+  const managesBusinesses = can(e.role, "gerirConta") && !e.profiles;
+  const [all, googleList] = await Promise.all([readLocations(e.accountId, can(e.role, "verTodos")), managesBusinesses ? locationsSummary(e.accountId) : null]);
+  const filtered = sortLocations(filterLocations(all, f), f.order, locale);
+  const { items, page, pages } = paginate(filtered, f.page);
   const r = summarizeLocations(all);
   const rf = summarizeLocations(filtered);
-  const cities = options(all, "cidade", locale);
-  const groups = options(all, "grupo", locale);
+  const cities = options(all, "city", locale);
+  const groups = options(all, "group", locale);
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-  const filtering = !!(f.q || f.estado || f.cidade || f.grupo);
-  const canMakeMain = can(e.papel, "gerirConta") && all.length > 1;
+  const filtering = !!(f.q || f.state || f.city || f.group);
+  const canMakeMain = can(e.role, "gerirConta") && all.length > 1;
 
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>
-        {all.length > 0 && can(e.papel, "gerirConta") ? (
+        {all.length > 0 && can(e.role, "gerirConta") ? (
           <Link className="oml-btn oml-sm" href="/app/connections/businesses">
             <Plus size={15} strokeWidth={2} aria-hidden="true" />
             {t("addMore")}
@@ -57,8 +57,8 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
 
       {all.length === 0 ? (
         <section className="oml-empty">
-          <p className="oml-p">{e.perfis ? t("emptyMember") : t("emptyText")}</p>
-          {e.perfis ? null : (
+          <p className="oml-p">{e.profiles ? t("emptyMember") : t("emptyText")}</p>
+          {e.profiles ? null : (
             <Link className="oml-btn" href="/app/connections/businesses">
               <Plus size={15} strokeWidth={2} aria-hidden="true" />
               {t("addMore")}
@@ -88,19 +88,19 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
             {items.length === 0 ? (
               <p className="oml-s">{t("noMatch")}</p>
             ) : (
-              <LocationsTable t={t} locale={locale} num={num} items={items} showGroup={groups.length > 0} showTeam={can(e.papel, "verTodos")} mainLabel={tb("main")} canMakeMain={canMakeMain} />
+              <LocationsTable t={t} locale={locale} num={num} items={items} showGroup={groups.length > 0} showTeam={can(e.role, "verTodos")} mainLabel={tb("main")} canMakeMain={canMakeMain} />
             )}
 
-            {paginas > 1 ? (
+            {pages > 1 ? (
               <nav className="oml-row lc-pages" aria-label={t("pages")}>
-                {pagina > 1 ? (
-                  <Link className="oml-btn3 oml-sm" href={locationsLink(f, { pagina: pagina - 1 })}>
+                {page > 1 ? (
+                  <Link className="oml-btn3 oml-sm" href={locationsLink(f, { page: page - 1 })}>
                     {t("prev")}
                   </Link>
                 ) : null}
-                <span className="oml-s">{t("pageOf", { n: pagina, total: paginas })}</span>
-                {pagina < paginas ? (
-                  <Link className="oml-btn3 oml-sm" href={locationsLink(f, { pagina: pagina + 1 })}>
+                <span className="oml-s">{t("pageOf", { n: page, total: pages })}</span>
+                {page < pages ? (
+                  <Link className="oml-btn3 oml-sm" href={locationsLink(f, { page: page + 1 })}>
                     {t("next")}
                   </Link>
                 ) : null}

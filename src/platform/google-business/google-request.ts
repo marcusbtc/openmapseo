@@ -1,4 +1,4 @@
-import { field, list, str } from "./json";
+import { field, list, str, parseJson } from "@/platform/json";
 
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -28,18 +28,10 @@ export function googleCaller({ token, fetch: send = fetch, timeoutMs = 15_000, c
     } catch {
       throw failed({ code: "indisponivel", status: 0, body: null });
     }
-    const answer = parsed(cutAnswerIsEmpty ? await response.text().catch(() => "") : await response.text());
+    const answer = parseJson(cutAnswerIsEmpty ? await response.text().catch(() => "") : await response.text());
     if (!response.ok) throw failed({ code: codeOf(response.status, answer), status: response.status, body: answer });
     return answer;
   };
-}
-
-function parsed(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
 }
 
 export function codeOf(status: number, body: unknown): GoogleFailureCode {

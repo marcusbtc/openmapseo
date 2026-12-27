@@ -96,4 +96,16 @@ describe("DataForSEO client", () => {
     assert.deepEqual([direct.registro.ok, direct.registro.costMicroUsd], [false, 0]);
     assert.ok(signals.length === 1 && signals[0] instanceof AbortSignal);
   });
+
+  it("says how long the answer took, or how long it waited before the call failed", async () => {
+    const slow = (answer: () => Response) => (async () => {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      return answer();
+    }) as typeof fetch;
+    const request = businessInfoRequest("Bakery", null);
+    const answered = await callDataForSeo(request, { fetch: slow(() => Response.json({ status_code: 20000 })), access: DIRECT });
+    const failed = await callDataForSeo(request, { fetch: slow(() => assert.fail("network")), access: DIRECT });
+    for (const { registro } of [answered, failed]) assert.ok(registro.durationMs >= 55 && registro.durationMs < 5_000, String(registro.durationMs));
+    assert.deepEqual([answered.registro.ok, failed.registro.ok], [true, false]);
+  });
 });

@@ -49,7 +49,7 @@ describe("the grid state", () => {
     await gridsOfBoth(world);
     const state = await readGridState(world.accountId, null, null);
     assert.equal(state.profile, null);
-    assert.equal(state.leitura, null);
+    assert.equal(state.reading, null);
     assert.deepEqual(state.previous, []);
   });
 });

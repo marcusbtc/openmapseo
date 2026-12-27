@@ -8,35 +8,35 @@ import { Variation } from "./variation";
 const META_FIELD: Record<Meta, keyof Totals> = { calls: "ligacoes", directions: "rotas", website: "site", bookings: "reservas" };
 const INTENT: readonly Meta[] = ["calls", "directions", "bookings"];
 
-function Funnel({ etapas, aria, idioma }: { etapas: Array<{ chave: string; rotulo: string; valor: number }>; aria: string; idioma: string }) {
+function Funnel({ stages, aria, language }: { stages: Array<{ key: string; label: string; value: number }>; aria: string; language: string }) {
   const L = 1000;
   const A = 224;
   const span = 6;
   const ramp = 90;
-  const n = etapas.length;
-  const larg = (L - span * (n - 1)) / n;
-  const top = etapas[0].valor;
-  const alt = etapas.map((e) => A * Math.max(0.24, Math.sqrt(Math.min(1, e.valor / top))));
+  const n = stages.length;
+  const barWidth = (L - span * (n - 1)) / n;
+  const top = stages[0].value;
+  const heights = stages.map((e) => A * Math.max(0.24, Math.sqrt(Math.min(1, e.value / top))));
   const middle = A / 2;
-  const shapes = etapas.map((_, ix) => {
-    const x0 = ix * (larg + span);
-    const x1 = x0 + larg;
-    const h = alt[ix];
-    const hoursBefore = ix === 0 ? h : alt[ix - 1];
+  const shapes = stages.map((_, ix) => {
+    const x0 = ix * (barWidth + span);
+    const x1 = x0 + barWidth;
+    const h = heights[ix];
+    const heightBefore = ix === 0 ? h : heights[ix - 1];
     const xr = x0 + (ix === 0 ? 0 : ramp);
     const c = x0 + ramp / 2;
-    return `M${x0} ${middle - hoursBefore / 2}C${c} ${middle - hoursBefore / 2} ${c} ${middle - h / 2} ${xr} ${middle - h / 2}L${x1} ${middle - h / 2}L${x1} ${middle + h / 2}L${xr} ${middle + h / 2}C${c} ${middle + h / 2} ${c} ${middle + hoursBefore / 2} ${x0} ${middle + hoursBefore / 2}Z`;
+    return `M${x0} ${middle - heightBefore / 2}C${c} ${middle - heightBefore / 2} ${c} ${middle - h / 2} ${xr} ${middle - h / 2}L${x1} ${middle - h / 2}L${x1} ${middle + h / 2}L${xr} ${middle + h / 2}C${c} ${middle + h / 2} ${c} ${middle + heightBefore / 2} ${x0} ${middle + heightBefore / 2}Z`;
   });
   return (
     <div className="ins-funnel" role="img" aria-label={aria} data-stages={n}>
       <svg viewBox={`0 0 ${L} ${A}`} preserveAspectRatio="none" aria-hidden="true">
         {shapes.map((d, ix) => (
-          <path key={etapas[ix].chave} d={d} className={`ins-stage--${ix === n - 1 ? "meta" : ix}`} />
+          <path key={stages[ix].key} d={d} className={`ins-stage--${ix === n - 1 ? "meta" : ix}`} />
         ))}
       </svg>
-      {etapas.map((e, ix) => (
-        <span key={e.chave} className="ins-funnel-pct" aria-hidden="true" style={{ left: `${((ix * (larg + span) + larg / 2) / L) * 100}%` }}>
-          {((e.valor / top) * 100).toLocaleString(idioma, { maximumFractionDigits: 1 })}%
+      {stages.map((e, ix) => (
+        <span key={e.key} className="ins-funnel-pct" aria-hidden="true" style={{ left: `${((ix * (barWidth + span) + barWidth / 2) / L) * 100}%` }}>
+          {((e.value / top) * 100).toLocaleString(language, { maximumFractionDigits: 1 })}%
         </span>
       ))}
     </div>
@@ -44,14 +44,14 @@ function Funnel({ etapas, aria, idioma }: { etapas: Array<{ chave: string; rotul
 }
 
 export function GoalFunnel({ view, meta }: { view: InsightsView; meta: Meta }) {
-  const { t, i, idioma, n, compare } = view;
+  const { t, i, language, n, compare } = view;
   const field = META_FIELD[meta];
   const withIntent = INTENT.includes(meta);
   const stages = [
-    { chave: "vistas", rotulo: t("stageViews"), valor: i.atual.vistas },
-    { chave: "acoes", rotulo: t("stageActed"), valor: i.atual.acoes },
-    ...(withIntent ? [{ chave: "intencao", rotulo: t("stageIntent"), valor: i.atual.ligacoes + i.atual.rotas + i.atual.reservas }] : []),
-    { chave: "meta", rotulo: t("stageGoal", { goal: meta }), valor: i.atual[field] },
+    { key: "vistas", label: t("stageViews"), value: i.current.vistas },
+    { key: "acoes", label: t("stageActed"), value: i.current.acoes },
+    ...(withIntent ? [{ key: "intencao", label: t("stageIntent"), value: i.current.ligacoes + i.current.rotas + i.current.reservas }] : []),
+    { key: "meta", label: t("stageGoal", { goal: meta }), value: i.current[field] },
   ];
 
   return (
@@ -62,27 +62,27 @@ export function GoalFunnel({ view, meta }: { view: InsightsView; meta: Meta }) {
             {t("funnelTitle", { goal: meta })}
           </h3>
           <div className="ins-number-line">
-            <span className="oml-num">{n(i.atual[field])}</span>
-            {compare ? <Variation atual={i.atual[field]} anterior={i.anterior[field]} t={t} idioma={idioma} shape="acento" /> : null}
+            <span className="oml-num">{n(i.current[field])}</span>
+            {compare ? <Variation current={i.current[field]} previous={i.previous[field]} t={t} language={language} shape="acento" /> : null}
           </div>
         </div>
         <MenuInsights
           key={meta}
           small
-          valor={t("goal", { goal: meta })}
+          value={t("goal", { goal: meta })}
           aria={t("goalAria", { goal: meta })}
-          items={GOALS.map((m) => ({ href: hrefInsights(i.dias, m), texto: t("goalOption", { goal: m }), atual: m === meta }))}
+          items={GOALS.map((m) => ({ href: hrefInsights(i.days, m), text: t("goalOption", { goal: m }), current: m === meta }))}
         />
       </div>
-      <Funnel etapas={stages} idioma={idioma} aria={t("funnelAria", { steps: stages.map((e) => `${e.rotulo}: ${n(e.valor)}`).join(", ") })} />
+      <Funnel stages={stages} language={language} aria={t("funnelAria", { steps: stages.map((e) => `${e.label}: ${n(e.value)}`).join(", ") })} />
       <dl className="ins-stages">
         {stages.map((e, ix) => (
-          <div key={e.chave} className="ins-stage-card">
+          <div key={e.key} className="ins-stage-card">
             <dt>
               <i className={`ins-swatch ins-stage--${ix === stages.length - 1 ? "meta" : ix}`} aria-hidden="true" />
-              {e.rotulo}
+              {e.label}
             </dt>
-            <dd className="oml-num oml-num-s">{n(e.valor)}</dd>
+            <dd className="oml-num oml-num-s">{n(e.value)}</dd>
           </div>
         ))}
       </dl>

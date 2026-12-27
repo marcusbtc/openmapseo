@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { accessMap, type MapMember } from "./access-map";
-import type { TeamRole } from "./roles";
+import type { TeamRole } from "@/platform/auth/roles";
 
 const member = (id: string, role: TeamRole, clientIds: string[] = []): MapMember => ({ id, name: id, photo: null, role, clientIds });
 const client = (id: string) => ({ id, name: id, city: null });

@@ -38,7 +38,7 @@ export function useBusinessLookup(searchDefaults: SearchDefaults, setError: (mes
     startSearch(async () => {
       const result = await searchPreAnalysisBusinesses({ name, city, country }, crypto.randomUUID());
       if (!result.ok) {
-        setError(result.mensagem);
+        setError(result.message);
         return;
       }
       setMatches(result.matches);

@@ -1,4 +1,4 @@
-import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SECONDS, EMAIL_CODE_SEND_ENDPOINT, EMAIL_CODE_TRIES } from "./email-sign-in";
+import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SECONDS, EMAIL_CODE_SEND_ENDPOINT, EMAIL_CODE_TRIES } from "@/platform/auth/email-sign-in";
 
 export type SendOutcome = "sent" | "invalid" | "busy" | "failed";
 export type CheckOutcome = "signedIn" | "wrong" | "expired" | "exhausted" | "busy" | "failed";

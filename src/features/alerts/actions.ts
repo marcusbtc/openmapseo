@@ -2,12 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 
-import { writerAccount } from "@/platform/auth/app-session";
+import { writerAccount, requirePermission } from "@/features/team/scope";
 import { NO_CREDITS } from "@/features/alerts/email-charge";
 import { withEmailForm, withTriggersForm, type Preferences } from "@/features/alerts/preferences";
 import { checkAlertsNow, testAlertsNow } from "@/features/alerts/run-now";
 import { readAccountPreferences, saveAccountPreferences, markRead, ALERTS_ROUTE } from "@/features/alerts/service";
-import { requirePermission } from "@/features/team/scope";
 
 import type { SettingsResult } from "@/features/settings/actions";
 import { currentLanguage, errorText, serverTranslation } from "@/platform/i18n/server";
@@ -58,10 +57,10 @@ export async function checkNowAction(_: SettingsResult, _f: FormData): Promise<S
     if (!checked.ok) return { ok: false, message: t("acabouConferir") };
     const r = checked.watch;
     revalidatePath(ALERTS_ROUTE);
-    if (!r.perfis) return { ok: false, message: t("semEmpresa") };
-    if (!r.lidos) return { ok: false, message: r.errors[0] ?? t("googleFalhou") };
-    const queue = r.perfis > r.tentados ? ` ${t("fila", { n: r.perfis - r.tentados })}` : "";
-    const base = `${t("conferido", { checked: r.lidos, attempted: r.tentados, added: r.novos })}${queue}`;
+    if (!r.profiles) return { ok: false, message: t("semEmpresa") };
+    if (!r.checked) return { ok: false, message: r.errors[0] ?? t("googleFalhou") };
+    const queue = r.profiles > r.attempted ? ` ${t("fila", { n: r.profiles - r.attempted })}` : "";
+    const base = `${t("conferido", { checked: r.checked, attempted: r.attempted, added: r.newAlerts })}${queue}`;
     const delivery = r.sent.length ? ` ${t("enviadoPor", { channels: await list(r.sent) })}` : "";
     const spent = r.charged ? ` ${t("creditsUsed", { n: r.charged })}` : "";
     const notice = r.errors.length ? ` ${r.errors[0] === NO_CREDITS ? t("semSaldo") : t("atencao", { error: r.errors[0] })}` : "";

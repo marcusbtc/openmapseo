@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { useCurrentBusiness } from "@/features/businesses/business-context";
+import { useCurrentBusiness } from "@/ui/app/business-context";
 import { useBusinessChoice } from "@/features/businesses/current-business";
 
 export function BusinessSelect() {

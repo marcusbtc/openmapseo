@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
-import { PURCHASE_PATH } from "@/features/billing/purchase";
-import { WhenBilling } from "@/features/billing/when-billing";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { verifyCitationsAction, type CitationsActionOutcome } from "@/features/citations/actions";
 
 type Notice = { tone: "ok" | "bad"; text: string; topUp?: boolean };
@@ -21,8 +21,8 @@ export function VerifyNow({ profileId, credits, balance, freeRepeatMinutes, last
   const key = useRef<string | null>(null);
 
   function noticeOf(outcome: CitationsActionOutcome): Notice {
-    if (outcome.ok) return { tone: "ok", text: outcome.repetida ? t("repeated", { min: freeRepeatMinutes }) : t("done", { found: outcome.achadas, mismatched: outcome.divergentes }) };
-    if (outcome.codigo === "saldo") return { tone: "bad", text: t("errorBalance", { balance: outcome.saldo }), topUp: true };
+    if (outcome.ok) return { tone: "ok", text: outcome.repeated ? t("repeated", { min: freeRepeatMinutes }) : t("done", { found: outcome.found, mismatched: outcome.mismatches }) };
+    if (outcome.codigo === "saldo") return { tone: "bad", text: t("errorBalance", { balance: outcome.balance }), topUp: true };
     return { tone: "bad", text: t(ERROR_TEXT[outcome.codigo]) };
   }
 

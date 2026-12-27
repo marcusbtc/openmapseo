@@ -93,6 +93,7 @@
         "busy": "esta diferença já está sendo tratada.",
         "off": "a proteção está desligada neste perfil.",
         "wait": "a última verificação foi há menos de um minuto. Tente daqui a pouco.",
+        "interrupted": "ela parou antes de terminar. Tente de novo.",
         "failed": "algo deu errado. Tente de novo.",
         "role": "o seu papel não permite isso."
       },

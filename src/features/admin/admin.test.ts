@@ -6,9 +6,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { AccountTabs } from "@/features/account/tabs";
 
-import { roleLinks, PUBLIC_ROUTES, adminRoute } from "./admin";
+import { roleLinks, adminRoute } from "./admin";
 import { accountWithAdmin } from "@/features/extension/admin";
-import { roleOf } from "./role";
+import { roleOf } from "@/platform/auth/admin-role";
 import { saveSystem } from "./system";
 
 describe("admin gate", () => {
@@ -20,9 +20,6 @@ describe("admin gate", () => {
   });
 
   it("leaves Open Map SEO open to non-admins", () => {
-    for (const path of PUBLIC_ROUTES) {
-      assert.equal(adminRoute(path), false, path);
-    }
     assert.equal(adminRoute("/app/pre-analysis"), false);
     assert.equal(adminRoute("/app/account/settings"), false);
     assert.equal(adminRoute("/api/app/connect/instagram"), false);
@@ -49,7 +46,7 @@ describe("admin gate", () => {
   });
 
   it("the admin page and API return 404 and the menu uses the same predicate", () => {
-    const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
+    const menu = readFileSync(new URL("../shell/sidebar.tsx", import.meta.url), "utf8");
     const image = readFileSync(new URL("../../app/api/app/image/route.ts", import.meta.url), "utf8");
     assert.match(menu, /adminRoute/);
     assert.match(image, /userIsAdmin/);
@@ -57,7 +54,7 @@ describe("admin gate", () => {
   });
 
   it("the screens inherited from the fork left the menu, the registry and the disk", () => {
-    const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
+    const menu = readFileSync(new URL("../shell/sidebar.tsx", import.meta.url), "utf8");
     assert.equal(existsSync(new URL("../../app/app/(admin)", import.meta.url)), false);
     for (const screen of ["updates", "skills", "runs", "proposals", "networks", "operations", "strategy", "presence", "timeline", "decisions", "sales", "card", "deliveries", "editor", "toll"]) {
       assert.equal(adminRoute(`/app/${screen}`), false, screen);
@@ -71,12 +68,12 @@ describe("admin gate", () => {
     const home = ["app/app/page.tsx", "features/home/get-started.tsx", "features/home/all-profiles.tsx"]
       .map((path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"))
       .join("\n");
-    const menu = readFileSync(new URL("../../ui/app/sidebar.tsx", import.meta.url), "utf8");
+    const menu = readFileSync(new URL("../shell/sidebar.tsx", import.meta.url), "utf8");
     assert.doesNotMatch(home, /Mascote|equipe está chegando|GBP Audit|GBP Calendar|OpenRouter|Buffer|Departments|Agency/);
     assert.match(home, /app\.home/);
     assert.match(menu, /href: "\/app\/profile"/);
     assert.match(menu, /href: "\/app\/account"/);
-    assert.doesNotMatch(menu, /rotulo: "Departments"|rotulo: "Agency"/);
+    assert.doesNotMatch(menu, /"Departments"|"Agency"/);
   });
 });
 
@@ -92,11 +89,11 @@ function bodyOf(file: string, name: string): string {
 
 describe("system settings are admin only", () => {
   function world(admin: boolean) {
-    const stored = { conta: "Empresa antiga", appUrl: "https://certo.example" };
+    const stored = { account: "Empresa antiga", appUrl: "https://certo.example" };
     const deps = {
       isAdmin: async () => admin,
       renameAccount: async (name: string) => {
-        stored.conta = name;
+        stored.account = name;
       },
       saveGeneralConfig: async (c: { appUrl: string }) => {
         stored.appUrl = c.appUrl;
@@ -109,17 +106,17 @@ describe("system settings are admin only", () => {
     const m = world(false);
     const r = await saveSystem({ company: "Do cliente", appUrl: "https://do-atacante.example" }, m.deps);
     assert.deepEqual(r, { ok: false, message: "Only the system administrator can change this." });
-    assert.deepEqual(m.stored, { conta: "Empresa antiga", appUrl: "https://certo.example" });
+    assert.deepEqual(m.stored, { account: "Empresa antiga", appUrl: "https://certo.example" });
   });
 
   it("an admin succeeds, and invalid input is not stored", async () => {
     const m = world(true);
     assert.deepEqual(await saveSystem({ company: "x", appUrl: "" }, m.deps), { ok: false, message: "Enter the company name." });
     assert.equal((await saveSystem({ company: "Empresa", appUrl: "nao-e-url" }, m.deps)).ok, false);
-    assert.deepEqual(m.stored, { conta: "Empresa antiga", appUrl: "https://certo.example" });
+    assert.deepEqual(m.stored, { account: "Empresa antiga", appUrl: "https://certo.example" });
     const r = await saveSystem({ company: " Empresa nova ", appUrl: "https://novo.example//" }, m.deps);
     assert.deepEqual(r, { ok: true, message: "Saved." });
-    assert.deepEqual(m.stored, { conta: "Empresa nova", appUrl: "https://novo.example" });
+    assert.deepEqual(m.stored, { account: "Empresa nova", appUrl: "https://novo.example" });
   });
 
   it("the form action goes through the rule, with the admin read from the server session", () => {
@@ -138,8 +135,8 @@ describe("system settings are admin only", () => {
       const body = bodyOf(file, name);
       const lock = body.search(/requireAdmin\(\)|userIsAdmin\(\)/);
       const written = body.search(stores);
-      assert.ok(lock >= 0, `${name} sem trava de admin`);
-      assert.ok(written > lock, `${name} grava antes da trava`);
+      assert.ok(lock >= 0, `${name} has no admin check`);
+      assert.ok(written > lock, `${name} stores before the admin check`);
     }
   });
 
@@ -191,16 +188,16 @@ describe("a client sees no link or form for system settings", () => {
     assert.deepEqual(roleLinks(MENU, false), [{ href: "/app/account" }]);
     assert.deepEqual(roleLinks(MENU, true), MENU);
     assert.deepEqual(roleLinks([{ href: "/app/extension" }, { href: "/app/account/configuracoes" }, { href: "/app/connections" }], false), [{ href: "/app/extension" }, { href: "/app/connections" }]);
-    const menu = read("src/ui/app/account-menu.tsx");
+    const menu = read("src/features/shell/account-menu.tsx");
     assert.match(menu, /\{ href: "\/app\/settings", labelKey: "preferences"/);
     assert.match(menu, /roleLinks\(MENU_ITEMS, admin\)\.map/);
     assert.doesNotMatch(menu, /\{MENU_ITEMS\.map/);
-    assert.match(read("src/ui/app/sidebar.tsx"), /<AccountMenu user=\{user\} admin=\{admin\} \/>/);
+    assert.match(read("src/features/shell/sidebar.tsx"), /<AccountMenu user=\{user\} admin=\{admin\} \/>/);
   });
 
   it("the Settings tab disappears for clients and the Extension tab stays", () => {
     const tabs = (admin: boolean) =>
-      renderToStaticMarkup(createElement(AccountTabs, { atual: "/app/account", conta: "Account", ajustes: "Ajustes", extensao: "Extensão", aria: "Abas", admin }));
+      renderToStaticMarkup(createElement(AccountTabs, { current: "/app/account", account: "Account", settings: "Ajustes", extension: "Extensão", aria: "Abas", admin }));
     assert.match(tabs(false), /href="\/app\/account"/);
     assert.match(tabs(false), /href="\/app\/extension"/);
     assert.doesNotMatch(tabs(false), /href="\/app\/settings"/);

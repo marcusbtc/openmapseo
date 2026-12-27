@@ -9,7 +9,7 @@ import { formatDate } from "@/platform/i18n/dates";
 
 import type { LeadsSearch } from "./use-leads-search";
 
-export function LeadsHistory({ history: historico, leads, titleId: historyTitle }: { history: SearchSummary[]; leads: LeadsSearch; titleId: string }) {
+export function LeadsHistory({ history, leads, titleId: historyTitle }: { history: SearchSummary[]; leads: LeadsSearch; titleId: string }) {
   const t = useTranslations("app.leads");
   const locale = useLocale();
   const { pending, open } = leads;
@@ -23,7 +23,7 @@ export function LeadsHistory({ history: historico, leads, titleId: historyTitle 
         <span>{t("historyTitle")}</span>
       </h2>
       <ul className="cx-leads-list">
-        {historico.map((b) => (
+        {history.map((b) => (
           <li key={b.id}>
             <button type="button" className="oml-btn3 oml-wrap cx-leads-open" onClick={() => open(b)} disabled={pending}>
               <span>{b.source === "extension" ? b.term || t("sourceExtension") : t("historyItem", { term: b.term, city: b.city })}</span>

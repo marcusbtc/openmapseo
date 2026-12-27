@@ -10,12 +10,12 @@ export type PreAnalysisCopy = { t: Translate; locale: Locale };
 
 export type PresentedItem = {
   id: ItemAsk["id"];
-  rotulo: string;
-  estado: ItemAsk["estado"];
+  label: string;
+  state: ItemAsk["state"];
   level: Level;
   levelText: string;
   why: string;
-  detalhe: string;
+  detail: string;
 };
 
 const KNOWN_ATTRIBUTES: Readonly<Record<string, string>> = en.app.pre.report.attribute;
@@ -118,11 +118,11 @@ function detail(item: ItemAsk, listing: Listing, copy: PreAnalysisCopy): string 
 export function presentChecklist(report: Report, copy: PreAnalysisCopy): PresentedItem[] {
   return report.checklist.map((item) => ({
     id: item.id,
-    rotulo: copy.t(`report.items.${item.id}.label`),
-    estado: item.estado,
+    label: copy.t(`report.items.${item.id}.label`),
+    state: item.state,
     level: item.level,
     levelText: copy.t(`report.level.${item.level}`),
     why: copy.t(`report.items.${item.id}.why`),
-    detalhe: detail(item, report.readings.ficha, copy),
+    detail: detail(item, report.readings.listing, copy),
   }));
 }

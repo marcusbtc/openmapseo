@@ -15,18 +15,18 @@ describe("the automatic health reading is scheduled for the business the page sh
 
   it("turns the schedule on and off for the page's business only", async () => {
     const ids = await twoBusinesses();
-    assert.deepEqual(await saveTrackingAction({ profileId: ids.second, tipo: "saude", frequencia: "semanal" }), { ok: true });
+    assert.deepEqual(await saveTrackingAction({ profileId: ids.second, type: "saude", frequency: "semanal" }), { ok: true });
     const rows = await db.scheduledRun.findMany({ where: { accountId: ids.accountId }, select: { profileId: true, active: true } });
     assert.deepEqual(rows, [{ profileId: ids.second, active: true }]);
-    assert.deepEqual(await saveTrackingAction({ profileId: ids.second, tipo: "saude", frequencia: "desligado" }), { ok: true });
+    assert.deepEqual(await saveTrackingAction({ profileId: ids.second, type: "saude", frequency: "desligado" }), { ok: true });
     assert.equal((await db.scheduledRun.findFirst({ where: { accountId: ids.accountId, profileId: ids.second } }))?.active, false);
   });
 
   it("refuses a business of another account and a member who may not manage the account", async () => {
     const ids = await twoBusinesses();
-    await assert.rejects(saveTrackingAction({ profileId: ids.foreign, tipo: "saude", frequencia: "semanal" }), refused("clienteFora"));
+    await assert.rejects(saveTrackingAction({ profileId: ids.foreign, type: "saude", frequency: "semanal" }), refused("clienteFora"));
     const member = await twoBusinesses("analista", "second");
-    assert.deepEqual(await saveTrackingAction({ profileId: member.second, tipo: "saude", frequencia: "semanal" }), { ok: false, codigo: "papel" });
+    assert.deepEqual(await saveTrackingAction({ profileId: member.second, type: "saude", frequency: "semanal" }), { ok: false, code: "papel" });
     assert.equal(await db.scheduledRun.count({ where: { accountId: { in: [ids.accountId, member.accountId] } } }), 0);
   });
 });

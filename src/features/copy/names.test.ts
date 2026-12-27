@@ -51,8 +51,8 @@ const SCREENS: Record<string, Screen> = {
   "/app/locations": { h1: "app.locais.title", sources: ["src/app/app/locations/page.tsx"], mustContain: ['"app.locais"', 't("title")'] },
   "/app/profile": { h1: "app.profile.title", sources: ["src/app/app/profile/page.tsx"], mustContain: ['"app.profile"', 't("title")'] },
   "/app/profile-protection": { h1: "app.protection.title", sources: ["src/app/app/profile-protection/page.tsx", "src/features/profile-protection/screen.tsx"], mustContain: ['"app.protection"', 't("title")'] },
-  "/app/products": { h1: "app.ofertas.products.title", sources: ["src/app/app/products/page.tsx", "src/features/offers/products/products-screen.tsx"], mustContain: ['tipo="products"', '"app.ofertas.products"', 't("title")'] },
-  "/app/services": { h1: "app.ofertas.services.title", sources: ["src/app/app/services/page.tsx", "src/features/offers/services/services-screen.tsx"], mustContain: ['tipo="services"', '"app.ofertas.services"', 'ts("title")'] },
+  "/app/products": { h1: "app.ofertas.products.title", sources: ["src/app/app/products/page.tsx", "src/features/offers/products/products-screen.tsx"], mustContain: ['type="products"', '"app.ofertas.products"', 't("title")'] },
+  "/app/services": { h1: "app.ofertas.services.title", sources: ["src/app/app/services/page.tsx", "src/features/offers/services/services-screen.tsx"], mustContain: ['type="services"', '"app.ofertas.services"', 'ts("title")'] },
   "/app/insights": { h1: "app.insightsPerfil.title", sources: ["src/app/app/insights/page.tsx"], mustContain: ['"app.insightsPerfil"', 't("title")'] },
   "/app/pre-analysis": { h1: "app.pre.title", sources: ["src/app/app/pre-analysis/page.tsx"], mustContain: ['"app.pre"', 't("title")'] },
   "/app/leads": { h1: "app.leads.title", sources: ["src/app/app/leads/page.tsx"], mustContain: ['"app.leads"', 't("title")'] },
@@ -90,7 +90,7 @@ const OFF_MENU_SCREENS: Record<string, Screen> = {
 };
 
 function sidebarItems(): Array<{ href: string; key: string }> {
-  const source = read("src/ui/app/sidebar.tsx");
+  const source = read("src/features/shell/sidebar.tsx");
   return [...source.matchAll(/\{ href: "([^"]+)", label: t\("([^"]+)"\)/g)].map((m) => ({ href: m[1], key: `app.nav.${m[2]}` }));
 }
 
@@ -107,7 +107,7 @@ describe("copy: one name per screen", () => {
   const items = sidebarItems();
 
   it("every sidebar item has a known page title", () => {
-    assert.ok(items.length >= 25, "the sidebar items were not found in src/ui/app/sidebar.tsx: update sidebarItems() in this test");
+    assert.ok(items.length >= 25, "the sidebar items were not found in src/features/shell/sidebar.tsx: update sidebarItems() in this test");
     for (const { href, key } of items) {
       assert.ok(SCREENS[href], `${href} (${key}) is in the sidebar but not in SCREENS: add the route with the message key of its h1 to src/features/copy/names.test.ts`);
     }
@@ -176,7 +176,6 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
     "app.credits.item.gridPointUltra",
     "app.recommendations.screens.grid",
     "app.competitors.gridLink",
-    "app.purchase.grid",
     "app.rankings.gridLink",
   ],
   "app.campaigns.title": ["app.recommendations.screens.campaigns", "app.campaigns.back"],
@@ -390,22 +389,6 @@ describe("copy: the glossary names", () => {
           assert.ok(!hit, `${locale} ${key} says "${hit?.[0]}": the glossary name is "${canonical}", see ${GLOSSARY}`);
         }
       }
-    }
-  });
-});
-
-const CANONICAL: Record<Locale, { plan: string; payg: string }> = {
-  en: { plan: "Monthly plan", payg: "Pay as you go" },
-  "pt-BR": { plan: "Plano mensal", payg: "Pague pelo uso" },
-  es: { plan: "Plan mensual", payg: "Pago por uso" },
-};
-
-describe("copy: what the account pays for", () => {
-  it("the activation screen uses the glossary names", () => {
-    for (const locale of LOCALES) {
-      const { plan, payg } = CANONICAL[locale];
-      assert.equal(text(locale, "offer.monthlyTitle"), plan, `${locale} offer.monthlyTitle: the glossary name is "${plan}", see ${GLOSSARY}`);
-      assert.equal(text(locale, "offer.paygTitle"), payg, `${locale} offer.paygTitle: the glossary name is "${payg}", see ${GLOSSARY}`);
     }
   });
 });

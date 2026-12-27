@@ -11,7 +11,7 @@ import { refusedPage } from "./refusal";
 export type FetchedPage = {
   url: string;
   status: number;
-  tipo: string;
+  type: string;
   html: string;
   ms: number;
   chain: string[];
@@ -22,7 +22,7 @@ export type FetchedPage = {
 export type FetchNetwork = { allow: (raw: string) => URL | null; lookup?: Lookup };
 
 const MAX_REDIRECTS = 5;
-const TEMPO_MS = 12_000;
+const TIMEOUT_MS = 12_000;
 
 export const AUDIT_AGENT = "Mozilla/5.0 (compatible; OpenMapSEO-Audit/1.0; +https://openmapseo.com)";
 
@@ -61,7 +61,7 @@ async function fetchWith(address: string, headers: Record<string, string>, netwo
   let url = network.allow(address);
   if (!url) throw new SearchError("endereco");
   const start = Date.now();
-  const signal = AbortSignal.timeout(TEMPO_MS);
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
   const chain = [url.toString()];
   for (let i = 0; i <= MAX_REDIRECTS; i++) {
     let r: PageAnswer;
@@ -79,7 +79,7 @@ async function fetchWith(address: string, headers: Record<string, string>, netwo
       chain.push(url.toString());
       continue;
     }
-    return { url: url.toString(), status: r.status, tipo: r.type, html: r.body, ms: Date.now() - start, chain, refused: refusedPage(r.status, r.body), asBrowser };
+    return { url: url.toString(), status: r.status, type: r.type, html: r.body, ms: Date.now() - start, chain, refused: refusedPage(r.status, r.body), asBrowser };
   }
   throw new SearchError("rede");
 }
@@ -98,7 +98,7 @@ export function pageReader(network: FetchNetwork = PUBLIC_NETWORK): PageReader {
   return async (address, asBrowser) => {
     try {
       const p = await fetchPage(address, { network, asBrowser });
-      return { url: p.url, status: p.status, html: READABLE.test(p.tipo) ? p.html : "", ms: p.ms, refused: p.refused, asBrowser: p.asBrowser };
+      return { url: p.url, status: p.status, html: READABLE.test(p.type) ? p.html : "", ms: p.ms, refused: p.refused, asBrowser: p.asBrowser };
     } catch {
       return { url: address, status: 0, html: "", ms: 0, refused: false, asBrowser };
     }

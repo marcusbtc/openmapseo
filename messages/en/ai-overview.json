@@ -70,7 +70,7 @@
       "run": "Check now",
       "running": "Checking…",
       "runningNote": "Each answer takes up to a minute. You can keep this page open.",
-      "topUp": "See plans and prices",
+      "topUp": "Add credits",
       "done": "Done: {done, plural, one {# answer read} other {# answers read}}, you were named in {cited}.{credits, plural, =0 {} one { # credit used.} other { # credits used.}}",
       "donePartial": "{failed, plural, one {# lookup failed and its credits were returned.} other {# lookups failed and their credits were returned.}}",
       "doneRepeated": "That check was already done. Nothing was charged again.",

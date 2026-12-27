@@ -30,7 +30,7 @@ export default async function ReportBugPage({ searchParams }: { searchParams: Pr
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")} />
-      <BugReport email={user.email} details={details} origin={screenFromPath([query.from].flat()[0])} lockout={delivery.estado === "pronta" ? null : delivery.estado} />
+      <BugReport email={user.email} details={details} origin={screenFromPath([query.from].flat()[0])} lockout={delivery.state === "pronta" ? null : delivery.state} />
     </div>
   );
 }

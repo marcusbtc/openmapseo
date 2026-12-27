@@ -143,7 +143,7 @@
         "caps": "Escribe las palabras en letra normal, no en mayúsculas."
       },
       "errors": {
-        "balance": "No hay créditos suficientes. Compra más en Planes y créditos.",
+        "balance": "No hay créditos suficientes. Agrega más en Créditos.",
         "off": "La redacción con IA no está configurada en este servidor.",
         "ai": "La IA no pudo escribir las opciones. Se devolvió el crédito. Inténtalo de nuevo.",
         "refused": "La IA rechazó estas notas. Describe el negocio en las notas y vuelve a intentarlo. Se devolvió el crédito.",

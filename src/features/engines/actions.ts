@@ -8,10 +8,10 @@ import { requireUser } from "@/platform/auth/session";
 
 export type EngineState = EngineStart;
 
-export async function startEngine(motor: string, params: Record<string, string>, key: string, confirmedCost: number): Promise<EngineState> {
+export async function startEngine(engine: string, params: Record<string, string>, key: string, confirmedCost: number): Promise<EngineState> {
   const user = await requireUser();
   await requirePermission("escrever");
-  return startAccountEngine(user.accountId, motor, readTarget(params), key, confirmedCost);
+  return startAccountEngine(user.accountId, engine, readTarget(params), key, confirmedCost);
 }
 
 export async function advanceEngine(id: string): Promise<{ status: Status | "sumiu" }> {

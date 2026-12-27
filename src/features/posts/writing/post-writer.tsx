@@ -21,7 +21,7 @@ export function PostWriter({ setup, calendar, scheduling }: { setup: CalendarSet
       <div className="oml-col ap-write-main">
         <AiPanel
           profileId={ownBusiness(post, setup)}
-          kind={fields.tipo}
+          kind={fields.type}
           defaultLanguage={defaultLanguage}
           aiOn={aiOn}
           price={aiPrice}
@@ -71,12 +71,12 @@ function PostPreview({ business, calendar }: { business: string; calendar: PostC
           </span>
           <span>
             <strong>{business}</strong>
-            <span className="oml-s">{[texts.tipo[fields.tipo], fields.dia ? shortDay(fields.dia, locale) : null].filter(Boolean).join(" · ")}</span>
+            <span className="oml-s">{[texts.type[fields.type], fields.day ? shortDay(fields.day, locale) : null].filter(Boolean).join(" · ")}</span>
           </span>
         </span>
-        <PostThumb post={{ tipo: fields.tipo, imageUrl: fields.imageUrl ?? undefined }} size={40} />
-        <span className="oml-h3">{fields.titulo || t("previewTitle")}</span>
-        <p className="oml-p ap-preview-text">{fields.texto || t("previewText")}</p>
+        <PostThumb post={{ tipo: fields.type, imageUrl: fields.imageUrl ?? undefined }} size={40} />
+        <span className="oml-h3">{fields.title || t("previewTitle")}</span>
+        <p className="oml-p ap-preview-text">{fields.text || t("previewText")}</p>
         {fields.ctaType !== "nenhum" ? <span className="ap-preview-cta">{texts.cta[fields.ctaType]}</span> : null}
       </article>
     </aside>

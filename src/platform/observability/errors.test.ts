@@ -9,7 +9,7 @@ describe("error logging", () => {
   it("reads the Sentry DSN", () => {
     assert.deepEqual(readDsn("https://abc123@o1.ingest.sentry.io/42"), {
       url: "https://o1.ingest.sentry.io/api/42/envelope/",
-      chave: "abc123",
+      key: "abc123",
     });
     assert.equal(readDsn(""), null);
     assert.equal(readDsn("nada"), null);

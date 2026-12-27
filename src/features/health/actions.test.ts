@@ -21,7 +21,7 @@ describe("the health reading acts on the business the page shows", () => {
     const ids = await twoBusinesses();
     await reading(ids.accountId, ids.main, 11);
     await reading(ids.accountId, ids.second, 77);
-    assert.deepEqual(await readHealthAction(ids.second, "key-12345678"), { ok: true, nota: 77, charged: 0, repetida: true });
+    assert.deepEqual(await readHealthAction(ids.second, "key-12345678"), { ok: true, score: 77, charged: 0, repeated: true });
   });
 
   it("refuses a business the person may not see before any charge", async () => {

@@ -3,15 +3,15 @@
 import { revalidatePath } from "next/cache";
 
 import { hasPermission } from "@/features/team/scope";
-import { executeSearch, readSearch, type RespostaBusca } from "@/features/leads/run";
+import { executeSearch, readSearch, type SearchAnswer } from "@/features/leads/run";
 import type { LeadBusiness } from "@/features/leads/types";
 import { requireUser } from "@/platform/auth/session";
 
-export async function searchLeadsAction(input: unknown): Promise<RespostaBusca> {
+export async function searchLeadsAction(input: unknown): Promise<SearchAnswer> {
   const user = await requireUser();
   if (!(await hasPermission("escrever"))) return { ok: false, erro: "sem_permissao" };
   const response = await executeSearch(user.accountId, input);
-  if (response.ok && response.custo > 0) revalidatePath("/app/leads");
+  if (response.ok && response.cost > 0) revalidatePath("/app/leads");
   return response;
 }
 

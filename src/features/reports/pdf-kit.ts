@@ -1,4 +1,4 @@
-import { hexParaRgb } from "@/ui/accessible-color";
+import { hexToRgb } from "@/ui/accessible-color";
 
 const WINANSI: Record<string, number> = {
   "À": 0xc0, "Á": 0xc1, "Â": 0xc2, "Ã": 0xc3, "Ç": 0xc7, "É": 0xc9, "Ê": 0xca, "Í": 0xcd, "Ñ": 0xd1,
@@ -46,7 +46,7 @@ export function wrap(text: string, size: number, width: number): string[] {
 }
 
 export const color = (hex: string) => {
-  const c = hexParaRgb(hex) ?? { r: 26, g: 26, b: 26 };
+  const c = hexToRgb(hex) ?? { r: 26, g: 26, b: 26 };
   return `${(c.r / 255).toFixed(3)} ${(c.g / 255).toFixed(3)} ${(c.b / 255).toFixed(3)}`;
 };
 

@@ -203,7 +203,7 @@ function KeywordComparison({ reading, adds }: { reading: KeywordReading; adds: A
         </p>
         {others?.kind === "offer" ? (
           <div className="pc-more">
-            <EnginePanel quiet motor="categorias-palavra" params={others.params} custo={others.cost} saldo={others.balance} rodando={others.running} texts={others.texts} />
+            <EnginePanel quiet engine="categorias-palavra" params={others.params} cost={others.cost} balance={others.balance} running={others.running} texts={others.texts} />
           </div>
         ) : null}
       </div>
@@ -285,7 +285,7 @@ function WithAdditional({ others, adds }: { others: Extract<Others, { kind: "rea
       ) : (
         <p className="oml-s">{t("othersEmpty")}</p>
       )}
-      <SavedAt modelo={engine.raw("saved") as string} criadaEm={others.savedAt} ate={others.until} />
+      <SavedAt model={engine.raw("saved") as string} createdAt={others.savedAt} until={others.until} />
     </div>
   );
 }

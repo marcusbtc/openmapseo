@@ -14,14 +14,14 @@ const schema = z.object({
 export function requestOf(raw: unknown): ParsedRequest {
   const read = schema.safeParse(raw);
   if (!read.success) {
-    return { ok: false, mensagem: read.error.issues[0]?.message ?? "Check the fields." };
+    return { ok: false, message: read.error.issues[0]?.message ?? "Check the fields." };
   }
   if (!isPlaceId(read.data.placeId)) {
-    return { ok: false, mensagem: "The Place ID needs 8 to 200 letters or numbers." };
+    return { ok: false, message: "The Place ID needs 8 to 200 letters or numbers." };
   }
   return {
     ok: true,
-    pedido: {
+    request: {
       placeId: read.data.placeId,
       profundidade: read.data.profundidade,
       esconderPendencias: read.data.esconderPendencias,

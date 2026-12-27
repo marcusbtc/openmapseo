@@ -19,7 +19,7 @@ export type AdCompetition = "baixa" | "media" | "alta" | "sem_dado";
 
 export type TrendDirection = "sobe" | "cai" | "estavel";
 
-export type Serie12 = readonly [
+export type Series12 = readonly [
   number,
   number,
   number,
@@ -36,36 +36,36 @@ export type Serie12 = readonly [
 
 export type YearTrend =
   | {
-      readonly tipo: "serie";
-      readonly meses: Serie12;
+      readonly type: "serie";
+      readonly months: Series12;
       readonly heading: TrendDirection;
       readonly variationPct: number | null;
       readonly peakMonth: number;
     }
-  | { readonly tipo: "sem_tendencia" };
+  | { readonly type: "sem_tendencia" };
 
 type TermOrigin = "variacao" | "ideia_google" | "related";
 
 export type SearchTerm = {
-  readonly texto: string;
-  readonly origem: TermOrigin;
+  readonly text: string;
+  readonly origin: TermOrigin;
   readonly localIntent: boolean;
   readonly volume: MonthlyVolume;
-  readonly tendencia: YearTrend;
-  readonly concorrencia: AdCompetition;
+  readonly trend: YearTrend;
+  readonly competition: AdCompetition;
   readonly cpc: number | null;
   readonly intent: SearchIntent;
-  readonly boaParaGrade: boolean;
+  readonly goodForGrid: boolean;
 };
 
 export type LocalProfile = {
-  readonly cidade: City;
+  readonly city: City;
   readonly neighborhoods: readonly string[];
 };
 
 export type ResearchRequest = {
   readonly service: string;
-  readonly perfil: LocalProfile;
+  readonly profile: LocalProfile;
   readonly synonyms: readonly string[];
 };
 
@@ -87,13 +87,13 @@ export function isOnline(request: KeywordRequest): request is OnlineRequest {
 export type ResearchReady = {
   readonly ok: true;
   readonly service: string;
-  readonly cidade: City | null;
-  readonly termos: readonly SearchTerm[];
+  readonly city: City | null;
+  readonly terms: readonly SearchTerm[];
 };
 
 type ResearchRejected = {
   readonly ok: false;
-  readonly motivo: "servico_vazio";
+  readonly reason: "servico_vazio";
 };
 
 export type KeywordResearch = ResearchReady | ResearchRejected;
@@ -105,7 +105,7 @@ export type RelatedKeywords = {
 
 export type GoogleAdsSource = {
   volume(input: { readonly palavras: readonly string[]; readonly cidade: City; readonly neighborhoods?: readonly string[] }): unknown | Promise<unknown>;
-  ideas(input: { readonly service: string; readonly cidade: City }): unknown | Promise<unknown>;
+  ideas(input: { readonly service: string; readonly city: City }): unknown | Promise<unknown>;
 };
 
 export function spaces(text: string): string {

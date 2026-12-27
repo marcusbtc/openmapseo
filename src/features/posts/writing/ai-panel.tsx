@@ -39,7 +39,7 @@ export function AiPanel({
     start(async () => {
       const result = await writePostDraftAction({ profileId, topic, kind, language, tone });
       if (!result.ok) {
-        setMessage({ tone: "bad", text: result.erro });
+        setMessage({ tone: "bad", text: result.error });
         return;
       }
       onDraft(result.draft);

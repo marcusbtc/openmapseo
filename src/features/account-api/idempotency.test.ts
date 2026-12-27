@@ -127,10 +127,10 @@ function leadDeps(initialBalance: number) {
       return { ok: true, corpo: mapsBody() };
     },
     async debitar(_account, key) {
-      if (debits.includes(key)) return { ok: true, saldo: balance, charged: 0 };
+      if (debits.includes(key)) return { ok: true, balance, charged: 0 };
       debits.push(key);
       balance -= cost;
-      return { ok: true, saldo: balance, charged: cost };
+      return { ok: true, balance, charged: cost };
     },
     async gravar(_account, request, finding) {
       const id = `search-${stored.size + 1}`;
@@ -159,10 +159,10 @@ describe("run_lead_search idempotency_key", () => {
     const first = await replySearch("account", { ...query, chave: leadSearchKey({ idempotency_key: "retry-key-1" }) }, fake.deps);
     const second = await replySearch("account", { ...query, chave: leadSearchKey({ idempotency_key: "retry-key-1" }) }, fake.deps);
     assert.ok(first.ok && second.ok);
-    assert.equal(first.custo, 25);
-    assert.equal(first.repetido, false);
-    assert.equal(second.custo, 0);
-    assert.equal(second.repetido, true);
+    assert.equal(first.cost, 25);
+    assert.equal(first.repeated, false);
+    assert.equal(second.cost, 0);
+    assert.equal(second.repeated, true);
     assert.equal(second.searchId, first.searchId);
     assert.deepEqual(second.items, first.items);
     assert.equal(fake.balance(), 75);

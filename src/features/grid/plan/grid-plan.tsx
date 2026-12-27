@@ -34,7 +34,7 @@ export function GridPlan({
   pins?: readonly PinOffset[] | null;
   run: Omit<RunGridProps, "plan">;
 }) {
-  const [state, setState] = useState<PlanState>(() => planFrom(run.tamanho, run.spacing, pins));
+  const [state, setState] = useState<PlanState>(() => planFrom(run.size, run.spacing, pins));
   const [pending, setPending] = useState(false);
   const [moved, setMoved] = useState<Center | null>(gridCenter);
   const preview = useMemo(() => planPreview(moved ?? center, state.side, state.spacing, center), [moved, center, state.side, state.spacing]);

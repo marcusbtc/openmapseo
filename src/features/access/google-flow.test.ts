@@ -18,7 +18,7 @@ const { authHandler } = await import("@/features/mcp-auth/endpoints");
 const { signedInUser, sessionUser } = await import("@/platform/auth/session");
 const { auth } = await import("@/platform/auth/auth");
 const { setRequestCookie } = await import("@/platform/auth/request-stub");
-const { INVITE_COOKIE, LEGACY_SESSION_COOKIE } = await import("./cookies");
+const { INVITE_COOKIE, LEGACY_SESSION_COOKIE } = await import("@/platform/auth/cookies");
 
 let counter = 0;
 function person(overrides: Partial<GoogleProfile> = {}): GoogleProfile {
@@ -140,7 +140,7 @@ describe("Continue with Google", () => {
 });
 
 describe("the session after Google sign-in", () => {
-  it("is read by server components and server actions through sessionUser, with the admin flag from OPENMAPSEO_ADMINS and the paywall for a new account", async () => {
+  it("is read by server components and server actions through sessionUser, with the admin flag from OPENMAPSEO_ADMINS", async () => {
     const boss = person({ email: "boss@example.com" });
     const result = await signInWithGoogle(boss);
     setRequestCookie(sessionCookie(result.cookie));
@@ -151,7 +151,6 @@ describe("the session after Google sign-in", () => {
     const member = await signInWithGoogle(person());
     setRequestCookie(sessionCookie(member.cookie));
     assert.ok(await signedInUser());
-    await assert.rejects(sessionUser(), (error: Error & { digest?: string }) => String(error.digest).includes(";/activate;"));
     process.env.BILLING = "off";
     try {
       assert.equal((await auth())?.user.role, "CLIENT_ADMIN");

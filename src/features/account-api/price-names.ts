@@ -1,48 +1,8 @@
-import { PAYG_ITEM, planById } from "@/features/billing/offer";
-import { REVERSAL_ITEMS, REVERSAL_MOVEMENT } from "@/features/billing/stripe/reversal";
-import { packById, PRICE_ITEMS, rateInForce, type PriceItem } from "@/features/gbp/prices";
+import { REVERSAL_ITEMS, REVERSAL_MOVEMENT, topUpItemName } from "@/features/credits/movements";
+import { PRICE_ITEMS, rateInForce, type PriceItem } from "@/features/gbp/prices";
+import { PRICE_NAMES } from "@/platform/hosted/price-names";
 
-export const PRICE_NAMES = {
-  conectar: "connectProfile",
-  saude: "health",
-  gradePonto: "gridPoint",
-  gradePontoPremium: "gridPointPremium",
-  gradePontoUltra: "gridPointUltra",
-  categoriasGradeReserva: "categoriesGridFallback",
-  categoriasPalavra: "categoriesAnalysis",
-  completarCategorias: "categoriesCompletion",
-  palavrasLocal: "localKeywords",
-  palavrasLocalAoVivo: "localKeywordsLive",
-  palavrasVolume: "keywordVolume",
-  monitorMes: "monitoringMonth",
-  protecaoMes: "protectionMonth",
-  rascunhoIaNossa: "reviewDraft",
-  rascunhoIaCliente: "reviewDraftOwnAiKey",
-  preAnaliseRapida: "preAnalysisQuick",
-  preAnaliseCompleta: "preAnalysisFull",
-  concorrentes: "competitors",
-  lacunaPalavras: "keywordGap",
-  avaliacoesPor100: "reviewsAnalysisPer100",
-  posts: "postsAnalysis",
-  leads: "leadSearch",
-  cardFora: "reviewCardOtherBusiness",
-  cardProprio: "reviewCard",
-  tendenciaStandard: "trendStandard",
-  tendenciaLive: "trendLive",
-  hotelAvaliacoes: "hotelReviewsAnalysis",
-  visaoIaBusca: "aiOverviewCheck",
-  citacoes: "citations",
-  dominioVisao: "domainOverview",
-  dominioBacklinks: "domainBacklinks",
-  posicaoOrganica: "rankingKeyword",
-  competitorReviewThemes: "competitorReviewThemes",
-  businessSearch: "businessSearch",
-  postImage: "postImage",
-  aiAnswerClaude: "aiAnswerClaude",
-  aiAnswerPerplexity: "aiAnswerPerplexity",
-  moreKeywords: "moreKeywords",
-  alertEmail: "alertEmail",
-} as const satisfies Record<PriceItem, string>;
+export { PRICE_NAMES } from "@/platform/hosted/price-names";
 
 export type PriceName = (typeof PRICE_NAMES)[PriceItem];
 
@@ -68,9 +28,9 @@ function isPriceItem(item: string): item is PriceItem {
 export function movementItemName(type: string, item: string): string {
   if (isPriceItem(item)) return PRICE_NAMES[item];
   if (Object.hasOwn(ANALYSIS_ITEMS, item)) return ANALYSIS_ITEMS[item]!;
-  if (type === "recarga") return packById(item)?.id ?? planById(item)?.id ?? (item === PAYG_ITEM ? PAYG_ITEM : "creditPack");
+  if (type === "recarga") return topUpItemName(item);
   if (type === "ajuste") return "adjustment";
-  if (type === REVERSAL_MOVEMENT && Object.values<string>(REVERSAL_ITEMS).includes(item)) return item;
+  if (type === REVERSAL_MOVEMENT && (REVERSAL_ITEMS as readonly string[]).includes(item)) return item;
   return "other";
 }
 

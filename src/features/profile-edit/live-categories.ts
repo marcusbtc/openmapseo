@@ -1,8 +1,5 @@
+import { obj } from "@/platform/json";
 import type { CategoryRef } from "./model";
-
-type Obj = Record<string, unknown>;
-
-const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
 
 export type LiveCategories = { primary: CategoryRef | null; additional: CategoryRef[] };
 

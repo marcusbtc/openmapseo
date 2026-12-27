@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
-import { writerAccount } from "@/platform/auth/app-session";
-import { requirePermission } from "@/features/team/scope";
+import { writerAccount, requirePermission } from "@/features/team/scope";
 
 import { isWebhookKind } from "./events";
 import { createEndpoint, deleteEndpoint, eventsFrom, rotateSecret, testEndpoint, TESTS_PER_HOUR, updateEndpoint } from "./store";

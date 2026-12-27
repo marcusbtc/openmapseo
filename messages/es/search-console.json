@@ -3,6 +3,7 @@
     "searchConsole": {
       "title": "Search Console",
       "lede": "Quién encuentra el sitio en la búsqueda de Google y qué mejorar primero",
+      "reading": "Leyendo los números de Google…",
       "clicksText": "{n, plural, one {clic} other {clics}} de la búsqueda de Google al sitio en los últimos 28 días",
       "moreThanBefore": "{percent}% más que en los 28 días anteriores",
       "lessThanBefore": "{percent}% menos que en los 28 días anteriores",

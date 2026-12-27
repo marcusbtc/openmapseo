@@ -1,4 +1,4 @@
-import { list, obj, str, type Obj } from "./json";
+import { list, obj, str, type Obj } from "@/platform/json";
 
 export const PROTECTED_FIELDS = ["title", "categories", "phone", "website", "address", "hours", "description", "openStatus", "attributes"] as const;
 export type ProtectedField = (typeof PROTECTED_FIELDS)[number];

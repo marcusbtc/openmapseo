@@ -4,8 +4,8 @@ import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 
-import { PURCHASE_PATH } from "@/features/billing/purchase";
-import { WhenBilling } from "@/features/billing/when-billing";
+import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { WhenBilling } from "@/features/credits/when-billing";
 import Link from "@/ui/app/link";
 
 import { useMapReading } from "./use-map-reading";

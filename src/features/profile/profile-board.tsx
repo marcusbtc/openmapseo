@@ -6,7 +6,8 @@ import { MapStage } from "@/features/home/map-stage";
 import type { StageView } from "@/features/home/street-map";
 import type { ProfilePhoto } from "@/platform/google-business/media";
 
-import { isUnread, type Board } from "./board";
+import type { Board } from "./board";
+import { isUnread } from "./board-reading";
 import { BoardCard, Chips, Description, GooglePhotosLink, Hours, Photos } from "./board-cards";
 import { NextStepBox } from "./next-step";
 import type { Panel } from "./panel";

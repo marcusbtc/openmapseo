@@ -29,7 +29,7 @@ function deps(answer: (point: string, engine: string) => unknown, balance = 100)
     debitar: async (_a, item, quantity, ref) => {
       const cost = quantity * CURRENT_PRICE[item];
       if (state.debits.includes(ref)) return { ok: true, charged: 0 };
-      if (cost > state.balance) return { ok: false, saldo: state.balance };
+      if (cost > state.balance) return { ok: false, balance: state.balance };
       state.balance -= cost;
       state.debits.push(ref);
       return { ok: true, charged: cost };

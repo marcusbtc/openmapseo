@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   if (!scope) return new Response("Unauthorized", { status: 401 });
   const id = new URL(req.url).searchParams.get("id") ?? "";
   const crawl = await crawlDetail(scope.accountId, id.slice(0, 64));
-  if (!crawl || (scope.perfis && !scope.perfis.includes(crawl.profileId))) return new Response("Not found", { status: 404 });
+  if (!crawl || (scope.profiles && !scope.profiles.includes(crawl.profileId))) return new Response("Not found", { status: 404 });
   const t = await getTranslations("app.siteCrawl");
   const body = crawlCsv(crawl.summary?.issues ?? [], {
     header: [t("colSeverity"), t("colIssue"), t("colPage"), t("colDetail")],

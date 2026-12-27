@@ -4,23 +4,23 @@ import test from "node:test";
 import { preAnalysisCopy, presentChecklist } from "./copy";
 import { FIXTURE } from "./fixtures";
 import { generateFromReadings } from "./report";
-import { checklistDe, scoreLevel, scoreOf } from "./scale";
+import { checklistOf, scoreLevel, scoreOf } from "./scale";
 import { mapPointsOf, segmentOf, topOf } from "./segment";
 import type { ItemAskId, Listing, PlaceId, Readings, Review } from "./types";
 
 const REQUEST = { placeId: "ChIJpetshopdolago" as PlaceId, profundidade: "completa", esconderPendencias: false } as const;
 
 function readings(listing: Partial<Listing> = {}, rest: Partial<Readings> = {}): Readings {
-  const { ficha, posts, avaliacoes, concorrentes, segment, readAt } = FIXTURE;
-  return { ficha: { ...ficha, ...listing }, posts, avaliacoes, concorrentes, segment, readAt, ...rest };
+  const { listing: sample, posts, reviews, competitors, segment, readAt } = FIXTURE;
+  return { listing: { ...sample, ...listing }, posts, avaliacoes: reviews, concorrentes: competitors, segment, readAt, ...rest };
 }
 
 function levelOf(id: ItemAskId, input: Readings) {
-  return checklistDe(input).find((item) => item.id === id)?.level;
+  return checklistOf(input).find((item) => item.id === id)?.level;
 }
 
-function reviews(total: number, answered: number, commented: number, nota = 5): Review[] {
-  return Array.from({ length: total }, (_, index) => ({ data: null, nota, texto: index < commented ? "Bom" : null, respondida: index < answered }));
+function reviews(total: number, answered: number, commented: number, rating = 5): Review[] {
+  return Array.from({ length: total }, (_, index) => ({ data: null, nota: rating, texto: index < commented ? "Bom" : null, respondida: index < answered }));
 }
 
 function places(count: number) {
@@ -49,7 +49,7 @@ test("each profile item is rated by its own limit", () => {
 
 test("an item the source did not send is left out instead of being called missing", () => {
   const input = readings({ servicos: [], hasCover: undefined, hasLogo: undefined, site: null });
-  const ids = checklistDe(input).map((item) => item.id);
+  const ids = checklistOf(input).map((item) => item.id);
   for (const id of ["servicos", "cover", "logo", "faq-no-site"] as const) assert.ok(!ids.includes(id), id);
   assert.ok(ids.includes("website"));
 });
@@ -106,7 +106,7 @@ test("the map needs the profile's own position and drops places far from the res
 });
 
 test("the score is the average of the items and has three bands", () => {
-  const item = (level: "weak" | "fair" | "good") => ({ id: "name" as const, estado: "pronto" as const, level, values: {} });
+  const item = (level: "weak" | "fair" | "good") => ({ id: "name" as const, state: "pronto" as const, level, values: {} });
   assert.equal(scoreOf([]), 0);
   assert.equal(scoreOf([item("weak"), item("fair"), item("good")]), 50);
   assert.equal(scoreOf([item("good"), item("good"), item("fair")]), 83);
@@ -126,7 +126,7 @@ test("every item has its texts in the three languages, at every level", () => {
     for (const input of inputs) {
       const { report } = generateFromReadings(REQUEST, input, undefined, copy);
       for (const item of presentChecklist(report, copy)) {
-        for (const text of [item.rotulo, item.why, item.detalhe]) {
+        for (const text of [item.label, item.why, item.detail]) {
           assert.ok(text.trim(), item.id);
           assert.doesNotMatch(text, /app\.pre|[{}#]|undefined|NaN/, `${language} ${item.id}`);
         }

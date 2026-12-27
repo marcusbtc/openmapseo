@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { db } from "@/features/gbp/test-ledger";
+import { db } from "@/platform/credits/test-ledger";
 import type { AccountContext } from "@/features/account-api/action";
 
 import { keywordList } from "./readings";
@@ -130,7 +130,7 @@ export const WRITING = {
     saves: [accountFiles],
     async ready({ accountId }, key) {
       aiAnswers("Thank you for coming in, Ana!");
-      await applyAccount(accountId, (state) => ingest(state, FICTIONAL_REVIEWS).estado);
+      await applyAccount(accountId, (state) => ingest(state, FICTIONAL_REVIEWS).state);
       return async () => (await draftReply(await accountReviewsContext(accountId, "en"), "fic-ana", key)).ok;
     },
   },

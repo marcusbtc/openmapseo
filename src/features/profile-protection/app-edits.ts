@@ -3,14 +3,14 @@ import "server-only";
 import { db } from "@/platform/db/db";
 import { sameValue, type FieldValues, type ProtectedField } from "@/platform/google-business/location-fields";
 
-import { OPEN_CHANGE, readApproved } from "./model";
+import { LOCK_PROTECTION_ROW, OPEN_CHANGE, readApproved } from "./model";
 
 const fieldsOf = (values: FieldValues) => Object.keys(values) as ProtectedField[];
 
 export async function approveAppEdit(accountId: string, profileId: string, values: FieldValues, now: Date): Promise<FieldValues | null> {
   if (!fieldsOf(values).length) return null;
   return db.$transaction(async (tx) => {
-    const row = await tx.profileProtection.findUnique({ where: { accountId_profileId: { accountId, profileId } } });
+    const [row] = await tx.profileProtection.updateManyAndReturn({ where: { accountId, profileId }, data: LOCK_PROTECTION_ROW });
     if (!row) return null;
     const approved = readApproved(row.approvedJson);
     const previous: FieldValues = Object.fromEntries(fieldsOf(values).map((f) => [f, approved[f] ?? null]));
@@ -21,7 +21,7 @@ export async function approveAppEdit(accountId: string, profileId: string, value
 
 export async function undoAppEdit(accountId: string, profileId: string, wrote: FieldValues, previous: FieldValues): Promise<void> {
   await db.$transaction(async (tx) => {
-    const row = await tx.profileProtection.findUnique({ where: { accountId_profileId: { accountId, profileId } } });
+    const [row] = await tx.profileProtection.updateManyAndReturn({ where: { accountId, profileId }, data: LOCK_PROTECTION_ROW });
     if (!row) return;
     const approved = readApproved(row.approvedJson);
     const back = fieldsOf(wrote).filter((f) => sameValue(f, approved[f] ?? null, wrote[f] ?? null));

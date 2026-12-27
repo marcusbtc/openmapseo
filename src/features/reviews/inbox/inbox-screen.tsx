@@ -10,7 +10,7 @@ import type { Translate } from "@/features/health/types";
 import { bulkDraftAction, syncAllAction } from "./inbox-actions";
 import { bulkDraftCost, bulkDraftPrice, BULK_DRAFT_MAX } from "../bulk-drafts";
 import { BulkDraftForm, PendingButton } from "./inbox-client";
-import { canDraft, filterFromSearch, INBOX_PAGE, INBOX_STATES, pageOf, type InboxFilter, type InboxProfile, type InboxRow, type InboxSearch } from "./inbox";
+import { canDraft, filterFromSearch, INBOX_PAGE, INBOX_STATES, pageOf, one, type InboxFilter, type InboxProfile, type InboxRow, type InboxSearch } from "./inbox";
 import type { InboxAccess } from "./inbox-access";
 import { countDraftable, inboxProfiles, listInbox, queueRows, syncMarks } from "./inbox-store";
 import { countParam, inboxErrorKey, inboxHref, reasonKey } from "./inbox-view";
@@ -26,10 +26,6 @@ import { whenLabel } from "../ui";
 import { SYNC_FRESH_MS, SYNC_LOCATIONS_PER_RUN, waitUntil } from "../sync/throttle";
 import styles from "./inbox.module.css";
 import { dateFormatter } from "@/platform/i18n/dates";
-
-function one(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 function Row({ row, t, now, locale, selectable }: { row: InboxRow; t: Translate; now: Date; locale: string; selectable: boolean }) {
   const text = originalReviewText(row.text);

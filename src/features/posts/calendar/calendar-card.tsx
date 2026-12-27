@@ -7,8 +7,8 @@ import Link from "@/ui/app/link";
 
 import { CalendarBoard } from "./calendar-board";
 import { MonthGrid, MonthList } from "./calendar-month";
-import { addMes, calendarHref, CALENDAR_VIEWS, shiftDay, weekOf } from "./calendar-views";
-import { postsDoMes } from "../model";
+import { addMonth, calendarHref, CALENDAR_VIEWS, shiftDay, weekOf } from "./calendar-views";
+import { postsOfMonth } from "../model";
 import type { PostStatus } from "../schedule-rules";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
 import type { PostScheduling } from "../scheduling/use-post-scheduling";
@@ -16,12 +16,12 @@ import type { PostScheduling } from "../scheduling/use-post-scheduling";
 const LEGEND: readonly PostStatus[] = ["draft", "scheduled", "published", "failed"];
 
 export function CalendarCard({ setup, calendar, scheduling }: { setup: CalendarSetup; calendar: PostCalendarState; scheduling: PostScheduling }) {
-  const { mes, hoje, schedules, calendarView, focusDay } = setup;
-  const { agenda, defaultDay, statusFor, statusLabel, pieceName, irPara } = calendar;
+  const { month, today, schedules, calendarView, focusDay } = setup;
+  const { schedule, defaultDay, statusFor, statusLabel, pieceName, goTo } = calendar;
   const { planMove } = scheduling;
   const t = useTranslations("app.calendario");
   const locale = useLocale();
-  const doMes = postsDoMes(agenda.posts, mes);
+  const postsInMonth = postsOfMonth(schedule.posts, month);
   const focus = focusDay ?? defaultDay;
   const date = (day: string) => new Date(`${day}T00:00:00Z`);
   const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options });
@@ -33,7 +33,7 @@ export function CalendarCard({ setup, calendar, scheduling }: { setup: CalendarS
         title: format({ day: "numeric", month: "short", year: "numeric" }).formatRange(date(week[0]), date(week[6])).replace(/\s+/g, " "),
         before: { href: calendarHref("week", shiftDay(focus, -7)), label: t("views.prevWeek") },
         after: { href: calendarHref("week", shiftDay(focus, 7)), label: t("views.nextWeek") },
-        showsToday: week[0] <= hoje && hoje <= week[6],
+        showsToday: week[0] <= today && today <= week[6],
       };
     }
     if (calendarView === "day") {
@@ -41,14 +41,14 @@ export function CalendarCard({ setup, calendar, scheduling }: { setup: CalendarS
         title: format({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(date(focus)),
         before: { href: calendarHref("day", shiftDay(focus, -1)), label: t("views.prevDay") },
         after: { href: calendarHref("day", shiftDay(focus, 1)), label: t("views.nextDay") },
-        showsToday: focus === hoje,
+        showsToday: focus === today,
       };
     }
     return {
-      title: format({ month: "long", year: "numeric" }).format(date(`${mes}-01`)),
-      before: { href: calendarHref(calendarView, `${addMes(mes, -1)}-01`), label: t("prevMonth") },
-      after: { href: calendarHref(calendarView, `${addMes(mes, 1)}-01`), label: t("nextMonth") },
-      showsToday: mes === hoje.slice(0, 7),
+      title: format({ month: "long", year: "numeric" }).format(date(`${month}-01`)),
+      before: { href: calendarHref(calendarView, `${addMonth(month, -1)}-01`), label: t("prevMonth") },
+      after: { href: calendarHref(calendarView, `${addMonth(month, 1)}-01`), label: t("nextMonth") },
+      showsToday: month === today.slice(0, 7),
     };
   }
 
@@ -67,7 +67,7 @@ export function CalendarCard({ setup, calendar, scheduling }: { setup: CalendarS
             <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
           </Link>
           {!showsToday ? (
-            <Link href={calendarHref(calendarView, hoje)} className="oml-btn3 oml-sm" scroll={false}>
+            <Link href={calendarHref(calendarView, today)} className="oml-btn3 oml-sm" scroll={false}>
               {t("today")}
             </Link>
           ) : null}
@@ -80,21 +80,21 @@ export function CalendarCard({ setup, calendar, scheduling }: { setup: CalendarS
           ))}
         </nav>
       </div>
-      {calendarView === "month" ? <MonthGrid setup={setup} calendar={calendar} doMes={doMes} /> : null}
-      {calendarView === "month" || calendarView === "list" ? <MonthList setup={setup} calendar={calendar} doMes={doMes} /> : null}
+      {calendarView === "month" ? <MonthGrid setup={setup} calendar={calendar} postsInMonth={postsInMonth} /> : null}
+      {calendarView === "month" || calendarView === "list" ? <MonthList setup={setup} calendar={calendar} postsInMonth={postsInMonth} /> : null}
       {calendarView === "week" || calendarView === "day" ? (
         <div className="ap-board-scroll">
           <CalendarBoard
             view={calendarView}
             focusDay={focus}
-            today={hoje}
+            today={today}
             locale={locale}
-            posts={agenda.posts}
+            posts={schedule.posts}
             schedules={schedules}
             statusFor={statusFor}
             pieceName={pieceName}
             texts={{ allDay: t("views.allDay"), dayLink: (label) => t("views.openDay", { day: label }), slot: (label) => t("views.slot", { slot: label }), empty: t("views.emptyDay") }}
-            onOpen={(id) => irPara("escrever", id)}
+            onOpen={(id) => goTo("escrever", id)}
             onPlan={planMove}
           />
         </div>

@@ -5,6 +5,7 @@ import { useId, useRef, type ReactNode } from "react";
 import { BusinessPin } from "@/features/grid/plan/business-pin";
 import { densePlan, inView, isCenterPin, pinKey, type PlanPreview, type PlanTexts } from "@/features/grid/plan/plan";
 import { useCenterDrag, usePinFocus, type CenterDrag } from "@/features/grid/plan/plan-map-gestures";
+import { fill } from "@/platform/i18n/fill";
 
 export type { PlanTexts } from "@/features/grid/plan/plan";
 
@@ -20,10 +21,6 @@ export type PlanTools = {
 };
 
 const TAP = 44;
-
-function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
-}
 
 export function pinLabel(texts: PlanTexts, row: number, column: number, on: boolean): string {
   const parts = [
@@ -123,13 +120,13 @@ export function PlanMap({
           </p>
           <div className="gr-plan-tiles" aria-hidden="true">
             {plan.tiles.map((tile) => (
-              <img key={tile.url} alt="" src={tile.url} width={256} height={256} style={{ left: `${tile.left}%`, top: `${tile.topo}%`, width: `${tile.width}%`, height: `${tile.height}%` }} />
+              <img key={tile.url} alt="" src={tile.url} width={256} height={256} style={{ left: `${tile.left}%`, top: `${tile.top}%`, width: `${tile.width}%`, height: `${tile.height}%` }} />
             ))}
           </div>
           {plan.pins.map((pin) => {
             const key = pinKey(pin.row, pin.column);
             const isOn = active.has(key);
-            const place = { left: `${pin.left}%`, top: `${pin.topo}%` };
+            const place = { left: `${pin.left}%`, top: `${pin.top}%` };
             if (isCenterPin(pin.row, pin.column)) {
               if (!onCenterMove) return <span key={key} className="gr-plan-dot" data-on="true" data-center="true" aria-hidden="true" style={place} />;
               return <CenterPin key={key} center={center} place={place} label={texts.centerPinLabel} disabled={disabled} />;
@@ -159,7 +156,7 @@ export function PlanMap({
             );
           })}
           {showBusiness ? (
-            <span className="gr-plan-pin" aria-hidden="true" style={{ left: `${plan.business.left}%`, top: `${plan.business.topo}%` }}>
+            <span className="gr-plan-pin" aria-hidden="true" style={{ left: `${plan.business.left}%`, top: `${plan.business.top}%` }}>
               <BusinessPin />
             </span>
           ) : null}

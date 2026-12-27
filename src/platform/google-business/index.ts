@@ -1,10 +1,10 @@
 import "server-only";
 
-import { googleApiError, hasScope, googleAccessToken } from "@/features/connections/google";
-import { connectionErrorText, networkText } from "@/features/connections/messages";
-import { requestJson, tokenFingerprint } from "@/features/connections/http";
-import { reserveRequest } from "@/features/connections/limits";
-import { ConnectionError, withStatus, type ConnectionCheck } from "@/features/connections/types";
+import { googleApiError, hasScope, googleAccessToken } from "@/platform/google-connection/google";
+import { connectionErrorText, networkText } from "@/platform/google-connection/messages";
+import { requestJson, tokenFingerprint } from "@/platform/google-connection/http";
+import { reserveRequest } from "@/platform/google-connection/limits";
+import { ConnectionError, withStatus, type ConnectionCheck } from "@/platform/google-connection/types";
 import { serverTranslation } from "@/platform/i18n/server";
 import type { Translate } from "@/platform/i18n/translator";
 
@@ -42,12 +42,12 @@ export async function listBusinesses(pastedToken: string): Promise<BusinessList>
 }
 
 export function firstBusiness(businesses: BusinessList, t: Translate): BusinessLocation {
-  if (businesses.contas.length === 0) throw new ConnectionError(NETWORK, "notFound", "gbpSemConta");
-  const locations = businesses.contas.flatMap((account) => account.locais);
+  if (businesses.accounts.length === 0) throw new ConnectionError(NETWORK, "notFound", "gbpSemConta");
+  const locations = businesses.accounts.flatMap((account) => account.locations);
   const first = locations.find((location) => !location.closed) ?? locations[0];
   if (first) return first;
-  if (businesses.contas.some((account) => account.erro)) {
-    throw new ConnectionError(NETWORK, "unavailable", "gbpContasSemResposta", { names: failedAccountsText(businesses.contas, t) });
+  if (businesses.accounts.some((account) => account.error)) {
+    throw new ConnectionError(NETWORK, "unavailable", "gbpContasSemResposta", { names: failedAccountsText(businesses.accounts, t) });
   }
   if (businesses.invitations.length > 0) {
     throw new ConnectionError(NETWORK, "notFound", "gbpConvitePendente", { names: businesses.invitations.map((i) => i.targetName).join(", ") });

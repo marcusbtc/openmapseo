@@ -6,7 +6,7 @@ import { saveBrand, LOGO_MAX_BYTES, type LogoChange } from "@/features/agency/br
 import { brandForReport } from "@/features/agency/brand-model";
 import { readSavedBrand } from "@/features/agency/brand";
 import { inviteMember } from "@/features/team/invite-mail";
-import type { TeamRole } from "@/features/team/roles";
+import type { TeamRole } from "@/platform/auth/roles";
 import { removeMember, revokeInvite, updateMember } from "@/features/team/team";
 import { TranslatableError } from "@/platform/i18n/error";
 import { translator } from "@/platform/i18n/translator";
@@ -30,7 +30,6 @@ const inviteTeamMember = defineAction({
   description: "Invite a person to the account by email with a role. The invite link is emailed when the server can send email, and returned here either way. It works for 7 days. Owner key only.",
   scope: "write",
   permission: "gerirEquipe",
-  method: "POST",
   path: "/team/invites",
   idempotency: "replay",
   input: z.object({ email: z.string().trim().toLowerCase().email().max(200), role, profile_ids: profileIds, language: z.enum(["en", "pt-BR", "es"]).default("en").describe("Language of the invite email."), idempotency_key: idempotencyKey }),
@@ -38,7 +37,7 @@ const inviteTeamMember = defineAction({
   async run(context, args) {
     const owner = await requireKeyOwner(context, "gerirEquipe");
     const sent = await inviteMember(context.accountId, owner.userId, String(args.email), ROLES[args.role as RoleName], args.profile_ids as string[], translator(String(args.language), "app.equipe"));
-    if (!sent.ok) return fail(sent.codigo);
+    if (!sent.ok) return fail(sent.code);
     const invite = await prisma.teamInvite.findUnique({ where: { id: sent.id }, select: { expiresAt: true } });
     return { id: sent.id, email: String(args.email), role: args.role as RoleName, link: sent.link, emailed: sent.emailed, expiresAt: (invite?.expiresAt ?? new Date()).toISOString() };
   },
@@ -49,7 +48,6 @@ const revokeTeamInvite = defineAction({
   description: "Cancel an invite that was not accepted yet. Owner key only.",
   scope: "write",
   permission: "gerirEquipe",
-  method: "POST",
   path: "/team/invites/{id}/revoke",
   destructive: true,
   input: z.object({ id: z.string().min(1).max(64).describe("Invite id from list_team_members.") }),
@@ -69,7 +67,6 @@ const updateTeamMember = defineAction({
   description: "Change the role of a team member and, for analyst and viewer, the profiles they see. The API keys a person created do not work while that person is an analyst or viewer. The account always keeps one owner, and a key cannot change the person who created it. Owner key only.",
   scope: "write",
   permission: "gerirEquipe",
-  method: "POST",
   path: "/team/members/{id}",
   input: z.object({ id: memberId, role, profile_ids: profileIds }),
   output: z.object({ id: z.string(), role: z.enum(ROLE_NAMES), profileIds: z.array(z.string()) }),
@@ -87,7 +84,6 @@ const removeTeamMember = defineAction({
   description: "Remove a person from the account and revoke the API keys they created. The account always keeps one owner, and a key cannot remove the person who created it. Owner key only.",
   scope: "write",
   permission: "gerirEquipe",
-  method: "POST",
   path: "/team/members/{id}/remove",
   destructive: true,
   input: z.object({ id: memberId }),
@@ -114,7 +110,6 @@ const saveBrandAction = defineAction({
   name: "save_brand",
   description: "Change the brand used on client reports: name, logo, colour, contact details and footer. Only the fields sent change. Free. Owner or manager key only.",
   scope: "write",
-  method: "POST",
   path: "/brand",
   input: z.object({
     name: z.string().max(80).optional(),
@@ -137,19 +132,19 @@ const saveBrandAction = defineAction({
     const saved = await saveBrand(
       context.accountId,
       {
-        nome: pick(args.name, current.nome),
-        cor: pick(args.color, current.cor),
+        name: pick(args.name, current.name),
+        color: pick(args.color, current.color),
         site: pick(args.site, current.site),
         email: pick(args.email, current.email),
-        telefone: pick(args.phone, current.telefone),
-        rodape: pick(args.footer, stored?.rodape ?? null),
-        ocultarOpenMap: typeof args.hide_open_map_seo === "boolean" ? args.hide_open_map_seo : !current.showOpenMap,
+        phone: pick(args.phone, current.phone),
+        footer: pick(args.footer, stored?.footer ?? null),
+        hideOpenMap: typeof args.hide_open_map_seo === "boolean" ? args.hide_open_map_seo : !current.showOpenMap,
       },
       logoChange(args),
     );
-    if (!saved.ok) return "campo" in saved ? fail(`marca_${saved.campo}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.chave] ?? "logo_formato") : "logo_formato");
+    if (!saved.ok) return "field" in saved ? fail(`marca_${saved.field}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.key] ?? "logo_formato") : "logo_formato");
     const brand = brandForReport(saved.brand, account?.name ?? null);
-    return { name: brand.nome, logoUrl: brand.logoUrl, color: brand.cor, site: brand.site, email: brand.email, phone: brand.telefone, footer: brand.rodape, showsOpenMapSeo: brand.showOpenMap };
+    return { name: brand.name, logoUrl: brand.logoUrl, color: brand.color, site: brand.site, email: brand.email, phone: brand.phone, footer: brand.footer, showsOpenMapSeo: brand.showOpenMap };
   },
 });
 

@@ -59,7 +59,7 @@
       "run": "Check rankings",
       "running": "Checking…",
       "runningNote": "Each keyword takes a few seconds. You can keep the page open.",
-      "topUp": "See plans and prices",
+      "topUp": "Add credits",
       "done": "Done: {done, plural, one {# keyword checked} other {# keywords checked}}, {found} in the top {max}.{credits, plural, =0 {} one { # credit used.} other { # credits used.}}",
       "donePartial": "{failed, plural, one {# lookup failed and its credit was returned.} other {# lookups failed and their credits were returned.}}",
       "doneRepeated": "This check was already done. Nothing was charged again.",

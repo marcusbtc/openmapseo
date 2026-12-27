@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { AutoRestoreToggle, ChangeActions, CheckNowButton, EnableForm, TurnOffButton, type EnablePrices } from "./controls";

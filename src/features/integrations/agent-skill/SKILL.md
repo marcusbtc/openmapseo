@@ -14,7 +14,7 @@ Open Map SEO tracks and edits Google Business Profiles: rank grids, health check
 - Or a key: the person creates one in Connections, under API and MCP. It starts with `oms_` and goes in `Authorization: Bearer <key>`. Read it from an environment variable such as `OMS_KEY`; never write it into files or chat.
 - The same tools answer over REST at `{{ORIGIN}}/api/account/v1`.
 
-Start every session with `get_account`. It names the key's scopes, says whether the account is locked until its first purchase, and lists the tools you can call now. `tools/list` only shows the tools the scopes allow.
+Start every session with `get_account`. It names the key's scopes, says whether the account is locked, and lists the tools you can call now. `tools/list` only shows the tools the scopes allow.
 
 ## Rules
 

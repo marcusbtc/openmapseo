@@ -2,7 +2,7 @@ import { googleCaller, type Fetch, type GoogleFailureCode } from "./google-reque
 
 export const PERF = "https://businessprofileperformance.googleapis.com/v1";
 
-export const METRICAS = [
+export const METRICS = [
   "BUSINESS_IMPRESSIONS_MOBILE_SEARCH",
   "BUSINESS_IMPRESSIONS_DESKTOP_SEARCH",
   "BUSINESS_IMPRESSIONS_MOBILE_MAPS",
@@ -13,7 +13,7 @@ export const METRICAS = [
   "MESSAGING_CLICKS",
   "BUSINESS_BOOKINGS",
 ] as const;
-export type Metrica = (typeof METRICAS)[number];
+export type Metric = (typeof METRICS)[number];
 
 export const PERIODS = [30, 90, 180, 365, 545] as const;
 export type InsightsPeriod = (typeof PERIODS)[number];
@@ -29,8 +29,8 @@ export class PerformanceError extends Error {
   }
 }
 
-export type Serie = Record<Metrica, Map<string, number>>;
-export type Term = { termo: string; valor: number | null; below: number | null };
+export type Series = Record<Metric, Map<string, number>>;
+export type Term = { term: string; value: number | null; below: number | null };
 
 export const TERMS_PER_PAGE = 100;
 export const MAX_TERM_PAGES = 50;
@@ -43,10 +43,10 @@ export const REPORT_DELAY_DAYS = 7;
 
 export const dayPlus = (day: string, n: number) => isoDay(sumDays(new Date(`${day}T00:00:00Z`), n));
 
-export function lastReportedDay(s: Serie, yesterday: string): string {
+export function lastReportedDay(s: Series, yesterday: string): string {
   for (let back = 0; back <= REPORT_DELAY_DAYS; back++) {
     const day = dayPlus(yesterday, -back);
-    if (METRICAS.some((m) => (s[m].get(day) ?? 0) > 0)) return day;
+    if (METRICS.some((m) => (s[m].get(day) ?? 0) > 0)) return day;
   }
   return yesterday;
 }
@@ -55,7 +55,7 @@ export function windows(today: Date, days: InsightsPeriod) {
   return windowsEnding(dayPlus(isoDay(today), -1), days);
 }
 
-export function reportedWindows(s: Serie, today: Date, days: InsightsPeriod) {
+export function reportedWindows(s: Series, today: Date, days: InsightsPeriod) {
   return windowsEnding(lastReportedDay(s, dayPlus(isoDay(today), -1)), days);
 }
 
@@ -64,7 +64,7 @@ function windowsEnding(lastDay: string, days: InsightsPeriod) {
   const start = sumDays(end, -(days - 1));
   const previousEnd = sumDays(start, -1);
   const previousStart = sumDays(previousEnd, -(days - 1));
-  return { inicio: isoDay(start), fim: isoDay(end), previousStart: isoDay(previousStart), previousEnd: isoDay(previousEnd) };
+  return { start: isoDay(start), end: isoDay(end), previousStart: isoDay(previousStart), previousEnd: isoDay(previousEnd) };
 }
 
 const parts = (iso: string) => iso.split("-").map(Number) as [number, number, number];
@@ -80,11 +80,11 @@ export function performanceClient({ token, local, fetch }: { token: string; loca
   const ask = googleCaller({ token, fetch, failed: ({ code }) => new PerformanceError(code) });
 
   return {
-    async daily(start: string, end: string): Promise<Serie> {
+    async daily(start: string, end: string): Promise<Series> {
       const [ai, mi, di] = parts(start);
       const [af, mf, df] = parts(end);
       const q = new URLSearchParams();
-      for (const x of METRICAS) q.append("dailyMetrics", x);
+      for (const x of METRICS) q.append("dailyMetrics", x);
       q.set("dailyRange.start_date.year", String(ai));
       q.set("dailyRange.start_date.month", String(mi));
       q.set("dailyRange.start_date.day", String(di));
@@ -92,10 +92,10 @@ export function performanceClient({ token, local, fetch }: { token: string; loca
       q.set("dailyRange.end_date.month", String(mf));
       q.set("dailyRange.end_date.day", String(df));
       const j = (await ask("GET", `${PERF}/${loc}:fetchMultiDailyMetricsTimeSeries?${q}`)) as { multiDailyMetricTimeSeries?: Array<{ dailyMetricTimeSeries?: unknown[] }> } | null;
-      const serie = Object.fromEntries(METRICAS.map((x) => [x, new Map<string, number>()])) as Serie;
+      const series = Object.fromEntries(METRICS.map((x) => [x, new Map<string, number>()])) as Series;
       for (const block of j?.multiDailyMetricTimeSeries ?? []) {
         for (const s of (block.dailyMetricTimeSeries ?? []) as Array<{ dailyMetric?: string; timeSeries?: { datedValues?: Array<{ date?: { year?: number; month?: number; day?: number }; value?: unknown }> } }>) {
-          const target = serie[s.dailyMetric as Metrica];
+          const target = series[s.dailyMetric as Metric];
           if (!target) continue;
           for (const dv of s.timeSeries?.datedValues ?? []) {
             const d = dv.date;
@@ -105,9 +105,9 @@ export function performanceClient({ token, local, fetch }: { token: string; loca
           }
         }
       }
-      return serie;
+      return series;
     },
-    async termos(start: string, end: string): Promise<Term[]> {
+    async terms(start: string, end: string): Promise<Term[]> {
       const [ai, mi] = parts(start);
       const [af, mf] = parts(end);
       type Page = { searchKeywordsCounts?: Array<{ searchKeyword?: unknown; insightsValue?: { value?: unknown; threshold?: unknown } }>; nextPageToken?: unknown } | null;
@@ -125,15 +125,15 @@ export function performanceClient({ token, local, fetch }: { token: string; loca
         if (token) q.set("pageToken", token);
         const j = (await ask("GET", `${PERF}/${loc}/searchkeywords/impressions/monthly?${q}`)) as Page;
         rawItems.push(...(j?.searchKeywordsCounts ?? []));
-        const prox = typeof j?.nextPageToken === "string" && j.nextPageToken ? j.nextPageToken : null;
-        if (!prox || seenItems.has(prox)) break;
-        seenItems.add(prox);
-        token = prox;
+        const next = typeof j?.nextPageToken === "string" && j.nextPageToken ? j.nextPageToken : null;
+        if (!next || seenItems.has(next)) break;
+        seenItems.add(next);
+        token = next;
       }
       return rawItems
-        .map((k) => ({ termo: typeof k.searchKeyword === "string" ? k.searchKeyword.trim().slice(0, 120) : "", valor: integer(k.insightsValue?.value), below: integer(k.insightsValue?.threshold) }))
-        .filter((k) => k.termo && (k.valor !== null || k.below !== null))
-        .sort((a, b) => (b.valor ?? b.below ?? 0) - (a.valor ?? a.below ?? 0));
+        .map((k) => ({ term: typeof k.searchKeyword === "string" ? k.searchKeyword.trim().slice(0, 120) : "", value: integer(k.insightsValue?.value), below: integer(k.insightsValue?.threshold) }))
+        .filter((k) => k.term && (k.value !== null || k.below !== null))
+        .sort((a, b) => (b.value ?? b.below ?? 0) - (a.value ?? a.below ?? 0));
     },
   };
 }
@@ -160,7 +160,7 @@ export type Totals = {
 
 export const ORIGINS = ["buscaCelular", "buscaComputador", "mapsCelular", "mapsComputador"] as const;
 export type Origin = (typeof ORIGINS)[number];
-const SOURCE_METRIC: Record<Origin, Metrica> = {
+const SOURCE_METRIC: Record<Origin, Metric> = {
   buscaCelular: "BUSINESS_IMPRESSIONS_MOBILE_SEARCH",
   buscaComputador: "BUSINESS_IMPRESSIONS_DESKTOP_SEARCH",
   mapsCelular: "BUSINESS_IMPRESSIONS_MOBILE_MAPS",
@@ -168,68 +168,68 @@ const SOURCE_METRIC: Record<Origin, Metrica> = {
 };
 
 export type Insights = {
-  dias: InsightsPeriod;
-  inicio: string;
-  fim: string;
-  atual: Totals;
-  anterior: Totals;
-  serie: Array<{ inicio: string; vistas: number; acoes: number; origins: Record<Origin, number> }>;
-  termos: Term[];
-  termMonths: { de: string; ate: string };
-  vazio: boolean;
+  days: InsightsPeriod;
+  start: string;
+  end: string;
+  current: Totals;
+  previous: Totals;
+  series: Array<{ start: string; views: number; actions: number; origins: Record<Origin, number> }>;
+  terms: Term[];
+  termMonths: { from: string; to: string };
+  empty: boolean;
 };
 
-export function totals(s: Serie, de: string, ate: string): Totals {
-  const soma = (x: Metrica) => {
+export function totals(s: Series, from: string, until: string): Totals {
+  const sum = (x: Metric) => {
     let t = 0;
-    for (const [d, v] of s[x]) if (d >= de && d <= ate) t += v;
+    for (const [d, v] of s[x]) if (d >= from && d <= until) t += v;
     return t;
   };
-  const ms = soma("BUSINESS_IMPRESSIONS_MOBILE_SEARCH");
-  const ds = soma("BUSINESS_IMPRESSIONS_DESKTOP_SEARCH");
-  const mm = soma("BUSINESS_IMPRESSIONS_MOBILE_MAPS");
-  const dm = soma("BUSINESS_IMPRESSIONS_DESKTOP_MAPS");
-  const links = soma("CALL_CLICKS");
-  const routes = soma("BUSINESS_DIRECTION_REQUESTS");
-  const site = soma("WEBSITE_CLICKS");
-  const messages = soma("MESSAGING_CLICKS");
-  const reservations = soma("BUSINESS_BOOKINGS");
-  return { vistas: ms + ds + mm + dm, buscaCelular: ms, buscaComputador: ds, mapsCelular: mm, mapsComputador: dm, busca: ms + ds, maps: mm + dm, celular: ms + mm, computador: ds + dm, ligacoes: links, rotas: routes, site, mensagens: messages, reservas: reservations, acoes: links + routes + site + messages + reservations };
+  const ms = sum("BUSINESS_IMPRESSIONS_MOBILE_SEARCH");
+  const ds = sum("BUSINESS_IMPRESSIONS_DESKTOP_SEARCH");
+  const mm = sum("BUSINESS_IMPRESSIONS_MOBILE_MAPS");
+  const dm = sum("BUSINESS_IMPRESSIONS_DESKTOP_MAPS");
+  const calls = sum("CALL_CLICKS");
+  const routes = sum("BUSINESS_DIRECTION_REQUESTS");
+  const site = sum("WEBSITE_CLICKS");
+  const messages = sum("MESSAGING_CLICKS");
+  const reservations = sum("BUSINESS_BOOKINGS");
+  return { vistas: ms + ds + mm + dm, buscaCelular: ms, buscaComputador: ds, mapsCelular: mm, mapsComputador: dm, busca: ms + ds, maps: mm + dm, celular: ms + mm, computador: ds + dm, ligacoes: calls, rotas: routes, site, mensagens: messages, reservas: reservations, acoes: calls + routes + site + messages + reservations };
 }
 
-const ACTIONS: Metrica[] = ["CALL_CLICKS", "BUSINESS_DIRECTION_REQUESTS", "WEBSITE_CLICKS", "MESSAGING_CLICKS", "BUSINESS_BOOKINGS"];
+const ACTIONS: Metric[] = ["CALL_CLICKS", "BUSINESS_DIRECTION_REQUESTS", "WEBSITE_CLICKS", "MESSAGING_CLICKS", "BUSINESS_BOOKINGS"];
 
-export function buildInsights(s: Serie, terms: Term[], days: InsightsPeriod, today: Date): Insights {
+export function buildInsights(s: Series, terms: Term[], days: InsightsPeriod, today: Date): Insights {
   const j = reportedWindows(s, today, days);
   const asked = windows(today, days);
-  const current = totals(s, j.inicio, j.fim);
+  const current = totals(s, j.start, j.end);
   const previous = totals(s, j.previousStart, j.previousEnd);
   const step = days === 30 ? 1 : days <= 180 ? 7 : 14;
-  const serie: Insights["serie"] = [];
+  const series: Insights["series"] = [];
   for (let bar = Math.floor(days / step); bar >= 1; bar--) {
-    const de = dayPlus(j.fim, 1 - bar * step);
-    const ate = dayPlus(de, step - 1);
+    const from = dayPlus(j.end, 1 - bar * step);
+    const until = dayPlus(from, step - 1);
     let actions = 0;
     const origins = Object.fromEntries(ORIGINS.map((o) => [o, 0])) as Record<Origin, number>;
-    for (const o of ORIGINS) for (const [k, v] of s[SOURCE_METRIC[o]]) if (k >= de && k <= ate) origins[o] += v;
-    for (const x of ACTIONS) for (const [k, v] of s[x]) if (k >= de && k <= ate) actions += v;
+    for (const o of ORIGINS) for (const [k, v] of s[SOURCE_METRIC[o]]) if (k >= from && k <= until) origins[o] += v;
+    for (const x of ACTIONS) for (const [k, v] of s[x]) if (k >= from && k <= until) actions += v;
     const views = ORIGINS.reduce((t, o) => t + origins[o], 0);
-    serie.push({ inicio: de, vistas: views, acoes: actions, origins });
+    series.push({ start: from, views, actions, origins });
   }
   return {
-    dias: days,
-    inicio: j.inicio,
-    fim: j.fim,
-    atual: current,
-    anterior: previous,
-    serie,
-    termos: terms,
-    termMonths: { de: asked.inicio.slice(0, 7), ate: asked.fim.slice(0, 7) },
-    vazio: current.vistas === 0 && current.acoes === 0 && previous.vistas === 0 && previous.acoes === 0 && terms.length === 0,
+    days,
+    start: j.start,
+    end: j.end,
+    current,
+    previous,
+    series,
+    terms,
+    termMonths: { from: asked.start.slice(0, 7), to: asked.end.slice(0, 7) },
+    empty: current.vistas === 0 && current.acoes === 0 && previous.vistas === 0 && previous.acoes === 0 && terms.length === 0,
   };
 }
 
-export function partes100(values: number[]): number[] {
+export function partsOf100(values: number[]): number[] {
   const total = values.reduce((t, v) => t + v, 0);
   if (!total) return values.map(() => 0);
   const rawItems = values.map((v) => (v / total) * 100);
@@ -251,6 +251,6 @@ export function variation(current: number, previous: number): number | null {
 
 export async function readInsights(c: PerformanceClient, days: InsightsPeriod, today = new Date()): Promise<Insights> {
   const j = windows(today, days);
-  const [s, terms] = await Promise.all([c.daily(dayPlus(j.previousStart, -REPORT_DELAY_DAYS), j.fim), c.termos(j.inicio, j.fim)]);
+  const [s, terms] = await Promise.all([c.daily(dayPlus(j.previousStart, -REPORT_DELAY_DAYS), j.end), c.terms(j.start, j.end)]);
   return buildInsights(s, terms, days, today);
 }

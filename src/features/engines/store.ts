@@ -4,11 +4,11 @@ import { callDataForSeo, dataForSeoCredentials } from "@/platform/dataforseo/cli
 import { db } from "@/platform/db/db";
 import { usesHosted } from "@/platform/hosted/state";
 import type { Target } from "@/features/extension/target";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { bookCharge, refundCharge } from "@/features/gbp/charges";
 
 import type { CallFn, FlowDeps, LogEntry, Status } from "./flow";
-import { ehMotor, enginePurchase, type Motor } from "./prices";
+import { isEngine, enginePurchase, type Engine } from "./prices";
 
 type AnalysisRow = Awaited<ReturnType<typeof db.engineAnalysis.findFirst>>;
 
@@ -21,7 +21,7 @@ function fromRow(l: NonNullable<AnalysisRow>): LogEntry {
       return null;
     }
   };
-  if (!ehMotor(l.engine)) throw new Error("motor desconhecido");
+  if (!isEngine(l.engine)) throw new Error("motor desconhecido");
   return {
     id: l.id,
     accountId: l.accountId,
@@ -56,6 +56,7 @@ function callFrom(accountId: string): CallFn {
           provider: "dataforseo",
           endpoint: endpoint.split("/task_get/")[0],
           costMicroUsd: r.registro.costMicroUsd,
+          durationMs: r.registro.durationMs,
           httpStatus: r.registro.statusHttp,
           taskId: r.registro.taskId,
           error: r.registro.error,
@@ -123,7 +124,7 @@ export function storeDeps(accountId: string): FlowDeps {
   };
 }
 
-export type AnalysisSummary = { id: string; engine: Motor; status: Status; credits: number; error: string | null; createdAt: Date };
+export type AnalysisSummary = { id: string; engine: Engine; status: Status; credits: number; error: string | null; createdAt: Date };
 
 export async function listAnalyses(accountId: string, limit = 50): Promise<AnalysisSummary[]> {
   const rows = await db.engineAnalysis.findMany({
@@ -132,10 +133,10 @@ export async function listAnalyses(accountId: string, limit = 50): Promise<Analy
     take: limit,
     select: { id: true, engine: true, status: true, credits: true, error: true, createdAt: true },
   });
-  return rows.flatMap((l) => (ehMotor(l.engine) ? [{ id: l.id, engine: l.engine, status: l.status as Status, credits: l.credits, error: l.error, createdAt: l.createdAt }] : []));
+  return rows.flatMap((l) => (isEngine(l.engine) ? [{ id: l.id, engine: l.engine, status: l.status as Status, credits: l.credits, error: l.error, createdAt: l.createdAt }] : []));
 }
 
-export async function readyForTargets(accountId: string, engine: Motor, targetKeys: readonly string[], since: Date): Promise<LogEntry[]> {
+export async function readyForTargets(accountId: string, engine: Engine, targetKeys: readonly string[], since: Date): Promise<LogEntry[]> {
   if (!targetKeys.length) return [];
   const rows = await db.engineAnalysis.findMany({
     where: { accountId, engine, targetKey: { in: [...targetKeys] }, status: "pronta", createdAt: { gte: since } },
@@ -145,7 +146,7 @@ export async function readyForTargets(accountId: string, engine: Motor, targetKe
   return rows.map(fromRow).filter((entry) => !seen.has(entry.targetKey) && seen.add(entry.targetKey));
 }
 
-export async function latestForTarget(accountId: string, engine: Motor, targetKey: string, since: Date): Promise<LogEntry | null> {
+export async function latestForTarget(accountId: string, engine: Engine, targetKey: string, since: Date): Promise<LogEntry | null> {
   const l = await db.engineAnalysis.findFirst({
     where: { accountId, engine, targetKey, OR: [{ status: "rodando" }, { status: "pronta", createdAt: { gte: since } }] },
     orderBy: { createdAt: "desc" },

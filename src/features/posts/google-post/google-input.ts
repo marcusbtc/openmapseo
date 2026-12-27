@@ -5,8 +5,8 @@ import type { Post } from "../model";
 
 const GOOGLE_CTA: Record<Post["cta"]["tipo"], CtaKind | "none"> = { nenhum: "none", ligar: "CALL", saber_mais: "LEARN_MORE", reservar: "BOOK", pedir: "ORDER" };
 
-export type GoogleInput = { texto: unknown; cta: unknown; ctaUrl: unknown; imagem: unknown };
+export type GoogleInput = { text: unknown; cta: unknown; ctaUrl: unknown; image: unknown };
 
 export function googleInputOf(post: Post, image?: unknown): GoogleInput {
-  return { texto: googleTextOf(post), cta: GOOGLE_CTA[post.cta.tipo], ctaUrl: "url" in post.cta ? post.cta.url : undefined, imagem: image ?? post.imageUrl };
+  return { text: googleTextOf(post), cta: GOOGLE_CTA[post.cta.tipo], ctaUrl: "url" in post.cta ? post.cta.url : undefined, image: image ?? post.imageUrl };
 }

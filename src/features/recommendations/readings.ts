@@ -126,9 +126,9 @@ export async function readProfileReadings(accountId: string, profileId: string, 
     health:
       latest && audit
         ? {
-            score: audit.nota,
+            score: audit.score,
             readAt: latest.readAt.toISOString(),
-            gaps: audit.items.filter((i) => i.estado !== "ok").map((i) => ({ item: i.id, state: i.estado, pointsLost: i.pointsLost })),
+            gaps: audit.items.filter((i) => i.state !== "ok").map((i) => ({ item: i.id, state: i.state, pointsLost: i.pointsLost })),
             photos: latest.profile.photoCount,
           }
         : null,

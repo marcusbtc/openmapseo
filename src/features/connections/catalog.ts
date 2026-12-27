@@ -1,12 +1,5 @@
+import { CONNECTABLE_NETWORKS, type ConnectableNetwork } from "@/platform/google-connection/network";
 import type { Translate } from "@/platform/i18n/translator";
-
-export const CONNECTABLE_NETWORKS = ["GOOGLE_BUSINESS"] as const;
-
-export type ConnectableNetwork = (typeof CONNECTABLE_NETWORKS)[number];
-
-export function isConnectableNetwork(value: unknown): value is ConnectableNetwork {
-  return typeof value === "string" && (CONNECTABLE_NETWORKS as readonly string[]).includes(value);
-}
 
 type CredentialFieldName = "clientId" | "clientSecret";
 
@@ -39,7 +32,7 @@ export type NetworkInfo = {
 
 type FieldSpec = { name: CredentialFieldName; secret: boolean; required: boolean; sharedGoogleApp?: boolean };
 type StepSpec = { url?: string; media?: string; captioned?: boolean };
-type NetworkSpec = { label: string; docsUrl: string; fields: FieldSpec[]; steps: StepSpec[] };
+type NetworkSpec = { docsUrl: string; fields: FieldSpec[]; steps: StepSpec[] };
 
 const OAUTH_PLAYGROUND = "https://developers.google.com/oauthplayground";
 const GUIDE_MEDIA = "/app/guides/google-business";
@@ -51,7 +44,6 @@ const GOOGLE_APP_FIELDS: FieldSpec[] = [
 
 const SPECS: Record<ConnectableNetwork, NetworkSpec> = {
   GOOGLE_BUSINESS: {
-    label: "Google Business Profile",
     docsUrl: "https://developers.google.com/my-business/content/basic-setup",
     fields: GOOGLE_APP_FIELDS,
     steps: [
@@ -100,8 +92,3 @@ function networkInfo(network: ConnectableNetwork, t: Translate): NetworkInfo {
 export function networkCatalog(t: Translate): Record<ConnectableNetwork, NetworkInfo> {
   return Object.fromEntries(CONNECTABLE_NETWORKS.map((network) => [network, networkInfo(network, t)])) as Record<ConnectableNetwork, NetworkInfo>;
 }
-
-export const NETWORK_LABELS = Object.fromEntries(CONNECTABLE_NETWORKS.map((network) => [network, SPECS[network].label])) as Record<
-  ConnectableNetwork,
-  string
->;

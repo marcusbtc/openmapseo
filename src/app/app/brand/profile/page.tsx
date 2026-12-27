@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { screenTitle } from "@/demo/health";
 import { readSavedBrand } from "@/features/agency/brand";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { addReferenceAction, removeReferenceAction, saveProfileBrandAction } from "@/features/profile-brand/actions";

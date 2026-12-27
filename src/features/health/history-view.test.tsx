@@ -52,7 +52,7 @@ describe("the score chart of past readings", () => {
     const parsed = parseProfile(rawSampleProfile);
     assert.ok(parsed.ok);
     const html = renderToStaticMarkup(
-      <HealthScreenContent tela={buildScreen(parsed.profile, [], "leitura")} t={t} ts={ts} locale="en" lidaEm={at(1)} leitura={null} storage="x" pontos={points} aviso={<p data-test="notice" />} historico={<p data-test="history" />} />,
+      <HealthScreenContent screen={buildScreen(parsed.profile, [], "leitura")} t={t} ts={ts} locale="en" readAt={at(1)} reading={null} storage="x" points={points} notice={<p data-test="notice" />} history={<p data-test="history" />} />,
     );
     assert.match(html, /health-dot-link/);
     assert.match(html, /data-health="chart-table"/);

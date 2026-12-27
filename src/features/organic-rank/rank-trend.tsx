@@ -4,7 +4,7 @@ import type { RankTexts } from "@/features/organic-rank/texts";
 
 const FROM_THE_BOTTOM: readonly Zone[] = [...ZONES].reverse();
 
-export type TrendCheck = { run: string; feitaEm: Date; zones: ZoneCounts };
+export type TrendCheck = { run: string; checkedAt: Date; zones: ZoneCounts };
 
 const totalOf = (zones: ZoneCounts) => ZONES.reduce((sum, zone) => sum + zones[zone], 0);
 
@@ -37,7 +37,7 @@ export function RankTrend({ runs, t, shortDay }: { runs: TrendCheck[]; t: RankTe
                   );
                 })}
               </span>
-              <span className="oml-s">{shortDay.format(run.feitaEm)}</span>
+              <span className="oml-s">{shortDay.format(run.checkedAt)}</span>
             </li>
           );
         })}

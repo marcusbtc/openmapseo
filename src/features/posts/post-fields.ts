@@ -5,10 +5,10 @@ export const KINDS: PostKind[] = ["novidade", "oferta", "evento"];
 export const BUTTONS = ["nenhum", "ligar", "saber_mais", "reservar", "pedir"] as const;
 
 export type Fields = {
-  tipo: PostKind;
-  titulo: string;
-  texto: string;
-  dia: string;
+  type: PostKind;
+  title: string;
+  text: string;
+  day: string;
   ctaType: (typeof BUTTONS)[number];
   ctaUrl: string;
   imageUrl: string | null;
@@ -20,12 +20,12 @@ export function newId(): string {
 }
 
 export function fieldsOf(post: Post | null, day: string): Fields {
-  if (!post) return { tipo: "novidade", titulo: "", texto: "", dia: day, ctaType: "nenhum", ctaUrl: "", imageUrl: null };
+  if (!post) return { type: "novidade", title: "", text: "", day, ctaType: "nenhum", ctaUrl: "", imageUrl: null };
   return {
-    tipo: post.tipo,
-    titulo: post.titulo,
-    texto: post.texto,
-    dia: post.dia,
+    type: post.tipo,
+    title: post.titulo,
+    text: post.texto,
+    day: post.dia,
     ctaType: post.cta.tipo,
     ctaUrl: post.cta.tipo === "saber_mais" || post.cta.tipo === "reservar" || post.cta.tipo === "pedir" ? post.cta.url : "",
     imageUrl: post.imageUrl ?? null,
@@ -37,10 +37,10 @@ export function ctaFromFields(fields: Fields): { tipo: string; url?: string } {
 }
 
 export function fieldsFromAi(fields: Fields, draft: AiPost): Fields {
-  return { ...fields, titulo: draft.titulo, texto: draft.texto, ctaType: draft.cta.tipo, ctaUrl: "url" in draft.cta ? draft.cta.url : fields.ctaUrl };
+  return { ...fields, title: draft.titulo, text: draft.texto, ctaType: draft.cta.tipo, ctaUrl: "url" in draft.cta ? draft.cta.url : fields.ctaUrl };
 }
 
 export function sameFields(post: Post, fields: Fields): boolean {
   const current = fieldsOf(post, post.dia);
-  return current.tipo === fields.tipo && current.titulo === fields.titulo && current.texto === fields.texto && current.dia === fields.dia && current.ctaType === fields.ctaType && current.ctaUrl === fields.ctaUrl && current.imageUrl === fields.imageUrl;
+  return current.type === fields.type && current.title === fields.title && current.text === fields.text && current.day === fields.day && current.ctaType === fields.ctaType && current.ctaUrl === fields.ctaUrl && current.imageUrl === fields.imageUrl;
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { WhenBilling } from "@/features/billing/when-billing";
+import { WhenBilling } from "@/features/credits/when-billing";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 

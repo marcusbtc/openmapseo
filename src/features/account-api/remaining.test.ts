@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
@@ -34,7 +35,6 @@ const { mainBusinessId } = await import("@/features/businesses/main-id");
 const { generateAccountKey } = await import("./keys");
 const { memoryReplayStore } = await import("./idempotency");
 const sharp = (await import("sharp")).default;
-const STARTER_PACK = (await import("@/features/gbp/prices")).APPROVED_PACKS[0].id;
 
 type Json = Record<string, unknown>;
 type Key = Awaited<ReturnType<typeof db.accountApiKey.create>>;
@@ -56,11 +56,11 @@ async function makeKey(name: string, createdById: string | null, scopes = ["read
 
 const replay = memoryReplayStore();
 
-async function call(name: string, args: Json = {}, key = keys.owner!, locked = false): Promise<Json> {
+async function call(name: string, args: Json = {}, key = keys.owner!): Promise<Json> {
   const action = actionByName(name);
   assert.ok(action, name);
   const sameKey = name === "list_api_keys" || name === "revoke_api_key";
-  return (await runAccountAction({ accountId: key.accountId, key: { ...key, id: sameKey ? key.id : `${key.id}:${name}` }, locked }, action, args, replay)) as Json;
+  return (await runAccountAction({ accountId: key.accountId, key: { ...key, id: sameKey ? key.id : `${key.id}:${name}` }, locked: false }, action, args, replay)) as Json;
 }
 
 async function failure(run: Promise<unknown>): Promise<[number, string]> {
@@ -104,7 +104,6 @@ const VALID: Record<string, { input: Json; required: string | null }> = {
   connect_profile: { input: { name: "Bakery", city: "Austin" }, required: null },
   get_extension_code: { input: {}, required: null },
   send_bug_report: { input: { what_happened: "The grid did not load at all.", where: "grid", how_often: "always" }, required: "what_happened" },
-  get_checkout: { input: { id: "cs_test_abcdefghijkl" }, required: "id" },
   export_lead_search_csv: { input: { id: "s1" }, required: "id" },
   export_locations_csv: { input: {}, required: null },
   preview_google_listing: { input: { description: "Fresh bread" }, required: null },
@@ -139,7 +138,7 @@ const NEW_ACTIONS = Object.keys(VALID);
 
 describe("the remaining actions: schemas", () => {
   it("each exists and accepts its valid input", () => {
-    assert.equal(NEW_ACTIONS.length, 33);
+    assert.equal(NEW_ACTIONS.length, 32);
     for (const name of NEW_ACTIONS) assert.doesNotThrow(() => parseInput(actionByName(name)!, VALID[name]!.input), name);
   });
 
@@ -162,14 +161,6 @@ describe("the remaining actions: schemas", () => {
       const key = action.scope === "read" ? none : keys.readOnly!;
       const refused = await failure(runAccountAction({ accountId, key, locked: false }, { ...action, run: () => Promise.reject(new Error("ran")) }, VALID[name]!.input));
       assert.deepEqual(refused, [403, "missing_scope"], name);
-    }
-  });
-
-  it("each answers 402 payment_required on a locked account, except get_checkout", async () => {
-    for (const name of NEW_ACTIONS) {
-      const action = actionByName(name)!;
-      const answer = await failure(runAccountAction({ accountId, key: keys.owner!, locked: true }, { ...action, run: () => Promise.reject(new AccountApiError(418, "ran", name)) }, VALID[name]!.input));
-      assert.deepEqual(answer, name === "get_checkout" ? [418, "ran"] : [402, "payment_required"], name);
     }
   });
 
@@ -261,9 +252,9 @@ describe("reviews and the post calendar", () => {
     const { ingest } = await import("@/features/reviews/machine");
     await applyAccount(accountId, (state) =>
       ingest(state, [
-        { id: "review-a", autor: "Ann", estrelas: 5, texto: "Great bread", criadaEm: "2026-12-01T10:00:00Z", respostaGoogle: null },
-        { id: "review-b", autor: "Bob", estrelas: 4, texto: "Good coffee", criadaEm: "2026-12-02T10:00:00Z", respostaGoogle: null },
-      ]).estado,
+        { id: "review-a", author: "Ann", stars: 5, text: "Great bread", createdAt: "2026-12-01T10:00:00Z", googleReply: null },
+        { id: "review-b", author: "Bob", stars: 4, text: "Good coffee", createdAt: "2026-12-02T10:00:00Z", googleReply: null },
+      ]).state,
     );
   });
 
@@ -434,61 +425,26 @@ describe("brand, extension, bug report", () => {
     assert.deepEqual(await failure(call("save_profile_brand", { profile_id: secondId, color: "#112233" }, keys.analyst)), [403, "manager_only"]);
   });
 
-  it("get_extension_code follows the app's rule: closed before a purchase, and no code without the server key", async () => {
-    assert.deepEqual(await failure(call("get_extension_code")), [403, "forbidden"]);
-    await db.creditMovement.create({ data: { accountId, type: "recarga", credits: 350, item: STARTER_PACK, reference: "recarga:test", balanceAfter: 400 } });
+  it("get_extension_code gives no code without the server key", async () => {
+    await db.creditMovement.create({ data: { accountId, type: "recarga", credits: 350, item: "payg", reference: "recarga:test", balanceAfter: 400 } });
     assert.deepEqual(await failure(call("get_extension_code")), [503, "not_configured"]);
+  });
+
+  it("the code of get_extension_code stops when the person of the key leaves", async () => {
+    process.env.OPENMAPSEO_EXTENSION_PRIVATE_KEY = randomBytes(32).toString("base64url");
+    const { GET } = await import("@/app/api/extension/[action]/route");
+    const person = await db.user.create({ data: { accountId, name: "Lea Leaving", email: "leaving@remaining.test", role: "gerente" } });
+    const key = await makeKey("leaving", person.id);
+    const { code } = await call("get_extension_code", {}, key);
+    const use = () => GET(new Request("http://localhost/api/extension/account", { headers: { Authorization: `Bearer ${code}` } }), { params: Promise.resolve({ action: "account" }) });
+    assert.equal((await use()).status, 200);
+    await db.user.delete({ where: { id: person.id } });
+    assert.deepEqual(await (await use()).json(), { ok: false, code: "revoked" });
   });
 
   it("send_bug_report validates the report and needs an administrator address", async () => {
     assert.deepEqual(await failure(call("send_bug_report", { what_happened: "short", where: "grid", how_often: "once" })), [400, "invalid_params"]);
     assert.deepEqual(await failure(call("send_bug_report", VALID.send_bug_report!.input)), [503, "not_configured"]);
-  });
-});
-
-describe("buying from an agent", () => {
-  it("get_checkout reports a credited checkout as paid, hides another account's, and needs Stripe for an open one", async () => {
-    await db.stripeEvent.create({ data: { eventId: "evt_test_paid_1", sessionId: "cs_test_paidsession0001", accountId, packId: STARTER_PACK, credits: 350 } });
-    const paid = await call("get_checkout", { id: "cs_test_paidsession0001" }, keys.owner, true);
-    assert.deepEqual([paid.status, paid.creditsAdded, paid.creditsLanded, paid.expiresAt], ["paid", 350, true, null]);
-    assert.equal(typeof paid.balance, "number");
-    const other = await db.account.create({ data: { name: "Other account" } });
-    await db.stripeEvent.create({ data: { eventId: "evt_test_other_1", sessionId: "cs_test_othersession001", accountId: other.id, packId: STARTER_PACK, credits: 350 } });
-    assert.deepEqual(await failure(call("get_checkout", { id: "cs_test_othersession001" })), [404, "not_found"]);
-    assert.deepEqual(await failure(call("get_checkout", { id: "cs_test_opensession0001" })), [503, "billing_off"]);
-    assert.deepEqual(await failure(call("get_checkout", { id: "nope" })), [400, "invalid_params"]);
-    assert.throws(() => parseInput(actionByName("get_checkout")!, { id: "cs_test_opensession0001", wait_seconds: 31 }), (error: unknown) => error instanceof AccountApiError && error.status === 400);
-  });
-
-  it("create_checkout declares the QR code, fee and expiry, and the QR helper encodes the link", async () => {
-    const output = actionByName("create_checkout")!.output as unknown as { shape: Record<string, unknown> };
-    for (const field of ["url", "sessionId", "totalUsdCents", "feePercent", "expiresAt", "qrSvg", "qrPngDataUrl"]) assert.ok(field in output.shape, field);
-    const { checkoutQr } = await import("@/features/billing/stripe/checkout-qr");
-    const qr = await checkoutQr("https://checkout.stripe.com/c/pay/cs_test_example");
-    assert.match(qr.svg, /^<svg[\s\S]*<\/svg>\s*$/);
-    assert.match(qr.pngDataUrl, /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/);
-    const image = actionByName("create_checkout")!.image!({ qrPngDataUrl: qr.pngDataUrl });
-    assert.equal(image, qr.pngDataUrl);
-  });
-
-  it("a key made while the account is locked reaches only the buying actions, and everything once the first payment lands", async () => {
-    const locked = await db.account.create({ data: { name: "Fresh account" } });
-    const owner = await db.user.create({ data: { accountId: locked.id, name: "New Owner", email: "fresh@remaining.test", passwordHash: "unused", role: "dono" } });
-    const { createAccountKey } = await import("./keys");
-    const created = await createAccountKey(locked.id, owner.id, "agent", ["read", "write", "run", "billing"]);
-    assert.ok(created.ok);
-    const ask = (route: string) => answerAccountRequest(new Request(`http://localhost/api/account/v1${route}`, { headers: { authorization: `Bearer ${created.key}` } }), route.split("/").filter(Boolean));
-    const account = (await (await ask("/")).json()) as { locked: boolean; nextSteps: string[]; actions: Array<{ name: string }> };
-    assert.equal(account.locked, true);
-    assert.deepEqual(account.actions.map((a) => a.name).sort(), ["create_checkout", "get_account", "get_checkout", "get_credits", "list_credit_packs"]);
-    assert.ok(account.nextSteps.join(" ").includes("get_checkout"));
-    assert.equal((await ask("/profiles")).status, 402);
-    assert.equal((await ask("/credit-packs")).status, 200);
-    await db.creditMovement.create({ data: { accountId: locked.id, type: "recarga", credits: 350, item: STARTER_PACK, reference: "recarga:fresh", balanceAfter: 350 } });
-    assert.equal((await ask("/profiles")).status, 200);
-    const reopened = (await (await ask("/")).json()) as { locked: boolean; nextSteps: string[]; actions: unknown[] };
-    assert.deepEqual([reopened.locked, reopened.nextSteps.length], [false, 0]);
-    assert.ok(reopened.actions.length > 100);
   });
 });
 

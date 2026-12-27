@@ -5,7 +5,7 @@ import { db } from "@/platform/db/db";
 import { EmailUnavailable, sendEmail } from "@/platform/email";
 import { composeEmail } from "@/platform/email-content";
 
-import { readProfilesJson, readRole, type TeamRole } from "./roles";
+import { readProfilesJson, readRole, type TeamRole } from "@/platform/auth/roles";
 import { createInvite, type InviteResult } from "./team";
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;

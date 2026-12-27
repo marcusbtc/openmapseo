@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { db } from "@/platform/credits/test-ledger";
+
+const { NextRequest, NextResponse } = await import("next/server");
+const { LOCKED_PATH, LOCKED_STEPS, accountHasPaid, accountLocked, actionOpenWhileLocked, endLivePlans, hasLivePlan, paymentsHeld, warnAboutUnusedSalesSettings } = await import("./account");
+const { activeDiscount, discounted } = await import("./discount");
+const { LockedExtension, chosenOfferText, regularPriceTemplate } = await import("./screens");
+const { rememberChosenOffer } = await import("./visit");
+
+async function accountWithPlan(status: string | null): Promise<string> {
+  const { id } = await db.account.create({ data: { name: "Seam" } });
+  if (status) await db.billingSubscription.create({ data: { id: `sub_${crypto.randomUUID()}`, accountId: id, customerId: "cus_seam", status } });
+  return id;
+}
+
+function warningsWith(settings: Record<string, string>): string[] {
+  const warn = console.warn;
+  const lines: string[] = [];
+  delete process.env.STRIPE_SECRET_KEY;
+  Object.assign(process.env, settings);
+  console.warn = (line: string) => void lines.push(line);
+  try {
+    warnAboutUnusedSalesSettings();
+  } finally {
+    console.warn = warn;
+    delete process.env.STRIPE_SECRET_KEY;
+  }
+  return lines;
+}
+
+describe("an app that sells nothing", () => {
+  it("locks no account and holds none", async () => {
+    const id = await accountWithPlan(null);
+    assert.equal(await accountLocked(id), false);
+    assert.equal(await accountHasPaid(id), true);
+    assert.equal(await paymentsHeld(db, id), false);
+    assert.equal(LOCKED_PATH, "/app");
+    assert.deepEqual(LOCKED_STEPS, []);
+    assert.equal(actionOpenWhileLocked("run_grid"), true);
+  });
+
+  it("refuses to end a plan that was sold before, because it cannot cancel it", async () => {
+    for (const status of ["active", "trialing", "past_due", "unpaid", "paused", "incomplete"]) {
+      const id = await accountWithPlan(status);
+      assert.equal(await hasLivePlan(id), true, status);
+      assert.equal(await endLivePlans(id), false, status);
+    }
+    for (const status of [null, "canceled", "incomplete_expired"]) {
+      const id = await accountWithPlan(status);
+      assert.equal(await hasLivePlan(id), false, String(status));
+      assert.equal(await endLivePlans(id), true, String(status));
+    }
+  });
+
+  it("has no discount and no text about an offer", async () => {
+    assert.equal(activeDiscount(), null);
+    assert.equal(discounted(75, null), 75);
+    assert.equal(discounted(75, { percent: 50, until: "2099-01-01" }), 38);
+    assert.equal(await regularPriceTemplate(), "");
+    assert.equal(await chosenOfferText("payg"), null);
+    assert.equal(await LockedExtension(), null);
+  });
+
+  it("remembers no chosen offer", () => {
+    const response = NextResponse.next();
+    assert.equal(rememberChosenOffer(new NextRequest("http://localhost/signup?pack=payg"), "/signup", response), response);
+    assert.deepEqual(response.cookies.getAll(), []);
+  });
+
+  it("warns at the start about a payment key that nobody reads", () => {
+    assert.deepEqual(warningsWith({}), []);
+    const warnings = warningsWith({ STRIPE_SECRET_KEY: "sk_test_seam" });
+    assert.equal(warnings.length, 1);
+    assert.doesNotMatch(warnings[0]!, /sk_test_seam/);
+  });
+});

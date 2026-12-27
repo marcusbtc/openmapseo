@@ -7,41 +7,41 @@ import { locationsCsv, locationsCsvHeader, filterLocations, readFilter, location
 
 const base: LocationRow = {
   id: "x",
-  nome: "X",
-  cidade: null,
-  categoria: null,
-  grupo: null,
+  name: "X",
+  city: null,
+  category: null,
+  group: null,
   principal: false,
-  nota: null,
-  avaliacoes: null,
-  saude: null,
-  prontos: null,
+  rating: null,
+  reviewCount: null,
+  health: null,
+  ready: null,
   total: null,
-  lidaEm: null,
-  estado: "sem_leitura",
+  readAt: null,
+  state: "sem_leitura",
   owners: [],
 };
 const L = (p: Partial<LocationRow>): LocationRow => ({ ...base, ...p });
 
 const rows = [
-  L({ id: "a", nome: "Padaria São João", cidade: "Curitiba", grupo: "Rede Pão", nota: 4.8, avaliacoes: 300, saude: 90, estado: "ok", lidaEm: new Date("2026-12-01") }),
-  L({ id: "b", nome: "Oficina Norte", cidade: "Londrina", nota: 3.9, avaliacoes: 10, saude: 40, estado: "ruim", lidaEm: new Date("2026-12-10") }),
-  L({ id: "c", nome: "Clínica Sul", cidade: "Curitiba", grupo: "Rede Pão", estado: "sem_leitura" }),
+  L({ id: "a", name: "Padaria São João", city: "Curitiba", group: "Rede Pão", rating: 4.8, reviewCount: 300, health: 90, state: "ok", readAt: new Date("2026-12-01") }),
+  L({ id: "b", name: "Oficina Norte", city: "Londrina", rating: 3.9, reviewCount: 10, health: 40, state: "ruim", readAt: new Date("2026-12-10") }),
+  L({ id: "c", name: "Clínica Sul", city: "Curitiba", group: "Rede Pão", state: "sem_leitura" }),
 ];
 
 describe("locations panel", () => {
   it("reads the filter from the URL without trusting the values", () => {
-    assert.deepEqual(readFilter({ q: " pao ", estado: "ok", ordem: "nota", pagina: "3" }), { q: "pao", estado: "ok", cidade: null, grupo: null, ordem: "nota", pagina: 3 });
+    assert.deepEqual(readFilter({ q: " pao ", estado: "ok", ordem: "nota", pagina: "3" }), { q: "pao", state: "ok", city: null, group: null, order: "nota", page: 3 });
     const junk = readFilter({ estado: "x", ordem: "y", pagina: "-2" });
-    assert.equal(junk.estado, null);
-    assert.equal(junk.ordem, "precisa");
-    assert.equal(junk.pagina, 1);
+    assert.equal(junk.state, null);
+    assert.equal(junk.order, "precisa");
+    assert.equal(junk.page, 1);
   });
 
   it("filters by accent-insensitive search, state, city and group", () => {
-    assert.deepEqual(filterLocations(rows, { q: "sao joao", estado: null, cidade: null, grupo: null }).map((l) => l.id), ["a"]);
-    assert.deepEqual(filterLocations(rows, { q: "", estado: "ruim", cidade: null, grupo: null }).map((l) => l.id), ["b"]);
-    assert.deepEqual(filterLocations(rows, { q: "", estado: null, cidade: "Curitiba", grupo: "Rede Pão" }).map((l) => l.id), ["a", "c"]);
+    assert.deepEqual(filterLocations(rows, { q: "sao joao", state: null, city: null, group: null }).map((l) => l.id), ["a"]);
+    assert.deepEqual(filterLocations(rows, { q: "", state: "ruim", city: null, group: null }).map((l) => l.id), ["b"]);
+    assert.deepEqual(filterLocations(rows, { q: "", state: null, city: "Curitiba", group: "Rede Pão" }).map((l) => l.id), ["a", "c"]);
   });
 
   it("sorts what needs attention first and empty last", () => {
@@ -56,26 +56,26 @@ describe("locations panel", () => {
     assert.equal(r.total, 3);
     assert.deepEqual(r.byState, { sem_leitura: 1, ruim: 1, atencao: 0, ok: 1 });
     assert.equal(r.averageHealth, 65);
-    assert.equal(r.lidos, 2);
+    assert.equal(r.readCount, 2);
     assert.equal(r.averageRating, 4.8);
-    assert.equal(r.avaliacoes, 310);
+    assert.equal(r.reviews, 310);
     assert.equal(summarizeLocations([]).averageHealth, null);
     assert.equal(summarizeLocations([]).averageRating, null);
   });
 
   it("builds options, pages and links", () => {
-    assert.deepEqual(options(rows, "cidade", "pt-BR"), ["Curitiba", "Londrina"]);
-    assert.deepEqual(options(rows, "grupo", "pt-BR"), ["Rede Pão"]);
+    assert.deepEqual(options(rows, "city", "pt-BR"), ["Curitiba", "Londrina"]);
+    assert.deepEqual(options(rows, "group", "pt-BR"), ["Rede Pão"]);
     const p = paginate([1, 2, 3, 4, 5], 9, 2);
-    assert.deepEqual(p, { items: [5], pagina: 3, paginas: 3 });
+    assert.deepEqual(p, { items: [5], page: 3, pages: 3 });
     const f = readFilter({ q: "pão", ordem: "nota", pagina: "2" });
-    assert.equal(locationsLink(f, { estado: "ok" }), "/app/locations?q=p%C3%A3o&estado=ok&ordem=nota");
-    assert.equal(locationsLink(f, { pagina: 3 }), "/app/locations?q=p%C3%A3o&ordem=nota&pagina=3");
+    assert.equal(locationsLink(f, { state: "ok" }), "/app/locations?q=p%C3%A3o&estado=ok&ordem=nota");
+    assert.equal(locationsLink(f, { page: 3 }), "/app/locations?q=p%C3%A3o&ordem=nota&pagina=3");
     assert.equal(locationsLink(readFilter({}), {}), "/app/locations");
   });
 
   it("generates a spreadsheet-safe CSV", () => {
-    const csv = locationsCsv([L({ nome: '=HYPERLINK("x")', cidade: "São Paulo, SP", owners: ["Ana", "Bia"] })], ["nome", "cidade"]);
+    const csv = locationsCsv([L({ name: '=HYPERLINK("x")', city: "São Paulo, SP", owners: ["Ana", "Bia"] })], ["nome", "cidade"]);
     const [cab, row] = csv.trim().split("\n");
     assert.equal(cab, "nome,cidade");
     assert.ok(row.startsWith(`"'=HYPERLINK(""x"")","São Paulo, SP"`));
@@ -83,7 +83,7 @@ describe("locations panel", () => {
   });
 
   it("writes the last reading as an ISO date-time in the app time zone", () => {
-    const csv = locationsCsv([L({ nome: "Fetal", lidaEm: new Date("2026-12-17T09:19:28.573Z") })], ["nome"]);
+    const csv = locationsCsv([L({ name: "Fetal", readAt: new Date("2026-12-17T09:19:28.573Z") })], ["nome"]);
     const row = csv.trim().split("\n")[1] ?? "";
     assert.ok(row.includes(",2026-12-17T06:19:28-03:00,"), row);
     assert.ok(!row.includes("Z,"), row);

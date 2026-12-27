@@ -47,15 +47,15 @@ describe("bug report: where it goes", () => {
   it("goes to the report group, or to the chat of the other alerts when no group is set", async () => {
     process.env.TELEGRAM_BOT_TOKEN = "123:abc";
     process.env.TELEGRAM_SALES_CHAT_ID = "-1";
-    assert.deepEqual(await bugDelivery(), { estado: "pronta", para: [], chat: { token: "123:abc", chatId: "-1" } });
+    assert.deepEqual(await bugDelivery(), { state: "pronta", to: [], chat: { token: "123:abc", chatId: "-1" } });
     process.env.BUG_REPORTS_TELEGRAM_CHAT_ID = "-2";
-    assert.deepEqual(await bugDelivery(), { estado: "pronta", para: [], chat: { token: "123:abc", chatId: "-2" } });
+    assert.deepEqual(await bugDelivery(), { state: "pronta", to: [], chat: { token: "123:abc", chatId: "-2" } });
   });
 
   it("is closed without an address and without a chat", async () => {
-    assert.deepEqual(await bugDelivery(), { estado: "semDestino" });
+    assert.deepEqual(await bugDelivery(), { state: "semDestino" });
     process.env.BUG_REPORTS_TELEGRAM_CHAT_ID = "-2";
-    assert.deepEqual(await bugDelivery(), { estado: "semDestino" });
+    assert.deepEqual(await bugDelivery(), { state: "semDestino" });
   });
 });
 
@@ -89,7 +89,7 @@ describe("bug report: screenshot", () => {
   it("accepts a report without one, and refuses a big file or a file that is not an image", async () => {
     assert.deepEqual(await readScreenshot(null), { ok: true, image: null });
     assert.deepEqual(await readScreenshot(new File([], "")), { ok: true, image: null });
-    assert.deepEqual(await readScreenshot(new File(["hello"], "shot.png", { type: "image/png" })), { ok: false, codigo: "screenshotFormat" });
-    assert.deepEqual(await readScreenshot(new File([new Uint8Array(MAX_SCREENSHOT_BYTES + 1)], "shot.png")), { ok: false, codigo: "screenshotSize" });
+    assert.deepEqual(await readScreenshot(new File(["hello"], "shot.png", { type: "image/png" })), { ok: false, code: "screenshotFormat" });
+    assert.deepEqual(await readScreenshot(new File([new Uint8Array(MAX_SCREENSHOT_BYTES + 1)], "shot.png")), { ok: false, code: "screenshotSize" });
   });
 });

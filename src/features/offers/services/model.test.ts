@@ -26,9 +26,9 @@ describe("next step of the services screen", () => {
   });
 
   it("reads the state of the connection", () => {
-    assert.equal(googleStatus({ tipo: "conectado", negocio: null }, false), "connected");
-    assert.equal(googleStatus({ tipo: "sem_vinculo", negocio: null }, false), "unlinked");
-    assert.equal(googleStatus({ tipo: "conectado", negocio: null }, true), "sample");
+    assert.equal(googleStatus({ type: "conectado", business: null }, false), "connected");
+    assert.equal(googleStatus({ type: "sem_vinculo", business: null }, false), "unlinked");
+    assert.equal(googleStatus({ type: "conectado", business: null }, true), "sample");
     assert.equal(googleStatus(null, false), "sample");
   });
 });

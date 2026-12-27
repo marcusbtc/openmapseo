@@ -1,12 +1,9 @@
 "use client";
 
+import { fill } from "@/platform/i18n/fill";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 export type DeckLabels = { previous: string; next: string; fullscreen: string; exit: string; counter: string; position: string; keys: string };
-
-function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
-}
 
 const NEXT_KEYS = new Set(["ArrowRight", "ArrowDown", "PageDown", " ", "Enter", "n", "N"]);
 const BACK_KEYS = new Set(["ArrowLeft", "ArrowUp", "PageUp", "Backspace", "p", "P"]);

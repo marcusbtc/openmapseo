@@ -12,7 +12,7 @@ import { readAccountOverview } from "@/features/account/overview";
 import { Preferences } from "@/features/account/preferences";
 import { AccountTabs } from "@/features/account/tabs";
 import { spendsCredits } from "@/features/gbp/balance";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import { auth } from "@/platform/auth/auth";
 import { db } from "@/platform/db/db";
@@ -40,18 +40,18 @@ export default async function MyAccountPage() {
   if (!user) redirect("/login");
   const name = [user.name, user.lastName].filter(Boolean).join(" ");
   const since = t("since", { when: dateFormatter(locale, { month: "long", year: "numeric" }).format(user.createdAt) });
-  const role = team(`role.${scope.papel}`);
+  const role = team(`role.${scope.role}`);
 
   return (
     <div className="oml-page">
       <PageHeader title={t("title")} lede={t("lede")}>
-        <AccountTabs atual="/app/account" conta={t("title")} ajustes={t("settings")} extensao={t("extension")} aria={t("aria")} admin={session.user.role === "SUPER_ADMIN"} />
+        <AccountTabs current="/app/account" account={t("title")} settings={t("settings")} extension={t("extension")} aria={t("aria")} admin={session.user.role === "SUPER_ADMIN"} />
       </PageHeader>
       <div className="ma-hero">
         <Identity user={{ name, email: user.email, photo: user.profilePhoto }}>
           <p className="ma-since">{overview.credits ? `${role} · ${since}` : since}</p>
         </Identity>
-        <div className="ma-stage">{overview.credits ? <CreditPanel credits={overview.credits} /> : <AccessPanel role={scope.papel} unlimited={!spendsCredits()} />}</div>
+        <div className="ma-stage">{overview.credits ? <CreditPanel credits={overview.credits} /> : <AccessPanel role={scope.role} unlimited={!spendsCredits()} />}</div>
       </div>
       <div className="oml-g2 oml-g-stack">
         <Preferences emailNotifications={user.emailNotifications} alertEmails={overview.alertEmails} emailPrice={overview.alertEmailPrice} />
@@ -59,7 +59,7 @@ export default async function MyAccountPage() {
       </div>
       <details className="oml-fold oml-fold-box">
         <summary>{t("delete")}</summary>
-        <DeleteAccountForm dono={can(scope.papel, "gerirEquipe")} plan={overview.plan} />
+        <DeleteAccountForm dono={can(scope.role, "gerirEquipe")} plan={overview.plan} />
       </details>
     </div>
   );

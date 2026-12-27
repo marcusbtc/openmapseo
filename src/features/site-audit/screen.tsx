@@ -72,7 +72,7 @@ export async function SiteAuditScreen({ accountId, businessId, asked, canRun }: 
     getLocale(),
   ]);
   if (audit.kind === "noProfile" || audit.kind === "noSite") {
-    return <EmptyCard titulo={t(`${audit.kind}Title`)} texto={t(`${audit.kind}Text`)} acao={{ href: "/app/profile", rotulo: t("openProfile"), principal: true }} />;
+    return <EmptyCard title={t(`${audit.kind}Title`)} text={t(`${audit.kind}Text`)} action={{ href: "/app/profile", label: t("openProfile"), principal: true }} />;
   }
   return <AuditSections audit={audit} canRun={canRun} texts={{ t, tc, ts: ts as unknown as Translate, language }} />;
 }

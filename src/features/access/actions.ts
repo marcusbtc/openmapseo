@@ -4,14 +4,14 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
-import { localizedPath } from "@/features/site/locale-route";
+import { localizedPath } from "@/platform/i18n/locale-route";
 import { GOOGLE_PROVIDER } from "@/platform/auth/better-auth";
 import { laxCookie } from "@/platform/auth/secure-cookies";
 import { authServer } from "@/platform/auth/server";
 import { endSession } from "@/platform/auth/session";
 import { LOCALE_COOKIE, parseLocale } from "@/platform/i18n/locale";
 
-import { INVITE_COOKIE, INVITE_COOKIE_SECONDS } from "./cookies";
+import { INVITE_COOKIE, INVITE_COOKIE_SECONDS } from "@/platform/auth/cookies";
 import { SIGNED_IN_PATH, signInIntent, signInErrorPage } from "./intent";
 
 const LOCALE_SECONDS = 60 * 60 * 24 * 365;

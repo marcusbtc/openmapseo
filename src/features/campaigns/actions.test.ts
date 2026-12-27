@@ -30,7 +30,7 @@ describe("editing a campaign of an inactive business", () => {
 
   it("offers the original business first, marked as inactive", async () => {
     const ids = await campaignOnInactiveBusiness();
-    const options = await editorBusinesses({ accountId: ids.accountId, perfis: null }, ids.second);
+    const options = await editorBusinesses({ accountId: ids.accountId, profiles: null }, ids.second);
     assert.deepEqual(
       options.map((o) => [o.id, o.inactive === true]),
       [
@@ -38,7 +38,7 @@ describe("editing a campaign of an inactive business", () => {
         [ids.main, false],
       ],
     );
-    assert.deepEqual((await editorBusinesses({ accountId: ids.accountId, perfis: [ids.main] }, ids.second)).map((o) => o.id), [ids.main]);
+    assert.deepEqual((await editorBusinesses({ accountId: ids.accountId, profiles: [ids.main] }, ids.second)).map((o) => o.id), [ids.main]);
   });
 
   it("keeps the original business when a small change is saved", async () => {
@@ -53,6 +53,6 @@ describe("editing a campaign of an inactive business", () => {
     const ids = await campaignOnInactiveBusiness();
     assert.deepEqual(await saveCampaignAction({ ...FORM, id: ids.campaignId, profileId: ids.main }), { ok: true, id: ids.campaignId });
     assert.equal((await db.gridCampaign.findUniqueOrThrow({ where: { id: ids.campaignId } })).profileId, ids.main);
-    assert.deepEqual(await saveCampaignAction({ ...FORM, id: ids.campaignId, profileId: ids.second }), { ok: false, codigo: "sem_perfil" });
+    assert.deepEqual(await saveCampaignAction({ ...FORM, id: ids.campaignId, profileId: ids.second }), { ok: false, code: "sem_perfil" });
   });
 });

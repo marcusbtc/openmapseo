@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, "..");
 
 test("the toll screen is gone and the credit line is English", () => {
   assert.equal(existsSync(path.join(root, "src/app/app/toll/page.tsx")), false);
-  const bar = readFileSync(path.join(root, "src/ui/app/sidebar.tsx"), "utf8");
+  const bar = readFileSync(path.join(root, "src/features/shell/sidebar.tsx"), "utf8");
   const screen = readFileSync(path.join(root, "src/features/access/screen.tsx"), "utf8");
   assert.equal(bar.includes("/app/toll"), false);
   assert.equal(bar.includes("Pedágio"), false);
@@ -37,8 +37,7 @@ test("the repository ships only the AGPL license", () => {
 
 test("the old OpenGBP name only survives where old data still needs it", () => {
   const allowed = [
-    /^src\/features\/gbp\/prices(\.test)?\.ts$/,
-    /^src\/features\/billing\/stripe\/(catalog|checkout|credit)(\.test)?\.ts$/,
+    /^src\/features\/credits\/movements(\.test)?\.ts$/,
     /^\.claude\/skills\/verify-credit-ledger\//,
     /^src\/platform\/db\/database-url\.test\.ts$/,
     /^src\/features\/extension\/label(\.test)?\.ts$/,

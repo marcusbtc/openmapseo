@@ -1,9 +1,9 @@
 import "server-only";
 
-import { paymentsHeld } from "@/features/billing/stripe/reversal-store";
 import { decideSpend, LOCK_BALANCE_ROW } from "@/features/gbp/ledger";
 import type { PriceItem } from "@/features/gbp/prices";
 import type { db } from "@/platform/db/db";
+import { paymentsHeld } from "@/platform/selling/account";
 
 export type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 

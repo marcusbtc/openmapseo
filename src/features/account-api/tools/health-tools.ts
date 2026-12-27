@@ -33,7 +33,6 @@ const getHealth = defineAction({
   name: "get_health",
   description: "Health readings of a profile: score from 0 to 100 and the profile data read each time. The last 12 readings, oldest first.",
   scope: "read",
-  method: "GET",
   path: "/health",
   input: z.object({ profile_id: profileId }),
   output: z.object({ profile: profileRef, readings: z.array(z.object({ readAt: isoDate, score: z.number().describe("0 to 100."), data: healthData.nullable() })) }),
@@ -41,7 +40,7 @@ const getHealth = defineAction({
     const state = await readHealthState(accountId, await profileOrMain(accountId, args));
     return {
       profile: state.profile ? { id: state.profile.id, name: state.profile.name } : null,
-      readings: state.readings.slice(-12).map((r) => ({ readAt: r.readAt.toISOString(), score: r.nota, data: r.profile })),
+      readings: state.readings.slice(-12).map((r) => ({ readAt: r.readAt.toISOString(), score: r.score, data: r.profile })),
     };
   },
 });
@@ -50,7 +49,6 @@ const runHealth = defineAction({
   name: "run_health",
   description: `Read the profile's health now. Costs ${priceOf("saude")}. ${PRICE_NOTE} Returns the score; read the detail with get_health.`,
   scope: "run",
-  method: "POST",
   path: "/health",
   idempotency: "native",
   input: z.object({ profile_id: profileId, idempotency_key: idempotencyKey }),
@@ -59,7 +57,7 @@ const runHealth = defineAction({
     const key = keyOf(args);
     const chosen = (await profileOrMain(accountId, args)) ?? fail("sem_perfil");
     const done = unwrap(await readProfileById(accountId, chosen, key));
-    return { score: done.nota, creditsCharged: done.charged, repeated: done.repetida };
+    return { score: done.score, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
 

@@ -13,12 +13,12 @@ export function readPsi(body: unknown): Speed | null {
   return { source: "psi", score: Math.round(score * 100), lcpMs: typeof lcp === "number" && Number.isFinite(lcp) ? Math.round(lcp) : null };
 }
 
-export async function measureSpeed(url: string, { chave = process.env.PAGESPEED_API_KEY?.trim(), fetch: f = fetch }: { chave?: string; fetch?: Fetch } = {}): Promise<Speed | null> {
+export async function measureSpeed(url: string, { key = process.env.PAGESPEED_API_KEY?.trim(), fetch: f = fetch }: { key?: string; fetch?: Fetch } = {}): Promise<Speed | null> {
   const u = new URL(PSI);
   u.searchParams.set("url", url);
   u.searchParams.set("strategy", "mobile");
   u.searchParams.set("category", "performance");
-  if (chave) u.searchParams.set("key", chave);
+  if (key) u.searchParams.set("key", key);
   try {
     const r = await f(u.toString(), { signal: AbortSignal.timeout(60_000), cache: "no-store", headers: { Accept: "application/json" } });
     if (!r.ok) return null;

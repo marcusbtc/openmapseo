@@ -12,7 +12,7 @@ function Notice({ r }: { r: AccountResult | null }) {
   return (
     <p role={r.ok ? "status" : "alert"} className={`oml-s st-notice ${r.ok ? "oml-ok" : "oml-bad"}`}>
       {r.ok ? <Check size={15} strokeWidth={2.4} aria-hidden="true" /> : null}
-      {r.mensagem}
+      {r.message}
     </p>
   );
 }
@@ -37,7 +37,7 @@ export function ProfileForm({ nome, email }: { nome: string; email: string }) {
     >
       <label className="oml-lb" htmlFor="conta-nome">
         {ts("name")}
-        <input id="conta-nome" name="nome" className="oml-in" defaultValue={nome} autoComplete="name" maxLength={80} required aria-invalid={r?.campo === "nome"} />
+        <input id="conta-nome" name="nome" className="oml-in" defaultValue={nome} autoComplete="name" maxLength={80} required aria-invalid={r?.field === "nome"} />
       </label>
       <label className="oml-lb" htmlFor="conta-email">
         {t("emailLabel")}
@@ -76,7 +76,7 @@ export function DeleteAccountForm({ dono, plan = false }: { dono: boolean; plan?
           <div className="st-form-grid">
             <label className="oml-lb" htmlFor="delete-confirm">
               {t("deleteConfirm", { keyword: t("deleteWord") })}
-              <input id="delete-confirm" name="confirm" className="oml-in" autoComplete="off" required aria-invalid={r?.campo === "confirm"} />
+              <input id="delete-confirm" name="confirm" className="oml-in" autoComplete="off" required aria-invalid={r?.field === "confirm"} />
             </label>
           </div>
           <div className="st-form-actions">

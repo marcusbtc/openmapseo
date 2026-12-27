@@ -6,13 +6,13 @@ import { listConnections } from "@/features/connections/accounts";
 import type { ConnectionNotice } from "@/features/connections/connect-route";
 import { hubAccounts } from "@/features/connections/hub";
 import { connectNetworkAction, disconnectNetworkAction, testNetworkAction } from "@/features/connections/network-actions";
-import { networksWithOAuth } from "@/features/connections/oauth";
+import { networksWithOAuth } from "@/platform/google-connection/oauth";
 import { OtherConnections } from "@/features/connections/other-connections";
 import { ConnectionsPanel } from "@/features/connections/panel";
 import { nowMs } from "@/platform/app-context";
 import { auth } from "@/platform/auth/auth";
 import { readAccountStatus } from "@/platform/google-business/account-status-store";
-import { readList } from "@/platform/google-business/locations-store";
+import { readList } from "@/features/businesses/locations-store";
 
 import "./connections.css";
 
@@ -42,7 +42,7 @@ export async function ConnectionsContent({ accountId, notice }: { accountId: str
     <ConnectionsPanel
       connection={connection}
       google={view && accountsCardData(view, locale)}
-      accounts={hubAccounts(view?.accounts ?? [], list?.locais ?? [])}
+      accounts={hubAccounts(view?.accounts ?? [], list?.locations ?? [])}
       list={{ stale: canEdit && !!connection?.verifiedAt && !!view?.stale, refresh: updateBusinessesAction, refreshStale: refreshStaleBusinessesAction }}
       canEdit={canEdit}
       now={nowMs()}

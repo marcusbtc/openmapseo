@@ -5,7 +5,7 @@ import { createTranslator, type Messages } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { count, sum } from "./state";
-import type { Translate } from "@/features/health/types";
+import type { Translate } from "@/platform/i18n/translator";
 import { StateIcon, More, Summary } from "./state-view";
 
 const read = (c: string) => readFileSync(new URL(c, import.meta.url), "utf8");
@@ -22,13 +22,13 @@ describe("visual state: count", () => {
 
 describe("visual state: components", () => {
   it("what is up to date sits behind a native details, closed", () => {
-    const html = renderToStaticMarkup(<More resumo="Ver itens em dia (3)">x</More>);
+    const html = renderToStaticMarkup(<More summary="Ver itens em dia (3)">x</More>);
     assert.match(html, /^<details class="state-more"><summary>Ver itens em dia \(3\)<\/summary>x<\/details>$/);
     assert.doesNotMatch(html, /open/);
   });
 
   it("the icon is decorative for screen readers (the word states it)", () => {
-    assert.match(renderToStaticMarkup(<StateIcon estado="falta" />), /aria-hidden="true"/);
+    assert.match(renderToStaticMarkup(<StateIcon state="falta" />), /aria-hidden="true"/);
   });
 
   it("the summary is one line with number and word, a thin proportional bar and alt text", () => {

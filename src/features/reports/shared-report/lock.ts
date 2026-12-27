@@ -1,8 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 
+import { PASSWORD_MAX, PASSWORD_MIN } from "./password-length";
+
+export { PASSWORD_MAX, PASSWORD_MIN };
+
 export const LOCK_COOKIE = "report_unlock";
-export const PASSWORD_MIN = 6;
-export const PASSWORD_MAX = 100;
 export const UNLOCK_TRIES = 5;
 export const UNLOCK_TRIES_PER_REPORT = 60;
 export const UNLOCK_WINDOW_MS = 15 * 60 * 1000;

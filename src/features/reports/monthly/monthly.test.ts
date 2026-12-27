@@ -4,11 +4,11 @@ import { describe, it } from "node:test";
 
 import type { ReviewsResult, PostsResult } from "@/features/engines/analyses";
 
-import { METRICAS, type Serie } from "@/platform/google-business/performance-api";
+import { METRICS, type Series } from "@/platform/google-business/performance-api";
 
 import { textColor, readBrand, normalizeBrand } from "../brand/brand-base";
 import {
-  gradeDoMes,
+  monthGrid,
   monthWindows,
   buildData,
   buildPlan,
@@ -19,7 +19,7 @@ import {
 } from "./monthly";
 import { readData, type ReportData, type ReportInput } from "../report-data";
 import { readDay, readEmails, nextSend } from "./schedule-inputs";
-import { periodBounds, monthName, previousPeriod, periodOf } from "./report-period";
+import { periodBounds, monthName, previousPeriod, periodOf, shortDate, shortDay } from "./report-period";
 import { buildEmail } from "./report-email";
 import { reportStory } from "../shared-report/report-story";
 import { reportPdf } from "./monthly-pdf";
@@ -68,16 +68,16 @@ const POSTS: PostsResult = {
 
 function input(extra: Partial<ReportInput> = {}): ReportInput {
   return {
-    periodo: "2026-11",
-    agora: new Date("2026-12-01T12:00:00Z"),
-    perfil: { name: "Pet Teste", city: " Asunción ", category: "Pet shop", site: "https://pet.example", ratingHundredths: 460, reviewCount: 200 },
+    period: "2026-11",
+    now: new Date("2026-12-01T12:00:00Z"),
+    profile: { name: "Pet Teste", city: " Asunción ", category: "Pet shop", site: "https://pet.example", ratingHundredths: 460, reviewCount: 200 },
     readings: [
       { readAt: new Date("2026-11-20T10:00:00Z"), score: 78, missing: 1, partial: 2 },
       { readAt: new Date("2026-10-05T10:00:00Z"), score: 70, missing: 3, partial: 2 },
       { readAt: new Date("2026-11-03T10:00:00Z"), score: 74, missing: 2, partial: 2 },
     ],
-    avaliacoes: { criadaEm: new Date("2026-11-30T08:00:00Z"), result: REVIEWS },
-    postagens: { criadaEm: new Date("2026-11-28T08:00:00Z"), result: POSTS },
+    reviews: { createdAt: new Date("2026-11-30T08:00:00Z"), result: REVIEWS },
+    posts: { createdAt: new Date("2026-11-28T08:00:00Z"), result: POSTS },
     ...extra,
   };
 }
@@ -87,9 +87,9 @@ describe("monthly report: period and schedule", () => {
     assert.equal(periodOf(new Date("2026-12-13T00:33:00Z")), "2026-12");
     assert.equal(previousPeriod(new Date("2026-12-01T12:00:00Z")), "2026-11");
     assert.equal(previousPeriod(new Date("2027-01-01T12:00:00Z")), "2026-12");
-    const { inicio, fim } = periodBounds("2026-12");
-    assert.equal(inicio.toISOString(), "2026-12-01T00:00:00.000Z");
-    assert.equal(fim.toISOString(), "2027-01-01T00:00:00.000Z");
+    const { start, end } = periodBounds("2026-12");
+    assert.equal(start.toISOString(), "2026-12-01T00:00:00.000Z");
+    assert.equal(end.toISOString(), "2027-01-01T00:00:00.000Z");
     assert.throws(() => periodBounds("2026-13"));
   });
 
@@ -102,14 +102,19 @@ describe("monthly report: period and schedule", () => {
 
   it("reads the emails and the day from the form", () => {
     assert.deepEqual(readEmails(" Dono@Cliente.com ; dono@cliente.com,\nb@c.io "), { ok: true, emails: ["dono@cliente.com", "b@c.io"] });
-    assert.deepEqual(readEmails("   "), { ok: false, erro: "vazio" });
-    assert.deepEqual(readEmails("dono@cliente"), { ok: false, erro: "invalido" });
-    assert.deepEqual(readEmails("a@b.co <script>"), { ok: false, erro: "invalido" });
-    assert.deepEqual(readEmails(Array.from({ length: 11 }, (_, i) => `p${i}@x.com`).join(",")), { ok: false, erro: "muitos" });
+    assert.deepEqual(readEmails("   "), { ok: false, error: "vazio" });
+    assert.deepEqual(readEmails("dono@cliente"), { ok: false, error: "invalido" });
+    assert.deepEqual(readEmails("a@b.co <script>"), { ok: false, error: "invalido" });
+    assert.deepEqual(readEmails(Array.from({ length: 11 }, (_, i) => `p${i}@x.com`).join(",")), { ok: false, error: "muitos" });
     assert.equal(readDay("28"), 28);
     assert.equal(readDay("29"), null);
     assert.equal(readDay("0"), null);
     assert.equal(readDay("1.5"), null);
+  });
+
+  it("dates client reports by the reading time in the app time zone and by the calendar day for day values", () => {
+    assert.equal(shortDate("2026-12-17T02:43:00Z", "en"), "Dec 16, 2026");
+    assert.equal(shortDay("2026-12-17", "en"), "Dec 17, 2026");
   });
 });
 
@@ -147,20 +152,20 @@ describe("monthly report: data", () => {
 
   it("a reading taken before the month says nothing about the month", () => {
     const old = new Date("2026-10-30T00:00:00Z");
-    const d = buildData(input({ avaliacoes: { criadaEm: old, result: REVIEWS }, postagens: { criadaEm: old, result: POSTS } }));
+    const d = buildData(input({ reviews: { createdAt: old, result: REVIEWS }, posts: { createdAt: old, result: POSTS } }));
     assert.equal(d.reviews?.thisMonth, null);
     assert.equal(d.posts, null);
   });
 
   it("without a reviews reading, uses only the rating stored on the profile", () => {
-    const d = buildData(input({ avaliacoes: null }));
+    const d = buildData(input({ reviews: null }));
     assert.deepEqual(d.reviews, { rating: 4.6, total: 200, thisMonth: null, answeredPct: null, responseDays: null, readAt: null });
-    const nothing = buildData(input({ avaliacoes: null, perfil: { ...input().perfil, ratingHundredths: null, reviewCount: null } }));
+    const nothing = buildData(input({ reviews: null, profile: { ...input().profile, ratingHundredths: null, reviewCount: null } }));
     assert.equal(nothing.reviews, null);
   });
 
   it("a month in progress comes out as partial", () => {
-    const d = buildData(input({ periodo: "2026-12", agora: new Date("2026-12-13T00:00:00Z") }));
+    const d = buildData(input({ period: "2026-12", now: new Date("2026-12-13T00:00:00Z") }));
     assert.equal(d.partial, true);
     assert.equal(d.health?.score, 78);
     assert.equal(d.health?.previous, null);
@@ -175,15 +180,15 @@ describe("monthly report: data", () => {
 });
 
 const day = (iso: string) => new Date(iso.includes("T") ? `${iso}Z` : `${iso}T10:00:00Z`);
-const NOV = { inicio: new Date("2026-11-01T00:00:00Z"), ate: new Date("2026-12-01T00:00:00Z") };
+const NOV = { start: new Date("2026-11-01T00:00:00Z"), until: new Date("2026-12-01T00:00:00Z") };
 
-function serie(values: Partial<Record<(typeof METRICAS)[number], Record<string, number>>>): Serie {
-  return Object.fromEntries(METRICAS.map((m) => [m, new Map(Object.entries(values[m] ?? {}))])) as Serie;
+function series(values: Partial<Record<(typeof METRICS)[number], Record<string, number>>>): Series {
+  return Object.fromEntries(METRICS.map((m) => [m, new Map(Object.entries(values[m] ?? {}))])) as Series;
 }
 
 describe("monthly report: grid, Google Business, AI and plan", () => {
   it("the grid takes the latest of each keyword in the month and compares with the same keyword before", () => {
-    const g = gradeDoMes(
+    const g = monthGrid(
       [
         { keyword: "pet shop", size: 7, nearAverage: 4.26, inTop3: 20, total: 49, readAt: day("2026-11-20") },
         { keyword: "Pet Shop ", size: 7, nearAverage: 6, inTop3: 10, total: 49, readAt: day("2026-11-05") },
@@ -192,8 +197,8 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
         { keyword: "veterinário", size: 5, nearAverage: 9, inTop3: 0, total: 25, readAt: day("2026-10-01") },
         { keyword: "depois", size: 5, nearAverage: 1, inTop3: 25, total: 25, readAt: day("2026-12-02") },
       ],
-      NOV.inicio,
-      NOV.ate,
+      NOV.start,
+      NOV.until,
     );
     assert.deepEqual(g, {
       keywords: [
@@ -201,14 +206,14 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
         { keyword: "banho e tosa", size: 5, average: 2, inTop3: 20, total: 25, previous: null, readAt: "2026-11-10T10:00:00.000Z" },
       ],
     });
-    assert.equal(gradeDoMes([{ keyword: "x", size: 3, nearAverage: 1, inTop3: 9, total: 9, readAt: day("2026-10-01") }], NOV.inicio, NOV.ate), null);
-    const otherSize = gradeDoMes(
+    assert.equal(monthGrid([{ keyword: "x", size: 3, nearAverage: 1, inTop3: 9, total: 9, readAt: day("2026-10-01") }], NOV.start, NOV.until), null);
+    const otherSize = monthGrid(
       [
         { keyword: "pet shop", size: 7, nearAverage: 6.5, inTop3: 5, total: 49, readAt: day("2026-11-20") },
         { keyword: "pet shop", size: 3, nearAverage: 2, inTop3: 9, total: 9, readAt: day("2026-10-10") },
       ],
-      NOV.inicio,
-      NOV.ate,
+      NOV.start,
+      NOV.until,
     );
     assert.equal(otherSize?.keywords[0].previous, null);
   });
@@ -218,17 +223,17 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
     const read = (readAt: string, inTop3: number, pins: ReturnType<typeof area>) => ({ keyword: "pet shop", size: 3, nearAverage: 2, inTop3, total: 3, readAt: day(readAt), area: pins });
     const now = area([1, 2, 9]);
     const before = area([3, 8, null]);
-    const same = gradeDoMes([read("2026-11-20", 2, now), read("2026-10-20", 1, before)], NOV.inicio, NOV.ate)!.keywords[0]!;
+    const same = monthGrid([read("2026-11-20", 2, now), read("2026-10-20", 1, before)], NOV.start, NOV.until)!.keywords[0]!;
     assert.deepEqual(same.area, now);
     assert.deepEqual(same.before, { inTop3: 1, total: 3, readAt: "2026-10-20T10:00:00.000Z", pins: before.pins });
-    const moved = gradeDoMes([read("2026-11-20", 2, now), read("2026-10-20", 1, area([3, 8, null], -25.9))], NOV.inicio, NOV.ate)!.keywords[0]!;
+    const moved = monthGrid([read("2026-11-20", 2, now), read("2026-10-20", 1, area([3, 8, null], -25.9))], NOV.start, NOV.until)!.keywords[0]!;
     assert.equal(moved.before, undefined);
     assert.equal(moved.previous, null);
   });
 
   it("Google Business brings the contacts of the last six months, from the first month with a contact", () => {
     const j = monthWindows("2026-11", new Date("2026-12-13T00:00:00Z"))!;
-    const months = (calls: Record<string, number>) => summarizeMonthInsights(serie({ CALL_CLICKS: calls }), [], j).months;
+    const months = (calls: Record<string, number>) => summarizeMonthInsights(series({ CALL_CLICKS: calls }), [], j).months;
     assert.equal(firstMonthDay("2026-11"), "2026-06-01");
     assert.deepEqual(months({ "2026-05-31": 9, "2026-09-02": 3, "2026-11-05": 4, "2026-11-30": 1 }), [
       { month: "2026-09", contacts: 3 },
@@ -240,7 +245,7 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
   });
 
   it("the AI overview uses the month's last run and the last one before", () => {
-    const l = (run: string, search: string, motor: string, cited: boolean, done: string) => ({ round: run, query: search, engine: motor, hasAnswer: true, cited, sourceSite: cited, doneAt: day(done) });
+    const l = (run: string, search: string, engine: string, cited: boolean, done: string) => ({ round: run, query: search, engine, hasAnswer: true, cited, sourceSite: cited, doneAt: day(done) });
     const v = monthAiOverview(
       [
         l("r3", "pet shop asunción", "google", true, "2026-11-25"),
@@ -250,8 +255,8 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
         l("r1", "pet shop asunción", "google", false, "2026-10-15"),
         l("r1", "banho e tosa", "google", true, "2026-10-15"),
       ],
-      NOV.inicio,
-      NOV.ate,
+      NOV.start,
+      NOV.until,
     );
     assert.deepEqual(v, {
       checked: 3,
@@ -263,38 +268,38 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
       previous: { checked: 2, cited: 1 },
       checkedAt: "2026-11-25T10:00:00.000Z",
     });
-    assert.equal(monthAiOverview([l("r1", "a", "google", true, "2026-10-15")], NOV.inicio, NOV.ate), null);
+    assert.equal(monthAiOverview([l("r1", "a", "google", true, "2026-10-15")], NOV.start, NOV.until), null);
     const rollover = monthAiOverview(
       [l("r9", "a", "google", true, "2026-11-01T00:01:00"), l("r9", "b", "google", false, "2026-10-31T23:59:00"), l("r8", "a", "google", false, "2026-10-20")],
-      NOV.inicio,
-      NOV.ate,
+      NOV.start,
+      NOV.until,
     );
     assert.deepEqual(rollover?.previous, { checked: 1, cited: 0 });
     assert.equal(rollover?.checked, 2);
   });
 
   it("Google Business covers the month up to 3 days ago and compares with the same days of the previous month", () => {
-    assert.deepEqual(monthWindows("2026-11", new Date("2026-12-13T00:00:00Z")), { de: "2026-11-01", ate: "2026-11-30", fromPrevious: "2026-10-01", untilPrevious: "2026-10-30" });
-    assert.deepEqual(monthWindows("2026-12", new Date("2026-12-13T05:00:00Z")), { de: "2026-12-01", ate: "2026-12-10", fromPrevious: "2026-11-01", untilPrevious: "2026-11-10" });
-    assert.deepEqual(monthWindows("2026-11", new Date("2026-12-01T12:30:00Z")), { de: "2026-11-01", ate: "2026-11-28", fromPrevious: "2026-10-01", untilPrevious: "2026-10-28" });
-    assert.deepEqual(monthWindows("2027-03", new Date("2027-04-10T00:00:00Z")), { de: "2027-03-01", ate: "2027-03-31", fromPrevious: "2027-02-01", untilPrevious: "2027-02-28" });
+    assert.deepEqual(monthWindows("2026-11", new Date("2026-12-13T00:00:00Z")), { from: "2026-11-01", until: "2026-11-30", fromPrevious: "2026-10-01", untilPrevious: "2026-10-30" });
+    assert.deepEqual(monthWindows("2026-12", new Date("2026-12-13T05:00:00Z")), { from: "2026-12-01", until: "2026-12-10", fromPrevious: "2026-11-01", untilPrevious: "2026-11-10" });
+    assert.deepEqual(monthWindows("2026-11", new Date("2026-12-01T12:30:00Z")), { from: "2026-11-01", until: "2026-11-28", fromPrevious: "2026-10-01", untilPrevious: "2026-10-28" });
+    assert.deepEqual(monthWindows("2027-03", new Date("2027-04-10T00:00:00Z")), { from: "2027-03-01", until: "2027-03-31", fromPrevious: "2027-02-01", untilPrevious: "2027-02-28" });
     assert.equal(monthWindows("2026-12", new Date("2026-12-03T05:00:00Z")), null);
 
     const j = monthWindows("2026-11", new Date("2026-12-13T00:00:00Z"))!;
     const r = summarizeMonthInsights(
-      serie({
+      series({
         BUSINESS_IMPRESSIONS_MOBILE_SEARCH: { "2026-11-02": 100, "2026-10-02": 50, "2026-10-31": 999 },
         BUSINESS_IMPRESSIONS_DESKTOP_MAPS: { "2026-11-30": 20 },
         CALL_CLICKS: { "2026-11-05": 4, "2026-10-05": 2 },
         WEBSITE_CLICKS: { "2026-11-06": 3 },
       }),
       [
-        { termo: "pet shop", valor: 120, below: null },
-        { termo: "banho", valor: null, below: 15 },
-        { termo: "tosa", valor: 10, below: null },
-        { termo: "ração", valor: 5, below: null },
-        { termo: "gato", valor: 4, below: null },
-        { termo: "peixe", valor: 3, below: null },
+        { term: "pet shop", value: 120, below: null },
+        { term: "banho", value: null, below: 15 },
+        { term: "tosa", value: 10, below: null },
+        { term: "ração", value: 5, below: null },
+        { term: "gato", value: 4, below: null },
+        { term: "peixe", value: 3, below: null },
       ],
       j,
     );
@@ -305,12 +310,12 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
     const d = buildData(
       input({
         healthItems: [
-          { id: "fotos", estado: "parcial", pointsLost: 5 },
-          { id: "descricao", estado: "falta", pointsLost: 10 },
-          { id: "site", estado: "ok", pointsLost: 0 },
-          { id: "capa", estado: "falta", pointsLost: 8 },
+          { id: "fotos", state: "parcial", pointsLost: 5 },
+          { id: "descricao", state: "falta", pointsLost: 10 },
+          { id: "site", state: "ok", pointsLost: 0 },
+          { id: "capa", state: "falta", pointsLost: 8 },
         ],
-        grades: [
+        grids: [
           { keyword: "pet shop", size: 7, nearAverage: 8.2, inTop3: 2, total: 49, readAt: day("2026-11-20") },
           { keyword: "tosa", size: 7, nearAverage: 4, inTop3: 9, total: 49, readAt: day("2026-11-21") },
         ],
@@ -326,14 +331,14 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
     ]);
     assert.deepEqual(buildPlan({ health: null, reviews: null, posts: null, grid: null, aiOverview: null }, []), [{ key: "readHealth" }, { key: "postsStart", values: { n: 4 } }]);
     assert.deepEqual(buildData(input({ healthItems: [] })).plan?.[0], { key: "healthGaps", values: { n: 3 } });
-    const good = buildData(input({ healthItems: [], readings: [{ readAt: day("2026-11-20"), score: 100, missing: 0, partial: 0 }], avaliacoes: { criadaEm: day("2026-11-30"), result: { ...REVIEWS, respondidas: 100 } }, postagens: { criadaEm: day("2026-11-30"), result: { ...POSTS, porMes: [{ mes: "2026-11", n: 5 }] } } }));
+    const good = buildData(input({ healthItems: [], readings: [{ readAt: day("2026-11-20"), score: 100, missing: 0, partial: 0 }], reviews: { createdAt: day("2026-11-30"), result: { ...REVIEWS, respondidas: 100 } }, posts: { createdAt: day("2026-11-30"), result: { ...POSTS, porMes: [{ mes: "2026-11", n: 5 }] } } }));
     assert.deepEqual(good.plan, [{ key: "keep" }]);
   });
 
   it("a report stored before the new parts keeps only the three", () => {
-    const { grid: grade, insights, aiOverview: visaoIa, plan: plano, ...antigo } = buildData(input());
-    void [grade, insights, visaoIa, plano];
-    const parsed = readData(JSON.stringify(antigo)) as ReportData;
+    const { grid, insights, aiOverview, plan, ...old } = buildData(input());
+    void [grid, insights, aiOverview, plan];
+    const parsed = readData(JSON.stringify(old)) as ReportData;
     const story = reportStory(parsed, reportTranslator("en"), "en");
     assert.deepEqual(story.figures.map((figure) => figure.id), ["rating", "health"]);
     assert.deepEqual([story.maps, story.searches, story.contacts, story.next], [[], [], null, []]);
@@ -378,14 +383,14 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
 
 describe("monthly report: grid level", () => {
   it("keeps the level of a premium or ultra grid", () => {
-    const g = gradeDoMes(
+    const g = monthGrid(
       [
         { keyword: "pet shop", size: 7, level: "ultra", nearAverage: 4, inTop3: 20, total: 49, readAt: day("2026-11-20") },
         { keyword: "banho e tosa", size: 5, level: "premium", nearAverage: 2, inTop3: 20, total: 25, readAt: day("2026-11-10") },
         { keyword: "tosa", size: 5, level: "standard", nearAverage: 2, inTop3: 20, total: 25, readAt: day("2026-11-09") },
       ],
-      NOV.inicio,
-      NOV.ate,
+      NOV.start,
+      NOV.until,
     );
     assert.deepEqual(g?.keywords.map((k) => k.level), ["ultra", "premium", undefined]);
   });
@@ -395,7 +400,7 @@ describe("monthly report: text, email and PDF", () => {
   const brand = normalizeBrand({ name: "Agência <Sol>", color: "#ffd400" }, "Open Map SEO");
 
   it("tells the month in each language, with no missing key, for a full and for an empty report", () => {
-    const empty = input({ readings: [], avaliacoes: null, postagens: null, perfil: { ...input().perfil, ratingHundredths: null, reviewCount: null } });
+    const empty = input({ readings: [], reviews: null, posts: null, profile: { ...input().profile, ratingHundredths: null, reviewCount: null } });
     for (const language of ["pt-BR", "en", "es"] as const) {
       for (const d of [buildData(input()), buildData(empty)]) {
         const story = reportStory(d, reportTranslator(language), language);
@@ -412,8 +417,8 @@ describe("monthly report: text, email and PDF", () => {
   });
 
   it("the email escapes the client and brand names and carries both links", () => {
-    const d = buildData(input({ perfil: { ...input().perfil, name: "Pet <b>Teste</b> & Cia" } }));
-    const { subject, html } = buildEmail(d, brand, { pagina: "https://app.example/report/abc", pdf: "https://app.example/report/abc/pdf" }, reportTranslator("pt-BR"), "pt-BR");
+    const d = buildData(input({ profile: { ...input().profile, name: "Pet <b>Teste</b> & Cia" } }));
+    const { subject, html } = buildEmail(d, brand, { page: "https://app.example/report/abc", pdf: "https://app.example/report/abc/pdf" }, reportTranslator("pt-BR"), "pt-BR");
     assert.equal(subject, "Relatório de Novembro de 2026: Pet <b>Teste</b> & Cia");
     assert.doesNotMatch(html, /<b>Teste|<Sol>/);
     assert.match(html, /Pet &lt;b&gt;Teste&lt;\/b&gt; &amp; Cia/);
@@ -448,12 +453,12 @@ describe("monthly report: text, email and PDF", () => {
   it("the three languages have the same report and screen keys", () => {
     const keys = (o: unknown, p = ""): string[] =>
       o && typeof o === "object" ? Object.entries(o).flatMap(([k, v]) => keys(v, `${p}${k}.`)) : [p];
-    const de = (loc: string) => {
+    const keysOf = (loc: string) => {
       const m = JSON.parse(read(`messages/${loc}.json`)) as { clientReport: unknown; app: { clientReports: unknown } };
       return [...keys(m.clientReport, "doc."), ...keys(m.app.clientReports, "app.")].sort();
     };
-    assert.deepEqual(de("pt-BR"), de("en"));
-    assert.deepEqual(de("es"), de("en"));
+    assert.deepEqual(keysOf("pt-BR"), keysOf("en"));
+    assert.deepEqual(keysOf("es"), keysOf("en"));
   });
 });
 
@@ -479,7 +484,7 @@ describe("monthly report: what to do next", () => {
   it("leaves the next steps out of the page, the PDF and the email when the agency hides them", () => {
     const d = buildData(input({ nextSteps }));
     const t = reportTranslator("en");
-    const links = { pagina: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" };
+    const links = { page: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" };
     const brand = normalizeBrand({}, "X");
     assert.deepEqual(reportStory(d, t, "en", { hideNext: true }).next, []);
     const pdf = Buffer.from(reportPdf(d, brand, t, "en", { hideNext: true })).toString("latin1");

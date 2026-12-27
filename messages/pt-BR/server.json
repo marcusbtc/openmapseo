@@ -74,7 +74,7 @@
       "usuarioNaoEncontrado": "Usuário não encontrado.",
       "soDonoExclui": "Só o dono da conta pode excluí-la.",
       "digiteConfirmacao": "Digite a palavra de confirmação.",
-      "planoNaoCancelado": "Não conseguimos cancelar seu plano mensal, então nada foi excluído. Tente de novo em alguns minutos.",
+      "planoNaoCancelado": "Esta conta ainda tem um plano mensal ativo que este app não consegue cancelar, então nada foi excluído. Fale com quem administra esta instalação.",
       "salvo": "Salvo.",
       "digaEmpresa": "Diga o nome da empresa.",
       "enderecoInvalido": "Endereço inválido. Ex.: https://openmapseo.seudominio.com",
@@ -144,17 +144,6 @@
       "chaveRecusada": "{name} recusou esta chave. Copie de novo e confira se não falta nada. Nada foi salvo.",
       "modeloDesconhecido": "{name} não encontrou o modelo {model} para esta chave. Nada foi salvo.",
       "testeFalhou": "{name} não passou no teste ({detail}). Confira o saldo e os limites da sua conta lá e tente de novo. Nada foi salvo."
-    },
-    "receipt": {
-      "subject": "Recibo: {credits} créditos adicionados",
-      "hello": "Olá, {name}.",
-      "body": "O pagamento foi aprovado e os créditos já estão na sua conta.",
-      "credits": "Créditos adicionados: {credits}",
-      "paid": "Valor pago: {amount}",
-      "balance": "Saldo agora: {balance} créditos",
-      "date": "Data: {date}",
-      "reference": "Referência: {reference}",
-      "link": "Abrir o app"
     }
   }
 }

@@ -18,7 +18,7 @@ export type HubAccount = {
 export type HubAccounts = { shown: HubAccount[]; hidden: number };
 
 type ReadAccount = { id: string; name: string; type: string; error: AccountFailure | null };
-type ReadLocation = { contaGoogle: string; contaNome: string; contaTipo: string; title: string; selecionada: boolean };
+type ReadLocation = { googleAccount: string; accountName: string; accountType: string; title: string; selected: boolean };
 
 export const MAX_ACCOUNTS = 4;
 export const MAX_BUSINESSES = 8;
@@ -29,9 +29,9 @@ export function hubAccounts(accounts: readonly ReadAccount[], locations: readonl
   const found = new Map<string, { name: string; type: string; failed: boolean; businesses: HubBusiness[] }>();
   for (const { id, name, type, error } of accounts) found.set(id, { name, type, failed: error !== null, businesses: [] });
   for (const location of locations) {
-    const account = found.get(location.contaGoogle) ?? { name: location.contaNome, type: location.contaTipo, failed: false, businesses: [] };
-    account.businesses.push({ title: location.title, inUse: location.selecionada });
-    found.set(location.contaGoogle, account);
+    const account = found.get(location.googleAccount) ?? { name: location.accountName, type: location.accountType, failed: false, businesses: [] };
+    account.businesses.push({ title: location.title, inUse: location.selected });
+    found.set(location.googleAccount, account);
   }
   const ordered = [...found]
     .map(([id, { businesses, ...account }]) => {

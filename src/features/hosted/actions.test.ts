@@ -17,7 +17,7 @@ const { db } = await import("@/platform/db/db");
 const { loadHostedState } = await import("@/platform/hosted/account");
 const { chooseHostedServicesAction, connectHostedKeyAction, disconnectHostedAction } = await import("./actions");
 
-const ADMIN = { id: "owner", nome: "Ada", email: "owner@example.com", accountId: "account" };
+const ADMIN = { id: "owner", name: "Ada", email: "owner@example.com", accountId: "account" };
 const MEMBER = { ...ADMIN, id: "member", email: "bia@example.com" };
 const server = await startHostedServer();
 

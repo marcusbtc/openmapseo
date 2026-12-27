@@ -21,8 +21,8 @@ describe("extension pre-analysis", () => {
     assert.equal(full.view.name, "Pet Shop do Lago");
     assert.match(full.view.notice ?? "", /Sample reading/);
     const increase = PENDING_INCREASES.find((row) => row.item === "preAnaliseCompleta");
-    assert.equal(increase?.proposto, 6);
-    assert.notEqual(full.price, increase?.proposto);
+    assert.equal(increase?.proposed, 6);
+    assert.notEqual(full.price, increase?.proposed);
     assert.equal(summarizePreAnalysis({ placeId: "ChIJpetshopdolago", html: "<div></div>" }).ok, false);
     assert.equal(summarizePreAnalysis({ placeId: "ChIJpetshopdolago", depth: "completa", hidePending: false }).ok, false);
   });

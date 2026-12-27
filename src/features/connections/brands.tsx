@@ -1,4 +1,4 @@
-import type { ConnectableNetwork } from "@/features/connections/catalog";
+import type { ConnectableNetwork } from "@/platform/google-connection/network";
 
 type Brand = { paths: string[]; color: string; darkColor: string };
 

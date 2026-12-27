@@ -27,7 +27,7 @@ function NextButton({ next, language }: { next: NextAction; language: ReportLang
       </button>
       {result && !result.ok ? (
         <p className="rl-hero-problem" role="alert">
-          {t(`errors.${result.codigo}`)}
+          {t(`errors.${result.code}`)}
         </p>
       ) : null}
     </form>

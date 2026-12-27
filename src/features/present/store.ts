@@ -1,6 +1,6 @@
 import "server-only";
 
-import { withBusiness } from "@/features/businesses/address";
+import { withBusiness } from "@/ui/app/business-address";
 import { businessPlace } from "@/features/businesses/region-store";
 import { storedRanks } from "@/features/grid/store";
 import { forView, savedHref } from "@/features/pre-analysis/address";
@@ -9,7 +9,7 @@ import { readProfileReadings } from "@/features/recommendations/readings";
 import { storedRecommendations } from "@/features/recommendations/service";
 import { clientBrand } from "@/features/reports/brand/brand";
 import type { ClientBrand } from "@/features/reports/brand/brand-base";
-import { sees } from "@/features/team/roles";
+import { sees } from "@/platform/auth/roles";
 import { db } from "@/platform/db/db";
 
 import { findingsFromPreAnalysis, findingsFromReadings, withoutOpenItems, type Findings, type PresentLanguage } from "./findings";
@@ -35,16 +35,16 @@ async function fromPreAnalysis(accountId: string, id: string, language: PresentL
   return { findings: findingsFromPreAnalysis(data, snap.placeId, snap.createdAt), language, profileId: null, backHref: savedHref(snap.id) };
 }
 
-async function fromProfile(accountId: string, id: string, perfis: readonly string[] | null, language: PresentLanguage): Promise<Loaded | null> {
-  if (!sees(perfis ? [...perfis] : null, id)) return null;
+async function fromProfile(accountId: string, id: string, profiles: readonly string[] | null, language: PresentLanguage): Promise<Loaded | null> {
+  if (!sees(profiles ? [...profiles] : null, id)) return null;
   const [readings, recommended] = await Promise.all([readProfileReadings(accountId, id), storedRecommendations(accountId, id)]);
   if (!readings) return null;
   const actions = recommended && recommended.language === language ? recommended.actions : [];
   return { findings: findingsFromReadings(readings, actions), language, profileId: id, backHref: "/app" };
 }
 
-export async function loadDeck(accountId: string, perfis: readonly string[] | null, source: PresentSource, language: PresentLanguage, clientView = false): Promise<LoadedDeck | null> {
-  const loaded = source.kind === "pre" ? await fromPreAnalysis(accountId, source.id, language) : await fromProfile(accountId, source.id, perfis, language);
+export async function loadDeck(accountId: string, profiles: readonly string[] | null, source: PresentSource, language: PresentLanguage, clientView = false): Promise<LoadedDeck | null> {
+  const loaded = source.kind === "pre" ? await fromPreAnalysis(accountId, source.id, language) : await fromProfile(accountId, source.id, profiles, language);
   if (!loaded) return null;
   const [grid, brand, presented] = await Promise.all([gridSnapshot(accountId, loaded.profileId), clientBrand(accountId), businessPlace(accountId, loaded.profileId)]);
   return {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { escapeHtml } from "@/features/access/signup";
+import { escapeHtml } from "@/platform/auth/signup";
 
 function protectedEmailHtml(address: string): string {
   const safe = escapeHtml(address);

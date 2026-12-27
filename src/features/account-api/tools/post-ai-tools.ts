@@ -16,7 +16,7 @@ import { addDays, FALLBACK_TIME_ZONE, todayIn } from "@/features/posts/schedulin
 import { defineAction, type AccountAction } from "@/features/account-api/action";
 import { PRICE_NOTE, priceOf } from "@/features/account-api/price-text";
 import { fail, flag, idempotencyKey, keyOf } from "@/features/account-api/shared";
-import { agendaOf, change, day, findPost, KIND_NAMES, type KindName, KINDS, post, postId, viewsOf } from "./calendar-post";
+import { scheduleOrFail, change, day, findPost, KIND_NAMES, type KindName, KINDS, post, postId, viewsOf } from "./calendar-post";
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
 
@@ -27,7 +27,6 @@ const writePostDraftAction = defineAction({
   name: "write_post_draft",
   description: `Write a post draft with AI from a short topic and the business profile (name, category, city, services, website), and add it to the calendar as a draft. Costs ${priceOf(AI_DRAFT_ITEM)} (reviewDraft in get_credits). with_image also generates an image for the draft, ${priceOf(POST_IMAGE_ITEM)} more (postImage in get_credits), charged only when the image is made. ${PRICE_NOTE} A refused or failed draft is not charged. Nothing is sent to Google.`,
   scope: "run",
-  method: "POST",
   path: "/posts/write",
   idempotency: "replay",
   input: z.object({
@@ -48,21 +47,21 @@ const writePostDraftAction = defineAction({
     const kind = KINDS[args.kind as KindName];
     const withImage = args.with_image === true || args.with_image === "true";
     if (withImage && !(await aiImagesOn())) return fail("image_off");
-    const agenda = agendaOf(await readAccountSchedule(accountId));
-    const target = typeof args.day === "string" ? args.day : addDays(todayIn(agenda.timeZone ?? FALLBACK_TIME_ZONE), 1);
+    const schedule = scheduleOrFail(await readAccountSchedule(accountId));
+    const target = typeof args.day === "string" ? args.day : addDays(todayIn(schedule.timeZone ?? FALLBACK_TIME_ZONE), 1);
     const key = keyOf(args);
     const writing = args.language as WritingLanguage;
     const business = await mainBusinessId(accountId);
     const id = `ai-${randomBytes(6).toString("hex")}`;
     const written = await paidPostDraft(accountId, business, { topic: String(args.topic), kind, language: writing, tone: args.tone as Tone }, key, async ({ draft, charged }) => {
-      const { titulo, texto, cta } = draft;
-      return { ok: true as const, draft, charged, post: await change(accountId, { tipo: "criar", id, postType: kind, titulo, texto, dia: target, cta }, id) };
+      const { titulo: title, texto: text, cta } = draft;
+      return { ok: true as const, draft, charged, post: await change(accountId, { tipo: "criar", id, postType: kind, titulo: title, texto: text, dia: target, cta }, id) };
     });
-    if (!written.ok) return fail(written.erro === "saldo" ? "saldo" : `post_${written.erro}`);
+    if (!written.ok) return fail(written.error === "saldo" ? "saldo" : `post_${written.error}`);
     if (!withImage) return { post: written.post, creditsCharged: written.charged, imageError: null };
     const prompt = await defaultImagePrompt(accountId, business, writing, written.draft);
     const image = await paidPostImage(accountId, business, { prompt }, `${key}:image`, async ({ url, charged }) => ({ ok: true as const, charged, post: await change(accountId, { tipo: "editar", id, imageUrl: url }, id) }));
-    if (!image.ok) return { post: written.post, creditsCharged: written.charged, imageError: `image_${image.erro}` };
+    if (!image.ok) return { post: written.post, creditsCharged: written.charged, imageError: `image_${image.error}` };
     return { post: image.post, creditsCharged: written.charged + image.charged, imageError: null };
   },
 });
@@ -71,7 +70,6 @@ const fillPostMonth = defineAction({
   name: "fill_post_month",
   description: `Write 1 to ${FILL_MONTH_MAX} post drafts with AI for the next weeks, on the weekdays you pick, and add them to the calendar as drafts. Days that already have a post are skipped. Costs ${priceOf(AI_DRAFT_ITEM)} per draft (reviewDraft in get_credits); drafts the AI could not write are not charged. with_image also generates an image for each draft, ${priceOf(POST_IMAGE_ITEM)} more per image (postImage in get_credits); images that fail are not charged. ${PRICE_NOTE} Nothing is sent to Google.`,
   scope: "run",
-  method: "POST",
   path: "/posts/fill-month",
   idempotency: "replay",
   input: z.object({
@@ -92,7 +90,7 @@ const fillPostMonth = defineAction({
     imagesFailed: z.number().describe("Drafts left without an image because the image failed. Those images were not charged. 0 without with_image."),
   }),
   async run({ accountId }, args) {
-    const agenda = agendaOf(await readAccountSchedule(accountId));
+    const schedule = scheduleOrFail(await readAccountSchedule(accountId));
     const weekdays = (args.weekdays as string[]).map((name) => WEEKDAYS.indexOf(name as (typeof WEEKDAYS)[number]));
     const done = await fillMonth(
       accountId,
@@ -105,13 +103,13 @@ const fillPostMonth = defineAction({
         language: args.language as WritingLanguage,
         tone: args.tone as Tone,
         start: typeof args.start_day === "string" ? args.start_day : undefined,
-        timeZone: agenda.timeZone ?? FALLBACK_TIME_ZONE,
+        timeZone: schedule.timeZone ?? FALLBACK_TIME_ZONE,
         withImage: args.with_image === true || args.with_image === "true",
         unassigned: true,
       },
       keyOf(args),
     );
-    if (!done.ok) return fail(done.erro === "saldo" ? "saldo" : `post_${done.erro}`);
+    if (!done.ok) return fail(done.error === "saldo" ? "saldo" : `post_${done.error}`);
     const toView = await viewsOf(accountId);
     return { posts: done.created.map(toView), creditsCharged: done.charged, failed: done.failed, imagesFailed: done.imagesFailed };
   },
@@ -121,7 +119,6 @@ const generatePostImageTool = defineAction({
   name: "generate_post_image",
   description: `Generate a photo-realistic image for a post with AI and store it like an uploaded photo. Send prompt, or post_id or text to build the prompt from the post and the business in language; with post_id the image is attached to that draft unless attach is false. Prompts asking for real people, other brands or logos, or text are refused before any charge. Costs ${priceOf(POST_IMAGE_ITEM)} per image (postImage in get_credits); a blocked or failed image is not charged. ${PRICE_NOTE} Needs a Gemini key on the server.`,
   scope: "run",
-  method: "POST",
   path: "/posts/images",
   idempotency: "replay",
   input: z.object({
@@ -158,7 +155,7 @@ const generatePostImageTool = defineAction({
       ...made,
       post: attach ? await change(accountId, { tipo: "editar", id: target.id, imageUrl: made.url }, target.id) : null,
     }));
-    if (!image.ok) return fail(image.erro === "saldo" ? "saldo" : `image_${image.erro}`);
+    if (!image.ok) return fail(image.error === "saldo" ? "saldo" : `image_${image.error}`);
     return { imageId: image.imageId, url: image.url, prompt: image.prompt, creditsCharged: image.charged, post: image.post };
   },
 });

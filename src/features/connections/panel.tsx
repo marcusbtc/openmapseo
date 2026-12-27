@@ -9,10 +9,10 @@ import { IssueList, issueCount, MissingBusiness, RefreshStatus, type AccountsCar
 import { BUSINESS_LIST_HREF } from "@/features/businesses/not-in-use";
 import { useListRefresh, type ListRefresh } from "@/features/businesses/use-list-refresh";
 import type { ConnectionResult, ConnectionSummary, ConnectionTestResult } from "@/features/connections/accounts";
-import type { ConnectableNetwork } from "@/features/connections/catalog";
+import type { ConnectableNetwork } from "@/platform/google-connection/network";
 import { GoogleHub } from "@/features/connections/google-hub";
 import { hubState, type HubAccounts } from "@/features/connections/hub";
-import { TARGET_FOR_NETWORK } from "@/features/connections/oauth-targets";
+import { TARGET_FOR_NETWORK } from "@/platform/google-connection/oauth-targets";
 import { TokenGuide, tokenStatus, type TokenHealth } from "@/features/connections/token-guide";
 import type { Translate } from "@/platform/i18n/translator";
 

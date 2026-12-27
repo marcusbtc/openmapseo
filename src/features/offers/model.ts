@@ -25,7 +25,7 @@ type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : null);
 const row = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 const paragraph = (v: unknown): string => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : "");
-const account = (s: string) => [...s].length;
+const characterCount = (s: string) => [...s].length;
 const ID = /^[a-z0-9_-]{1,40}$/i;
 const STORED_PHOTO = /^\/api\/uploads\/products\/[\w.-]+$/;
 
@@ -33,19 +33,19 @@ export function isOfferKind(v: unknown): v is OfferKind {
   return typeof v === "string" && (OFFER_KINDS as readonly string[]).includes(v);
 }
 
-export function readInput(raw: unknown): { ok: true; input: Input } | { ok: false; erro: InputError } {
+export function readInput(raw: unknown): { ok: true; input: Input } | { ok: false; error: InputError } {
   const e = obj(raw) ?? {};
   const name = row(e.name);
   const description = paragraph(e.description);
   const price = row(e.price);
-  if (!name) return { ok: false, erro: "nome_vazio" };
-  if (account(name) > NAME_MAX) return { ok: false, erro: "nome_longo" };
-  if (account(description) > DESCRIPTION_MAX) return { ok: false, erro: "descricao_longa" };
-  if (account(price) > PRICE_MAX) return { ok: false, erro: "preco_longo" };
-  return { ok: true, input: { name: name, description: description, price: price } };
+  if (!name) return { ok: false, error: "nome_vazio" };
+  if (characterCount(name) > NAME_MAX) return { ok: false, error: "nome_longo" };
+  if (characterCount(description) > DESCRIPTION_MAX) return { ok: false, error: "descricao_longa" };
+  if (characterCount(price) > PRICE_MAX) return { ok: false, error: "preco_longo" };
+  return { ok: true, input: { name, description, price } };
 }
 
-export function itemDe(raw: unknown): OfferItem | null {
+export function itemOf(raw: unknown): OfferItem | null {
   const o = obj(raw);
   if (!o || typeof o.id !== "string" || !ID.test(o.id)) return null;
   const r = readInput(o);
@@ -61,7 +61,7 @@ function listOf(v: unknown): OfferItem[] | null {
   const items: OfferItem[] = [];
   const seenItems = new Set<string>();
   for (const raw of v) {
-    const item = itemDe(raw);
+    const item = itemOf(raw);
     if (!item || seenItems.has(item.id)) return null;
     seenItems.add(item.id);
     items.push(item);
@@ -109,11 +109,6 @@ export function filter(items: readonly OfferItem[], search: string): OfferItem[]
   const term = withoutAccent(search.trim());
   if (!term) return [...items];
   return items.filter((i) => withoutAccent(`${i.name} ${i.description}`).includes(term));
-}
-
-export function initials(name: string): string {
-  const letters = [...name].filter((c) => /\p{L}|\p{N}/u.test(c));
-  return letters.slice(0, 2).join("").toUpperCase() || "?";
 }
 
 export const SAMPLE_OFFERS: Offers = {

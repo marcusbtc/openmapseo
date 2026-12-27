@@ -1,4 +1,4 @@
-import type { TeamRole } from "./roles";
+import type { TeamRole } from "@/platform/auth/roles";
 
 export type MemberView = { id: string; name: string; email: string; photo: string | null; role: TeamRole; clientIds: string[]; keyCount: number };
 export type InviteRow = { id: string; email: string; role: TeamRole; clientIds: string[]; expired: boolean; until: string };

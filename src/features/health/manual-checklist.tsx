@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
-export type ItemManualVista = { id: string; titulo: string; detalhe: string };
+export type ManualItemView = { id: string; title: string; detail: string };
 
 const EVENT = "openmapseo:saude-manual";
 
@@ -23,7 +23,7 @@ function sign(notice: () => void): () => void {
   };
 }
 
-export function ChecklistManual({ items, storage }: { items: readonly ItemManualVista[]; storage: string }) {
+export function ChecklistManual({ items, storage }: { items: readonly ManualItemView[]; storage: string }) {
   const raw = useSyncExternalStore(
     sign,
     () => read(storage),
@@ -61,8 +61,8 @@ export function ChecklistManual({ items, storage }: { items: readonly ItemManual
             <button type="button" className="health-manual-line" aria-pressed={on} onClick={() => toggle(item.id)}>
               <span className="health-check" aria-hidden="true" data-on={on ? "" : undefined} />
               <span className="health-line-text">
-                <strong>{item.titulo}</strong>
-                <small>{item.detalhe}</small>
+                <strong>{item.title}</strong>
+                <small>{item.detail}</small>
               </span>
             </button>
           </li>

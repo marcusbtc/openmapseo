@@ -1,4 +1,4 @@
-import { DEPTH, summarize, type Device, type Pais, type RankRow } from "./read";
+import { DEPTH, summarize, type Device, type Country, type RankRow } from "./read";
 
 export const ZONES = ["top", "first", "second", "far", "missing"] as const;
 export type Zone = (typeof ZONES)[number];
@@ -31,11 +31,11 @@ export function firstPageOf(counts: ZoneCounts): number {
   return FIRST_PAGE.reduce((sum, zone) => sum + counts[zone], 0);
 }
 
-type SearchSetting = { country: Pais; device: Device };
+type SearchSetting = { country: Country; device: Device };
 
 export const settingKey = ({ country, device }: SearchSetting) => `${country}-${device}`;
 
-const settingOf = (row: RankRow): SearchSetting => ({ country: row.pais, device: row.dispositivo });
+const settingOf = (row: RankRow): SearchSetting => ({ country: row.country, device: row.device });
 
 export function settingsOf(rows: readonly RankRow[]): SearchSetting[] {
   return [...new Map(rows.map((row) => [settingKey(settingOf(row)), settingOf(row)])).values()];
@@ -44,7 +44,7 @@ export function settingsOf(rows: readonly RankRow[]): SearchSetting[] {
 export function rowsOfSetting(rows: readonly RankRow[], setting: SearchSetting): RankRow[] {
   return rows
     .filter((row) => settingKey(settingOf(row)) === settingKey(setting))
-    .sort((a, b) => (a.atual.rank ?? Infinity) - (b.atual.rank ?? Infinity) || a.palavra.localeCompare(b.palavra));
+    .sort((a, b) => (a.current.rank ?? Infinity) - (b.current.rank ?? Infinity) || a.keyword.localeCompare(b.keyword));
 }
 
 export type Standing = {
@@ -58,41 +58,41 @@ export type Standing = {
 };
 
 export function standingOf(rows: readonly RankRow[]): Standing {
-  const compared = rows.filter((row) => row.anterior !== undefined);
-  const firstPageNow = firstPageOf(countZones(compared.map((row) => row.atual.rank)));
-  const firstPageBefore = firstPageOf(countZones(compared.map((row) => row.anterior ?? null)));
-  const { rose, dropped, media } = summarize(rows);
+  const compared = rows.filter((row) => row.previous !== undefined);
+  const firstPageNow = firstPageOf(countZones(compared.map((row) => row.current.rank)));
+  const firstPageBefore = firstPageOf(countZones(compared.map((row) => row.previous ?? null)));
+  const { rose, dropped, average } = summarize(rows);
   return {
     total: rows.length,
-    firstPage: firstPageOf(countZones(rows.map((row) => row.atual.rank))),
+    firstPage: firstPageOf(countZones(rows.map((row) => row.current.rank))),
     gained: compared.length ? firstPageNow - firstPageBefore : null,
     rose,
     dropped,
     same: compared.length - rose - dropped,
-    average: media,
+    average,
   };
 }
 
 export type Focus = { kind: "near" | "dropped" | "left" | "missing"; row: RankRow };
 
 function lostPlaces(row: RankRow): number {
-  return row.anterior ? (row.atual.rank ?? DEPTH + 1) - row.anterior : 0;
+  return row.previous ? (row.current.rank ?? DEPTH + 1) - row.previous : 0;
 }
 
 function absence(row: RankRow): Focus["kind"] {
-  return row.anterior ? "left" : "missing";
+  return row.previous ? "left" : "missing";
 }
 
 export function focusOf(rows: readonly RankRow[]): Focus[] {
   const near = rows
-    .filter((row) => zoneOf(row.atual.rank) === "second")
-    .sort((a, b) => a.atual.rank! - b.atual.rank!)
+    .filter((row) => zoneOf(row.current.rank) === "second")
+    .sort((a, b) => a.current.rank! - b.current.rank!)
     .map((row): Focus => ({ kind: "near", row }));
   const dropped = rows
     .filter((row) => lostPlaces(row) >= SMALLEST_DROP)
     .sort((a, b) => lostPlaces(b) - lostPlaces(a))
-    .map((row): Focus => ({ kind: row.atual.rank === null ? absence(row) : "dropped", row }));
-  const missing = rows.filter((row) => row.atual.rank === null).map((row): Focus => ({ kind: absence(row), row }));
+    .map((row): Focus => ({ kind: row.current.rank === null ? absence(row) : "dropped", row }));
+  const missing = rows.filter((row) => row.current.rank === null).map((row): Focus => ({ kind: absence(row), row }));
 
   const chosen = new Map<RankRow, Focus>();
   for (let turn = 0; turn < MAX_FOCUS; turn += 1) {

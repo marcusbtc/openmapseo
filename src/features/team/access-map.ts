@@ -1,4 +1,4 @@
-import { asksClients, type TeamRole } from "./roles";
+import { asksClients, type TeamRole } from "@/platform/auth/roles";
 
 export type MapMember = { id: string; name: string; photo: string | null; role: TeamRole; clientIds: readonly string[] };
 export type MapClient = { id: string; name: string; city: string | null };

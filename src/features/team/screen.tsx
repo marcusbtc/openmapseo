@@ -11,7 +11,7 @@ import { AccessMapView } from "./access-map-view";
 import { EditDialog, InviteDialog, type FormAction } from "./forms";
 import { PeopleList } from "./people-list";
 import { RoleIcon } from "./role-icon";
-import { asksClients, ROLES, type TeamRole } from "./roles";
+import { asksClients, ROLES, type TeamRole } from "@/platform/auth/roles";
 import { firstName, nextStep, type ClientView, type InviteRow, type MemberView } from "./view";
 
 type Actions = {
@@ -45,7 +45,7 @@ function Outcome({ result }: { result: NonNullable<TeamResult> }) {
   const tone = !result.ok ? "bad" : result.link && !result.emailed ? "warn" : "ok";
   return (
     <div className="oml-notice team-outcome" data-tone={tone} role={result.ok ? "status" : "alert"}>
-      <span>{result.mensagem}</span>
+      <span>{result.message}</span>
       {result.link ? <InviteLink key={result.link} link={result.link} /> : null}
     </div>
   );

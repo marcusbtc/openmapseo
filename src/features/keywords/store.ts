@@ -6,7 +6,7 @@ import { callDataForSeo, type DataForSeoAccess } from "@/platform/dataforseo/cli
 import { db } from "@/platform/db/db";
 import { chargedWork } from "@/features/gbp/charged-work";
 import { creditCharge, repeatableCharge } from "@/features/gbp/credit-charge";
-import { microUsd } from "@/features/gbp/money";
+import { microUsd } from "@/platform/money";
 import { quote } from "@/features/gbp/prices";
 import { dataForSeoCredentials } from "@/features/engines/store";
 
@@ -27,12 +27,12 @@ export const VOLUME_ITEM = "palavrasVolume" as const;
 export const VOLUME_READ_MAX = 500;
 
 export type KeywordsResult =
-  | { readonly tipo: "real"; readonly research: ResearchReady; readonly nivel: LocalAds["nivel"]; readonly charged: number; readonly related: RelatedKeywords | null }
-  | { readonly tipo: "falha"; readonly motivo: "limite" | "provedor" | "local" }
-  | { readonly tipo: "falha"; readonly motivo: "saldo"; readonly balance: number }
-  | { readonly tipo: "vazio" };
+  | { readonly type: "real"; readonly research: ResearchReady; readonly level: LocalAds["level"]; readonly charged: number; readonly related: RelatedKeywords | null }
+  | { readonly type: "falha"; readonly reason: "limite" | "provedor" | "local" }
+  | { readonly type: "falha"; readonly reason: "saldo"; readonly balance: number }
+  | { readonly type: "vazio" };
 
-type Stored = { readonly em: number; readonly research: ResearchReady; readonly nivel: LocalAds["nivel"]; readonly related: RelatedKeywords | null };
+type Stored = { readonly at: number; readonly research: ResearchReady; readonly level: LocalAds["level"]; readonly related: RelatedKeywords | null };
 
 const CACHE = new Map<string, Stored>();
 const LOCATIONS = new Map<string, readonly unknown[]>();
@@ -40,8 +40,8 @@ const LOCATIONS = new Map<string, readonly unknown[]>();
 function configuration() {
   const limit = Number.parseInt(process.env.DATAFORSEO_KEYWORDS_DAILY_LIMIT?.trim() ?? "", 10);
   return {
-    pais: (process.env.DATAFORSEO_KEYWORDS_COUNTRY?.trim() || "BR").toUpperCase(),
-    idioma: (process.env.DATAFORSEO_KEYWORDS_LANGUAGE?.trim() || "pt").toLowerCase(),
+    country: (process.env.DATAFORSEO_KEYWORDS_COUNTRY?.trim() || "BR").toUpperCase(),
+    language: (process.env.DATAFORSEO_KEYWORDS_LANGUAGE?.trim() || "pt").toLowerCase(),
     dailyLimit: Number.isFinite(limit) && limit >= 0 ? limit : DEFAULT_DAILY_LIMIT,
   };
 }
@@ -49,7 +49,7 @@ function configuration() {
 function cacheKey(request: KeywordRequest, country: string, language: string): string {
   const list = (items: readonly string[]) => items.map(termKey).filter(Boolean).sort();
   if (isOnline(request)) return JSON.stringify(["online", request.country, termKey(request.product), list(request.synonyms)]);
-  return JSON.stringify([country, language, termKey(request.service), termKey(request.perfil.cidade), list(request.perfil.neighborhoods), list(request.synonyms)]);
+  return JSON.stringify([country, language, termKey(request.service), termKey(request.profile.city), list(request.profile.neighborhoods), list(request.synonyms)]);
 }
 
 function keep(key: string, value: Stored) {
@@ -75,6 +75,7 @@ function callFrom(accountId: string, access: DataForSeoAccess): HintedCall {
           provider: "dataforseo",
           endpoint,
           costMicroUsd: r.registro.costMicroUsd,
+          durationMs: r.registro.durationMs,
           httpStatus: r.registro.statusHttp,
           taskId: r.registro.taskId,
           error: r.registro.error,
@@ -85,18 +86,18 @@ function callFrom(accountId: string, access: DataForSeoAccess): HintedCall {
   };
 }
 
-function citySource(call: Call, onLevel: (level: LocalAds["nivel"]) => void) {
-  const { pais, idioma } = configuration();
-  return dataForSeoSource({ chamar: call, pais, idioma, locationsCache: LOCATIONS, onResolveLocation: (local) => onLevel(local.nivel) });
+function citySource(call: Call, onLevel: (level: LocalAds["level"]) => void) {
+  const { country, language } = configuration();
+  return dataForSeoSource({ chamar: call, pais: country, idioma: language, locationsCache: LOCATIONS, onResolveLocation: (local) => onLevel(local.level) });
 }
 
 function fresh(key: string): Stored | null {
   const stored = CACHE.get(key);
-  return stored && Date.now() - stored.em < DAY_MS ? stored : null;
+  return stored && Date.now() - stored.at < DAY_MS ? stored : null;
 }
 
-function alreadyRead({ research, nivel, related }: Stored): KeywordsResult {
-  return { tipo: "real", research, nivel, related, charged: 0 };
+function alreadyRead({ research, level, related }: Stored): KeywordsResult {
+  return { type: "real", research, level, related, charged: 0 };
 }
 
 function chargeReference<Kind extends "keywords" | "keywords-more">(kind: Kind, key: string): `${Kind}:${string}` {
@@ -105,7 +106,7 @@ function chargeReference<Kind extends "keywords" | "keywords-more">(kind: Kind, 
 
 export function storedResearch(request: KeywordRequest): KeywordsResult | null {
   const cfg = configuration();
-  const stored = fresh(cacheKey(request, cfg.pais, cfg.idioma));
+  const stored = fresh(cacheKey(request, cfg.country, cfg.language));
   return stored ? alreadyRead(stored) : null;
 }
 
@@ -115,40 +116,40 @@ export function keywordResearchCredits(): number {
 
 export async function researchKeywords(accountId: string | null, request: KeywordRequest): Promise<KeywordsResult> {
   const cred = dataForSeoCredentials();
-  if (!cred || !accountId) return { tipo: "falha", motivo: "provedor" };
+  if (!cred || !accountId) return { type: "falha", reason: "provedor" };
   const market = isOnline(request) ? onlineMarket(request.country) : null;
-  if (isOnline(request) && !market) return { tipo: "falha", motivo: "local" };
+  if (isOnline(request) && !market) return { type: "falha", reason: "local" };
 
   const cfg = configuration();
-  const key = cacheKey(request, cfg.pais, cfg.idioma);
+  const key = cacheKey(request, cfg.country, cfg.language);
   const stored = fresh(key);
   if (stored) return alreadyRead(stored);
 
   const doneItems = await db.providerCall.count({
     where: { accountId, provider: "dataforseo", endpoint: ENDPOINT_VOLUME, createdAt: { gte: new Date(Date.now() - DAY_MS) } },
   });
-  if (doneItems >= cfg.dailyLimit) return { tipo: "falha", motivo: "limite" };
+  if (doneItems >= cfg.dailyLimit) return { type: "falha", reason: "limite" };
 
-  let level: LocalAds["nivel"] = "pais";
+  let level: LocalAds["level"] = "pais";
   const call = callFrom(accountId, cred);
   const run = (): Promise<KeywordResearch> => {
     if (isOnline(request)) return runOnlineResearch(request, market!.language, countrySource(call, market!));
     return runResearch(request, citySource(call, (found) => (level = found)));
   };
-  const answered = (answer: KeywordsResult) => ({ ok: answer.tipo === "real", answer });
+  const answered = (answer: KeywordsResult) => ({ ok: answer.type === "real", answer });
   const { answer } = await chargedWork(
     repeatableCharge({ accountId, item: PRICE_ITEM, reference: chargeReference("keywords", key), source: "real" }),
-    ({ balance }) => answered({ tipo: "falha", motivo: "saldo", balance }),
+    ({ balance }) => answered({ type: "falha", reason: "saldo", balance }),
     async ({ charged }) => {
       try {
         const research = await run();
-        if (!research.ok) return answered({ tipo: "vazio" });
-        keep(key, { em: Date.now(), research, nivel: level, related: null });
-        return answered({ tipo: "real", research, nivel: level, related: null, charged });
+        if (!research.ok) return answered({ type: "vazio" });
+        keep(key, { at: Date.now(), research, level, related: null });
+        return answered({ type: "real", research, level, related: null, charged });
       } catch (e) {
         if (!(e instanceof SourceFailure)) throw e;
         console.error(`[keywords] DataForSEO: ${e.message}`);
-        return answered({ tipo: "falha", motivo: e.motivo });
+        return answered({ type: "falha", reason: e.motivo });
       }
     },
   );
@@ -156,7 +157,7 @@ export async function researchKeywords(accountId: string | null, request: Keywor
 }
 
 export type RelatedResult =
-  | { readonly ok: true; readonly research: ResearchReady; readonly level: LocalAds["nivel"]; readonly related: RelatedKeywords; readonly charged: number }
+  | { readonly ok: true; readonly research: ResearchReady; readonly level: LocalAds["level"]; readonly related: RelatedKeywords; readonly charged: number }
   | { readonly ok: false; readonly code: "base" | "provider" | "place" }
   | { readonly ok: false; readonly code: "balance"; readonly balance: number };
 
@@ -164,15 +165,15 @@ export function moreKeywordsCredits(): number {
   return quote(MORE_ITEM);
 }
 
-function callForIdeas(accountId: string, access: DataForSeoAccess, request: KeywordRequest, known: ResearchReady["termos"]): Call {
+function callForIdeas(accountId: string, access: DataForSeoAccess, request: KeywordRequest, known: ResearchReady["terms"]): Call {
   const call = callFrom(accountId, access);
-  return "hosted" in access ? ideasInTurn(call, { known: known.map((term) => term.texto), names: namesOf(request) }) : call;
+  return "hosted" in access ? ideasInTurn(call, { known: known.map((term) => term.text), names: namesOf(request) }) : call;
 }
 
 function relatedIdeas(call: Call, request: KeywordRequest, market: OnlineMarket | null) {
   if (!isOnline(request)) {
     const city = citySource(call, () => undefined);
-    return (seeds: readonly string[]) => city.related(seeds, request.perfil.cidade);
+    return (seeds: readonly string[]) => city.related(seeds, request.profile.city);
   }
   const country = countrySource(call, market!);
   return (seeds: readonly string[]) => country.ideas(seeds);
@@ -184,10 +185,10 @@ export async function researchRelated(accountId: string, request: KeywordRequest
   const market = isOnline(request) ? onlineMarket(request.country) : null;
   if (isOnline(request) && !market) return { ok: false, code: "place" };
   const cfg = configuration();
-  const key = cacheKey(request, cfg.pais, cfg.idioma);
+  const key = cacheKey(request, cfg.country, cfg.language);
   const base = fresh(key);
   if (!base) return { ok: false, code: "base" };
-  const { research, nivel: level } = base;
+  const { research, level } = base;
   if (base.related) return { ok: true, research, level, related: base.related, charged: 0 };
 
   return chargedWork(
@@ -195,10 +196,10 @@ export async function researchRelated(accountId: string, request: KeywordRequest
     ({ balance }) => ({ ok: false, code: "balance", balance }),
     async ({ charged, giveBack }) => {
       try {
-        const terms = await findRelated(request, research.termos, relatedIdeas(callForIdeas(accountId, cred, request, research.termos), request, market));
+        const terms = await findRelated(request, research.terms, relatedIdeas(callForIdeas(accountId, cred, request, research.terms), request, market));
         const kept = terms.length < RELATED_MIN ? charged - (await giveBack(charged)) : charged;
         const related = { terms, refunded: terms.length < RELATED_MIN && kept === 0 };
-        keep(key, { ...base, em: Date.now(), related });
+        keep(key, { ...base, at: Date.now(), related });
         return { ok: true, research, level, related, charged: kept };
       } catch (e) {
         if (!(e instanceof SourceFailure)) throw e;
@@ -248,7 +249,7 @@ export async function deliverKeywordVolumes<Outcome extends { ok: boolean }>(
     where: { accountId, provider: "dataforseo", endpoint: ENDPOINT_VOLUME, createdAt: { gte: new Date(Date.now() - DAY_MS) } },
   });
   if (doneItems >= cfg.dailyLimit) return { ok: false, code: "limit" };
-  let level = "pais" as LocalAds["nivel"];
+  let level = "pais" as LocalAds["level"];
   const call = callFrom(accountId, cred);
   const read = () => {
     if (typeof place !== "string") return countrySource(call, market!).volume(accepted);

@@ -8,17 +8,17 @@ const LOCAL = "accounts/111/locations/222";
 const TOKEN = "ya29.token-de-teste-nao-real";
 const R1 = `${LOCAL}/reviews/r1`;
 
-type Request = { metodo: string; url: string; corpo: unknown; auth: string | null };
+type Request = { method: string; url: string; body: unknown; auth: string | null };
 
-function fakeGoogleClient(routes: Record<string, { status?: number; corpo: unknown }>) {
+function fakeGoogleClient(routes: Record<string, { status?: number; body: unknown }>) {
   const requests: Request[] = [];
   const f = async (url: string, init: RequestInit) => {
-    const metodo = init.method ?? "GET";
+    const method = init.method ?? "GET";
     const headers = init.headers as Record<string, string>;
-    requests.push({ metodo, url, corpo: init.body ? JSON.parse(String(init.body)) : null, auth: headers.Authorization ?? null });
-    const r = routes[`${metodo} ${url}`];
-    if (!r) throw new Error(`rota não esperada: ${metodo} ${url}`);
-    return new Response(JSON.stringify(r.corpo), { status: r.status ?? 200 });
+    requests.push({ method, url, body: init.body ? JSON.parse(String(init.body)) : null, auth: headers.Authorization ?? null });
+    const r = routes[`${method} ${url}`];
+    if (!r) throw new Error(`unexpected route: ${method} ${url}`);
+    return new Response(JSON.stringify(r.body), { status: r.status ?? 200 });
   };
   return { f, requests };
 }
@@ -41,21 +41,21 @@ describe("Google reviews", () => {
   it("reads the v4 Review in the screen format", () => {
     assert.deepEqual(readReviewItem(review("r1", { reviewReply: { comment: " Obrigado! " } })), {
       id: R1,
-      autor: "Pessoa r1",
-      estrelas: 4,
-      texto: "Bom.",
-      criadaEm: "2026-12-01T10:00:00Z",
-      respostaGoogle: "Obrigado!",
+      author: "Pessoa r1",
+      stars: 4,
+      text: "Bom.",
+      createdAt: "2026-12-01T10:00:00Z",
+      googleReply: "Obrigado!",
     });
-    assert.equal(readReviewItem(review("r2", { comment: undefined }))?.texto, "");
+    assert.equal(readReviewItem(review("r2", { comment: undefined }))?.text, "");
     assert.equal(readReviewItem(review("r3", { starRating: "STAR_RATING_UNSPECIFIED" })), null);
     assert.equal(readReviewItem({ ...review("r4"), name: "accounts/1/reviews/x" }), null);
   });
 
   it("follows the pages and stops at the end", async () => {
     const { f, requests } = fakeGoogleClient({
-      [LIST()]: { corpo: { reviews: [review("a"), review("b")], nextPageToken: "p2" } },
-      [LIST("p2")]: { corpo: { reviews: [review("c")] } },
+      [LIST()]: { body: { reviews: [review("a"), review("b")], nextPageToken: "p2" } },
+      [LIST("p2")]: { body: { reviews: [review("c")] } },
     });
     const list = await reviewsClient({ token: TOKEN, local: LOCAL, fetch: f }).list();
     assert.deepEqual(
@@ -67,10 +67,10 @@ describe("Google reviews", () => {
   });
 
   it("publishes the reply with PUT …/reply and returns the stored text", async () => {
-    const { f, requests } = fakeGoogleClient({ [`PUT ${V4}/${R1}/reply`]: { corpo: { comment: "Olá, Ana. Obrigado.", updateTime: "2026-12-13T00:00:00Z" } } });
+    const { f, requests } = fakeGoogleClient({ [`PUT ${V4}/${R1}/reply`]: { body: { comment: "Olá, Ana. Obrigado.", updateTime: "2026-12-13T00:00:00Z" } } });
     const c = reviewsClient({ token: TOKEN, local: LOCAL, fetch: f });
     assert.equal(await c.reply(R1, "  Olá, Ana. Obrigado. "), "Olá, Ana. Obrigado.");
-    assert.deepEqual(requests.map((p) => [p.metodo, p.corpo]), [["PUT", { comment: "Olá, Ana. Obrigado." }]]);
+    assert.deepEqual(requests.map((p) => [p.method, p.body]), [["PUT", { comment: "Olá, Ana. Obrigado." }]]);
   });
 
   it("does not call Google for a review from another business, a sample, an empty one or one that is too long", async () => {
@@ -99,13 +99,13 @@ describe("Google reviews", () => {
       [400, { error: { message: "Bad reply" } }, "recusado"],
       [500, {}, "indisponivel"],
     ] as const) {
-      const { f } = fakeGoogleClient({ [`PUT ${V4}/${R1}/reply`]: { status, corpo: body } });
+      const { f } = fakeGoogleClient({ [`PUT ${V4}/${R1}/reply`]: { status, body } });
       const e = await reviewsClient({ token: TOKEN, local: LOCAL, fetch: f })
         .reply(R1, "oi")
         .then(() => null, (x: unknown) => x);
       assert.ok(e instanceof LocalPostsError);
-      assert.equal(e.codigo, code);
-      assert.doesNotMatch(`${e.message} ${e.detalhe ?? ""}`, /ya29/);
+      assert.equal(e.code, code);
+      assert.doesNotMatch(`${e.message} ${e.detail ?? ""}`, /ya29/);
     }
   });
 });

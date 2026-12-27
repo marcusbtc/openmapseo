@@ -5,21 +5,21 @@ import { useState, useTransition } from "react";
 import { saveTrackingAction } from "@/features/tracking/actions";
 
 export type ScheduleTexts = {
-  titulo: string;
+  title: string;
   lede: string;
-  desligado: string;
-  semanal: string;
-  mensal: string;
+  off: string;
+  weekly: string;
+  monthly: string;
   weeklyCost: string | null;
   monthlyCost: string | null;
-  situacao: string;
+  status: string;
   saving: string;
-  salvo: string;
+  saved: string;
   turnedOff: string;
   roleError: string;
-  erroSemPerfil: string;
-  erro: string;
-  soDono: string;
+  errorNoProfile: string;
+  error: string;
+  ownerOnly: string;
 };
 
 type Choice = "desligado" | "semanal" | "mensal";
@@ -27,75 +27,75 @@ type Choice = "desligado" | "semanal" | "mensal";
 export function TrackingSchedule({
   profileId,
   t,
-  tipo,
-  atual,
-  palavra,
-  tamanho,
-  podeEditar,
+  type,
+  current,
+  keyword,
+  size,
+  canEdit,
 }: {
   profileId: string;
   t: ScheduleTexts;
-  tipo: "grade" | "saude";
-  atual: Choice;
-  palavra?: string;
-  tamanho?: number;
-  podeEditar: boolean;
+  type: "grade" | "saude";
+  current: Choice;
+  keyword?: string;
+  size?: number;
+  canEdit: boolean;
 }) {
-  const [choice, setChoice] = useState<Choice>(atual);
+  const [choice, setChoice] = useState<Choice>(current);
   const [pending, begin] = useTransition();
-  const [notice, setNotice] = useState<{ tom: "ok" | "erro"; texto: string } | null>(null);
-  const options: Array<{ valor: Choice; rotulo: string }> = [
-    { valor: "desligado", rotulo: t.desligado },
-    { valor: "semanal", rotulo: t.semanal },
-    { valor: "mensal", rotulo: t.mensal },
+  const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string } | null>(null);
+  const options: Array<{ value: Choice; label: string }> = [
+    { value: "desligado", label: t.off },
+    { value: "semanal", label: t.weekly },
+    { value: "mensal", label: t.monthly },
   ];
 
   function choose(value: Choice) {
-    if (!podeEditar || value === choice) return;
+    if (!canEdit || value === choice) return;
     const before = choice;
     setChoice(value);
     setNotice(null);
     begin(async () => {
       let r: Awaited<ReturnType<typeof saveTrackingAction>>;
       try {
-        r = await saveTrackingAction({ profileId, tipo, frequencia: value, palavra, tamanho });
+        r = await saveTrackingAction({ profileId, type, frequency: value, keyword, size });
       } catch {
         setChoice(before);
-        setNotice({ tom: "erro", texto: t.erro });
+        setNotice({ tone: "erro", text: t.error });
         return;
       }
       if (r.ok) {
-        setNotice({ tom: "ok", texto: value === "desligado" ? t.turnedOff : t.salvo });
+        setNotice({ tone: "ok", text: value === "desligado" ? t.turnedOff : t.saved });
         return;
       }
       setChoice(before);
-      setNotice({ tom: "erro", texto: r.codigo === "papel" ? t.roleError : r.codigo === "sem_perfil" ? t.erroSemPerfil : t.erro });
+      setNotice({ tone: "erro", text: r.code === "papel" ? t.roleError : r.code === "sem_perfil" ? t.errorNoProfile : t.error });
     });
   }
 
   const cost = choice === "semanal" ? t.weeklyCost : choice === "mensal" ? t.monthlyCost : null;
 
   return (
-    <div className="tracking" data-tracking={tipo}>
+    <div className="tracking" data-tracking={type}>
       <p className="oml-s tracking-text">{t.lede}</p>
       <div className="tracking-control">
-        <div className="oml-seg" role="group" aria-label={t.titulo} aria-busy={pending}>
+        <div className="oml-seg" role="group" aria-label={t.title} aria-busy={pending}>
           {options.map((o) => (
-            <button key={o.valor} type="button" aria-pressed={choice === o.valor} disabled={!podeEditar || pending} onClick={() => choose(o.valor)}>
-              {o.rotulo}
+            <button key={o.value} type="button" aria-pressed={choice === o.value} disabled={!canEdit || pending} onClick={() => choose(o.value)}>
+              {o.label}
             </button>
           ))}
         </div>
         {cost ? <p className="oml-s tracking-cost">{cost}</p> : null}
-        {t.situacao && choice === atual && atual !== "desligado" ? <p className="oml-s tracking-status">{t.situacao}</p> : null}
-        {!podeEditar ? <p className="oml-s tracking-status">{t.soDono}</p> : null}
+        {t.status && choice === current && current !== "desligado" ? <p className="oml-s tracking-status">{t.status}</p> : null}
+        {!canEdit ? <p className="oml-s tracking-status">{t.ownerOnly}</p> : null}
         {pending ? (
           <p className="oml-s" role="status">
             {t.saving}
           </p>
         ) : notice ? (
-          <p className={notice.tom === "ok" ? "oml-s oml-ok" : "oml-s oml-bad"} role="status">
-            {notice.texto}
+          <p className={notice.tone === "ok" ? "oml-s oml-ok" : "oml-s oml-bad"} role="status">
+            {notice.text}
           </p>
         ) : null}
       </div>

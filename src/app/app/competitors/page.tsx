@@ -10,10 +10,10 @@ import { readGapState } from "@/features/competitors/gap-store";
 import { screenTitle } from "@/demo/health";
 
 import "@/features/competitors/competitors.css";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
-import { can } from "@/features/team/roles";
+import { can } from "@/platform/auth/roles";
 import { currentScope } from "@/features/team/scope";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
@@ -28,19 +28,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function searchTexts(t: Translate, price: number, balance: number, alreadySearched: boolean): SearchTexts {
   return {
-    botao: t(alreadySearched ? "refresh" : "search"),
+    button: t(alreadySearched ? "refresh" : "search"),
     searching: t("searching"),
-    custo: t("cost", { n: price }),
-    saldo: t("balance", { balance }),
+    cost: t("cost", { n: price }),
+    balance: t("balance", { balance }),
     topUp: t("topUp"),
     addCredits: t("addCredits"),
-    feito: t("done", { total: "{total}" }),
-    repetido: t("repeated"),
-    erroSaldo: t("errBalance", { price: "{price}", balance: "{balance}" }),
+    done: t("done", { total: "{total}" }),
+    repeated: t("repeated"),
+    balanceError: t("errBalance", { price: "{price}", balance: "{balance}" }),
     searchError: t("errSearch"),
-    erroVazio: t("errEmpty"),
+    emptyError: t("errEmpty"),
     missingError: t("errMissing"),
-    erroOutro: t("errOther"),
+    otherError: t("errOther"),
   };
 }
 
@@ -53,7 +53,7 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
   const t = tt as unknown as Translate;
 
   const state = await readCompetitorsState(scope.accountId, screen.business?.id ?? null);
-  if (!state.alvo) {
+  if (!state.target) {
     return (
       <div className="oml-page cc">
         <PageHeader title={t("title")} lede={t("lede")}>
@@ -69,9 +69,9 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const { alvo, saldo, preco, ultima } = state;
-  const missing = !alvo.categoria?.trim() || !alvo.cidade?.trim();
-  if (missing && !ultima) {
+  const { target, balance, price, latest } = state;
+  const missing = !target.categoria?.trim() || !target.cidade?.trim();
+  if (missing && !latest) {
     return (
       <div className="oml-page cc">
         <PageHeader title={t("title")} lede={t("lede")}>
@@ -87,30 +87,30 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const gap = ultima ? await readGapState(scope.accountId, alvo.id, alvo.site, ultima.leitura) : null;
-  const canRun = can(scope.papel, "escrever");
-  const button = canRun ? <SearchCompetitors key={alvo.id} profileId={alvo.id} t={searchTexts(t, preco, saldo, ultima !== null)} desligado={missing} lowBalance={saldo < preco} /> : null;
+  const gap = latest ? await readGapState(scope.accountId, target.id, target.site, latest.reading) : null;
+  const canRun = can(scope.role, "escrever");
+  const button = canRun ? <SearchCompetitors key={target.id} profileId={target.id} t={searchTexts(t, price, balance, latest !== null)} disabled={missing} lowBalance={balance < price} /> : null;
 
-  if (!ultima) {
+  if (!latest) {
     return (
       <div className="oml-page cc">
         <PageHeader title={t("title")} lede={t("lede")}>
           <BusinessSelect />
         </PageHeader>
         <section className="oml-empty">
-          <p className="oml-p">{t("emptyText", { term: alvo.categoria ?? "", city: alvo.cidade ?? "" })}</p>
+          <p className="oml-p">{t("emptyText", { term: target.categoria ?? "", city: target.cidade ?? "" })}</p>
           {button}
         </section>
       </div>
     );
   }
 
-  const { leitura, lidaEm } = ultima;
-  const date = lidaEm ? dateFormatter(locale, { dateStyle: "medium" }).format(lidaEm) : null;
+  const { reading, readAt } = latest;
+  const date = readAt ? dateFormatter(locale, { dateStyle: "medium" }).format(readAt) : null;
   const lede = (
     <>
-      {leitura.source === "exemplo" ? <span className="oml-chip cc-chip">{t("example")}</span> : null}
-      {t("query", { term: leitura.term, city: leitura.city })}
+      {reading.source === "exemplo" ? <span className="oml-chip cc-chip">{t("example")}</span> : null}
+      {t("query", { term: reading.term, city: reading.city })}
       {date ? ` · ${t("readAt", { date })}` : null}
     </>
   );
@@ -121,8 +121,8 @@ export default async function CompetitorsPage({ searchParams }: { searchParams: 
         <BusinessSelect />
         {button}
       </PageHeader>
-      <CompetitorsScreen leitura={leitura} t={t} locale={locale} />
-      {gap && (gap.available || gap.ultima) ? <KeywordGap key={alvo.id} profileId={canRun ? alvo.id : null} t={t} locale={locale} saldo={saldo} {...gap} /> : null}
+      <CompetitorsScreen reading={reading} t={t} locale={locale} />
+      {gap && (gap.available || gap.last) ? <KeywordGap key={target.id} profileId={canRun ? target.id : null} t={t} locale={locale} balance={balance} {...gap} /> : null}
     </div>
   );
 }

@@ -12,17 +12,17 @@ import { isGoogleReview } from "@/platform/google-business/replies-api";
 import { googleLink } from "@/platform/google-business/replies";
 
 import { searchGoogleAction, markSeenAction } from "@/features/reviews/actions";
-import estilos from "@/features/reviews/reviews.module.css";
+import styles from "@/features/reviews/reviews.module.css";
 import { ProfileFilters } from "@/features/reviews/profile-filters";
 import { ProfileReviewItem } from "@/features/reviews/profile-review-item";
-import { filterOf, hrefDe, LIST_ANCHOR, REVIEWS_PER_STEP, shownOf, sortOf, sortReviews, um, type Search } from "@/features/reviews/profile-search";
+import { filterOf, hrefOf, LIST_ANCHOR, REVIEWS_PER_STEP, shownOf, sortOf, sortReviews, firstValue, type Search } from "@/features/reviews/profile-search";
 import { ReviewsOverview } from "@/features/reviews/overview";
 import { summarizeReviews } from "@/features/reviews/summary";
 import { knownRatingOf } from "@/features/gbp/own-rating-store";
 import { latestSentiments } from "@/features/sentiment/run";
 import { readBusinessReviews, reviewsContext } from "@/features/reviews/account";
 import "@/ui/app/reviews-posts.css";
-import { BUSINESS_PARAM } from "@/features/businesses/address";
+import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { ConnectGoogle, ReviewsWithoutBusiness } from "@/features/reviews/connect-google";
@@ -60,7 +60,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const { business } = screen;
   if (!business) return <ReviewsWithoutBusiness google={await googleLink(ctx.accountId)} t={t} inboxT={inboxT} />;
   const scope = await currentScope();
-  const owns = await reviewsOf(ctx.accountId, business, scope?.perfis !== null);
+  const owns = await reviewsOf(ctx.accountId, business, scope?.profiles !== null);
   const [state, google, queued, autoReplies, own, sentiments] = await Promise.all([
     readBusinessReviews(ctx.accountId, owns),
     googleLink(ctx.accountId),
@@ -69,27 +69,27 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
     knownRatingOf(ctx.accountId, business.id),
     latestSentiments(ctx.accountId, business.id),
   ]);
-  const notLinked = google.tipo === "conectado" && business.googleLocation === null;
-  const errorCode = errorKey(um(sp.erro));
+  const notLinked = google.type === "conectado" && business.googleLocation === null;
+  const errorCode = errorKey(firstValue(sp.erro));
   const fetched = fetchedCount(sp);
   const error = errorCode ? t(errorCode) : null;
   const starLabel = (n: number) => t("stars", { n });
-  const canPublish = (a: Review) => google.tipo === "conectado" && isGoogleReview(a.id) && a.id.startsWith(`${business.googleLocation}/`) && publishableText(a) !== null;
+  const canPublish = (a: Review) => google.type === "conectado" && isGoogleReview(a.id) && a.id.startsWith(`${business.googleLocation}/`) && publishableText(a) !== null;
   const activeFilter = filterOf(sp);
   const now = new Date();
   const summary = summarizeReviews(state.avaliacoes, now);
   const order = sortOf(sp);
   const list = sortReviews(filter(state.avaliacoes, activeFilter), order);
   const shown = list.slice(0, shownOf(sp));
-  const back = hrefDe(sp, {});
+  const back = hrefOf(sp, {});
   const none = state.avaliacoes.length === 0;
-  const canReply = google.tipo === "conectado" && !notLinked;
+  const canReply = google.type === "conectado" && !notLinked;
   const fetchLook = canReply && summary.waiting > 0 ? "oml-btn2" : "oml-btn";
   const source = notLinked ? (
     <Link className="oml-btn" href="/app/connections">
       {t("openConnections")}
     </Link>
-  ) : google.tipo === "conectado" ? (
+  ) : google.type === "conectado" ? (
     <form action={searchGoogleAction}>
       <input type="hidden" name="volta" value={back} />
       <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
@@ -108,7 +108,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         {none ? null : source}
       </PageHeader>
       <ReviewTabs current="profile" queued={queued} />
-      {google.tipo === "caiu" ? <p className="oml-notice">{t("googleDropped")}</p> : null}
+      {google.type === "caiu" ? <p className="oml-notice">{t("googleDropped")}</p> : null}
       {notLinked && !none ? <p className="oml-notice">{t("notLinked", { name: business.name })}</p> : null}
       {fetched !== null ? (
         <p className="oml-notice" data-tone="ok" role="status">
@@ -122,7 +122,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       ) : null}
       {none ? (
         <section className="oml-empty">
-          <p className="oml-p">{notLinked ? t("notLinked", { name: business.name }) : google.tipo === "conectado" ? t("emptyConnected") : t("emptyDisconnected")}</p>
+          <p className="oml-p">{notLinked ? t("notLinked", { name: business.name }) : google.type === "conectado" ? t("emptyConnected") : t("emptyDisconnected")}</p>
           {source}
         </section>
       ) : (
@@ -131,7 +131,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       <ReviewGoalSection accountId={ctx.accountId} profileId={business.id} />
       {none ? null : <ProfileFilters t={t} starLabel={starLabel} sp={sp} activeFilter={activeFilter} order={order} summary={summary} />}
       {summary.created + summary.changed > 0 ? (
-        <div className={estilos.changes} role="status">
+        <div className={styles.changes} role="status">
           <span className="oml-s">{changeNotice(t, summary.created, summary.changed)}</span>
           <form action={markSeenAction}>
             <input type="hidden" name="volta" value={back} />
@@ -151,18 +151,18 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         </section>
       ) : null}
       {shown.length ? (
-        <div id={LIST_ANCHOR.slice(1)} className={`oml-card oml-flush ${estilos.listCard}`}>
-          <ul className={estilos.list} aria-label={t("listLabel")}>
+        <div id={LIST_ANCHOR.slice(1)} className={`oml-card oml-flush ${styles.listCard}`}>
+          <ul className={styles.list} aria-label={t("listLabel")}>
             {shown.map((a) => (
               <ProfileReviewItem key={a.id} a={a} auto={autoReplies.get(a.id)} t={t} inboxT={inboxT} starLabel={starLabel} locale={locale} now={now} ctx={ctx} businessId={business.id} back={back} canPublish={canPublish(a)} />
             ))}
           </ul>
-          <div className={estilos.more}>
+          <div className={styles.more}>
             <span className="oml-s">
               {[t("shown", { shown: shown.length, total: list.length }), state.creditos > 0 ? t("creditsSpent", { n: state.creditos }) : null].filter(Boolean).join(" · ")}
             </span>
             {shown.length < list.length ? (
-              <Link className="oml-btn2 oml-sm" href={hrefDe(sp, { n: String(shown.length + REVIEWS_PER_STEP) })} scroll={false}>
+              <Link className="oml-btn2 oml-sm" href={hrefOf(sp, { n: String(shown.length + REVIEWS_PER_STEP) })} scroll={false}>
                 {t("showMore", { n: Math.min(REVIEWS_PER_STEP, list.length - shown.length) })}
               </Link>
             ) : null}

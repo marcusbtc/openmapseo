@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { canonicalHostRedirect } from "@/features/connections/oauth-targets";
+import { canonicalHostRedirect } from "@/platform/google-connection/oauth-targets";
 import { backToSettings, installAddress, keepSignIn, refusalOf, returnAddress } from "@/features/hosted/sign-in-route";
 import { generalConfig } from "@/platform/config";
 import { mayReturnTo, startSignIn } from "@/platform/hosted/sign-in";

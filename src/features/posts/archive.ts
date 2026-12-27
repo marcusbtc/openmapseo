@@ -2,13 +2,13 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { agendaDe, type Agenda } from "./model";
+import { scheduleOf, type PostSchedule } from "./model";
 
 const ACCOUNT = /^[a-z0-9]{8,40}$/i;
 
 export type ScheduleReading =
-  | { ok: true; agenda: Agenda }
-  | { ok: false; erro: "ausente" | "ilegivel" | "conta" };
+  | { ok: true; schedule: PostSchedule }
+  | { ok: false; error: "ausente" | "ilegivel" | "conta" };
 
 function isEnoent(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
@@ -19,22 +19,22 @@ export function dirPosts(): string {
 }
 
 export async function readScheduleFrom(dir: string, accountId: string): Promise<ScheduleReading> {
-  if (!ACCOUNT.test(accountId)) return { ok: false, erro: "conta" };
+  if (!ACCOUNT.test(accountId)) return { ok: false, error: "conta" };
   try {
     const text = await readFile(path.join(dir, `${accountId}.json`), "utf8");
     const raw: unknown = JSON.parse(text);
-    const agenda = agendaDe(raw);
-    return agenda ? { ok: true, agenda } : { ok: false, erro: "ilegivel" };
+    const schedule = scheduleOf(raw);
+    return schedule ? { ok: true, schedule } : { ok: false, error: "ilegivel" };
   } catch (error) {
-    if (isEnoent(error)) return { ok: false, erro: "ausente" };
-    return { ok: false, erro: "ilegivel" };
+    if (isEnoent(error)) return { ok: false, error: "ausente" };
+    return { ok: false, error: "ilegivel" };
   }
 }
 
-export async function storeScheduleIn(dir: string, accountId: string, agenda: Agenda): Promise<void> {
+export async function storeScheduleIn(dir: string, accountId: string, schedule: PostSchedule): Promise<void> {
   if (!ACCOUNT.test(accountId)) throw new Error("Invalid account.");
-  const clean = agendaDe(agenda);
-  if (!clean) throw new Error("Invalid agenda.");
+  const clean = scheduleOf(schedule);
+  if (!clean) throw new Error("Invalid schedule.");
   await mkdir(dir, { recursive: true });
   const temp = path.join(dir, `.${accountId}.${randomBytes(4).toString("hex")}.tmp`);
   await writeFile(temp, `${JSON.stringify(clean)}\n`, "utf8");

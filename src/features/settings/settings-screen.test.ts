@@ -15,7 +15,7 @@ const ADMIN = "owner@example.com";
 before(async () => {
   process.env.OPENMAPSEO_ADMINS = ADMIN;
   const account = await db.account.create({ data: { name: "Bakery" } });
-  signInAs({ id: "owner", nome: "Ada", email: ADMIN, accountId: account.id });
+  signInAs({ id: "owner", name: "Ada", email: ADMIN, accountId: account.id });
 });
 after(() => removeTestDatabase());
 

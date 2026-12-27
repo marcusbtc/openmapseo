@@ -2,6 +2,10 @@ import { z } from "zod";
 
 import { quote } from "@/features/gbp/prices";
 
+import { MIN_DESCRIPTION, MIN_PHOTOS, MIN_SERVICES } from "./minimums";
+
+export { MIN_DESCRIPTION, MIN_PHOTOS, MIN_SERVICES };
+
 export function healthCredits(): number {
   return quote("saude");
 }
@@ -37,14 +41,14 @@ type ParsedProfile = z.infer<typeof profileSchema>;
 
 export type PublicProfile = Omit<ParsedProfile, "placeId"> & { placeId: PlaceId };
 
-export type ProfileResult = { ok: true; profile: PublicProfile } | { ok: false; erro: "perfil_invalido" };
+export type ProfileResult = { ok: true; profile: PublicProfile } | { ok: false; error: "perfil_invalido" };
 
 export function parseProfile(input: unknown): ProfileResult {
   const read = profileSchema.safeParse(input);
-  if (!read.success) return { ok: false, erro: "perfil_invalido" };
-  const { placeId, ...resto } = read.data;
-  if (!isPlaceId(placeId)) return { ok: false, erro: "perfil_invalido" };
-  return { ok: true, profile: { ...resto, placeId } };
+  if (!read.success) return { ok: false, error: "perfil_invalido" };
+  const { placeId, ...rest } = read.data;
+  if (!isPlaceId(placeId)) return { ok: false, error: "perfil_invalido" };
+  return { ok: true, profile: { ...rest, placeId } };
 }
 
 export type ItemState = "ok" | "parcial" | "falta";
@@ -62,17 +66,17 @@ export type IdItem =
   | "servicos"
   | "atributos";
 
-export type Detail = { chave: string; valores?: Readonly<Record<string, string | number>> };
+export type Detail = { key: string; values?: Readonly<Record<string, string | number>> };
 
 export type HealthItem = {
   id: IdItem;
-  estado: ItemState;
+  state: ItemState;
   weight: number;
-  detalhe: Detail;
+  detail: Detail;
   pointsLost: number;
 };
 
-type Review = { estado: ItemState; detalhe: Detail };
+type Review = { state: ItemState; detail: Detail };
 
 type Rule = {
   id: IdItem;
@@ -80,9 +84,6 @@ type Rule = {
   rate: (profile: PublicProfile) => Review | null;
 };
 
-export const MIN_DESCRIPTION = 80;
-export const MIN_PHOTOS = 10;
-export const MIN_SERVICES = 3;
 const MIN_HOURS_DAYS = 5;
 
 function text(value: string | null): string {
@@ -100,8 +101,8 @@ const RULES: readonly Rule[] = [
     rate: (profile): Review | null => {
       if (profile.claimed === null) return null;
       return profile.claimed
-        ? { estado: "ok", detalhe: { chave: "reivindicadoOk" } }
-        : { estado: "falta", detalhe: { chave: "reivindicadoFalta" } };
+        ? { state: "ok", detail: { key: "reivindicadoOk" } }
+        : { state: "falta", detail: { key: "reivindicadoFalta" } };
     },
   },
   {
@@ -109,9 +110,9 @@ const RULES: readonly Rule[] = [
     weight: 10,
     rate: (profile): Review | null => {
       const name = text(profile.primaryCategory);
-      if (!name) return { estado: "falta", detalhe: { chave: "categoriaFalta" } };
+      if (!name) return { state: "falta", detail: { key: "categoriaFalta" } };
       const extras = presentItems(profile.additionalCategories).filter((c) => c !== name).length;
-      return { estado: "ok", detalhe: { chave: "categoriaOk", valores: { name, extras } } };
+      return { state: "ok", detail: { key: "categoriaOk", values: { name, extras } } };
     },
   },
   {
@@ -119,53 +120,53 @@ const RULES: readonly Rule[] = [
     weight: 10,
     rate: (profile): Review | null => {
       const n = text(profile.description).length;
-      if (n === 0) return { estado: "falta", detalhe: { chave: "descricaoFalta" } };
-      if (n < MIN_DESCRIPTION) return { estado: "parcial", detalhe: { chave: "descricaoParcial", valores: { n, min: MIN_DESCRIPTION } } };
-      return { estado: "ok", detalhe: { chave: "descricaoOk", valores: { n } } };
+      if (n === 0) return { state: "falta", detail: { key: "descricaoFalta" } };
+      if (n < MIN_DESCRIPTION) return { state: "parcial", detail: { key: "descricaoParcial", values: { n, min: MIN_DESCRIPTION } } };
+      return { state: "ok", detail: { key: "descricaoOk", values: { n } } };
     },
   },
   {
     id: "telefone",
     weight: 8,
     rate: (profile) =>
-      text(profile.phone) ? { estado: "ok", detalhe: { chave: "telefoneOk" } } : { estado: "falta", detalhe: { chave: "telefoneFalta" } },
+      text(profile.phone) ? { state: "ok", detail: { key: "telefoneOk" } } : { state: "falta", detail: { key: "telefoneFalta" } },
   },
   {
     id: "site",
     weight: 8,
     rate: (profile) =>
-      text(profile.site) ? { estado: "ok", detalhe: { chave: "siteOk" } } : { estado: "falta", detalhe: { chave: "siteFalta" } },
+      text(profile.site) ? { state: "ok", detail: { key: "siteOk" } } : { state: "falta", detail: { key: "siteFalta" } },
   },
   {
     id: "horario",
     weight: 10,
     rate: (profile): Review | null => {
       const n = profile.daysWithHours;
-      if (n === 0) return { estado: "falta", detalhe: { chave: "horarioFalta" } };
-      if (n < MIN_HOURS_DAYS) return { estado: "parcial", detalhe: { chave: "horarioParcial", valores: { n } } };
-      return { estado: "ok", detalhe: { chave: "horarioOk", valores: { n } } };
+      if (n === 0) return { state: "falta", detail: { key: "horarioFalta" } };
+      if (n < MIN_HOURS_DAYS) return { state: "parcial", detail: { key: "horarioParcial", values: { n } } };
+      return { state: "ok", detail: { key: "horarioOk", values: { n } } };
     },
   },
   {
     id: "endereco",
     weight: 8,
     rate: (profile) =>
-      profile.fullAddress ? { estado: "ok", detalhe: { chave: "enderecoOk" } } : { estado: "falta", detalhe: { chave: "enderecoFalta" } },
+      profile.fullAddress ? { state: "ok", detail: { key: "enderecoOk" } } : { state: "falta", detail: { key: "enderecoFalta" } },
   },
   {
     id: "capa",
     weight: 8,
     rate: (profile) =>
-      profile.hasCover ? { estado: "ok", detalhe: { chave: "capaOk" } } : { estado: "falta", detalhe: { chave: "capaFalta" } },
+      profile.hasCover ? { state: "ok", detail: { key: "capaOk" } } : { state: "falta", detail: { key: "capaFalta" } },
   },
   {
     id: "fotos",
     weight: 10,
     rate: (profile): Review | null => {
       const n = profile.photoCount;
-      if (n === 0) return { estado: "falta", detalhe: { chave: "fotosFalta" } };
-      if (n < MIN_PHOTOS) return { estado: "parcial", detalhe: { chave: "fotosParcial", valores: { n, min: MIN_PHOTOS } } };
-      return { estado: "ok", detalhe: { chave: "fotosOk", valores: { n } } };
+      if (n === 0) return { state: "falta", detail: { key: "fotosFalta" } };
+      if (n < MIN_PHOTOS) return { state: "parcial", detail: { key: "fotosParcial", values: { n, min: MIN_PHOTOS } } };
+      return { state: "ok", detail: { key: "fotosOk", values: { n } } };
     },
   },
   {
@@ -173,9 +174,9 @@ const RULES: readonly Rule[] = [
     weight: 8,
     rate: (profile): Review | null => {
       const n = presentItems(profile.services).length;
-      if (n === 0) return { estado: "falta", detalhe: { chave: "servicosFalta" } };
-      if (n < MIN_SERVICES) return { estado: "parcial", detalhe: { chave: "servicosParcial", valores: { n, min: MIN_SERVICES } } };
-      return { estado: "ok", detalhe: { chave: "servicosOk", valores: { n } } };
+      if (n === 0) return { state: "falta", detail: { key: "servicosFalta" } };
+      if (n < MIN_SERVICES) return { state: "parcial", detail: { key: "servicosParcial", values: { n, min: MIN_SERVICES } } };
+      return { state: "ok", detail: { key: "servicosOk", values: { n } } };
     },
   },
   {
@@ -183,8 +184,8 @@ const RULES: readonly Rule[] = [
     weight: 8,
     rate: (profile): Review | null => {
       const n = presentItems(profile.attributes).length;
-      if (n === 0) return { estado: "falta", detalhe: { chave: "atributosFalta" } };
-      return { estado: "ok", detalhe: { chave: "atributosOk", valores: { n } } };
+      if (n === 0) return { state: "falta", detail: { key: "atributosFalta" } };
+      return { state: "ok", detail: { key: "atributosOk", values: { n } } };
     },
   },
 ];
@@ -195,7 +196,7 @@ function gain(state: ItemState, weight: number): number {
   return 0;
 }
 
-export function auditProfile(profile: PublicProfile): { nota: number; items: HealthItem[]; semDado: IdItem[] } {
+export function auditProfile(profile: PublicProfile): { score: number; items: HealthItem[]; noData: IdItem[] } {
   const items: HealthItem[] = [];
   const withoutData: IdItem[] = [];
   for (const rule of RULES) {
@@ -206,14 +207,14 @@ export function auditProfile(profile: PublicProfile): { nota: number; items: Hea
     }
     items.push({ id: rule.id, weight: rule.weight, ...result, pointsLost: 0 });
   }
-  const weight = items.reduce((soma, item) => soma + item.weight, 0);
-  const points = items.reduce((soma, item) => soma + gain(item.estado, item.weight), 0);
+  const weight = items.reduce((sum, item) => sum + item.weight, 0);
+  const points = items.reduce((sum, item) => sum + gain(item.state, item.weight), 0);
   const rating = weight === 0 ? 0 : Math.round((points / weight) * 100);
   const withLoss = items.map((item) => ({
     ...item,
-    pointsLost: weight === 0 ? 0 : Math.round(((item.weight - gain(item.estado, item.weight)) / weight) * 100),
+    pointsLost: weight === 0 ? 0 : Math.round(((item.weight - gain(item.state, item.weight)) / weight) * 100),
   }));
-  return { nota: rating, items: withLoss, semDado: withoutData };
+  return { score: rating, items: withLoss, noData: withoutData };
 }
 
 export type IdManual =
@@ -238,35 +239,35 @@ export const CHECKLIST_MANUAL: readonly IdManual[] = [
 const IDS_ASK = ["descricao", "servicos", "atributos", "horario"] as const;
 
 export type AskRow =
-  | { id: (typeof IDS_ASK)[number]; origem: "nota"; estado: ItemState | "sem_leitura" }
-  | { id: "faq-site"; origem: "manual" };
+  | { id: (typeof IDS_ASK)[number]; source: "nota"; state: ItemState | "sem_leitura" }
+  | { id: "faq-site"; source: "manual" };
 
 export function askRows(items: readonly HealthItem[]): AskRow[] {
   const byId = new Map(items.map((item) => [item.id, item]));
-  const rows: AskRow[] = IDS_ASK.map((id) => ({ id, origem: "nota", estado: byId.get(id)?.estado ?? "sem_leitura" }));
-  rows.push({ id: "faq-site", origem: "manual" });
+  const rows: AskRow[] = IDS_ASK.map((id) => ({ id, source: "nota", state: byId.get(id)?.state ?? "sem_leitura" }));
+  rows.push({ id: "faq-site", source: "manual" });
   return rows;
 }
 
-export type ProgressPoint = { em: string; nota: number };
+export type ProgressPoint = { at: string; score: number };
 
 export type Origin = "leitura" | "exemplo";
 
 export type HealthScreen = {
-  nome: string;
+  name: string;
   profile: PublicProfile;
-  nota: number;
-  creditos: number;
-  notaGoogle: number | null;
-  totalAvaliacoes: number;
+  score: number;
+  credits: number;
+  googleRating: number | null;
+  reviewCount: number;
   items: HealthItem[];
-  evolucao: ProgressPoint[];
+  progress: ProgressPoint[];
   manual: readonly IdManual[];
-  faltas: number;
-  parciais: number;
+  missing: number;
+  partial: number;
   unknown: IdItem[];
-  biggestGains: { id: IdItem; pontos: number }[];
-  origem: Origin;
+  biggestGains: { id: IdItem; points: number }[];
+  origin: Origin;
   ask: AskRow[];
 };
 
@@ -275,7 +276,7 @@ const STATE_ORDER: Record<ItemState, number> = { falta: 0, parcial: 1, ok: 2 };
 export function sortItems(items: readonly HealthItem[]): HealthItem[] {
   return items
     .map((item, index) => ({ item, index }))
-    .sort((a, b) => b.item.pointsLost - a.item.pointsLost || STATE_ORDER[a.item.estado] - STATE_ORDER[b.item.estado] || a.index - b.index)
+    .sort((a, b) => b.item.pointsLost - a.item.pointsLost || STATE_ORDER[a.item.state] - STATE_ORDER[b.item.state] || a.index - b.index)
     .map(({ item }) => item);
 }
 
@@ -283,30 +284,30 @@ export function buildScreen(profile: PublicProfile, progress: readonly ProgressP
   const audit = auditProfile(profile);
   const items = sortItems(audit.items);
   return {
-    nome: profile.name,
+    name: profile.name,
     profile,
-    nota: audit.nota,
-    creditos: healthCredits(),
-    notaGoogle: profile.googleRating,
-    totalAvaliacoes: profile.reviewCount,
+    score: audit.score,
+    credits: healthCredits(),
+    googleRating: profile.googleRating,
+    reviewCount: profile.reviewCount,
     items,
-    evolucao: [...progress],
+    progress: [...progress],
     manual: CHECKLIST_MANUAL,
-    faltas: items.filter((item) => item.estado === "falta").length,
-    parciais: items.filter((item) => item.estado === "parcial").length,
-    unknown: audit.semDado,
-    biggestGains: items.filter((item) => item.pointsLost > 0).slice(0, 3).map((item) => ({ id: item.id, pontos: item.pointsLost })),
-    origem: origin,
+    missing: items.filter((item) => item.state === "falta").length,
+    partial: items.filter((item) => item.state === "parcial").length,
+    unknown: audit.noData,
+    biggestGains: items.filter((item) => item.pointsLost > 0).slice(0, 3).map((item) => ({ id: item.id, points: item.pointsLost })),
+    origin,
     ask: askRows(audit.items),
   };
 }
 
 export const SAMPLE_HISTORY: readonly ProgressPoint[] = [
-  { em: "2026-08-30", nota: 48 },
-  { em: "2026-09-28", nota: 55 },
-  { em: "2026-10-26", nota: 61 },
-  { em: "2026-11-16", nota: 68 },
-  { em: "2026-11-29", nota: 74 },
+  { at: "2026-08-30", score: 48 },
+  { at: "2026-09-28", score: 55 },
+  { at: "2026-10-26", score: 61 },
+  { at: "2026-11-16", score: 68 },
+  { at: "2026-11-29", score: 74 },
 ];
 
 export const rawSampleProfile = {

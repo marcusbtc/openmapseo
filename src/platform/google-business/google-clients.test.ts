@@ -5,7 +5,7 @@ import { GoogleListingError, INFO, listingClient, READ_LISTING } from "./listing
 import { LocalPostsError, localPostsClient, V4 } from "./local-posts-api";
 import { BUSINESS_INFO_V1, LocationFieldsError, locationFieldsClient, searchCategories } from "./location-fields-api";
 import { listProfilePhotos } from "./media";
-import { METRICAS, PERF, performanceClient, PerformanceError } from "./performance-api";
+import { METRICS, PERF, performanceClient, PerformanceError } from "./performance-api";
 import { reviewsClient } from "./replies-api";
 import { SC, searchConsoleClient, SearchConsoleError } from "./search-console-api";
 
@@ -72,10 +72,10 @@ const answersOf = (call: Call, tested: Answer): Answer[] => call.answers?.(teste
 
 const POST = `${LOCATION}/localPosts/p1`;
 const post = { name: POST, summary: "Open on Sunday", state: "LIVE" };
-const readPost = { name: POST, tipo: "STANDARD", editavel: true, estado: "LIVE", criadaEm: null, link: null, texto: "Open on Sunday", cta: null, ctaUrl: null, imagem: null };
-const draft = { texto: "Open on Sunday", cta: null, ctaUrl: null, imagem: null };
+const readPost = { name: POST, type: "STANDARD", editable: true, state: "LIVE", createdAt: null, link: null, text: "Open on Sunday", cta: null, ctaUrl: null, image: null };
+const draft = { text: "Open on Sunday", cta: null, ctaUrl: null, image: null };
 const NO_POST = new LocalPostsError("indisponivel", "response without a post");
-const posts = (fetch: Fetch) => localPostsClient({ token: TOKEN, local: LOCATION, idioma: "en", fetch });
+const posts = (fetch: Fetch) => localPostsClient({ token: TOKEN, local: LOCATION, language: "en", fetch });
 
 const localPosts: Client = {
   name: "posts",
@@ -92,7 +92,7 @@ const localPosts: Client = {
     },
     {
       does: "create",
-      run: (fetch) => posts(fetch).criar(draft),
+      run: (fetch) => posts(fetch).create(draft),
       sends: [{ method: "POST", url: `${V4}/${LOCATION}/localPosts`, body: { languageCode: "en", topicType: "STANDARD", summary: "Open on Sunday" } }],
       answer: post,
       gives: readPost,
@@ -100,7 +100,7 @@ const localPosts: Client = {
     },
     {
       does: "edit",
-      run: (fetch) => posts(fetch).editar(POST, { ...draft, texto: "Open on Monday" }),
+      run: (fetch) => posts(fetch).edit(POST, { ...draft, text: "Open on Monday" }),
       answers: (tested) => [good(post), tested],
       sends: [
         { method: "GET", url: `${V4}/${POST}`, body: null },
@@ -126,7 +126,7 @@ const reviewsAndPhotos: Client = {
       run: (fetch) => reviews(fetch).list(),
       sends: [{ method: "GET", url: `${V4}/${LOCATION}/reviews?pageSize=50&orderBy=updateTime+desc`, body: null }],
       answer: { reviews: [{ name: REVIEW, starRating: "FIVE", createTime: "2026-12-01T10:00:00Z", comment: "Good bread", reviewer: { displayName: "Ana" } }] },
-      gives: [{ id: REVIEW, autor: "Ana", estrelas: 5, texto: "Good bread", criadaEm: "2026-12-01T10:00:00Z", respostaGoogle: null }],
+      gives: [{ id: REVIEW, author: "Ana", stars: 5, text: "Good bread", createdAt: "2026-12-01T10:00:00Z", googleReply: null }],
       givesWithoutBody: [],
     },
     {
@@ -183,9 +183,9 @@ const profileFields: Client = {
 };
 
 const LISTING = { title: "Corner Bakery", profile: { description: "Fresh bread" } };
-const readFields = { titulo: "Corner Bakery", descricao: "Fresh bread", horario: [], servicos: [], estruturados: 0, categoria: null, canServices: true, linkMaps: null };
+const readFields = { title: "Corner Bakery", description: "Fresh bread", hours: [], services: [], structuredCount: 0, category: null, canServices: true, mapsLink: null };
 const READ_REQUEST = { method: "GET", url: `${INFO}/locations/222?readMask=${READ_LISTING}`, body: null };
-const listing = (fetch: Fetch) => listingClient({ token: TOKEN, local: LOCATION, idioma: "en", fetch });
+const listing = (fetch: Fetch) => listingClient({ token: TOKEN, local: LOCATION, language: "en", fetch });
 
 const googleListing: Client = {
   name: "listing",
@@ -194,11 +194,11 @@ const googleListing: Client = {
   calls: [
     {
       does: "read",
-      run: (fetch) => listing(fetch).ler(),
+      run: (fetch) => listing(fetch).read(),
       sends: [READ_REQUEST],
       answer: LISTING,
       gives: readFields,
-      givesWithoutBody: { ...readFields, titulo: "", descricao: "" },
+      givesWithoutBody: { ...readFields, title: "", description: "" },
     },
     {
       does: "save",
@@ -206,13 +206,13 @@ const googleListing: Client = {
       answers: (tested) => [good(LISTING), tested, good(LISTING)],
       sends: [READ_REQUEST, { method: "PATCH", url: `${INFO}/locations/222?updateMask=profile.description`, body: { profile: { description: "Bread at dawn" } } }, READ_REQUEST],
       answer: {},
-      gives: { ficha: readFields, raw: LISTING, mascara: ["profile.description"] },
-      givesWithoutBody: { ficha: readFields, raw: LISTING, mascara: ["profile.description"] },
+      gives: { listing: readFields, raw: LISTING, mask: ["profile.description"] },
+      givesWithoutBody: { listing: readFields, raw: LISTING, mask: ["profile.description"] },
     },
   ],
 };
 
-const NO_VIEWS = Object.fromEntries(METRICAS.map((metric) => [metric, new Map<string, number>()]));
+const NO_VIEWS = Object.fromEntries(METRICS.map((metric) => [metric, new Map<string, number>()]));
 const performance = (fetch: Fetch) => performanceClient({ token: TOKEN, local: LOCATION, fetch });
 
 const performanceNumbers: Client = {
@@ -226,7 +226,7 @@ const performanceNumbers: Client = {
       sends: [
         {
           method: "GET",
-          url: `${PERF}/locations/222:fetchMultiDailyMetricsTimeSeries?${METRICAS.map((metric) => `dailyMetrics=${metric}`).join("&")}&dailyRange.start_date.year=2026&dailyRange.start_date.month=11&dailyRange.start_date.day=1&dailyRange.end_date.year=2026&dailyRange.end_date.month=11&dailyRange.end_date.day=30`,
+          url: `${PERF}/locations/222:fetchMultiDailyMetricsTimeSeries?${METRICS.map((metric) => `dailyMetrics=${metric}`).join("&")}&dailyRange.start_date.year=2026&dailyRange.start_date.month=11&dailyRange.start_date.day=1&dailyRange.end_date.year=2026&dailyRange.end_date.month=11&dailyRange.end_date.day=30`,
           body: null,
         },
       ],
@@ -236,7 +236,7 @@ const performanceNumbers: Client = {
     },
     {
       does: "read the search terms",
-      run: (fetch) => performance(fetch).termos("2026-10-01", "2026-11-30"),
+      run: (fetch) => performance(fetch).terms("2026-10-01", "2026-11-30"),
       sends: [
         {
           method: "GET",
@@ -245,7 +245,7 @@ const performanceNumbers: Client = {
         },
       ],
       answer: { searchKeywordsCounts: [{ searchKeyword: "bakery", insightsValue: { value: "12" } }] },
-      gives: [{ termo: "bakery", valor: 12, below: null }],
+      gives: [{ term: "bakery", value: 12, below: null }],
       givesWithoutBody: [],
     },
   ],
@@ -264,7 +264,7 @@ const searchConsole: Client = {
       run: (fetch) => searchConsoleOf(fetch).properties(),
       sends: [{ method: "GET", url: `${SC}/sites`, body: null }],
       answer: { siteEntry: [{ siteUrl: "sc-domain:bakery.example", permissionLevel: "siteOwner" }] },
-      gives: [{ url: "sc-domain:bakery.example", permissao: "siteOwner" }],
+      gives: [{ url: "sc-domain:bakery.example", permission: "siteOwner" }],
       givesWithoutBody: [],
     },
     {
@@ -278,7 +278,7 @@ const searchConsole: Client = {
         },
       ],
       answer: { rows: [{ keys: ["bread"], clicks: 2, impressions: 40, ctr: 0.05, position: 3.5 }] },
-      gives: [{ keys: ["bread"], cliques: 2, impressions: 40, ctr: 0.05, posicao: 3.5 }],
+      gives: [{ keys: ["bread"], clicks: 2, impressions: 40, ctr: 0.05, position: 3.5 }],
       givesWithoutBody: [],
     },
   ],
@@ -394,7 +394,7 @@ describe("requests to Google: steps around a refusal", () => {
     for (const failed of [answer(500, ""), unreachable, late, cut(200)]) {
       const google = fakeGoogle([good(LISTING), good({}), failed]);
       const sent = { ...LISTING, profile: { description: "Bread at dawn" } };
-      await expectOutcome(listing(google.fetch).save({ descricao: "Bread at dawn" }), { ficha: { ...readFields, descricao: "Bread at dawn" }, raw: sent, mascara: ["profile.description"] }, "save");
+      await expectOutcome(listing(google.fetch).save({ descricao: "Bread at dawn" }), { listing: { ...readFields, description: "Bread at dawn" }, raw: sent, mask: ["profile.description"] }, "save");
     }
   });
 

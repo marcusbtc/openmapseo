@@ -9,7 +9,7 @@ import { readBalance } from "@/features/gbp/balance";
 import { quote } from "@/features/gbp/prices";
 import { EmptyCard } from "@/features/reports/parts";
 import { screenTitle } from "@/demo/health";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import { currentScope } from "@/features/team/scope";
@@ -41,7 +41,7 @@ export default async function AiPromptsPage({ searchParams }: { searchParams: Pr
       </PageHeader>
       <AiTabs current="prompts" />
       {!profile ? (
-        <EmptyCard titulo={ta("noProfileTitle")} texto={ta("noProfileText")} acao={{ href: "/app/profile", rotulo: ta("noProfileAction"), principal: true }} />
+        <EmptyCard title={ta("noProfileTitle")} text={ta("noProfileText")} action={{ href: "/app/profile", label: ta("noProfileAction"), principal: true }} />
       ) : (
         <>
           <p className="oml-s">{t("profileLine", { name: profile.name })}</p>

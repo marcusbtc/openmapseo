@@ -11,7 +11,7 @@ import { COST, reviewCard, cameFromLink } from "@/features/extension/target";
 
 import "@/ui/app/reviews-posts.css";
 import "@/features/reviews/review-card.css";
-import type { PageQuery } from "@/features/businesses/address";
+import type { PageQuery } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
 
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: screenTitle(t("reviewCard")) } };
 }
 
-function Pino() {
+function Pin() {
   return (
     <svg width={28} height={28} viewBox="4 3 40 40" aria-hidden="true" className="cx-card-qr-pin">
       <defs>
@@ -63,7 +63,7 @@ export default async function ReviewCard({ searchParams }: { searchParams: Promi
       {card ? (
         <div className="cx-card-qr-column">
           <section className="oml-card oml-roomy cx-card-qr" data-align="center" aria-labelledby="card-avaliacao">
-            <Pino />
+            <Pin />
             <h2 id="card-avaliacao">{target?.name ?? t("cardTitle")}</h2>
             <div className="cx-card-qr-code" dangerouslySetInnerHTML={{ __html: card.svg }} />
             <p className="cx-card-qr-callout">{t("cardScan")}</p>

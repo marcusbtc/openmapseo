@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { AppIcon, type IconName } from "@/ui/app/icons";
-import Link from "@/ui/app/link";
+import { MenuLink } from "@/ui/app/menu-link";
 
 const TABS: Array<{ href: string; labelKey: "tabHome" | "tabGrid" | "reviews" | "calendar"; icon: IconName }> = [
   { href: "/app", labelKey: "tabHome", icon: "home" },
@@ -26,10 +26,10 @@ export function MobileTabs() {
       {TABS.map((tab) => {
         const active = currentTab(pathname, tab.href);
         return (
-          <Link key={tab.href} href={tab.href} className="cx-tab" aria-current={active ? "page" : undefined}>
+          <MenuLink key={tab.href} href={tab.href} className="cx-tab" aria-current={active ? "page" : undefined}>
             <AppIcon name={tab.icon} size={20} />
             <span>{t(tab.labelKey)}</span>
-          </Link>
+          </MenuLink>
         );
       })}
     </nav>

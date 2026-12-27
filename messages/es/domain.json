@@ -23,7 +23,7 @@
       "analyzing": "Leyendo el sitio…",
       "cost": "{credits} créditos por análisis",
       "balance": "Saldo: {balance, plural, one {# crédito} other {# créditos}}",
-      "topUp": "Ver planes y precios",
+      "topUp": "Agregar créditos",
       "done": "Listo: visión del dominio y backlinks actualizados",
       "doneNoBacklinks": "Listo, sin los backlinks esta vez. Los créditos de los backlinks volvieron a tu saldo.",
       "repeated": "Este análisis ya se hizo. No se cobró de nuevo.",

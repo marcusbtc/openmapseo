@@ -29,6 +29,6 @@ export function dateText(date: Date | null, locale: string, withTime = true): st
 
 export function reasonText(t: Translate, code: string | null, detail: string | null): string {
   if (detail) return detail;
-  const known = ["token", "permissao", "api_desligada", "limite", "recusado", "nao_encontrado", "indisponivel", "no_google", "no_profile", "balance", "busy", "off", "wait", "failed", "role"];
+  const known = ["token", "permissao", "api_desligada", "limite", "recusado", "nao_encontrado", "indisponivel", "no_google", "no_profile", "balance", "busy", "off", "wait", "interrupted", "failed", "role"];
   return t(`error.${code && known.includes(code) ? code : "failed"}`);
 }

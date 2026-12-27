@@ -66,12 +66,12 @@ describe("rank tracking in the monthly report", () => {
 });
 
 const BASE: ReportInput = {
-  periodo: "2027-01",
-  agora: at("2027-02-02T12:00:00Z"),
-  perfil: { name: "Bakery Bella", city: "Lisbon", category: null, site: null, ratingHundredths: null, reviewCount: null },
+  period: "2027-01",
+  now: at("2027-02-02T12:00:00Z"),
+  profile: { name: "Bakery Bella", city: "Lisbon", category: null, site: null, ratingHundredths: null, reviewCount: null },
   readings: [],
-  avaliacoes: null,
-  postagens: null,
+  reviews: null,
+  posts: null,
 };
 
 function textOf(bytes: Uint8Array): string {
@@ -121,7 +121,7 @@ describe("rank tracking in what the client reads", () => {
     const pdf = textOf(reportPdf(data, normalizeBrand({}, "Agency"), t, "en"));
     assert.ok(pdf.includes("bakery"), "pdf keyword");
     assert.ok(pdf.includes("60%"), "pdf share");
-    const { html } = buildEmail(data, { name: "Agency", color: "#D1E231" }, { pagina: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" }, t, "en");
+    const { html } = buildEmail(data, { name: "Agency", color: "#D1E231" }, { page: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" }, t, "en");
     assert.ok(html.includes("bakery"));
     assert.ok(html.includes("60%"));
   });

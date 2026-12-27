@@ -1,16 +1,16 @@
 import type { CtaKind, Draft, GooglePost } from "@/platform/google-business/local-posts";
 
-export type Fields = { texto: string; cta: CtaKind | "none"; ctaUrl: string; imagem: string };
+export type Fields = { text: string; cta: CtaKind | "none"; ctaUrl: string; image: string };
 
 export type Phase =
-  | { tipo: "lista"; aviso?: { ok: boolean; texto: string } }
-  | { tipo: "editando"; alvo: string; campos: Fields; erro?: string }
-  | { tipo: "previa"; alvo: string; campos: Fields; rascunho: Draft; assinatura: string; erro?: string };
+  | { type: "lista"; notice?: { ok: boolean; text: string } }
+  | { type: "editando"; target: string; fields: Fields; error?: string }
+  | { type: "previa"; target: string; fields: Fields; draft: Draft; signature: string; error?: string };
 
-export const EMPTY: Fields = { texto: "", cta: "none", ctaUrl: "", imagem: "" };
+export const EMPTY: Fields = { text: "", cta: "none", ctaUrl: "", image: "" };
 
-export const fieldsOf = (p: GooglePost): Fields => ({ texto: p.texto, cta: p.cta ?? "none", ctaUrl: p.ctaUrl ?? "", imagem: p.imagem ?? "" });
+export const fieldsOf = (p: GooglePost): Fields => ({ text: p.text, cta: p.cta ?? "none", ctaUrl: p.ctaUrl ?? "", image: p.image ?? "" });
 
 export function withFields(phase: Phase, patch: Partial<Fields>): Phase {
-  return phase.tipo === "editando" ? { ...phase, campos: { ...phase.campos, ...patch }, erro: undefined } : phase;
+  return phase.type === "editando" ? { ...phase, fields: { ...phase.fields, ...patch }, error: undefined } : phase;
 }

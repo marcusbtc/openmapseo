@@ -16,8 +16,8 @@ export type ListRefresh = {
 
 export function refreshNotice(r: BusinessesResult, t: Translate): Notice {
   if (r.ok) return { tone: "ok", text: t("refreshed", { total: r.total ?? 0 }) };
-  if (r.codigo === "espere") return { tone: "bad", text: t("refreshWait") };
-  if (r.codigo === "expirado") return { tone: "bad", text: t("refreshExpired"), reconnect: true };
+  if (r.code === "espere") return { tone: "bad", text: t("refreshWait") };
+  if (r.code === "expirado") return { tone: "bad", text: t("refreshExpired"), reconnect: true };
   return { tone: "bad", text: t("refreshFailed") };
 }
 

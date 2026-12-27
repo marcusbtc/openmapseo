@@ -28,7 +28,7 @@ export function LocationsFilters({
       </label>
       <label className="oml-lb lc-filter">
         {t("status")}
-        <select className="oml-in" name="estado" defaultValue={f.estado ?? ""}>
+        <select className="oml-in" name="estado" defaultValue={f.state ?? ""}>
           <option value="">{t("all")}</option>
           {(["ruim", "atencao", "sem_leitura", "ok"] as const).map((s) => (
             <option key={s} value={s}>
@@ -40,7 +40,7 @@ export function LocationsFilters({
       {cities.length > 1 ? (
         <label className="oml-lb lc-filter">
           {t("city")}
-          <select className="oml-in" name="cidade" defaultValue={f.cidade ?? ""}>
+          <select className="oml-in" name="cidade" defaultValue={f.city ?? ""}>
             <option value="">{t("all")}</option>
             {cities.map((c) => (
               <option key={c} value={c}>
@@ -53,7 +53,7 @@ export function LocationsFilters({
       {groups.length > 1 ? (
         <label className="oml-lb lc-filter">
           {t("group")}
-          <select className="oml-in" name="grupo" defaultValue={f.grupo ?? ""}>
+          <select className="oml-in" name="grupo" defaultValue={f.group ?? ""}>
             <option value="">{t("all")}</option>
             {groups.map((g) => (
               <option key={g} value={g}>
@@ -65,7 +65,7 @@ export function LocationsFilters({
       ) : null}
       <label className="oml-lb lc-filter">
         {t("sort")}
-        <select className="oml-in" name="ordem" defaultValue={f.ordem}>
+        <select className="oml-in" name="ordem" defaultValue={f.order}>
           {ORDERS.map((o) => (
             <option key={o} value={o}>
               {t(`order.${o}`)}
@@ -78,7 +78,7 @@ export function LocationsFilters({
           {t("apply")}
         </button>
         {filtering ? (
-          <Link className="oml-btn3 oml-sm" href={locationsLink(f, { q: "", estado: null, cidade: null, grupo: null })}>
+          <Link className="oml-btn3 oml-sm" href={locationsLink(f, { q: "", state: null, city: null, group: null })}>
             {t("clear")}
           </Link>
         ) : null}

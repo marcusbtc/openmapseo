@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { oauthBaseUrl, redirectUri } from "@/features/connections/oauth";
+import { oauthBaseUrl, redirectUri } from "@/platform/google-connection/oauth";
 import { SERVER_VARIABLES, type ServerServiceId } from "@/features/settings/services";
 import { CopyButton } from "@/ui/app/copy-button";
 

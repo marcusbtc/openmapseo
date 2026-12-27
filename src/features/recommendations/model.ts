@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import type { WritingLanguage } from "@/features/posts/ai-writer";
+import { jsonObject } from "@/platform/json";
 
 export const ACTION_SCREENS = {
   profile: "/app/profile",
@@ -100,18 +101,6 @@ export function recommendationPrompt(r: ProfileReadings, language: WritingLangua
     'Answer with JSON only, no code fence: {"actions": [{"title": "...", "detail": "...", "screen": "posts"}]}.',
   ].join(" ");
   return { system, user: ["Readings:", "<readings>", JSON.stringify(r), "</readings>"].join("\n") };
-}
-
-function jsonObject(raw: string): Record<string, unknown> | null {
-  const start = raw.indexOf("{");
-  const end = raw.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  try {
-    const value: unknown = JSON.parse(raw.slice(start, end + 1));
-    return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
 }
 
 function clip(value: string, max: number): string {

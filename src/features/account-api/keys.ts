@@ -5,7 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { AccountApiKey as AccountKey, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/platform/db/prisma";
 
-import { offeredScopes } from "./scopes";
+import { offeredScopes } from "@/platform/auth/agents/account-scopes";
 
 const ACCOUNT_KEY_PREFIX = "oms_";
 export const MAX_ACTIVE_KEYS = 10;

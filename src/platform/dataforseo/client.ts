@@ -1,4 +1,4 @@
-import { dollarsToMicroUsd, microUsd, type MicroUsd } from "@/features/gbp/money";
+import { dollarsToMicroUsd, microUsd, type MicroUsd } from "@/platform/money";
 import type { DataHints } from "@/platform/hosted/providers";
 import { hostedState, usesHosted } from "@/platform/hosted/state";
 
@@ -19,6 +19,7 @@ type CallEntry = {
   endpoint: string;
   statusHttp: number;
   costMicroUsd: MicroUsd;
+  durationMs: number;
   taskId: string | null;
   ok: boolean;
   error: string | null;
@@ -111,6 +112,8 @@ async function send(call: DataForSeoCall, fetcher: typeof fetch, access: DataFor
 }
 
 export async function callDataForSeo(call: DataForSeoCall, deps: Deps): Promise<CallResponse> {
+  const start = performance.now();
+  const durationMs = () => Math.round(performance.now() - start);
   try {
     const reply = await send(call, deps.fetch, deps.access);
     const code = statusApi(reply.body);
@@ -121,6 +124,7 @@ export async function callDataForSeo(call: DataForSeoCall, deps: Deps): Promise<
         endpoint: call.endpoint,
         statusHttp: reply.httpStatus,
         costMicroUsd: "hosted" in deps.access ? microUsd(0) : bodyCost(reply.body, call.quotedCostMicroUsd, ok),
+        durationMs: durationMs(),
         taskId: taskId(reply.body),
         ok,
         error: ok ? null : `HTTP ${reply.httpStatus}`,
@@ -133,6 +137,7 @@ export async function callDataForSeo(call: DataForSeoCall, deps: Deps): Promise<
         endpoint: call.endpoint,
         statusHttp: 0,
         costMicroUsd: microUsd(0),
+        durationMs: durationMs(),
         taskId: null,
         ok: false,
         error: e instanceof Error ? e.message : "falha de rede",

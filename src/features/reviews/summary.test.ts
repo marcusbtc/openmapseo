@@ -3,12 +3,12 @@ import { describe, it } from "node:test";
 
 import type { Review, Stars } from "./machine";
 import { filter } from "./machine";
-import { filterOf, hrefDe, shownOf, sortOf, sortReviews, viewHref, viewOf } from "./profile-search";
+import { filterOf, hrefOf, shownOf, sortOf, sortReviews, viewHref, viewOf } from "./profile-search";
 import { MONTHS_SHOWN, reviewStatus, summarizeReviews, themeSides } from "./summary";
 
 const NOW = new Date("2026-12-20T15:00:00Z");
 
-const review = (id: string, estrelas: Stars, criadaEm: string, more: Partial<Review> = {}): Review => ({ id, autor: `Guest ${id}`, estrelas, texto: "", criadaEm, respostaGoogle: null, sinal: "visto", fase: { tipo: "sem_rascunho" }, ...more });
+const review = (id: string, stars: Stars, createdAt: string, more: Partial<Review> = {}): Review => ({ id, autor: `Guest ${id}`, estrelas: stars, texto: "", criadaEm: createdAt, respostaGoogle: null, sinal: "visto", fase: { tipo: "sem_rascunho" }, ...more });
 
 const LIST = [
   review("a", 5, "2026-12-10T12:00:00Z", { respostaGoogle: "Thanks" }),
@@ -69,12 +69,12 @@ describe("review list address", () => {
     assert.deepEqual(idsOf(viewHref({}, "drafts")), ["c"]);
     assert.deepEqual(idsOf(viewHref({}, "approved")), ["d"]);
     assert.deepEqual(idsOf(viewHref({}, "changed")), ["b", "d"]);
-    assert.deepEqual(idsOf(hrefDe({}, { s: "1", e: "low" })), ["b", "d"]);
+    assert.deepEqual(idsOf(hrefOf({}, { s: "1", e: "low" })), ["b", "d"]);
   });
 
   it("a view keeps the rating and the order, and a new filter goes back to the first reviews", () => {
     assert.equal(viewHref({ e: "5", o: "oldest", s: "1", n: "40" }, "drafts"), "/app/reviews?e=5&f=aguardando&o=oldest");
-    assert.equal(hrefDe({ s: "1", n: "40" }, {}), "/app/reviews?s=1&n=40");
+    assert.equal(hrefOf({ s: "1", n: "40" }, {}), "/app/reviews?s=1&n=40");
     assert.equal(shownOf({ n: "40" }), 40);
     assert.equal(shownOf({ n: "-3" }), 20);
   });

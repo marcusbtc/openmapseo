@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { MONTHLY_PLANS } from "@/features/billing/offer";
 import { PRICE_ITEMS } from "@/features/gbp/prices";
 
 import { creditsCsv, LABEL_KEYS, labelKey, monthRange, monthsBetween, profileOfReference, readCreditFilter, storedTypes } from "./model";
@@ -14,7 +13,7 @@ describe("credit movement labels", () => {
     for (const item of PRICE_ITEMS) assert.notEqual(labelKey("gasto", item), "other", item);
     assert.equal(labelKey("gasto", "gradePonto"), "gridPoint");
     assert.equal(labelKey("reembolso", "motor:avaliacoes"), "reviewsAnalysis");
-    assert.equal(labelKey("recarga", MONTHLY_PLANS[0]!.id), "monthlyPlan");
+    assert.equal(labelKey("recarga", "omseo_sub_1250_monthly"), "monthlyPlan");
     assert.equal(labelKey("recarga", "payg"), "payAsYouGo");
     assert.equal(labelKey("recarga", "old-pack"), "creditPack");
     assert.equal(labelKey("ajuste", "anything"), "adjustment");

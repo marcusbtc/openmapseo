@@ -22,24 +22,24 @@ export function previousPeriod(d: Date): string {
 }
 
 export function nextPeriod(period: string): string {
-  return periodOf(periodBounds(period).fim);
+  return periodOf(periodBounds(period).end);
 }
 
-export function periodBounds(period: string): { inicio: Date; fim: Date } {
+export function periodBounds(period: string): { start: Date; end: Date } {
   const m = PERIOD.exec(period);
   if (!m) throw new Error(`invalid period: ${period}`);
   const year = Number(m[1]);
-  const mes = Number(m[2]) - 1;
-  return { inicio: new Date(Date.UTC(year, mes, 1)), fim: new Date(Date.UTC(year, mes + 1, 1)) };
+  const month = Number(m[2]) - 1;
+  return { start: new Date(Date.UTC(year, month, 1)), end: new Date(Date.UTC(year, month + 1, 1)) };
 }
 
 export function monthName(period: string, language: ReportLanguage): string {
-  const { inicio } = periodBounds(period);
-  const text = new Intl.DateTimeFormat(language, { month: "long", year: "numeric", timeZone: "UTC" }).format(inicio);
+  const { start } = periodBounds(period);
+  const text = new Intl.DateTimeFormat(language, { month: "long", year: "numeric", timeZone: "UTC" }).format(start);
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-const monthOnly = (period: string, language: ReportLanguage, month: "long" | "short") => new Intl.DateTimeFormat(language, { month, timeZone: "UTC" }).format(periodBounds(period).inicio).replace(/\.$/, "");
+const monthOnly = (period: string, language: ReportLanguage, month: "long" | "short") => new Intl.DateTimeFormat(language, { month, timeZone: "UTC" }).format(periodBounds(period).start).replace(/\.$/, "");
 
 export const monthWord = (period: string, language: ReportLanguage) => monthOnly(period, language, "long");
 export const shortMonth = (period: string, language: ReportLanguage) => monthOnly(period, language, "short");

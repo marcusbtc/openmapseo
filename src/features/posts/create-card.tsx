@@ -11,8 +11,8 @@ export function CreateCard({ setup, calendar, onFill }: { setup: CalendarSetup; 
   const { aiOn, aiPrice, imageAi } = setup;
   const t = useTranslations("app.calendario.dash");
   const ways: Way[] = [
-    { key: "one", icon: PenLine, price: aiPrice, run: () => calendar.irPara("escrever", null, { ai: true }) },
-    ...(imageAi ? [{ key: "image" as const, icon: ImagePlus, price: aiPrice + imageAi.price, run: () => calendar.irPara("escrever", null, { ai: true, image: true }) }] : []),
+    { key: "one", icon: PenLine, price: aiPrice, run: () => calendar.goTo("escrever", null, { ai: true }) },
+    ...(imageAi ? [{ key: "image" as const, icon: ImagePlus, price: aiPrice + imageAi.price, run: () => calendar.goTo("escrever", null, { ai: true, image: true }) }] : []),
     { key: "month", icon: CalendarPlus, price: aiPrice, run: onFill },
   ];
   return (

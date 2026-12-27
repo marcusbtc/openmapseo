@@ -74,19 +74,19 @@ function googleContact({ values, serviceArea }: LiveFields, savedName: string): 
 
 function savedContact(card: Card): Contact {
   return {
-    name: card.nome,
-    claimed: card.reivindicado?.valor ?? null,
-    primaryCategory: card.categoria?.valor.principal ?? null,
-    additionalCategories: card.categoria?.valor.extras ?? [],
-    phone: card.telefone?.valor ?? null,
-    site: card.site?.valor ?? null,
-    place: card.endereco ? { address: card.endereco } : null,
+    name: card.name,
+    claimed: card.claimed?.value ?? null,
+    primaryCategory: card.category?.value.principal ?? null,
+    additionalCategories: card.category?.value.extras ?? [],
+    phone: card.phone?.value ?? null,
+    site: card.site?.value ?? null,
+    place: card.address ? { address: card.address } : null,
     unread: SAVED_CONTACT.filter((id) => card.states[id] === "desconhecido"),
   };
 }
 
 function listingOf(listing: GoogleListing | null, reading: PublicProfile | null): Listing {
-  if (listing) return { description: text(listing.descricao), hours: { week: listing.horario }, services: listing.servicos.map((service) => service.nome), suggested: listing.estruturados, unread: [] };
+  if (listing) return { description: text(listing.description), hours: { week: listing.hours }, services: listing.services.map((service) => service.name), suggested: listing.structuredCount, unread: [] };
   if (reading) return { description: text(reading.description), hours: { days: reading.daysWithHours }, services: present(reading.services), suggested: 0, unread: [] };
   return NO_LISTING;
 }
@@ -108,11 +108,11 @@ function fieldOf<T>(state: ItemState | undefined, value: T | null): Field<T> {
 }
 
 export function buildBoard({ card, reading, live, labelsOf }: { card: Card; reading: PublicProfile | null; live: LiveGoogle; labelsOf: (attributes: string[]) => string[] }): Board {
-  const contact = live.fields ? googleContact(live.fields, card.nome) : savedContact(card);
+  const contact = live.fields ? googleContact(live.fields, card.name) : savedContact(card);
   const listing = listingOf(live.listing, reading);
   const album = albumOf(live.photos, reading);
   const amenities = attributesOf(live.fields, reading);
-  const rating = card.nota && { value: card.nota.valor.valor, total: card.nota.valor.total };
+  const rating = card.rating && { value: card.rating.value.value, total: card.rating.value.total };
 
   const unread = new Set([contact, listing, album, amenities].flatMap((source) => source.unread));
   const items = auditProfile({
@@ -122,12 +122,12 @@ export function buildBoard({ card, reading, live, labelsOf }: { card: Card; read
     placeId: NO_PLACE,
     fullAddress: contact.place !== null,
     description: listing.description,
-    daysWithHours: "week" in listing.hours ? new Set(listing.hours.week.map((period) => period.dia)).size : listing.hours.days,
+    daysWithHours: "week" in listing.hours ? new Set(listing.hours.week.map((period) => period.day)).size : listing.hours.days,
     googleRating: rating?.value ?? null,
     reviewCount: rating?.total ?? 0,
     services: [...listing.services, ...Array.from({ length: listing.suggested }, () => "suggested")],
   }).items.filter((item) => !unread.has(item.id));
-  const states: Partial<Record<IdItem, ItemState>> = Object.fromEntries(items.map((item) => [item.id, item.estado]));
+  const states: Partial<Record<IdItem, ItemState>> = Object.fromEntries(items.map((item) => [item.id, item.state]));
 
   return {
     name: contact.name,
@@ -145,32 +145,6 @@ export function buildBoard({ card, reading, live, labelsOf }: { card: Card; read
       servicos: fieldOf(states.servicos, listing.services),
       atributos: fieldOf(states.atributos, labelsOf(amenities.attributes)),
     },
-    gaps: items.filter((item) => item.estado !== "ok").sort((a, b) => b.pointsLost - a.pointsLost).map((item) => item.id),
+    gaps: items.filter((item) => item.state !== "ok").sort((a, b) => b.pointsLost - a.pointsLost).map((item) => item.id),
   };
-}
-
-export const isUnread = (field: Field<unknown>): boolean => field.state === "desconhecido";
-
-export type WeekDay = { day: Period["dia"]; bars: { start: number; end: number }[]; periods: Period[] };
-
-const HOUR_MINUTES = 60;
-const DAY_MINUTES = 24 * HOUR_MINUTES;
-const minutesOf = (time: string) => {
-  const [hours, minutes] = time.split(":").map(Number);
-  return hours * HOUR_MINUTES + minutes;
-};
-
-export function weekOf(hours: readonly Period[], days: readonly Period["dia"][]): WeekDay[] {
-  const spans = hours.map((period) => {
-    const start = minutesOf(period.abre);
-    const closes = minutesOf(period.fecha);
-    return { period, start, end: closes <= start ? DAY_MINUTES : closes };
-  });
-  const first = Math.floor(Math.min(...spans.map((span) => span.start), DAY_MINUTES) / HOUR_MINUTES) * HOUR_MINUTES;
-  const last = Math.ceil(Math.max(...spans.map((span) => span.end), 0) / HOUR_MINUTES) * HOUR_MINUTES;
-  const share = (minute: number) => ((minute - first) / Math.max(1, last - first)) * 100;
-  return days.map((day) => {
-    const own = spans.filter((span) => span.period.dia === day);
-    return { day, periods: own.map((span) => span.period), bars: own.map((span) => ({ start: share(span.start), end: share(span.end) })) };
-  });
 }

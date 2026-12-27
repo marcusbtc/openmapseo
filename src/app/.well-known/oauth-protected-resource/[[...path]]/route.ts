@@ -1,7 +1,7 @@
 import { preflight, publicJson } from "@/features/mcp-auth/http";
 import { oauthBase } from "@/features/mcp-auth/base";
-import { mcpResource, protectedResourceMetadata } from "@/features/mcp-auth/metadata";
-import { MCP_PATH } from "@/features/mcp-auth/paths";
+import { mcpResource, protectedResourceMetadata } from "@/platform/auth/agents/metadata";
+import { MCP_PATH } from "@/platform/auth/agents/paths";
 
 export const dynamic = "force-dynamic";
 

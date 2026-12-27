@@ -5,9 +5,9 @@ import { useEffect, useRef } from "react";
 
 import Link from "@/ui/app/link";
 
-export type ItemMenu = { href: string; texto: string; atual: boolean };
+export type ItemMenu = { href: string; text: string; current: boolean };
 
-export function MenuInsights({ rotulo, valor, aria, small, items }: { rotulo?: string; valor: string; aria: string; small?: boolean; items: ItemMenu[] }) {
+export function MenuInsights({ label, value, aria, small, items }: { label?: string; value: string; aria: string; small?: boolean; items: ItemMenu[] }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const close = (e: Event) => {
@@ -32,8 +32,8 @@ export function MenuInsights({ rotulo, valor, aria, small, items }: { rotulo?: s
     <details ref={ref} className={`ins-menu${small ? " ins-menu--small" : ""}`}>
       <summary className={small ? "oml-btn2 oml-sm" : "oml-btn2"} aria-label={aria}>
         <span className="ins-menu-text">
-          {rotulo ? <span className="ins-menu-label">{rotulo}</span> : null}
-          <span className="ins-menu-value">{valor}</span>
+          {label ? <span className="ins-menu-label">{label}</span> : null}
+          <span className="ins-menu-value">{value}</span>
         </span>
         <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
       </summary>
@@ -44,12 +44,12 @@ export function MenuInsights({ rotulo, valor, aria, small, items }: { rotulo?: s
               className="ins-menu-item"
               href={it.href}
               scroll={false}
-              aria-current={it.atual ? "true" : undefined}
+              aria-current={it.current ? "true" : undefined}
               onClick={() => {
                 if (ref.current) ref.current.open = false;
               }}
             >
-              {it.texto}
+              {it.text}
             </Link>
           </li>
         ))}

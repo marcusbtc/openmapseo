@@ -59,7 +59,7 @@
       "run": "Leer posiciones",
       "running": "Leyendo…",
       "runningNote": "Cada palabra tarda unos segundos. Puedes dejar la pantalla abierta.",
-      "topUp": "Ver planes y precios",
+      "topUp": "Agregar créditos",
       "done": "Listo: {done, plural, one {# palabra leída} other {# palabras leídas}}, {found} en las {max} primeras.{credits, plural, =0 {} one { # crédito usado.} other { # créditos usados.}}",
       "donePartial": "{failed, plural, one {# consulta falló y su crédito volvió.} other {# consultas fallaron y sus créditos volvieron.}}",
       "doneRepeated": "Esa lectura ya se hizo. No se cobró nada de nuevo.",

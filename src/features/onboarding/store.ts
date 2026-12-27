@@ -124,8 +124,8 @@ async function saveBusiness(accountId: string, before: Onboarding, answers: Answ
     if (current) await replaceBusiness(accountId, current.id, profileId);
     return { ok: true, profileId, answers };
   }
-  const connected = await connectProfile(accountId, { nome: answers.businessName, cidade: answers.city, link: answers.mapsLink }, options);
-  if (!connected.ok) return { ok: false, error: connected.codigo === "saldo" ? "balance" : connected.codigo === "link" ? "link" : "name" };
+  const connected = await connectProfile(accountId, { name: answers.businessName, city: answers.city, link: answers.mapsLink }, options);
+  if (!connected.ok) return { ok: false, error: connected.code === "saldo" ? "balance" : connected.code === "link" ? "link" : "name" };
   const { profile } = connected;
   if (answers.site && !profile.site) await db.googleProfile.updateMany({ where: { id: profile.id, accountId }, data: { site: answers.site } });
   if (current) await replaceBusiness(accountId, current.id, profile.id);

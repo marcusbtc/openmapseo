@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { writerAccount } from "@/platform/auth/app-session";
+import { writerAccount } from "@/features/team/scope";
 import { userIsAdmin } from "@/features/admin/admin-access";
 import { saveSystem } from "@/features/admin/system";
 import { saveGeneralConfig } from "@/platform/config";

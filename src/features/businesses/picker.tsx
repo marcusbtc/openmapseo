@@ -10,41 +10,41 @@ import { groupByAccount, matchesSearch, type ListedLocation } from "@/platform/g
 
 import { AccountSection } from "./account-section";
 
-type Notice = { tipo: "ok" | "erro"; texto: string };
+type Notice = { type: "ok" | "erro"; text: string };
 
 export function BusinessPicker({
-  locais,
+  locations,
   listedAt,
-  podeEditar,
-  primeiraVez,
+  canEdit,
+  firstTime,
   listNotice,
   save,
 }: {
-  locais: ListedLocation[];
+  locations: ListedLocation[];
   listedAt: string | null;
-  podeEditar: boolean;
-  primeiraVez: boolean;
+  canEdit: boolean;
+  firstTime: boolean;
   listNotice: Notice | null;
   save: (ids: string[]) => Promise<BusinessesResult>;
 }) {
   const t = useTranslations("app.empresas");
-  const initial = useMemo(() => new Set(locais.filter((l) => l.selecionada).map((l) => l.id)), [locais]);
+  const initial = useMemo(() => new Set(locations.filter((l) => l.selected).map((l) => l.id)), [locations]);
   const [rawMarked, setMarked] = useState<ReadonlySet<string>>(initial);
   const [rawBase, setBase] = useState<ReadonlySet<string>>(initial);
-  const currentIds = useMemo(() => new Set(locais.map((l) => l.id)), [locais]);
+  const currentIds = useMemo(() => new Set(locations.map((l) => l.id)), [locations]);
   const markedItems = useMemo(() => new Set([...rawMarked].filter((id) => currentIds.has(id))), [rawMarked, currentIds]);
   const base = useMemo(() => new Set([...rawBase].filter((id) => currentIds.has(id))), [rawBase, currentIds]);
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState<Notice | null>(listNotice);
   const [pending, start] = useTransition();
 
-  const shown = useMemo(() => locais.filter((l) => matchesSearch(l, search)), [locais, search]);
+  const shown = useMemo(() => locations.filter((l) => matchesSearch(l, search)), [locations, search]);
   const groups = useMemo(() => groupByAccount(shown), [shown]);
   const totalPerAccount = useMemo(() => {
     const m = new Map<string, number>();
-    for (const l of locais) m.set(l.contaGoogle, (m.get(l.contaGoogle) ?? 0) + 1);
+    for (const l of locations) m.set(l.googleAccount, (m.get(l.googleAccount) ?? 0) + 1);
     return m;
-  }, [locais]);
+  }, [locations]);
   const changed = markedItems.size !== base.size || [...markedItems].some((id) => !base.has(id));
   const filtering = search.trim().length > 0;
 
@@ -65,14 +65,14 @@ export function BusinessPicker({
       const r = await save([...markedItems]);
       if (r.ok) {
         setBase(new Set(markedItems));
-        setNotice({ tipo: "ok", texto: t("saved", { n: r.usedItems ?? markedItems.size }) });
-      } else setNotice({ tipo: "erro", texto: r.codigo === "papel" ? t("ownerOnly") : t("errorGeneric") });
+        setNotice({ type: "ok", text: t("saved", { n: r.usedItems ?? markedItems.size }) });
+      } else setNotice({ type: "erro", text: r.code === "papel" ? t("ownerOnly") : t("errorGeneric") });
     });
   }
 
   return (
     <div className="biz-oml" data-businesses="picker">
-      {primeiraVez ? (
+      {firstTime ? (
         <section className="biz-oml-first" aria-labelledby="biz-first" data-businesses="first-time">
           <span className="biz-oml-first-logo">
             <BrandLogo brand={NETWORK_BRANDS.GOOGLE_BUSINESS} size={26} />
@@ -90,9 +90,9 @@ export function BusinessPicker({
           <input className="oml-in" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("searchPlaceholder")} autoComplete="off" />
         </label>
         <p className="oml-s biz-oml-summary" data-businesses="summary">
-          {t("summary", { used: markedItems.size, total: locais.length })}
+          {t("summary", { used: markedItems.size, total: locations.length })}
         </p>
-        {podeEditar ? (
+        {canEdit ? (
           <div className="oml-row biz-oml-actions-top">
             <button type="button" className="oml-btn3 oml-sm" onClick={() => mark(shown.map((l) => l.id), true)} disabled={shown.length === 0}>
               {filtering ? t("markShown", { n: shown.length }) : t("markAll")}
@@ -107,7 +107,7 @@ export function BusinessPicker({
       {groups.length === 0 ? <p className="oml-s biz-oml-on-navy">{t("emptySearch")}</p> : null}
 
       {groups.map((g) => (
-        <AccountSection key={g.id} group={g} total={totalPerAccount.get(g.id)} markedItems={markedItems} podeEditar={podeEditar} mark={mark} />
+        <AccountSection key={g.id} group={g} total={totalPerAccount.get(g.id)} markedItems={markedItems} canEdit={canEdit} mark={mark} />
       ))}
 
       <footer className="oml-tile oml-action-bar oml-sticky">
@@ -115,7 +115,7 @@ export function BusinessPicker({
           <strong className="biz-oml-count">{t("selectedCount", { n: markedItems.size })}</strong>
           {listedAt ? <> · {t("readAt", { date: listedAt })}</> : null}
         </p>
-        {podeEditar ? (
+        {canEdit ? (
           <div className="oml-row biz-oml-footer-actions">
             <button type="button" className="oml-btn" onClick={onSave} disabled={pending || !changed}>
               {pending ? t("saving") : t("save")}
@@ -124,9 +124,9 @@ export function BusinessPicker({
         ) : null}
       </footer>
       {notice ? (
-        <p role="status" className={`biz-oml-status ${notice.tipo === "ok" ? "oml-ok" : "oml-bad"}`} data-type={notice.tipo}>
-          {notice.texto}
-          {notice.tipo === "ok" && base.size > 0 && !changed ? (
+        <p role="status" className={`biz-oml-status ${notice.type === "ok" ? "oml-ok" : "oml-bad"}`} data-type={notice.type}>
+          {notice.text}
+          {notice.type === "ok" && base.size > 0 && !changed ? (
             <>
               {" · "}
               <Link href="/app/profile">{t("seeProfile")}</Link>
@@ -134,7 +134,7 @@ export function BusinessPicker({
           ) : null}
         </p>
       ) : null}
-      {!podeEditar ? <p className="oml-s biz-oml-on-navy">{t("ownerOnly")}</p> : null}
+      {!canEdit ? <p className="oml-s biz-oml-on-navy">{t("ownerOnly")}</p> : null}
     </div>
   );
 }

@@ -16,7 +16,7 @@
       "done": "Done: {total} competitors found",
       "repeated": "That search had already run. Nothing was charged again.",
       "errBalance": "Not enough credits: the search costs {price} credits and you have {balance}.",
-      "topUp": "See plans and prices",
+      "topUp": "Add credits",
       "errSearch": "The Maps search did not answer. Nothing was charged. Try again in a few minutes.",
       "errEmpty": "Maps showed no other business for that search. Nothing was charged.",
       "errMissing": "The profile is missing its category or city",

@@ -27,7 +27,7 @@ function FirstPageEnd({ t }: { t: RankTexts }) {
 }
 
 export function RankLadder({ rows, domain, t }: { rows: RankRow[]; domain: string; t: RankTexts }) {
-  const placed = rows.map((row, index) => ({ row, index, zone: zoneOf(row.atual.rank) }));
+  const placed = rows.map((row, index) => ({ row, index, zone: zoneOf(row.current.rank) }));
   return (
     <section className="rk-ladder" aria-label={t("ladderLabel", { domain })}>
       <ol>
@@ -40,9 +40,9 @@ export function RankLadder({ rows, domain, t }: { rows: RankRow[]; domain: strin
                   {here.slice(0, MAX_CHIPS).map(({ row, index }) => (
                     <li key={index}>
                       <a className="rk-chip" href={`#${rowAnchor(index)}`}>
-                        <span className="rk-dot">{row.atual.rank}</span>
-                        <span className="rk-chip-word">{row.palavra}</span>
-                        <MoveMark move={change(row.atual.rank, row.anterior)} t={t} />
+                        <span className="rk-dot">{row.current.rank}</span>
+                        <span className="rk-chip-word">{row.keyword}</span>
+                        <MoveMark move={change(row.current.rank, row.previous)} t={t} />
                       </a>
                     </li>
                   ))}

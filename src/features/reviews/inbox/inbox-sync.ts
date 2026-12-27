@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { ProfileReviews } from "@/features/alerts/service";
-import { ConnectionError, isTokenFailure } from "@/features/connections/types";
+import { ConnectionError, isTokenFailure } from "@/platform/google-connection/types";
 import { LocalPostsError, type GoogleErrorCode } from "@/platform/google-business/local-posts-api";
 import { withLocationsGoogle, type LocationsGoogle } from "@/platform/google-business/replies";
 import { reportJobError } from "@/platform/observability/jobs";
@@ -47,7 +47,7 @@ export function unexpected(error: unknown): boolean {
 }
 
 function googleCode(error: unknown): GoogleErrorCode {
-  if (error instanceof LocalPostsError) return error.codigo;
+  if (error instanceof LocalPostsError) return error.code;
   if (isTokenFailure(error) || error instanceof ConnectionError) return "token";
   return "indisponivel";
 }

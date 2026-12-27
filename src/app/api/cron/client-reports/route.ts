@@ -7,7 +7,7 @@ export const maxDuration = 300;
 
 const handler = cronHandler("client-reports", async () => {
   const [run, insightsHistory] = await Promise.all([runScheduled(), backfillInsightsHistory()]);
-  const count = run.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.estado]: (acc[r.estado] ?? 0) + 1 }), {});
+  const count = run.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.state]: (acc[r.state] ?? 0) + 1 }), {});
   return { reports: count, insightsHistory };
 });
 
