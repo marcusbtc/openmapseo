@@ -1,24 +1,16 @@
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
-import { after, describe, it } from "node:test";
+import { describe, it } from "node:test";
 
-registerHooks({
-  resolve: (specifier, context, nextResolve) =>
-    nextResolve(specifier, specifier === "server-only" ? { ...context, conditions: [...context.conditions, "react-server"] } : context),
-});
+import { db } from "@/platform/credits/test-ledger";
 
 const { NextRequest, NextResponse } = await import("next/server");
-const { db } = await import("@/platform/db/db");
 const { LOCKED_PATH, LOCKED_STEPS, accountHasPaid, accountLocked, actionOpenWhileLocked, endLivePlans, hasLivePlan, paymentsHeld, warnAboutUnusedSalesSettings } = await import("./account");
 const { activeDiscount, discounted } = await import("./discount");
 const { LockedExtension, chosenOfferText, regularPriceTemplate } = await import("./screens");
 const { rememberChosenOffer } = await import("./visit");
 
-const accounts: string[] = [];
-
 async function accountWithPlan(status: string | null): Promise<string> {
   const { id } = await db.account.create({ data: { name: "Seam" } });
-  accounts.push(id);
   if (status) await db.billingSubscription.create({ data: { id: `sub_${crypto.randomUUID()}`, accountId: id, customerId: "cus_seam", status } });
   return id;
 }
@@ -37,10 +29,6 @@ function warningsWith(settings: Record<string, string>): string[] {
   }
   return lines;
 }
-
-after(async () => {
-  await db.account.deleteMany({ where: { id: { in: accounts } } });
-});
 
 describe("an app that sells nothing", () => {
   it("locks no account and holds none", async () => {
