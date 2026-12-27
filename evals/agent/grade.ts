@@ -28,11 +28,21 @@ async function gradeRun(file: string): Promise<Row | null> {
   if (!answer || !end || answers.length <= customer.length) return null;
   const heard = [{ at: session.seededAt, message: 1 }, ...customer.map((item, at) => ({ at: item.at, message: item.message ?? at + 2 }))];
   const windows = log.filter((item) => item.tool === "window").map((item) => item.at);
-  const failures = await task.check({ answer, answers, heard, windows, calls, db, accountId: session.accountId, profiles: session.profiles, seededAt: session.seededAt, outside });
+  const failures = await task.check({ answer, answers: byMessage(log), heard, windows, calls, db, accountId: session.accountId, profiles: session.profiles, seededAt: session.seededAt, outside });
   return {
     run: session.run, task: task.id, ok: failures.length === 0, failures, seconds: Math.round((Date.parse(end.at) - Date.parse(log[0]!.at)) / 1000), calls: calls.length, errors: calls.filter((item) => item.isError).length,
     answers: answers.length, windows: windows.length, listChars: read(path.join(dir, "lists", `${session.run}.txt`)).length, answerChars: answers.join("").length, toolChars: calls.reduce((sum, item) => sum + item.chars, 0), slowestMs: Math.max(0, ...calls.map((item) => item.ms)), tools: calls.map((item) => `${item.tool}${item.isError ? "!" : ""}`).join(" "),
   };
+}
+
+function byMessage(log: Call[]): string[] {
+  const answers: string[] = [];
+  let message = 1;
+  for (const item of log as Array<Call & { message?: number }>) {
+    if (item.tool === "customer") message = item.message ?? message + 1;
+    if (item.tool === "answer") answers[message - 1] = [answers[message - 1], item.text].filter(Boolean).join("\n");
+  }
+  return Array.from(answers, (text) => text ?? "");
 }
 
 const here = (file: string) => (JSON.parse(readFileSync(file, "utf8")) as { base?: string }).base === process.env.EVAL_URL;

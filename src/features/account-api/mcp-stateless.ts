@@ -45,7 +45,7 @@ export function approvalWindow({ question, pass }: NeedsApproval) {
   return {
     resultType: "input_required",
     inputRequests: { [APPROVAL]: { method: "elicitation/create", params: { mode: "form", message: question, requestedSchema: { type: "object", properties: {} } } } },
-    requestState: pass,
+    requestState: pass ?? "",
   };
 }
 

@@ -71,6 +71,146 @@
         "run": "Run",
         "billing": "Billing",
         "install": "Own install: spends credits on data and AI"
+      },
+      "limit": {
+        "title": "Daily limit without asking",
+        "lede": "Agents may spend up to this many credits every 24 hours without asking you. Beyond it, or with 0, they ask each time. Publishing, deleting and campaigns always ask.",
+        "field": "Credits every 24 hours",
+        "save": "Save",
+        "left": "{left} left now"
+      }
+    },
+    "approval": {
+      "title": "{client} asks for your approval",
+      "lede": "Nothing was done yet. Approve only what you want. Clear the box of anything you do not want.",
+      "earlier": "Asked before the others. Check the box if you still want it.",
+      "kind": {
+        "measure": "New rank map",
+        "campaign": "New campaign",
+        "replies": "Publish replies on Google",
+        "post": "Publish a post on Google"
+      },
+      "act": {
+        "spend": "Spend credits",
+        "publish": "Publish or change on Google",
+        "delete": "Delete or disconnect",
+        "change": "Change something in the account"
+      },
+      "measures": "“{keywords}” on {pins} points around {business}",
+      "frequency": {
+        "daily": "Every day",
+        "weekly": "Every week",
+        "biweekly": "Every two weeks",
+        "monthly": "Every month"
+      },
+      "startsNow": "The first run starts now",
+      "startsLater": "The first run waits for its day and hour",
+      "replyTo": "To {author}, {stars} stars · {business}",
+      "replyUnknown": "To a review that this agent does not see",
+      "onlyBusiness": "The connected business",
+      "when": "{day} at {time}",
+      "tool": "Tool",
+      "cost": "{credits, plural, one {Costs # credit} other {Costs # credits}}",
+      "costEachRun": "Costs {credits} credits each run, about {monthly} a month until you pause it",
+      "total": "{credits, plural, one {# credit now} other {# credits now}} for everything here. Your balance is {balance}.",
+      "approve": "{count, plural, one {Approve} other {Approve what is checked}}",
+      "decline": "Decline",
+      "approved": {
+        "title": "Approved",
+        "lede": "Go back to your agent and tell it that you approved. It does the work then."
+      },
+      "declined": {
+        "title": "Declined",
+        "lede": "Nothing was done. You can go back to your agent."
+      },
+      "none": {
+        "title": "Nothing was approved",
+        "lede": "No box was checked, or someone had already answered. Go back to your agent and ask again."
+      },
+      "decided": {
+        "title": "Already answered",
+        "lede": "Someone in this account already answered this request. Go back to your agent."
+      },
+      "expired": {
+        "title": "This link does not work any more",
+        "lede": "It lasts 24 hours and works only with the account that your agent uses. Ask your agent for a new link."
+      },
+      "role": {
+        "title": "Ask an owner or a manager",
+        "lede": "Only an owner or a manager of the account can approve what an agent does."
+      },
+      "limitLink": "Let agents spend a few credits a day without asking",
+      "toolName": {
+        "revoke_grid_link": "Turn off the link of a shared map",
+        "run_health": "Check the health of the profile",
+        "run_competitors": "Look up the competitors",
+        "run_citations": "Check the citations",
+        "run_lead_search": "Search for leads",
+        "update_campaign": "Change a campaign",
+        "resume_campaign": "Resume a campaign",
+        "delete_campaign": "Delete a campaign",
+        "run_campaign_now": "Run a campaign now",
+        "research_keywords": "Research keywords",
+        "run_rankings": "Check the positions on Google",
+        "run_ai_overview": "Check the answers of AI searches",
+        "run_domain_analysis": "Analyse a site",
+        "run_keyword_gap": "Compare keywords with a competitor",
+        "save_ai_visibility_schedule": "Schedule the checks of AI searches",
+        "resume_ai_visibility_schedule": "Resume the checks of AI searches",
+        "run_ai_visibility_schedule_now": "Run the checks of AI searches now",
+        "delete_ai_visibility_schedule": "Delete the schedule of AI searches",
+        "run_ai_grid": "Measure a map of AI answers",
+        "research_ai_prompts": "Suggest questions for AI searches",
+        "run_analysis": "Analyse a business on Google",
+        "run_pre_analysis": "Make a first analysis of a business",
+        "find_business": "Find a business on Google",
+        "remove_citation_directory": "Remove a citation directory",
+        "revoke_data_feed_token": "Turn off the data feed key",
+        "draft_review_reply": "Write a reply to a review with AI",
+        "draft_review_replies_bulk": "Write replies to reviews with AI",
+        "set_review_auto_reply": "Change the automatic replies to reviews",
+        "run_review_themes": "Find the themes of the reviews",
+        "run_competitor_review_themes": "Find the themes of the reviews of competitors",
+        "write_post_draft": "Write a post with AI",
+        "fill_post_month": "Write a month of posts with AI",
+        "generate_post_image": "Make an image for a post",
+        "delete_post": "Delete a post",
+        "publish_google_post": "Publish a post on Google",
+        "update_alert_settings": "Change the alerts and who gets them",
+        "set_tracking_schedule": "Schedule automatic checks",
+        "delete_client": "Delete a client",
+        "delete_product": "Delete a product",
+        "delete_service": "Delete a service",
+        "connect_profile": "Connect a business",
+        "save_google_listing": "Change the listing on Google",
+        "send_google_services": "Change the services on Google",
+        "enable_protection": "Turn on the profile protection",
+        "keep_profile_change": "Keep a change made on Google",
+        "restore_profile_change": "Undo a change made on Google",
+        "update_profile_fields": "Change the profile on Google",
+        "write_business_description": "Change the description on Google",
+        "run_profile_recommendations": "Make recommendations for the profile",
+        "suggest_keywords_ai": "Suggest keywords with AI",
+        "get_keyword_volume": "Read the search volume of keywords",
+        "delete_keyword_list": "Delete a keyword list",
+        "cluster_keyword_list": "Group a keyword list",
+        "add_keyword_list_volume": "Add the search volume to a keyword list",
+        "save_report_schedule": "Send reports by email each month",
+        "send_report": "Send a report by email",
+        "check_alerts": "Check the alerts now",
+        "send_test_alert": "Send a test alert",
+        "disconnect_google": "Disconnect Google",
+        "revoke_api_key": "Turn off an API key",
+        "invite_team_member": "Invite a person to the team",
+        "revoke_team_invite": "Cancel an invitation to the team",
+        "update_team_member": "Change what a person of the team can do",
+        "remove_team_member": "Remove a person from the team",
+        "delete_webhook": "Delete a webhook",
+        "revoke_connected_agent": "Disconnect an agent",
+        "connect_google_with_token": "Connect Google with a key",
+        "cancel_subscription": "Cancel the subscription",
+        "run_grid": "Measure a rank map",
+        "create_campaign": "Create a campaign"
       }
     }
   }

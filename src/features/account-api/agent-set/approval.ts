@@ -10,11 +10,13 @@ import type { AccountAction, AccountContext } from "../action";
 import { AccountApiError } from "../failures";
 import { replayOnce } from "../idempotency";
 import { databaseReplayStore } from "../idempotency-store";
-import { costsCredits, whatItDoes, withBalance } from "./approval-question";
+import { takeFromAllowance } from "./allowance";
+import { costOnce, whatItDoes, withBalance } from "./approval-question";
+import { decisionOn, LINK_HOURS } from "./approval-request";
 
 type Arguments = Record<string, unknown>;
 
-export type ApprovalWay = "code" | "dialog";
+export type ApprovalWay = "link" | "dialog";
 
 export const CONFIRM_CODE = "confirm_code";
 const CODE_MINUTES = 30;
@@ -25,16 +27,21 @@ const REACHES_OTHERS = new Set([
   "cancel_subscription", "check_alerts", "invite_team_member", "keep_profile_change", "restore_profile_change", "save_report_schedule", "send_report", "send_test_alert", "update_alert_settings", "update_team_member",
 ]);
 const REPEATS_WITHOUT_HARM = new Set(["approve_review_replies_bulk", "publish_review_reply"]);
-const CONFIRM_FIELD = z.string().max(100).optional().describe("Leave it out first. The answer gives it, with what to ask the person.");
+const CONFIRM_FIELD = z.string().max(100).optional();
+const PUBLISHED_FROM_A_CARD = new Set(["approve_review_replies_bulk"]);
 
-const whenToSend = (question: string) =>
-  costsCredits(question)
-    ? "The person approved it only if one of their messages says yes after you told them this cost, or names this cost. Asking for the work is not enough, because they have not seen the price."
-    : "The person approved it only if they told you to publish, send or delete exactly these items, even when they left the words to you, or read this and said yes. Asking you to look after something is not enough.";
+const STILL_WAITING = "The person has not approved it on the page yet. ";
+const WHAT_TO_DO = (url: string) =>
+  `The person approves or refuses it on this page: ${url}\nTell them what it does and what it costs, give them this link and stop: only the page counts, so a yes in the chat is not enough. Send every other call that waits for a yes first, and then give one link for all: each link opens the same page with every request. Whatever they answer next, a yes in the chat too, send the same call again, unchanged, before you answer: it runs only if they approved on the page, and says so if they did not. The link lasts ${LINK_HOURS} hours.`;
+
+const ASKS_FIRST = " First tell the person the cost in credits and wait for a yes.";
+const ASKS_ON_A_PAGE = " The first call only asks, unless the daily limit of the person covers it: it runs when sent again after they approved on a page.";
+const DECLINED = "The person declined, so nothing was done. Do not try it again unless they ask.";
+export const declined = () => new AccountApiError(409, "declined", DECLINED);
 
 export class NeedsApproval extends AccountApiError {
-  constructor(readonly question: string, readonly pass: string, way: ApprovalWay, wrongCode: boolean) {
-    super(409, "confirmation_required", way === "dialog" ? `Nothing was done yet. ${question}` : `${wrongCode ? "This confirm_code is not for this call as it is now, or it is too old. " : ""}Nothing was done yet. ${question}\n${whenToSend(question)} In that case send the same call again now with ${CONFIRM_CODE} "${pass}", without asking twice. In any other case stop here, tell the person this and wait for a yes. The code lasts ${CODE_MINUTES} minutes and pays once, so it also serves to try again after a failure.`);
+  constructor(readonly question: string, readonly pass: string | null, url?: string, again = false) {
+    super(409, "confirmation_required", `Nothing was done yet. ${again ? STILL_WAITING : ""}${question}${url ? `\n${WHAT_TO_DO(url)}` : ""}`);
   }
 }
 
@@ -70,10 +77,14 @@ export function codeHolds(call: Call, code: string, now = Date.now()): boolean {
   return wanted.length === sent.length && timingSafeEqual(wanted, sent);
 }
 
-function approvedInput(action: AccountAction, way: ApprovalWay): z.ZodObject {
+export const callHash = (call: Call): string => signature(call, 0);
+
+function approvedInput(action: AccountAction): z.ZodObject {
   const asked = "confirm" in action.input.shape ? action.input.omit({ confirm: true }) : action.input;
-  return (way === "code" ? asked.extend({ [CONFIRM_CODE]: CONFIRM_FIELD }) : asked).strict();
+  return (PUBLISHED_FROM_A_CARD.has(action.name) ? asked.extend({ [CONFIRM_CODE]: CONFIRM_FIELD }) : asked).strict();
 }
+
+export const withoutCode = (action: AccountAction): AccountAction => (CONFIRM_CODE in action.input.shape ? { ...action, input: action.input.omit({ [CONFIRM_CODE]: true }).strict() } : action);
 
 export function withApproval(action: AccountAction, way: ApprovalWay): AccountAction {
   if (!needsApproval(action)) return action;
@@ -81,15 +92,27 @@ export function withApproval(action: AccountAction, way: ApprovalWay): AccountAc
   return {
     ...action,
     destructive: true,
-    input: approvedInput(action, way),
+    description: `${action.description.replace(ASKS_FIRST, "")}${way === "link" ? ASKS_ON_A_PAGE : ""}`,
+    input: approvedInput(action),
     async run(context, sent) {
-      const { [CONFIRM_CODE]: written, ...args } = sent;
+      const { [CONFIRM_CODE]: pressed, ...args } = sent;
       const run = () => action.run(context, { ...args, ...confirmed });
       if (onlyLooks(action, args)) return run();
-      const call = { context, action, args, what: await whatItDoes(context, action, args) };
-      const code = way === "dialog" ? context.approval : written;
-      if (typeof code === "string" && codeHolds(call, code)) return REPEATS_WITHOUT_HARM.has(action.name) ? run() : replayOnce(databaseReplayStore, { accountId: context.accountId, action: `approved:${action.name}`, key: code }, run);
-      throw new NeedsApproval(await withBalance(context, call.what), approvalCode(call), way, typeof written === "string");
+      const asked = await whatItDoes(context, action, args);
+      const call = { context, action, args, what: asked.text };
+      const once = (key: string) => (REPEATS_WITHOUT_HARM.has(action.name) ? run() : replayOnce(databaseReplayStore, { accountId: context.accountId, action: `approved:${action.name}`, key }, run));
+      const code = way === "dialog" ? context.approval : pressed;
+      if (typeof code === "string" && codeHolds(call, code)) return once(code);
+      const cost = costOnce(asked);
+      if (way === "dialog") {
+        if (cost && (await takeFromAllowance(context.accountId, cost))) return run();
+        throw new NeedsApproval(await withBalance(context, asked), approvalCode(call));
+      }
+      const decision = await decisionOn(context, { shown: asked.shown, hash: callHash(call) });
+      if (decision.state === "approved") return once(decision.id);
+      if (decision.state === "declined") throw declined();
+      if (cost && (await takeFromAllowance(context.accountId, cost))) return run();
+      throw new NeedsApproval(await withBalance(context, asked), PUBLISHED_FROM_A_CARD.has(action.name) ? approvalCode(call) : null, decision.url, decision.again);
     },
   };
 }

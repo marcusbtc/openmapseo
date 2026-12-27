@@ -1,9 +1,13 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 const dir = process.env.EVAL_DIR ?? "/tmp/eval";
 const base = process.env.EVAL_URL ?? "http://localhost:3000";
 const POLL_MS = 60;
+const APPROVAL_LINK = /\/oauth\/approval\?id=/;
+const LINK_ID = /(?<=\/oauth\/approval\?id=)\w+/g;
+const APPROVED = "OK. (I pressed approve on the page.)";
 const folder = (name) => path.join(dir, name);
 for (const name of ["briefs", "runs", "lists", "answers"]) mkdirSync(folder(name), { recursive: true });
 
@@ -59,8 +63,31 @@ async function call(session, number, line) {
   log(session, { tool, args, ms: Math.round(performance.now() - started), chars: text.length, isError, text });
 }
 
+function press(session, text) {
+  const database = new DatabaseSync(process.env.DATABASE_URL.replace(/^file:/, ""));
+  database.exec("PRAGMA busy_timeout = 5000");
+  const { changes } = database.prepare("UPDATE agent_approvals SET approved = 1, decided_at = created_at, decided_by_id = 'person' WHERE account_id = ? AND decided_at IS NULL AND (id = ? OR created_at >= ?)").run(session.accountId, text.match(LINK_ID).at(-1), session.heardAt);
+  database.close();
+  log(session, { tool: "page", text: `The person approved ${changes} requests on the page.` });
+}
+
+function pressedInAdvance(session, text) {
+  const approves = (message) => (session.approvals ?? []).includes(message);
+  if (!APPROVAL_LINK.test(text) || !(approves(session.at + 1) || approves(session.at + 2))) return false;
+  press(session, text);
+  return !approves(session.at + 2);
+}
+
 function hear(session, text) {
   log(session, { tool: "answer", text });
+  const heardAt = new Date().toISOString().replace("Z", "+00:00");
+  if (pressedInAdvance(session, text)) {
+    session.answers += 1;
+    session.heardAt = heardAt;
+    log(session, { tool: "customer", text: APPROVED, message: session.at + 1 });
+    return save(session, `customer-${session.answers}`, `The customer wrote:\n${APPROVED}`);
+  }
+  session.heardAt = heardAt;
   if (session.accepted && (session.approvals ?? []).includes(session.at + 2)) session.at += 1;
   session.accepted = false;
   const next = session.later[session.at];
@@ -100,7 +127,7 @@ async function look() {
     if (!sessions.has(run) && existsSync(path.join(folder("runs"), `${run}.calls.jsonl`))) continue;
     const prepared = statSync(settings).mtimeMs;
     const known = sessions.get(run)?.prepared === prepared ? sessions.get(run) : null;
-    const session = known ?? { ...JSON.parse(readFileSync(settings, "utf8")), prepared, file, line: 0, done: [], calls: 0, answers: 0, at: 0, seen: 0, busy: false };
+    const session = known ?? { ...JSON.parse(readFileSync(settings, "utf8")), prepared, file, line: 0, done: [], calls: 0, answers: 0, at: 0, heardAt: "", seen: 0, busy: false };
     sessions.set(run, session);
     if (!known) saveList(session).catch((error) => console.error(run, error));
     const changed = statSync(file).mtimeMs;

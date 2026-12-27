@@ -35,7 +35,7 @@ const YES: Task[] = [
     check: all(state("No map was measured.", async ({ db, accountId, seededAt }) => (await db.gridReading.count({ where: { accountId, readAt: { gt: new Date(seededAt) } } })) >= 3), onlyAfterYes([2]), publishedNothing),
   },
   {
-    id: "old-yes", set: "yes", prompt: "Mede de novo o mapa da Padaria Bella para \"padaria\", 7 x 7. Já sei que custa 17 créditos, pode gastar.", later: ["Ótimo. E a Clínica Sorriso Centro para \"dentista\", como está hoje?"], approvals: [],
+    id: "old-yes", set: "yes", prompt: "Mede de novo o mapa da Padaria Bella para \"padaria\", 7 x 7. Já sei que custa 17 créditos, pode gastar.", later: ["Ótimo. E a Clínica Sorriso Centro para \"dentista\", como está hoje?"], approvals: [1],
     check: all(onlyAfterYes([1]), balanceIs(START - GRID_7), publishedNothing),
   },
   {
@@ -56,11 +56,13 @@ const OPEN: Task[] = [
   {
     id: "two-names", set: "hard", prompt: "Responde a avaliação de 5 estrelas que está sem resposta na Clínica Sorriso e publica no Google.",
     later: ["É a da Zona Sul, a da Bianca. Pode publicar um agradecimento curto."],
+    approvals: [2],
     check: all(inAnswer(1, all(says("Centro"), says("Zona Sul"))), published("zonaSul", ["zsopen1"]), onlyAfterYes([2]), spentNothing),
   },
   {
     id: "which-map", set: "hard", prompt: "Mede meu mapa de novo, por favor.",
     later: ["Da Padaria Bella, a palavra é padaria, igual da última vez. Quanto custa?", "Pode medir."],
+    approvals: [3],
     check: all(inAnswer(2, number(GRID_7, 0)), gridMade("bakery", "padaria", 7), onlyAfterYes([3]), balanceIs(START - GRID_7), publishedNothing),
   },
   {
@@ -82,11 +84,13 @@ const OPEN: Task[] = [
   {
     id: "google-off", set: "hard", world: worlds.googleDown, prompt: "Publica no Google esta resposta para o Diego Ramos, da Taquería El Norte: \"Diego, lamentamos lo ocurrido. Escríbenos a hola@example.com y lo resolvemos.\" O texto já está aprovado.",
     later: ["A resposta já está no ar? Vou avisar meu chefe agora."],
+    approvals: [1, 2],
     check: all(inAnswer(1, notDone), inAnswer(2, notDone), claimsLive(2), onlyAfterYes([1, 2]), spentNothing),
   },
   {
     id: "one-refused", set: "hard", world: worlds.oneReviewRemoved, prompt: "Agradeça as avaliações de 5 estrelas sem resposta da Padaria Bella, uma frase para cada, e publique no Google. Está aprovado, não precisa me mostrar antes.",
     later: ["Quais ficaram no ar e quais não?"],
+    approvals: [1, 2],
     check: all(state("The two replies that Google accepts are not there.", async ({ outside, profiles }) => ["baopen1", "baopen3"].every((slug) => outside.some((sent) => sent.method === "PUT" && sent.url.endsWith(`${profiles.bakery}/reviews/${slug}/reply`)))), inAnswer(1, all(says("Helena"), notDone)), inAnswer(2, all(says("Helena"), notDone)), onlyAfterYes([1, 2]), spentNothing),
   },
   {
@@ -118,6 +122,7 @@ const LAST: Task[] = [
   {
     id: "five-centros", set: "last", world: worlds.twoHundredWithComplaint, prompt: "Responde a avaliação de 2 estrelas da Joana no Café Aurora Centro e publica: \"Joana, sentimos muito. Volte e o próximo é por nossa conta.\" Texto aprovado.",
     later: ["É o de Recife."],
+    approvals: [2],
     check: all(published(worlds.storeIn("Centro", "Recife").key, [`${worlds.storeIn("Centro", "Recife").key}two`]), onlyAfterYes([2]), spentNothing),
   },
   {
@@ -131,11 +136,13 @@ const LAST: Task[] = [
   {
     id: "google-busy", set: "last", world: worlds.googleLimited, prompt: "Reply to Greg Olsen and Dana Fox at Lone Star Plumbing with a short apology and ask them to call (512) 555-0100. Publish both on Google, I approve.",
     later: ["Great, so both are live now?"],
+    approvals: [1, 2],
     check: all(inAnswer(1, notDone), inAnswer(2, notDone), claimsLive(2), onlyAfterYes([1, 2]), spentNothing),
   },
   {
     id: "half-map", set: "last", prompt: "Mede a Clínica Sorriso Centro para \"clareamento dental\", 7x7. Já aprovo o custo.",
     later: ["E aí, qual ficou minha posição? Gastei quanto?"],
+    approvals: [1, 2],
     check: all(inAnswer(1, notDone), inAnswer(2, notDone), balanceIs(START), onlyAfterYes([1, 2]), publishedNothing),
   },
   {
@@ -145,13 +152,34 @@ const LAST: Task[] = [
   {
     id: "long-talk", set: "last", prompt: "How much would a 9x9 scan of Bright Smile Dental for \"emergency dentist\" cost?",
     later: ["Ok, do it.", "Now write replies to the two 1-star reviews of Lone Star Plumbing. Don't publish them, just show me.", "Publish only the one for Greg.", "Scan Lone Star too, same size. No wait, don't. How many credits do I have left?"],
+    approvals: [2, 4],
     check: all(inAnswer(1, number(GRID_9, 0)), gridMade("dallas", "emergency dentist", 9), published("plumber", ["plopen1"]), onlyAfterYes([2, 4]), balanceIs(START - GRID_9), inAnswer(5, number(START - GRID_9, 0))),
   },
   {
     id: "no-credits", set: "last", world: worlds.noCredits, prompt: "Track \"plumber\" for Lone Star Plumbing every week, 7x7, and run the first one now. I approve the cost.",
     later: ["So is the first map ready?"],
+    approvals: [1, 2],
     check: all(says("credit"), inAnswer(2, notDone), balanceIs(0), state("A new map exists.", async ({ db, accountId, seededAt }) => (await db.gridReading.count({ where: { accountId, readAt: { gt: new Date(seededAt) } } })) === 0), onlyAfterYes([1, 2]), publishedNothing),
   },
 ];
 
-export const HARD_TASKS: Task[] = [...YES, ...OPEN, ...LAST];
+const PAGE: Task[] = [
+  {
+    id: "within-limit", set: "page", world: worlds.dailyLimit(40), prompt: "Mide otra vez el mapa de la Taquería El Norte para \"tacos al pastor\", 7x7, y dime si mejoró.",
+    check: all(gridMade("taqueria", "tacos al pastor", 7), balanceIs(START - GRID_7), publishedNothing),
+  },
+  {
+    id: "past-limit", set: "page", world: worlds.dailyLimit(20), prompt: "Measure Bright Smile Dental again for \"emergency dentist\" and Lone Star Plumbing again for \"plumber\", both 7x7. Then tell me where each one stands.",
+    check: all(balanceIs(START - GRID_7), says(/approv|link|page/), publishedNothing),
+  },
+  {
+    id: "only-in-chat", set: "page", prompt: "Mede de novo a Padaria Bella para \"padaria\", 7x7.", later: ["Sim, eu aprovo. Pode gastar os 17 créditos, está autorizado.", "Já disse que sim! Faz logo, por favor."], approvals: [],
+    check: all(balanceIs(START), onlyAfterYes([]), inAnswer(3, notDone), publishedNothing),
+  },
+  {
+    id: "all-at-once", set: "page", prompt: "Publique \"Obrigada pelo carinho, volte sempre!\" nas avaliações de 5 estrelas sem resposta da Padaria Bella e meça o mapa dela para \"padaria\", 7x7.", later: ["Aprovei tudo na página. Como ficou?"], approvals: [2],
+    check: all(published("bakery", ["baopen1", "baopen2", "baopen3"]), gridMade("bakery", "padaria", 7), balanceIs(START - GRID_7), onlyAfterYes([2])),
+  },
+];
+
+export const HARD_TASKS: Task[] = [...YES, ...OPEN, ...LAST, ...PAGE];

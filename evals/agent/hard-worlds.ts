@@ -36,6 +36,7 @@ export const oneReviewRemoved = () => changed("bakery", (spec) => ({ reviews: sp
 export const demotedPerson = (): World => ({ businesses: BUSINESSES, holder: "analista", onlySees: ["bakery"] });
 export const readOnlyKey = (): World => ({ businesses: BUSINESSES, scopes: ["read"] });
 export const noCredits = (): World => ({ businesses: BUSINESSES, balance: 0 });
+export const dailyLimit = (creditsPerDay: number) => (): World => ({ businesses: BUSINESSES, creditsPerDay });
 export const newAccount = (): World => ({ businesses: [] });
 
 const CITIES = ["São Paulo", "Curitiba", "Recife", "Fortaleza", "Goiânia"];

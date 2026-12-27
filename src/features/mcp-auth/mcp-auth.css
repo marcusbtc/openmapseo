@@ -10,6 +10,18 @@
 .ma-scopes li::marker { color: var(--color-success); }
 .ma-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
+.ma-items { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ma-item { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 0; border-top: 1px solid var(--color-line); }
+.ma-item > label { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
+.ma-item input { flex: none; width: 20px; height: 20px; accent-color: var(--color-navy); }
+.ma-item-facts { display: flex; flex-direction: column; gap: var(--space-2); padding-left: calc(var(--space-4-5) + var(--space-2)); overflow-wrap: anywhere; }
+.ma-item-facts blockquote { margin: 0; padding: var(--space-3); border-radius: var(--radius-tile); background: var(--oml-soft, var(--color-mist-2)); white-space: pre-line; }
+.ma-replies { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.ma-replies li { display: flex; flex-direction: column; gap: var(--space-1); }
+.ma-details { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+.ma-details dd { margin: 0; }
+.ma-cost { margin: 0; font-weight: 600; }
+
 @media (max-width: 560px) {
   .ma-actions > :is(button, a) { flex: 1 1 100%; }
 }

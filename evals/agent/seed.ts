@@ -48,8 +48,8 @@ function healthProfile(spec: BusinessSpec, placeId: string, missing: readonly st
 function rateHealth(raw: unknown) {
   const parsed = parseProfile(raw);
   if (!parsed.ok) throw new Error("The health profile of the seed is not valid.");
-  const { nota, items } = auditProfile(parsed.profile);
-  return { score: nota, missing: items.filter((item) => item.estado === "falta").length, partial: items.filter((item) => item.estado === "parcial").length };
+  const { score, items } = auditProfile(parsed.profile);
+  return { score, missing: items.filter((item) => item.state === "falta").length, partial: items.filter((item) => item.state === "parcial").length };
 }
 
 async function addGrids(accountId: string, profileId: string, spec: BusinessSpec, placeId: string) {
@@ -149,6 +149,7 @@ export async function seedAccount(run: string, world: World = { businesses: BUSI
   const main = profiles[world.businesses[0]?.key ?? ""];
   if (main && !world.neverPaid) await addCredits(account.id, main, world.balance ?? START_BALANCE);
   const owner = await db.user.create({ data: { accountId: account.id, name: "Nina Norte", email: `owner.${run}.${Date.now()}@example.com`, role: "dono" } });
+  if (world.creditsPerDay) await db.agentAllowance.create({ data: { accountId: account.id, creditsPerDay: world.creditsPerDay, left: world.creditsPerDay, changedById: owner.id } });
   const createKey = async (createdById: string, scopes: string[]) => {
     const { key, prefix, hash } = generateAccountKey();
     return { key, row: await db.accountApiKey.create({ data: { accountId: account.id, name: "agent", prefix, hash, scopes, createdById } }) };

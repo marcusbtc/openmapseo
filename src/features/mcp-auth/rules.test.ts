@@ -140,6 +140,7 @@ describe("returning after sign-in", () => {
   it("only goes back to the consent screen or the Google connect start on this site", () => {
     assert.equal(safeReturnPath("/oauth/authorize?client_id=a&state=b"), "/oauth/authorize?client_id=a&state=b");
     assert.equal(safeReturnPath("/oauth/google?t=abc"), "/oauth/google?t=abc");
+    assert.equal(safeReturnPath("/oauth/approval?id=abc"), "/oauth/approval?id=abc");
     assert.equal(safeReturnPath("/oauth/consent?client_id=a"), null);
     for (const bad of ["//evil.example/oauth/authorize", "https://evil.example/oauth/authorize", "/app", "/oauth/authorize/../../app", "/\\evil.example", null, ""]) assert.equal(safeReturnPath(bad), null, String(bad));
   });

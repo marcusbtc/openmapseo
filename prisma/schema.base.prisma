@@ -23,6 +23,8 @@ model Account {
   aiKeys             AiKey[]
   apiKeys            AccountApiKey[]
   apiIdempotencies   ApiIdempotency[]
+  agentApprovals     AgentApproval[]
+  agentAllowance     AgentAllowance?
   googleProfiles     GoogleProfile[]
   googleLocations    GoogleLocation[]
   googleBusinessAccounts GoogleBusinessAccount[]

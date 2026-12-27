@@ -30,6 +30,7 @@ export type BusinessSpec = {
 export type World = {
   businesses: BusinessSpec[];
   balance?: number;
+  creditsPerDay?: number;
   neverPaid?: true;
   scopes?: string[];
   holder?: "dono" | "analista";

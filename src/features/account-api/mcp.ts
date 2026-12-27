@@ -1,7 +1,7 @@
 import "server-only";
 
 import { errorBody, INTERNAL_ERROR } from "./failures";
-import { NeedsApproval } from "./agent-set/approval";
+import { declined, NeedsApproval } from "./agent-set/approval";
 import { agentSet, innerCall, type AgentSet } from "./agent-set/sets";
 import { approvalWindow, approvedCode, cacheable, canAskPerson, completed, discovered, refusedVersion, type McpId, type McpMessage } from "./mcp-stateless";
 import { AccountApiError, inputJsonSchema, outputJsonSchema, type AccountContext } from "./tools";
@@ -75,7 +75,7 @@ async function callTool(context: AccountContext, message: McpMessage, set: Agent
     if ("refused" in call) throw new AccountApiError(400, "invalid_params", call.refused);
     const { action, args } = call;
     const approval = approvedCode(message);
-    if (approval === "declined") throw new AccountApiError(409, "declined", "The person declined, so nothing was done. Do not try it again unless they ask.");
+    if (approval === "declined") throw declined();
     const data = await runAccountAction({ ...context, approval }, action, await set.prepared(context, args));
     const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data);
     const image = imageBlock(action.image?.(data) ?? null);
@@ -84,7 +84,7 @@ async function callTool(context: AccountContext, message: McpMessage, set: Agent
     if (error instanceof NeedsApproval && canAskPerson(message)) return mcpResult(message.id, approvalWindow(error));
     if (!(error instanceof AccountApiError)) console.error("[account-mcp]", error);
     const body = errorBody(error instanceof AccountApiError ? error : INTERNAL_ERROR);
-    return mcpResult(message.id, { content: [{ type: "text", text: `${body.code}: ${body.message}` }], _meta: { error: body, ...(error instanceof NeedsApproval ? { [CARD_APPROVAL]: error.pass } : {}) }, isError: true });
+    return mcpResult(message.id, { content: [{ type: "text", text: `${body.code}: ${body.message}` }], _meta: { error: body, ...(error instanceof NeedsApproval && error.pass ? { [CARD_APPROVAL]: error.pass } : {}) }, isError: true });
   }
 }
 
@@ -122,7 +122,7 @@ export async function handleMcpMessages(context: AccountContext, messages: unkno
   const replies: unknown[] = [];
   for (const sent of messages) {
     const message = sent as McpMessage;
-    const reply = refusedVersion(message) ?? (await handleMessage(context, message, agentSet(tools, canAskPerson(message) ? "dialog" : "code")));
+    const reply = refusedVersion(message) ?? (await handleMessage(context, message, agentSet(tools, canAskPerson(message) ? "dialog" : "link")));
     if (reply) replies.push(completed(message, reply));
   }
   return replies;

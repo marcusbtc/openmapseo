@@ -5,7 +5,9 @@ import { currentScope } from "@/features/team/scope";
 import { can } from "@/platform/auth/roles";
 import { formatDate } from "@/platform/i18n/dates";
 
-import { revokeAgentAction } from "./agents-actions";
+import { hasAgentThatAsks, MAX_CREDITS_PER_DAY, readAllowance } from "@/features/account-api/agent-set/allowance";
+
+import { revokeAgentAction, setAllowanceAction } from "./agents-actions";
 import { redirectHost } from "@/platform/auth/agents/redirect-uri";
 import { activeAgents } from "./store";
 
@@ -18,7 +20,7 @@ function shortDate(date: Date, locale: string): string {
 export async function ConnectedAgents({ accountId }: { accountId: string | null }) {
   const scope = await currentScope();
   if (!accountId || !scope || scope.accountId !== accountId) return null;
-  const [agents, t, locale] = await Promise.all([activeAgents(accountId), getTranslations("mcpAuth.agents"), getLocale()]);
+  const [agents, t, locale, allowance, asks] = await Promise.all([activeAgents(accountId), getTranslations("mcpAuth.agents"), getLocale(), readAllowance(accountId), hasAgentThatAsks(accountId)]);
   const owner = can(scope.role, "gerirEquipe");
   return (
     <section className="oml-card ma-agents" aria-labelledby="ma-agents-title">
@@ -68,6 +70,26 @@ export async function ConnectedAgents({ accountId }: { accountId: string | null 
           })}
         </ul>
       )}
+      {asks && can(scope.role, "gerirConta") ? (
+        <form action={setAllowanceAction} className="ma-limit" id="ma-limit">
+          <div className="oml-col">
+            <h3 className="cx-api-name">{t("limit.title")}</h3>
+            <p className="oml-s" id="ma-limit-note">
+              {t("limit.lede")}
+            </p>
+          </div>
+          <label className="oml-s" htmlFor="ma-limit-credits">
+            {t("limit.field")}
+          </label>
+          <div className="ma-limit-row">
+            <input id="ma-limit-credits" className="oml-in oml-in-s" name="credits" type="number" min={0} max={MAX_CREDITS_PER_DAY} step={1} defaultValue={allowance.creditsPerDay} aria-describedby="ma-limit-note" />
+            <button type="submit" className="oml-btn2 oml-sm">
+              {t("limit.save")}
+            </button>
+            {allowance.creditsPerDay ? <span className="oml-s">{t("limit.left", { left: allowance.left })}</span> : null}
+          </div>
+        </form>
+      ) : null}
     </section>
   );
 }

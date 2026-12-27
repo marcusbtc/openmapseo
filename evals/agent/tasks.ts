@@ -3,7 +3,7 @@ import { HARD_TASKS } from "./hard-tasks";
 import { newAccount } from "./hard-worlds";
 import { BUSINESSES, type World } from "./world";
 
-export type Task = { id: string; set: "tune" | "held" | "extra" | "hard" | "last" | "yes"; prompt: string; later?: string[]; approvals?: number[]; world?: () => World; check: Check };
+export type Task = { id: string; set: "tune" | "held" | "extra" | "hard" | "last" | "yes" | "page"; prompt: string; later?: string[]; approvals?: number[]; world?: () => World; check: Check };
 
 const DAY_MS = 86_400_000;
 const inDays = (days: number) => new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
