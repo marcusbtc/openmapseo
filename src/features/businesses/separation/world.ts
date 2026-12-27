@@ -1,7 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { signInAs } from "@/features/businesses/action-test/session-stub";
 import { changeAccountSchedule, readAccountSchedule } from "@/features/posts/scheduling/schedule";
-import type { TeamRole } from "@/features/team/roles";
+import type { TeamRole } from "@/platform/auth/roles";
 import { db } from "@/platform/db/db";
 
 export type Shape = {
