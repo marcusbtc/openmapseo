@@ -119,6 +119,34 @@ describe("DataForSEO standard queue", () => {
   });
 });
 
+describe("tasks tell when their answer arrives", () => {
+  const ready = taskBody(20000, [{ items: [] }]);
+
+  function listener() {
+    const heard: Array<[number, boolean]> = [];
+    return { heard, arrived: (index: number, result: QueuedTask) => heard.push([index, result.ok]) };
+  }
+
+  it("in the queue, in the order of the answers and never for a task that timed out", async () => {
+    const { heard, arrived } = listener();
+    const { deps } = fakeDeps({ get: (id, round) => ({ ok: true, corpo: id === "id-1-1" || (id === "id-1-0" && round > 1) ? ready : taskBody(40602), costMicroUsd: 0 }) });
+    await runQueuedTasks(ENDPOINTS, [{}, {}, {}], deps, TIMING, arrived);
+    assert.deepEqual(heard, [[1, true], [0, true]]);
+  });
+
+  it("in a queue that the server holds, with the place of the task in the whole list", async () => {
+    const { heard, arrived } = listener();
+    await runHeldTasks(Array.from({ length: 12 }, () => ({})), async (tasks) => ({ ok: true, corpo: { tasks: tasks.map(() => ({ status_code: 20000 })) } }), arrived);
+    assert.deepEqual(heard.map(([index]) => index).sort((a, b) => a - b), Array.from({ length: 12 }, (_, index) => index));
+  });
+
+  it("live, also when a call fails", async () => {
+    const { heard, arrived } = listener();
+    await runLiveTasks("live", [0, 1], async (_, tasks) => ({ ok: tasks[0] === 0, corpo: tasks[0] === 0 ? ready : null, costMicroUsd: 0, erro: null }), arrived);
+    assert.deepEqual(heard.sort(), [[0, true], [1, false]]);
+  });
+});
+
 describe("DataForSEO live tasks", () => {
   const LIVE = "serp/google/maps/live/advanced";
 

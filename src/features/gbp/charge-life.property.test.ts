@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import * as fc from "fast-check";
 
-import { balanceOf, db, movementsOf, payingAccount } from "@/features/gbp/test-ledger";
+import { balanceOf, db, movementsOf, payingAccount } from "@/platform/credits/test-ledger";
 
 const { chargedWork } = await import("./charged-work");
 const { creditCharge } = await import("./credit-charge");
