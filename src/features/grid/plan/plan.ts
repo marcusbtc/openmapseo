@@ -31,6 +31,12 @@ export type PlanPreview = {
   pitchY: number;
 };
 
+export type ScannedPin = { rank: number | null; depth: number };
+
+export type PlanScan = { running: boolean; pins: ReadonlyMap<string, ScannedPin> };
+
+export type ScanEvent = { kind: "started" | "done" | "failed" } | { kind: "arrived"; point: { row: number; column: number; rank: number | null }; size: number; depth: number };
+
 export type PlanState = {
   size: number;
   side: number;
@@ -66,6 +72,10 @@ export type PlanTexts = {
   pinWest: string;
   pinOn: string;
   pinOff: string;
+  pinsArrived: string;
+  rank: string;
+  outside: string;
+  outPin: string;
   addRing: string;
   ringAdded: string;
   reset: string;
@@ -98,6 +108,10 @@ export const PLAN_TEXT_KEYS = [
   "pinWest",
   "pinOn",
   "pinOff",
+  "pinsArrived",
+  "rank",
+  "outside",
+  "outPin",
   "addRing",
   "ringAdded",
   "reset",
@@ -227,6 +241,18 @@ export function dragMeters(plan: Pick<PlanPreview, "pitchX" | "pitchY" | "spacin
   const east = ((dx / width) * 100 * plan.spacing) / plan.pitchX;
   const south = ((dy / height) * 100 * plan.spacing) / plan.pitchY;
   return { north: south === 0 ? 0 : -south, east };
+}
+
+export const NO_SCAN: PlanScan = { running: false, pins: new Map() };
+
+export function followScan(scan: PlanScan, event: ScanEvent): PlanScan {
+  if (event.kind === "arrived") {
+    const middle = (event.size - 1) / 2;
+    const { row, column, rank } = event.point;
+    return { ...scan, pins: new Map(scan.pins).set(pinKey(row - middle, column - middle), { rank, depth: event.depth }) };
+  }
+  if (event.kind === "started") return { ...NO_SCAN, running: true };
+  return event.kind === "failed" ? NO_SCAN : { ...scan, running: false };
 }
 
 export function planRequest(state: PlanState): PlanRequest {

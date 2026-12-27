@@ -91,6 +91,7 @@
       "pinWest": "{n} al oeste",
       "pinOn": "activo",
       "pinOff": "inactivo",
+      "pinsArrived": "{done} de {total} puntos buscados. Aparecen a medida que Google Maps responde.",
       "addRing": "Agregar un anillo",
       "ringAdded": "Los puntos nuevos empiezan inactivos. Toca los que quieras.",
       "reset": "Volver al cuadrado",

@@ -188,11 +188,11 @@ describe("plan editing", () => {
 
   it("names each pin by its direction from the business and its state", () => {
     const texts = Object.fromEntries(PLAN_TEXT_KEYS.map((key) => [key, (en.app.grid as unknown as Record<string, string>)[key]])) as PlanTexts;
-    assert.equal(pinLabel(texts, -3, 2, true), "Pin 3 north, 2 east, on");
-    assert.equal(pinLabel(texts, 1, -4, false), "Pin 1 south, 4 west, off");
-    assert.equal(pinLabel(texts, 0, 5, true), "Pin 5 east, on");
+    assert.equal(pinLabel(texts, -3, 2, texts.pinOn), "Pin 3 north, 2 east, on");
+    assert.equal(pinLabel(texts, 1, -4, texts.pinOff), "Pin 1 south, 4 west, off");
+    assert.equal(pinLabel(texts, 0, 5, texts.pinOn), "Pin 5 east, on");
     const pt = Object.fromEntries(PLAN_TEXT_KEYS.map((key) => [key, (ptBR.app.grid as unknown as Record<string, string>)[key]])) as PlanTexts;
-    assert.equal(pinLabel(pt, -3, 2, false), "Ponto 3 ao norte, 2 a leste, desligado");
+    assert.equal(pinLabel(pt, -3, 2, pt.pinOff), "Ponto 3 ao norte, 2 a leste, desligado");
   });
 });
 
