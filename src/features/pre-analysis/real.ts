@@ -33,12 +33,12 @@ export type DepsPreReal = {
   readSite: (url: string) => Promise<string | null>;
   agora: () => number;
   wait: (ms: number) => Promise<void>;
-  debitar: (accountId: string, request: Request, reference: PreAnalysisReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, request: Request, reference: PreAnalysisReference) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
 };
 
 export type LivePreAnalysisCode = "invalido" | "repetida" | "sem_acesso" | "nao_achou" | "api" | "demorou";
 
-export type LivePreAnalysisFailure = { ok: false; codigo: LivePreAnalysisCode } | { ok: false; codigo: "saldo"; saldo: number; preco: number };
+export type LivePreAnalysisFailure = { ok: false; codigo: LivePreAnalysisCode } | { ok: false; codigo: "saldo"; balance: number; price: number };
 
 export type LivePreAnalysisResult = { ok: true; readings: Readings; charged: number } | LivePreAnalysisFailure;
 
@@ -111,7 +111,7 @@ export async function paidPreAnalysis<Document extends object>(
   const document = await write(read.readings);
   const spend = await deps.debitar(accountId, request, reference).catch(() => null);
   if (!spend) return { ok: false, codigo: "api" };
-  if (!spend.ok) return { ok: false, codigo: "saldo", saldo: spend.saldo, preco: price };
+  if (!spend.ok) return { ok: false, codigo: "saldo", balance: spend.balance, price };
   if (spend.charged === 0 && price > 0) return { ok: false, codigo: "repetida" };
   return { ok: true, charged: spend.charged, ...document };
 }
@@ -124,7 +124,7 @@ async function takeReadings(
   try {
     if (await deps.alreadyCharged(accountId, reference)) return { ok: false, codigo: "repetida" };
     const balance = await deps.saldo(accountId);
-    if (balance < price) return { ok: false, codigo: "saldo", saldo: balance, preco: price };
+    if (balance < price) return { ok: false, codigo: "saldo", balance, price };
 
     const info = listingRequest(request.placeId, language);
     const r = await deps.chamar(info.endpoint, info.body);

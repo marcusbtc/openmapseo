@@ -66,16 +66,16 @@ describe("the Google listing follows the business on screen", () => {
   it("reads the listing of the business on screen, not the one the connection follows", async () => {
     const { accountId, second } = await world();
     const state = await listing.listingState(accountId, second, "en");
-    assert.equal(state.tipo, "conectado");
-    assert.equal(state.tipo === "conectado" && state.listing.title, "Norte Bakery");
-    assert.equal(state.tipo === "conectado" && state.local, "Norte Bakery");
+    assert.equal(state.type, "conectado");
+    assert.equal(state.type === "conectado" && state.listing.title, "Norte Bakery");
+    assert.equal(state.type === "conectado" && state.local, "Norte Bakery");
     assert.deepEqual(google.touched(), ["333"]);
   });
 
   it("says a business has no Google link and asks Google nothing", async () => {
     const { accountId, typed } = await world();
     const state = await listing.listingState(accountId, typed, "en");
-    assert.equal(state.tipo, "sem_vinculo");
+    assert.equal(state.type, "sem_vinculo");
     assert.equal("local" in state && state.local, "Typed Bakery");
     assert.deepEqual(listing.prepareListing(accountId, typed, { descricao: "New text" }), { ok: false, error: "sem_vinculo" });
     assert.deepEqual(await listing.prepareServicesSubmit(accountId, typed, "en"), { ok: false, error: "sem_vinculo" });
@@ -132,11 +132,11 @@ describe("the Google listing follows the business on screen", () => {
 
   it("reads the performance of the business on screen and says when it has no Google link", async () => {
     const { accountId, second, typed } = await world();
-    assert.deepEqual(await insightsState(accountId, typed, 30), { tipo: "sem_vinculo", oauth: false, local: "Typed Bakery" });
-    assert.deepEqual(await insightsState(accountId, null, 30), { tipo: "sem_vinculo", oauth: false, local: "" });
+    assert.deepEqual(await insightsState(accountId, typed, 30), { type: "sem_vinculo", oauth: false, local: "Typed Bakery" });
+    assert.deepEqual(await insightsState(accountId, null, 30), { type: "sem_vinculo", oauth: false, local: "" });
     assert.equal(google.state.calls.length, 0);
     const state = await insightsState(accountId, second, 30);
-    assert.equal(state.tipo !== "desconectado" && state.local, "Norte Bakery");
+    assert.equal(state.type !== "desconectado" && state.local, "Norte Bakery");
     assert.ok(google.state.calls.some((c) => c.host === "businessprofileperformance.googleapis.com"));
     assert.deepEqual(google.touched(), ["333"]);
   });

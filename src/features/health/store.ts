@@ -86,7 +86,7 @@ export async function readProfileById(accountId: string, profileId: string, key:
   return readNow({ accountId, target: profileRow, key }, storeDeps(accountId));
 }
 
-export async function readLatestReading(accountId: string, profileId: string): Promise<{ readAt: Date; nota: number; profile: PublicProfile; total: number } | null> {
+export async function readLatestReading(accountId: string, profileId: string): Promise<{ readAt: Date; score: number; profile: PublicProfile; total: number } | null> {
   const total = await db.healthReading.count({ where: { accountId, profileId } });
   const rows = await db.healthReading.findMany({ where: { accountId, profileId }, orderBy: { readAt: "desc" }, take: 5 });
   for (const l of rows) {
@@ -97,7 +97,7 @@ export async function readLatestReading(accountId: string, profileId: string): P
       raw = null;
     }
     const stored = parseProfile(raw);
-    if (stored.ok) return { readAt: l.readAt, nota: l.score, profile: stored.profile, total };
+    if (stored.ok) return { readAt: l.readAt, score: l.score, profile: stored.profile, total };
   }
   return null;
 }

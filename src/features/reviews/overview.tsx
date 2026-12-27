@@ -37,7 +37,7 @@ function RatingCard({ summary, own, sp, t, locale }: Shared & { own: OwnRating; 
         <div className={styles.score}>
           <span className={styles.big}>{tenths(rating, locale)}</span>
           <div className={styles.scoreText}>
-            <Stars nota={rating} aria={t("overview.ratingAria", { rating: tenths(rating, locale) })} />
+            <Stars rating={rating} aria={t("overview.ratingAria", { rating: tenths(rating, locale) })} />
             <span className="oml-s">{own.rating !== null && own.reviewCount !== null ? t("overview.onGoogle", { n: own.reviewCount }) : t("overview.fetchedHere", { n: summary.total })}</span>
           </div>
         </div>

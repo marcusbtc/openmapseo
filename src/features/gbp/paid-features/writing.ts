@@ -130,7 +130,7 @@ export const WRITING = {
     saves: [accountFiles],
     async ready({ accountId }, key) {
       aiAnswers("Thank you for coming in, Ana!");
-      await applyAccount(accountId, (state) => ingest(state, FICTIONAL_REVIEWS).estado);
+      await applyAccount(accountId, (state) => ingest(state, FICTIONAL_REVIEWS).state);
       return async () => (await draftReply(await accountReviewsContext(accountId, "en"), "fic-ana", key)).ok;
     },
   },

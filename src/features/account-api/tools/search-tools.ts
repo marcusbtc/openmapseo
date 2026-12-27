@@ -71,15 +71,15 @@ const AD_COMPETITION = { baixa: "low", media: "medium", alta: "high", sem_dado: 
 
 function termView(term: SearchTerm) {
   return {
-    text: term.texto,
-    origin: TERM_ORIGIN[term.origem],
+    text: term.text,
+    origin: TERM_ORIGIN[term.origin],
     localIntent: term.localIntent,
     monthlySearches: term.volume.tipo === "numero" ? term.volume.valor : null,
-    trend: term.tendencia.tipo === "serie" ? { months: [...term.tendencia.meses], direction: TREND_DIRECTION[term.tendencia.heading], changePercent: term.tendencia.variationPct, peakMonth: term.tendencia.peakMonth } : null,
-    adCompetition: AD_COMPETITION[term.concorrencia],
+    trend: term.trend.type === "serie" ? { months: [...term.trend.months], direction: TREND_DIRECTION[term.trend.heading], changePercent: term.trend.variationPct, peakMonth: term.trend.peakMonth } : null,
+    adCompetition: AD_COMPETITION[term.competition],
     cpc: term.cpc,
     intent: term.intent,
-    goodForGrid: term.boaParaGrade,
+    goodForGrid: term.goodForGrid,
   };
 }
 
@@ -100,7 +100,7 @@ async function localRequest(accountId: string, args: Record<string, unknown>): P
   const city = cityOf(profile.city ?? "");
   if (!city) return fail("sem_cidade");
   const neighborhoods = Array.isArray(args.neighborhoods) ? args.neighborhoods.map(String) : commaSeparatedList(addressNeighborhood(profile.address, city) ?? "", MAX_NEIGHBORHOODS);
-  return { service: String(args.service), perfil: { cidade: city, neighborhoods }, synonyms: (args.synonyms as string[]).map(String) };
+  return { service: String(args.service), profile: { city, neighborhoods }, synonyms: (args.synonyms as string[]).map(String) };
 }
 
 const RELATED_PAGE = 100;
@@ -108,10 +108,10 @@ const LEVEL = { pais: "country", cidade: "city" } as const;
 
 async function relatedPage(accountId: string, request: KeywordRequest, offset: number) {
   const result = await researchRelated(accountId, request);
-  if (!result.ok && result.code === "balance") throw failure({ ok: false, codigo: "saldo", saldo: result.balance });
+  if (!result.ok && result.code === "balance") throw failure({ ok: false, codigo: "saldo", balance: result.balance });
   if (!result.ok) return fail(RELATED_FAILURE[result.code]);
   const { research, level, related, charged } = result;
-  return { city: research.cidade, service: research.service, creditsCharged: charged, volumeLevel: LEVEL[level], relatedTotal: related.terms.length, terms: related.terms.slice(offset, offset + RELATED_PAGE).map(termView) };
+  return { city: research.city, service: research.service, creditsCharged: charged, volumeLevel: LEVEL[level], relatedTotal: related.terms.length, terms: related.terms.slice(offset, offset + RELATED_PAGE).map(termView) };
 }
 
 const RELATED_FAILURE = { base: "kw_base", provider: "kw_provedor", place: "kw_local" } as const;
@@ -160,17 +160,17 @@ const researchKeywordsAction = defineAction({
     const about = { market: isOnline(request) ? ("online" as const) : ("local" as const), country: isOnline(request) ? request.country : null };
     if (args.more) return { ...about, ...(await relatedPage(accountId, request, Number(args.offset))) };
     const result = await researchKeywords(accountId, request);
-    if (result.tipo === "falha" && result.motivo === "saldo") throw failure({ ok: false, codigo: "saldo", saldo: result.balance });
-    if (result.tipo === "falha") return fail(`kw_${result.motivo}`);
-    if (result.tipo === "vazio") return fail("invalido");
+    if (result.type === "falha" && result.reason === "saldo") throw failure({ ok: false, codigo: "saldo", balance: result.balance });
+    if (result.type === "falha") return fail(`kw_${result.reason}`);
+    if (result.type === "vazio") return fail("invalido");
     return {
       ...about,
-      city: result.research.cidade,
+      city: result.research.city,
       service: result.research.service,
       creditsCharged: result.charged,
-      volumeLevel: LEVEL[result.nivel],
+      volumeLevel: LEVEL[result.level],
       relatedTotal: null,
-      terms: result.research.termos.map(termView),
+      terms: result.research.terms.map(termView),
     };
   },
 });
@@ -248,7 +248,7 @@ const runRankings = defineAction({
     const profile = await accountProfile(accountId, args.profile_id);
     const keywords = args.keywords as string[];
     const done = unwrap(
-      await trackAccount(accountId, { perfilId: profile.id, palavras: keywords, pais: upper(args.country), dispositivo: args.device, chave: keyOf(args), confirmedCost: rankCost(clearKeywords(keywords).length) }),
+      await trackAccount(accountId, { profileId: profile.id, keywords, country: upper(args.country), device: args.device, key: keyOf(args), confirmedCost: rankCost(clearKeywords(keywords).length) }),
     );
     return { read: done.feitas, failed: done.falharam, found: done.achadas, creditsCharged: done.charged, repeated: done.repetida };
   },
@@ -331,9 +331,9 @@ const runAiOverview = defineAction({
     const searches = args.searches as string[];
     const engines = [...new Set(args.engines as string[])];
     const done = unwrap(
-      await verifyAccount(accountId, { buscas: searches, motores: engines, pais: upper(args.country), chave: keyOf(args), confirmedCost: aiOverviewCost(clearSearches(searches).length, clearEngines(engines)) }, await profileOrMain(accountId, args)),
+      await verifyAccount(accountId, { searches, engines, country: upper(args.country), key: keyOf(args), confirmedCost: aiOverviewCost(clearSearches(searches).length, clearEngines(engines)) }, await profileOrMain(accountId, args)),
     );
-    return { checked: done.checked, failed: done.failed, cited: done.citado, creditsCharged: done.charged, repeated: done.repeated };
+    return { checked: done.checked, failed: done.failed, cited: done.cited, creditsCharged: done.charged, repeated: done.repeated };
   },
 });
 

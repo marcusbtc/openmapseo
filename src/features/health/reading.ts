@@ -114,7 +114,7 @@ type HealthReference = `saude:${string}`;
 
 export type ReadingResult =
   | { ok: true; score: number; charged: number; repeated: boolean }
-  | { ok: false; codigo: "saldo"; saldo: number }
+  | { ok: false; codigo: "saldo"; balance: number }
   | { ok: false; codigo: "sem_acesso" | "api" | "nao_achou" | "outro_perfil" | "invalido" };
 
 export async function readNow(input: { accountId: string; target: ReadingTarget; key: string }, deps: ReadingDeps): Promise<ReadingResult> {
@@ -129,7 +129,7 @@ export async function readNow(input: { accountId: string; target: ReadingTarget;
 
   return chargedWork(
     { reference, book: () => deps.debit(accountId, healthCredits(), reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
-    ({ balance }): ReadingResult => ({ ok: false, codigo: "saldo", saldo: balance }),
+    ({ balance }): ReadingResult => ({ ok: false, codigo: "saldo", balance }),
     async ({ charged }): Promise<ReadingResult> => {
       try {
         const response = await deps.call(readingRequest(target));
@@ -143,15 +143,15 @@ export async function readNow(input: { accountId: string; target: ReadingTarget;
           accountId,
           profileId: target.id,
           reference,
-          score: audit.nota,
-          missing: audit.items.filter((i) => i.estado === "falta").length,
-          partial: audit.items.filter((i) => i.estado === "parcial").length,
+          score: audit.score,
+          missing: audit.items.filter((i) => i.state === "falta").length,
+          partial: audit.items.filter((i) => i.state === "parcial").length,
           profile: read.profile,
           credits: charged,
           costMicroUsd: response.costMicroUsd,
           readAt: now,
         });
-        return { ok: true, score: audit.nota, charged, repeated: false };
+        return { ok: true, score: audit.score, charged, repeated: false };
       } catch {
         return { ok: false, codigo: "api" };
       }

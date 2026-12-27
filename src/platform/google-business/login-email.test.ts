@@ -18,8 +18,8 @@ const idToken = (claims: Record<string, unknown>) => `header.${Buffer.from(JSON.
 
 const list = (accounts: AccountRead[], invitations: BusinessList["invitations"] = []): BusinessList => ({ accounts, total: 0, calls: 1, invitations, invitationsReadFor: [] });
 const account = (id: string, name: string, extra: Partial<AccountRead> = {}): AccountRead => ({ id, name, type: "LOCATION_GROUP", locations: [], error: null, count: 0, shared: 0, sharedLocations: [], ...extra });
-const keyOf = (error: unknown) => (error as { chave?: string }).chave;
-const valuesOf = (error: unknown) => (error as { valores?: Record<string, string> }).valores;
+const keyOf = (error: unknown) => (error as { key?: string }).key;
+const valuesOf = (error: unknown) => (error as { values?: Record<string, string> }).values;
 
 describe("the Google login email", () => {
   it("asks Google for the login email on new connections", () => {

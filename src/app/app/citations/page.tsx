@@ -46,7 +46,7 @@ export default async function CitationsPage({ searchParams }: { searchParams: Pr
     return (
       <div className="oml-page">
         {header}
-        <EmptyCard titulo={t("noProfileTitle")} texto={t("noProfileText")} acao={{ href: "/app/profile", rotulo: t("openProfile"), principal: true }} />
+        <EmptyCard title={t("noProfileTitle")} text={t("noProfileText")} action={{ href: "/app/profile", label: t("openProfile"), principal: true }} />
       </div>
     );
   }

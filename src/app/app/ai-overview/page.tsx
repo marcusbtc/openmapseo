@@ -86,7 +86,7 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
       <AiTabs current="checks" />
 
       {!profile ? (
-        <EmptyCard titulo={t("noProfileTitle")} texto={t("noProfileText")} acao={{ href: "/app/profile", rotulo: t("noProfileAction"), principal: true }} />
+        <EmptyCard title={t("noProfileTitle")} text={t("noProfileText")} action={{ href: "/app/profile", label: t("noProfileAction"), principal: true }} />
       ) : answers.length ? (
         <>
           <VisibilityHero answers={answers} business={profile.name} day={day} t={t}>

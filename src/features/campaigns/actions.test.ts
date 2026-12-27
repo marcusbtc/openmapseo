@@ -30,7 +30,7 @@ describe("editing a campaign of an inactive business", () => {
 
   it("offers the original business first, marked as inactive", async () => {
     const ids = await campaignOnInactiveBusiness();
-    const options = await editorBusinesses({ accountId: ids.accountId, perfis: null }, ids.second);
+    const options = await editorBusinesses({ accountId: ids.accountId, profiles: null }, ids.second);
     assert.deepEqual(
       options.map((o) => [o.id, o.inactive === true]),
       [
@@ -38,7 +38,7 @@ describe("editing a campaign of an inactive business", () => {
         [ids.main, false],
       ],
     );
-    assert.deepEqual((await editorBusinesses({ accountId: ids.accountId, perfis: [ids.main] }, ids.second)).map((o) => o.id), [ids.main]);
+    assert.deepEqual((await editorBusinesses({ accountId: ids.accountId, profiles: [ids.main] }, ids.second)).map((o) => o.id), [ids.main]);
   });
 
   it("keeps the original business when a small change is saved", async () => {

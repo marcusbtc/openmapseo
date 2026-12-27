@@ -6,14 +6,14 @@ import { hasPermission, requirePermission } from "@/features/team/scope";
 import { getAppSession } from "@/platform/auth/app-session";
 import { auth } from "@/platform/auth/auth";
 
-export type NoOwner = { ok: false; erro: "dono" | "sessao" };
+export type NoOwner = { ok: false; error: "dono" | "sessao" };
 
 export async function googleOwner(): Promise<{ accountId: string } | NoOwner> {
   const [s, session] = await Promise.all([getAppSession(), auth()]);
-  if (!s.accountId) return { ok: false, erro: "sessao" };
+  if (!s.accountId) return { ok: false, error: "sessao" };
   const role = session?.user?.role;
-  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") return { ok: false, erro: "dono" };
-  if (!(await hasPermission("escrever"))) return { ok: false, erro: "dono" };
+  if (role !== "CLIENT_ADMIN" && role !== "SUPER_ADMIN") return { ok: false, error: "dono" };
+  if (!(await hasPermission("escrever"))) return { ok: false, error: "dono" };
   return { accountId: s.accountId };
 }
 

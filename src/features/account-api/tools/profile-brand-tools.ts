@@ -44,7 +44,7 @@ const getProfileBrand = defineAction({
 const FIELD_FAILURES = { color: "marca_cor", accent: "marca_cor", imageStyle: "marca_estilo" } as const;
 
 function imageFailure(error: Error, field: "logo" | "referencia"): never {
-  return fail(error instanceof TranslatableError && error.chave === "grande" ? `${field}_grande` : `${field}_formato`);
+  return fail(error instanceof TranslatableError && error.key === "grande" ? `${field}_grande` : `${field}_formato`);
 }
 
 function checkReference(change: ReferenceChange): void {

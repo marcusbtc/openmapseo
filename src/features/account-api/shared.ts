@@ -118,23 +118,23 @@ export async function linkedBusiness(context: AccountContext, args: Record<strin
   return { id: profile.id, name: profile.name, googleLocation: row?.googleLocation ?? null };
 }
 
-type GoogleState = { tipo: "desconectado" } | { tipo: "caiu" } | { tipo: "conectado" } | { tipo: "erro"; codigo: string } | { tipo: string };
+type GoogleState = { type: "desconectado" } | { type: "caiu" } | { type: "conectado" } | { type: "erro"; code: string } | { type: string };
 
 const CONNECTION: Record<string, ConnectionState> = { desconectado: "not_connected", caiu: "dropped", conectado: "connected" };
 
 export function requireLink(state: GoogleState): void {
-  if (state.tipo === "sem_vinculo") fail("sem_vinculo");
+  if (state.type === "sem_vinculo") fail("sem_vinculo");
 }
 
 export const CONNECTION_STATES = ["not_connected", "dropped", "connected"] as const;
 type ConnectionState = (typeof CONNECTION_STATES)[number];
 
 export function googleConnection(state: GoogleState): ConnectionState {
-  if (state.tipo === "erro" && "codigo" in state) throw failure({ ok: false, codigo: `g_${state.codigo}` });
-  return CONNECTION[state.tipo] ?? "not_connected";
+  if (state.type === "erro" && "code" in state) throw failure({ ok: false, codigo: `g_${state.code}` });
+  return CONNECTION[state.type] ?? "not_connected";
 }
 
-export function unwrapOffer<T>(result: { ok: true; items: T[] } | { ok: false; erro: string }): T[] {
+export function unwrapOffer<T>(result: { ok: true; items: T[] } | { ok: false; error: string }): T[] {
   if (result.ok) return result.items;
-  throw failure({ ok: false, codigo: result.erro });
+  throw failure({ ok: false, codigo: result.error });
 }

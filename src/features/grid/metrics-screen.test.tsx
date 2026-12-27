@@ -17,14 +17,14 @@ function view(options: { level?: GridLevel; movedKm?: number; ranks?: Array<numb
   return readingView({
     name: "Meu Pet",
     reading: {
-      palavra: "pet shop",
+      keyword: "pet shop",
       size,
       level: options.level,
-      pontos: points,
-      lidaEm: new Date("2026-12-01T12:00:00Z"),
+      points,
+      readAt: new Date("2026-12-01T12:00:00Z"),
       center: BUSINESS,
       gridCenter,
-      concorrentes: [{ key: "cid:2", name: "Vizinho", category: null, rating: null, reviews: null, ranks: points.map(() => 2) }],
+      competitors: [{ key: "cid:2", name: "Vizinho", category: null, rating: null, reviews: null, ranks: points.map(() => 2) }],
     },
   });
 }

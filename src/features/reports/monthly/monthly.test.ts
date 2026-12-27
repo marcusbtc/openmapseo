@@ -4,11 +4,11 @@ import { describe, it } from "node:test";
 
 import type { ReviewsResult, PostsResult } from "@/features/engines/analyses";
 
-import { METRICAS, type Serie } from "@/platform/google-business/performance-api";
+import { METRICS, type Series } from "@/platform/google-business/performance-api";
 
 import { textColor, readBrand, normalizeBrand } from "../brand/brand-base";
 import {
-  gradeDoMes,
+  monthGrid,
   monthWindows,
   buildData,
   buildPlan,
@@ -182,13 +182,13 @@ describe("monthly report: data", () => {
 const day = (iso: string) => new Date(iso.includes("T") ? `${iso}Z` : `${iso}T10:00:00Z`);
 const NOV = { start: new Date("2026-11-01T00:00:00Z"), until: new Date("2026-12-01T00:00:00Z") };
 
-function series(values: Partial<Record<(typeof METRICAS)[number], Record<string, number>>>): Serie {
-  return Object.fromEntries(METRICAS.map((m) => [m, new Map(Object.entries(values[m] ?? {}))])) as Serie;
+function series(values: Partial<Record<(typeof METRICS)[number], Record<string, number>>>): Series {
+  return Object.fromEntries(METRICS.map((m) => [m, new Map(Object.entries(values[m] ?? {}))])) as Series;
 }
 
 describe("monthly report: grid, Google Business, AI and plan", () => {
   it("the grid takes the latest of each keyword in the month and compares with the same keyword before", () => {
-    const g = gradeDoMes(
+    const g = monthGrid(
       [
         { keyword: "pet shop", size: 7, nearAverage: 4.26, inTop3: 20, total: 49, readAt: day("2026-11-20") },
         { keyword: "Pet Shop ", size: 7, nearAverage: 6, inTop3: 10, total: 49, readAt: day("2026-11-05") },
@@ -206,8 +206,8 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
         { keyword: "banho e tosa", size: 5, average: 2, inTop3: 20, total: 25, previous: null, readAt: "2026-11-10T10:00:00.000Z" },
       ],
     });
-    assert.equal(gradeDoMes([{ keyword: "x", size: 3, nearAverage: 1, inTop3: 9, total: 9, readAt: day("2026-10-01") }], NOV.start, NOV.until), null);
-    const otherSize = gradeDoMes(
+    assert.equal(monthGrid([{ keyword: "x", size: 3, nearAverage: 1, inTop3: 9, total: 9, readAt: day("2026-10-01") }], NOV.start, NOV.until), null);
+    const otherSize = monthGrid(
       [
         { keyword: "pet shop", size: 7, nearAverage: 6.5, inTop3: 5, total: 49, readAt: day("2026-11-20") },
         { keyword: "pet shop", size: 3, nearAverage: 2, inTop3: 9, total: 9, readAt: day("2026-10-10") },
@@ -223,10 +223,10 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
     const read = (readAt: string, inTop3: number, pins: ReturnType<typeof area>) => ({ keyword: "pet shop", size: 3, nearAverage: 2, inTop3, total: 3, readAt: day(readAt), area: pins });
     const now = area([1, 2, 9]);
     const before = area([3, 8, null]);
-    const same = gradeDoMes([read("2026-11-20", 2, now), read("2026-10-20", 1, before)], NOV.start, NOV.until)!.keywords[0]!;
+    const same = monthGrid([read("2026-11-20", 2, now), read("2026-10-20", 1, before)], NOV.start, NOV.until)!.keywords[0]!;
     assert.deepEqual(same.area, now);
     assert.deepEqual(same.before, { inTop3: 1, total: 3, readAt: "2026-10-20T10:00:00.000Z", pins: before.pins });
-    const moved = gradeDoMes([read("2026-11-20", 2, now), read("2026-10-20", 1, area([3, 8, null], -25.9))], NOV.start, NOV.until)!.keywords[0]!;
+    const moved = monthGrid([read("2026-11-20", 2, now), read("2026-10-20", 1, area([3, 8, null], -25.9))], NOV.start, NOV.until)!.keywords[0]!;
     assert.equal(moved.before, undefined);
     assert.equal(moved.previous, null);
   });
@@ -294,12 +294,12 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
         WEBSITE_CLICKS: { "2026-11-06": 3 },
       }),
       [
-        { termo: "pet shop", valor: 120, below: null },
-        { termo: "banho", valor: null, below: 15 },
-        { termo: "tosa", valor: 10, below: null },
-        { termo: "ração", valor: 5, below: null },
-        { termo: "gato", valor: 4, below: null },
-        { termo: "peixe", valor: 3, below: null },
+        { term: "pet shop", value: 120, below: null },
+        { term: "banho", value: null, below: 15 },
+        { term: "tosa", value: 10, below: null },
+        { term: "ração", value: 5, below: null },
+        { term: "gato", value: 4, below: null },
+        { term: "peixe", value: 3, below: null },
       ],
       j,
     );
@@ -383,7 +383,7 @@ describe("monthly report: grid, Google Business, AI and plan", () => {
 
 describe("monthly report: grid level", () => {
   it("keeps the level of a premium or ultra grid", () => {
-    const g = gradeDoMes(
+    const g = monthGrid(
       [
         { keyword: "pet shop", size: 7, level: "ultra", nearAverage: 4, inTop3: 20, total: 49, readAt: day("2026-11-20") },
         { keyword: "banho e tosa", size: 5, level: "premium", nearAverage: 2, inTop3: 20, total: 25, readAt: day("2026-11-10") },
@@ -418,7 +418,7 @@ describe("monthly report: text, email and PDF", () => {
 
   it("the email escapes the client and brand names and carries both links", () => {
     const d = buildData(input({ profile: { ...input().profile, name: "Pet <b>Teste</b> & Cia" } }));
-    const { subject, html } = buildEmail(d, brand, { pagina: "https://app.example/report/abc", pdf: "https://app.example/report/abc/pdf" }, reportTranslator("pt-BR"), "pt-BR");
+    const { subject, html } = buildEmail(d, brand, { page: "https://app.example/report/abc", pdf: "https://app.example/report/abc/pdf" }, reportTranslator("pt-BR"), "pt-BR");
     assert.equal(subject, "Relatório de Novembro de 2026: Pet <b>Teste</b> & Cia");
     assert.doesNotMatch(html, /<b>Teste|<Sol>/);
     assert.match(html, /Pet &lt;b&gt;Teste&lt;\/b&gt; &amp; Cia/);
@@ -484,7 +484,7 @@ describe("monthly report: what to do next", () => {
   it("leaves the next steps out of the page, the PDF and the email when the agency hides them", () => {
     const d = buildData(input({ nextSteps }));
     const t = reportTranslator("en");
-    const links = { pagina: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" };
+    const links = { page: "https://app.example/report/x", pdf: "https://app.example/report/x/pdf" };
     const brand = normalizeBrand({}, "X");
     assert.deepEqual(reportStory(d, t, "en", { hideNext: true }).next, []);
     const pdf = Buffer.from(reportPdf(d, brand, t, "en", { hideNext: true })).toString("latin1");

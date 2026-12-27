@@ -11,7 +11,7 @@ const shop: ShopAudit = { score: 70, checks: [{ id: "breadcrumb", state: "falta"
 function checked(store?: ShopAudit | null): LatestAudit {
   const at = new Date("2026-12-20T15:00:00Z");
   const result: AuditResult = { site: "https://corner.example/", score: 40, checks: [{ id: "map", state: "falta", detail: "mapMissing" }], pages: [], speed: null, indexed: null, toFix: 1, shop: store };
-  return { em: at, result, anterior: null, history: [{ at, score: 40 }], shopHistory: store ? [{ at, score: store.score }] : [] };
+  return { at, result, previousScore: null, history: [{ at, score: 40 }], shopHistory: store ? [{ at, score: store.score }] : [] };
 }
 
 describe("site audit: the side that opens and what it has", () => {

@@ -11,7 +11,7 @@ describe("a stored health reading", () => {
     const reading = storedReading(row("a", rawSampleProfile));
     const parsed = parseProfile(rawSampleProfile);
     assert.ok(parsed.ok);
-    assert.equal(reading.score, auditProfile(parsed.profile).nota);
+    assert.equal(reading.score, auditProfile(parsed.profile).score);
     assert.deepEqual(reading.missing, []);
     assert.equal(reading.unreadable, false);
     assert.equal(reading.checks.fotos, "parcial");

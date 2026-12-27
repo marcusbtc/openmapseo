@@ -73,7 +73,7 @@ function parseJson(text: string): unknown {
 function checkStates(profile: PublicProfile, only: readonly IdItem[]): Partial<Record<IdItem, CheckState>> {
   const audit = auditProfile(profile);
   const states: Partial<Record<IdItem, CheckState>> = {};
-  for (const item of audit.items) if (only.includes(item.id)) states[item.id] = item.estado;
+  for (const item of audit.items) if (only.includes(item.id)) states[item.id] = item.state;
   for (const id of audit.noData) if (only.includes(id)) states[id] = "unknown";
   return states;
 }
@@ -97,7 +97,7 @@ export function storedReading(row: StoredRow): StoredReading {
   if (parsed.ok) {
     const audit = auditProfile(parsed.profile);
     const lost = Object.fromEntries(audit.items.map((item) => [item.id, item.pointsLost]));
-    return { id: row.id, readAt: row.readAt, score: audit.nota, profile: parsed.profile, checks: checkStates(parsed.profile, CHECKS), lost, missing: [], unreadable: false };
+    return { id: row.id, readAt: row.readAt, score: audit.score, profile: parsed.profile, checks: checkStates(parsed.profile, CHECKS), lost, missing: [], unreadable: false };
   }
   if (raw && typeof raw === "object" && !Array.isArray(raw)) return olderShape(row, raw as Record<string, unknown>);
   return { id: row.id, readAt: row.readAt, score: row.score, profile: null, checks: {}, lost: {}, missing: [...CHECKS], unreadable: true };

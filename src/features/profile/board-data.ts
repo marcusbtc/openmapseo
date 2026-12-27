@@ -26,10 +26,10 @@ export async function businessStage(accountId: string, profileId: string): Promi
 }
 
 function linkOf(state: ListingState): GoogleLink {
-  if (state.tipo === "conectado") return { kind: "on" };
-  if (state.tipo === "sem_vinculo") return { kind: "link" };
-  if (state.tipo === "erro") return { kind: "error", code: state.codigo };
-  return { kind: state.tipo === "caiu" ? "renew" : "connect", oauth: state.oauth };
+  if (state.type === "conectado") return { kind: "on" };
+  if (state.type === "sem_vinculo") return { kind: "link" };
+  if (state.type === "erro") return { kind: "error", code: state.code };
+  return { kind: state.type === "caiu" ? "renew" : "connect", oauth: state.oauth };
 }
 
 export async function readLive(accountId: string, business: ScopedBusiness): Promise<{ link: GoogleLink; live: LiveGoogle }> {
@@ -38,7 +38,7 @@ export async function readLive(accountId: string, business: ScopedBusiness): Pro
   return {
     link: linkOf(state),
     live: {
-      listing: state.tipo === "conectado" ? state.listing : null,
+      listing: state.type === "conectado" ? state.listing : null,
       fields: fields.ok ? { values: fields.values, serviceArea: fields.serviceArea } : null,
       photos: photos.ok ? photos.photos : null,
     },

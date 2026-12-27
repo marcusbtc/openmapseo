@@ -13,7 +13,7 @@ import { GooglePostPreview } from "./google-post-preview";
 import type { CardTexts } from "../post-card";
 import { useGooglePostEditor, type EditorTexts } from "./use-google-post-editor";
 
-export function EditorGoogle({ title, profileId, postagens: posts, texts }: { title: ReactNode; profileId: string; postagens: GooglePost[]; texts: EditorTexts }) {
+export function EditorGoogle({ title, profileId, posts, texts }: { title: ReactNode; profileId: string; posts: GooglePost[]; texts: EditorTexts }) {
   const t = useTranslations("app.motores");
   const language = useLocale();
   const card: CardTexts = { noImage: t("pNoImage"), imageBroken: t("pImageBroken"), imageAlt: t.raw("pImageAlt") as string, open: t("pOpen") };
@@ -59,7 +59,7 @@ export function EditorGoogle({ title, profileId, postagens: posts, texts }: { ti
       {posts.length ? (
         <PostTiles
           posts={posts.map((post) => googleTile(post, texts.ctas, texts.states))}
-          edit={{ label: texts.edit, lockedHint: texts.notEditable, canEdit: (id) => Boolean(postNamed(id)?.editavel), open: edit }}
+          edit={{ label: texts.edit, lockedHint: texts.notEditable, canEdit: (id) => Boolean(postNamed(id)?.editable), open: edit }}
         />
       ) : (
         <p className="oml-p">{texts.empty}</p>

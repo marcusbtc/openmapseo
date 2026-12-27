@@ -22,7 +22,7 @@ export function mayBeOnGoogle(errorCode: string | null | undefined): errorCode i
 
 export async function listWithGoogle(accountId: string, language: string, location: string): Promise<GooglePost[] | null> {
   const state = await editState(accountId, language, location, MAX_POSTS_PER_PAGE);
-  return state.tipo === "conectado" ? state.postagens : null;
+  return state.type === "conectado" ? state.posts : null;
 }
 
 const words = (text: string) => text.replace(/\s+/g, " ").trim();
@@ -32,6 +32,6 @@ export async function earlierAttempt(list: ListGooglePosts, row: { accountId: st
   if (!posts) return { known: false };
   const taken = new Set(Object.values(await readPublications(dirPosts(), row.accountId)).map((publication) => publication.googleName));
   const text = words(googleTextOf(post));
-  const isOurs = (item: GooglePost) => !taken.has(item.name) && words(item.texto) === text && item.criadaEm !== null && Date.parse(item.criadaEm) >= row.createdAt.getTime();
+  const isOurs = (item: GooglePost) => !taken.has(item.name) && words(item.text) === text && item.createdAt !== null && Date.parse(item.createdAt) >= row.createdAt.getTime();
   return { known: true, post: posts.find(isOurs) ?? null };
 }

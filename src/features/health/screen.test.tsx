@@ -56,9 +56,9 @@ describe("health messages", () => {
 
   it("every detail the audit can produce exists in the three languages", () => {
     const source = readFileSync(new URL("./health.ts", import.meta.url), "utf8");
-    const keys = [...source.matchAll(/chave: "([A-Za-z]+)"/g)].map((m) => m[1]);
+    const keys = [...source.matchAll(/key: "([A-Za-z]+)"/g)].map((m) => m[1]);
     const gaps = keys.filter((key) => /(Falta|Parcial)$/.test(key));
-    assert.ok(keys.length >= 24, `só ${keys.length} chaves`);
+    assert.ok(keys.length >= 24, `só ${keys.length} keys`);
     for (const loc of Object.keys(MSG) as (keyof typeof MSG)[]) {
       const details = MSG[loc].app.health.detail as Record<string, string>;
       for (const key of keys) assert.ok(details[key], `${loc} detail.${key}`);

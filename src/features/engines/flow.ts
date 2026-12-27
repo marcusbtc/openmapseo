@@ -3,7 +3,7 @@ import { chargedWork } from "@/features/gbp/charged-work";
 import { keepRunOpen } from "@/platform/hosted/paid-scope";
 
 import { aggregateCategories, analyzeReviews, analyzePosts, readHotel, readProfile } from "./analyses";
-import { targetMatches, targetKey, engineCost, reviewsLimit, type Motor } from "./prices";
+import { targetMatches, targetKey, engineCost, reviewsLimit, type Engine } from "./prices";
 
 export const CACHE_TTL_DAYS = 7;
 export const TASK_TIMEOUT_MS = 3 * 60 * 60 * 1000;
@@ -34,7 +34,7 @@ export type Status = "rodando" | "pronta" | "falhou";
 export type LogEntry = {
   id: string;
   accountId: string;
-  engine: Motor;
+  engine: Engine;
   targetKey: string;
   target: Target;
   key: string;
@@ -54,12 +54,12 @@ export type FlowDeps = {
   call: CallFn;
   byKey: (accountId: string, key: string) => Promise<LogEntry | null>;
   porId: (accountId: string, id: string) => Promise<LogEntry | null>;
-  emCache: (accountId: string, engine: Motor, targetKey: string, since: Date) => Promise<LogEntry | null>;
+  emCache: (accountId: string, engine: Engine, targetKey: string, since: Date) => Promise<LogEntry | null>;
   create: (data: Omit<LogEntry, "id">) => Promise<LogEntry>;
   update: (id: string, patch: Partial<LogEntry>) => Promise<LogEntry>;
-  debit: (accountId: string, credits: number, reference: EngineReference, engine: Motor, target: Target) => Promise<{ ok: true; charged: number } | { ok: false; balance: number; requested: number }>;
+  debit: (accountId: string, credits: number, reference: EngineReference, engine: Engine, target: Target) => Promise<{ ok: true; charged: number } | { ok: false; balance: number; requested: number }>;
   adjustCallCost: (accountId: string, taskId: string, costMicroUsd: number) => Promise<void>;
-  refund: (accountId: string, credits: number, reference: string, engine: Motor) => Promise<void>;
+  refund: (accountId: string, credits: number, reference: string, engine: Engine) => Promise<void>;
 };
 
 export type HomeResult =
@@ -95,7 +95,7 @@ function normal(t: string) {
   return t.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-async function runLive(engine: Motor, target: Target, call: CallFn, spend: { micro: number }): Promise<unknown> {
+async function runLive(engine: Engine, target: Target, call: CallFn, spend: { micro: number }): Promise<unknown> {
   if (engine === "categorias-palavra") {
     const body = await callOrFail(call, ENDPOINTS.maps, [{ keyword: target.keyword, location_coordinate: zoom(target, 14), language_code: "en", depth: 20 }], spend);
     return aggregateCategories(obj(firstResult(body)).items, null, target.keyword);
@@ -119,7 +119,7 @@ async function runLive(engine: Motor, target: Target, call: CallFn, spend: { mic
   throw new Error(`engine without live mode: ${engine}`);
 }
 
-function taskBody(engine: Motor, target: Target) {
+function taskBody(engine: Engine, target: Target) {
   if (engine === "avaliacoes") {
     return { endpoint: ENDPOINTS.reviewsPost, readEndpoint: ENDPOINTS.reviewsGet, body: [{ ...place(target), location_coordinate: radius(target), language_code: "en", depth: reviewsLimit(target), sort_by: "newest" }] };
   }
@@ -129,7 +129,7 @@ function taskBody(engine: Motor, target: Target) {
   return null;
 }
 
-const reference = (r: { engine: Motor; key: string }): EngineReference => `motor:${r.engine}:${r.key}`;
+const reference = (r: { engine: Engine; key: string }): EngineReference => `motor:${r.engine}:${r.key}`;
 
 async function fail(reg: LogEntry, error: string, costMicroUsd: number, deps: FlowDeps) {
   await deps.refund(reg.accountId, reg.credits, `reembolso:${reference(reg)}`, reg.engine);
@@ -137,7 +137,7 @@ async function fail(reg: LogEntry, error: string, costMicroUsd: number, deps: Fl
 }
 
 export async function start(
-  input: { accountId: string; motor: Motor; alvo: Target | null; chave: string; confirmedCost: number },
+  input: { accountId: string; motor: Engine; alvo: Target | null; chave: string; confirmedCost: number },
   deps: FlowDeps,
 ): Promise<HomeResult> {
   const { accountId, motor: engine, alvo: target, chave: key } = input;

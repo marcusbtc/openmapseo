@@ -56,7 +56,7 @@ test("the real research calls locations, ideas and volume with the city location
   const cache = new Map<string, readonly unknown[]>();
   const levels: string[] = [];
   const source = dataForSeoSource({ chamar: call, pais: "BR", idioma: "pt", locationsCache: cache, onResolveLocation: (l) => levels.push(l.level) });
-  const research = await runResearch({ service: "banho e tosa", perfil: { cidade: city, neighborhoods: ["Centro"] }, synonyms: [] }, source);
+  const research = await runResearch({ service: "banho e tosa", profile: { city, neighborhoods: ["Centro"] }, synonyms: [] }, source);
   assert.equal(research.ok, true);
   if (!research.ok) return;
 
@@ -67,23 +67,23 @@ test("the real research calls locations, ideas and volume with the city location
   assert.deepEqual(levels, ["cidade"]);
   assert.equal(cache.get("BR")?.length, LOCATIONS.length);
 
-  assert.equal(research.termos.filter((t) => t.origem === "ideia_google").length, MAX_IDEAS);
-  const center = research.termos.find((t) => t.texto === "banho e tosa Centro");
+  assert.equal(research.terms.filter((t) => t.origin === "ideia_google").length, MAX_IDEAS);
+  const center = research.terms.find((t) => t.text === "banho e tosa Centro");
   assert.deepEqual(center?.volume, { tipo: "numero", valor: 70 });
-  assert.equal(center?.concorrencia, "alta");
-  assert.equal(center?.tendencia.tipo, "serie");
+  assert.equal(center?.competition, "alta");
+  assert.equal(center?.trend.type, "serie");
 });
 
 test("an API or task error becomes a failure, without invented numbers", async () => {
   const withoutAccount: Call = async () => ({ ok: false, corpo: null, erro: "HTTP 401" });
   const source = dataForSeoSource({ chamar: withoutAccount, pais: "BR", idioma: "pt" });
-  await assert.rejects(runResearch({ service: "banho", perfil: { cidade: city, neighborhoods: [] }, synonyms: [] }, source), (e) => e instanceof SourceFailure && e.motivo === "provedor");
+  await assert.rejects(runResearch({ service: "banho", profile: { city, neighborhoods: [] }, synonyms: [] }, source), (e) => e instanceof SourceFailure && e.motivo === "provedor");
 
   const badTask: Call = async (_endpoint, body) =>
     body === undefined ? ok(LOCATIONS) : { ok: true, corpo: { tasks: [{ status_code: 40501, status_message: "Invalid Field" }] } };
   const other = dataForSeoSource({ chamar: badTask, pais: "BR", idioma: "pt" });
-  await assert.rejects(runResearch({ service: "banho", perfil: { cidade: city, neighborhoods: [] }, synonyms: [] }, other), /Invalid Field/);
+  await assert.rejects(runResearch({ service: "banho", profile: { city, neighborhoods: [] }, synonyms: [] }, other), /Invalid Field/);
 
   const outsideCountry = dataForSeoSource({ chamar: async () => ok(LOCATIONS), pais: "AR", idioma: "es" });
-  await assert.rejects(runResearch({ service: "banho", perfil: { cidade: city, neighborhoods: [] }, synonyms: [] }, outsideCountry), (e) => e instanceof SourceFailure && e.motivo === "local");
+  await assert.rejects(runResearch({ service: "banho", profile: { city, neighborhoods: [] }, synonyms: [] }, outsideCountry), (e) => e instanceof SourceFailure && e.motivo === "local");
 });

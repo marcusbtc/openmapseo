@@ -17,7 +17,7 @@ const { loadHostedState } = await import("@/platform/hosted/account");
 const { GET: connect } = await import("@/app/api/app/hosted/connect/route");
 const { GET: callback } = await import("@/app/api/app/hosted/callback/route");
 
-const ADMIN = { id: "owner", nome: "Ada", email: "owner@example.com", accountId: "account" };
+const ADMIN = { id: "owner", name: "Ada", email: "owner@example.com", accountId: "account" };
 const INSTALL = "http://localhost:3000";
 const COOKIE = "app_hosted_sign_in";
 const server = await startHostedServer();

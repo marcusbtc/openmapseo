@@ -24,15 +24,15 @@ describe("offers: input", () => {
       ok: true,
       input: { name: "Banho e tosa", description: "Corte\nunhas", price: "₲ 1" },
     });
-    assert.deepEqual(readInput({ name: "   " }), { ok: false, erro: "nome_vazio" });
-    assert.deepEqual(readInput(null), { ok: false, erro: "nome_vazio" });
+    assert.deepEqual(readInput({ name: "   " }), { ok: false, error: "nome_vazio" });
+    assert.deepEqual(readInput(null), { ok: false, error: "nome_vazio" });
   });
 
   it("respects the size limits", () => {
-    assert.deepEqual(readInput({ name: "x".repeat(141) }), { ok: false, erro: "nome_longo" });
-    assert.deepEqual(readInput({ name: "a", description: "x".repeat(DESCRIPTION_MAX + 1) }), { ok: false, erro: "descricao_longa" });
+    assert.deepEqual(readInput({ name: "x".repeat(141) }), { ok: false, error: "nome_longo" });
+    assert.deepEqual(readInput({ name: "a", description: "x".repeat(DESCRIPTION_MAX + 1) }), { ok: false, error: "descricao_longa" });
     assert.equal(readInput({ name: "a", description: "x".repeat(DESCRIPTION_MAX) }).ok, true);
-    assert.deepEqual(readInput({ name: "a", price: "x".repeat(61) }), { ok: false, erro: "preco_longo" });
+    assert.deepEqual(readInput({ name: "a", price: "x".repeat(61) }), { ok: false, error: "preco_longo" });
   });
 
   it("recognizes only the two kinds", () => {

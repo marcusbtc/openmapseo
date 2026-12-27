@@ -21,7 +21,7 @@ const messages = JSON.parse(readFileSync(new URL("../../../messages/en.json", im
 const saved: ProfileView = {
   id: "p1", nome: "Sample Cafe", cidade: "Austin", endereco: "1 Sample St", telefone: "+1 555 0100", site: "https://www.old.example/", categoria: "Cafe", categoriasAdicionais: [],
   placeId: "ChIJexemplo0001", cid: null, linkMaps: null, reivindicado: true, notaCentesimos: 460, totalAvaliacoes: 128, origem: "dataforseo", favorite: true, costMicroUsd: 0,
-  atualizadaEm: new Date("2026-11-20T12:00:00Z"),
+  updatedAt: new Date("2026-11-20T12:00:00Z"),
 };
 
 function reading(): PublicProfile {

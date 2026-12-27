@@ -14,7 +14,7 @@ function readBody(raw: unknown) {
   const fields = raw as Record<string, unknown>;
   if (fields.depth !== "quick" && fields.depth !== "full") return null;
   const read = requestOf({ placeId: fields.placeId, profundidade: DEPTHS[fields.depth], esconderPendencias: fields.hidePending });
-  return read.ok ? { request: read.pedido, depth: fields.depth } : null;
+  return read.ok ? { request: read.request, depth: fields.depth } : null;
 }
 
 export function summarizePreAnalysis(raw: unknown) {

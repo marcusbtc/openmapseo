@@ -92,10 +92,10 @@ export async function runOnlineResearch(request: OnlineRequest, language: Online
   const phrases = onlinePhrases(product, synonyms, language);
   const ideas = closestIdeas(readGoogleAdsResult(await source.ideas(seeds)), seeds);
   const candidates = mergeFolded([
-    ...phrases.map((text): Candidate => ({ texto: text, origem: "variacao", localIntent: mentionsNearby(text) })),
-    ...ideas.map((idea): Candidate => ({ texto: spaces(idea.keyword), origem: "ideia_google", localIntent: mentionsNearby(idea.keyword) })),
+    ...phrases.map((text): Candidate => ({ text, origin: "variacao", localIntent: mentionsNearby(text) })),
+    ...ideas.map((idea): Candidate => ({ text: spaces(idea.keyword), origin: "ideia_google", localIntent: mentionsNearby(idea.keyword) })),
   ]);
   const lookups = volumeLookups([...phrases, ...ideas.map((idea) => idea.keyword)]);
   const volumes = volumesByFold(readGoogleAdsResult(await source.volume(lookups)));
-  return { ok: true, service: product, cidade: null, termos: sort(candidates.map((candidate) => ({ ...candidate, ...termFields(candidate.texto, volumes), boaParaGrade: false }))) };
+  return { ok: true, service: product, city: null, terms: sort(candidates.map((candidate) => ({ ...candidate, ...termFields(candidate.text, volumes), goodForGrid: false }))) };
 }

@@ -51,7 +51,7 @@ export default async function AlertsPage() {
   const accountId = c.accountId;
   const active = await db.googleProfile.findMany({ where: { accountId, active: true }, select: { id: true, googleLocation: true } });
   const watchedIds = active.filter((profile) => profile.googleLocation !== null).map((profile) => profile.id);
-  const [p, alerts, google, latestReading, withError, { recentes: recent, critical }, users, emailOn, endpoints, spent, balance] = await Promise.all([
+  const [p, alerts, google, latestReading, withError, { recent, critical }, users, emailOn, endpoints, spent, balance] = await Promise.all([
     readAccountPreferences(accountId),
     listAlerts(accountId, 50),
     db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: "GOOGLE_BUSINESS" } }, select: { validatedAt: true } }),

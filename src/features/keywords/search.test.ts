@@ -13,7 +13,7 @@ if (!city) throw new Error("A cidade da fixture precisa existir.");
 
 const request: ResearchRequest = {
   service: "  banho   e tosa ",
-  perfil: { cidade: city, neighborhoods: [" Centro ", "Jardim América", ""] },
+  profile: { city, neighborhoods: [" Centro ", "Jardim América", ""] },
   synonyms: [" pet shop ", ""],
 };
 
@@ -27,9 +27,9 @@ test("the research uses the fixture and the profile city", async () => {
   assert.equal(research.ok, true);
   if (!research.ok) return;
 
-  assert.equal(research.cidade, "Foz do Iguaçu");
+  assert.equal(research.city, "Foz do Iguaçu");
   assert.equal(research.service, "banho e tosa");
-  const texts = research.termos.map((term) => term.texto);
+  const texts = research.terms.map((term) => term.text);
   for (const expected of [
     "banho e tosa Foz do Iguaçu",
     "banho e tosa em Foz do Iguaçu",
@@ -48,36 +48,36 @@ test("the research uses the fixture and the profile city", async () => {
     assert.ok(texts.includes(expected), expected);
   }
 
-  const byText = new Map(research.termos.map((term) => [term.texto, term]));
+  const byText = new Map(research.terms.map((term) => [term.text, term]));
   const local = byText.get("banho e tosa Foz do Iguaçu");
   assert.ok(local);
-  assert.equal(local.origem, "variacao");
+  assert.equal(local.origin, "variacao");
   assert.deepEqual(local.volume, { tipo: "numero", valor: 880 });
-  assert.equal(local.concorrencia, "media");
-  assert.equal(local.tendencia.tipo, "serie");
-  if (local.tendencia.tipo === "serie") assert.equal(local.tendencia.heading, "sobe");
-  assert.equal(local.boaParaGrade, true);
+  assert.equal(local.competition, "media");
+  assert.equal(local.trend.type, "serie");
+  if (local.trend.type === "serie") assert.equal(local.trend.heading, "sobe");
+  assert.equal(local.goodForGrid, true);
 
   const few = byText.get("banho e tosa aberto agora");
   assert.ok(few);
   assert.deepEqual(few.volume, { tipo: "pouca_busca" });
-  assert.equal(few.boaParaGrade, false);
+  assert.equal(few.goodForGrid, false);
 
   const price = byText.get("banho e tosa preço");
   assert.ok(price);
   assert.equal(price.volume.tipo, "numero");
   assert.equal(price.localIntent, false);
-  assert.equal(price.boaParaGrade, false);
+  assert.equal(price.goodForGrid, false);
 
   const localIdea = byText.get("tosa em Foz do Iguaçu");
   assert.ok(localIdea);
-  assert.equal(localIdea.origem, "ideia_google");
-  assert.equal(localIdea.boaParaGrade, true);
+  assert.equal(localIdea.origin, "ideia_google");
+  assert.equal(localIdea.goodForGrid, true);
 
   const looseIdea = byText.get("banho e tosa");
   assert.ok(looseIdea);
-  assert.equal(looseIdea.origem, "ideia_google");
-  assert.equal(looseIdea.boaParaGrade, false);
+  assert.equal(looseIdea.origin, "ideia_google");
+  assert.equal(looseIdea.goodForGrid, false);
   assert.deepEqual(looseIdea.volume, { tipo: "numero", valor: 5000 });
 });
 
@@ -85,9 +85,9 @@ test("a repeated idea does not come in again", async () => {
   const research = await runResearch(request, googleAdsSourceStub());
   assert.equal(research.ok, true);
   if (!research.ok) return;
-  const equalItems = research.termos.filter((term) => term.texto === "banho e tosa Foz do Iguaçu");
+  const equalItems = research.terms.filter((term) => term.text === "banho e tosa Foz do Iguaçu");
   assert.equal(equalItems.length, 1);
-  assert.equal(equalItems[0]?.origem, "variacao");
+  assert.equal(equalItems[0]?.origin, "variacao");
 });
 
 test("zero and a missing number become low search", () => {
@@ -112,24 +112,24 @@ test("a synonym equal to the service does not repeat the phrase", async () => {
   const research = await runResearch({ ...request, synonyms: ["banho e tosa"] }, googleAdsSourceStub());
   assert.equal(research.ok, true);
   if (!research.ok) return;
-  const equalItems = research.termos.filter((term) => term.texto === "banho e tosa Foz do Iguaçu");
+  const equalItems = research.terms.filter((term) => term.text === "banho e tosa Foz do Iguaçu");
   assert.equal(equalItems.length, 1);
-  assert.equal(equalItems[0]?.origem, "variacao");
+  assert.equal(equalItems[0]?.origin, "variacao");
 });
 
 test("a service that already carries the modifier does not repeat it", async () => {
   const itu = cityOf("Itu");
   if (!itu) throw new Error("cidade");
   const research = await runResearch(
-    { service: "chaveiro 24 horas", perfil: { cidade: city, neighborhoods: [] }, synonyms: [] },
+    { service: "chaveiro 24 horas", profile: { city, neighborhoods: [] }, synonyms: [] },
     googleAdsSourceStub(),
   );
   assert.equal(research.ok, true);
   if (!research.ok) return;
-  assert.equal(research.termos.some((term) => term.texto === "chaveiro 24 horas 24 horas"), false);
+  assert.equal(research.terms.some((term) => term.text === "chaveiro 24 horas 24 horas"), false);
 
   const idea = await runResearch(
-    { service: "beleza", perfil: { cidade: itu, neighborhoods: [] }, synonyms: [] },
+    { service: "beleza", profile: { city: itu, neighborhoods: [] }, synonyms: [] },
     {
       ideas: () => [{ keyword: "instituto de beleza", search_volume: 5000, competition: "LOW", monthly_searches: null }],
       volume: () => [{ keyword: "instituto de beleza", search_volume: 5000, competition: "LOW", monthly_searches: null }],
@@ -137,11 +137,11 @@ test("a service that already carries the modifier does not repeat it", async () 
   );
   assert.equal(idea.ok, true);
   if (!idea.ok) return;
-  const institute = idea.termos.find((term) => term.texto === "instituto de beleza");
-  assert.equal(institute?.boaParaGrade, false);
+  const institute = idea.terms.find((term) => term.text === "instituto de beleza");
+  assert.equal(institute?.goodForGrid, false);
 
   const duplicate = await runResearch(
-    { service: "banho e tosa", perfil: { cidade: city, neighborhoods: [] }, synonyms: [] },
+    { service: "banho e tosa", profile: { city, neighborhoods: [] }, synonyms: [] },
     {
       ideas: () => [
         { keyword: "tosa em Foz do Iguaçu", search_volume: 90, competition: "LOW", monthly_searches: null },
@@ -153,7 +153,7 @@ test("a service that already carries the modifier does not repeat it", async () 
   );
   assert.equal(duplicate.ok, true);
   if (!duplicate.ok) return;
-  const grooms = duplicate.termos.filter((term) => termKey(term.texto) === termKey("tosa em Foz do Iguaçu"));
+  const grooms = duplicate.terms.filter((term) => termKey(term.text) === termKey("tosa em Foz do Iguaçu"));
   assert.equal(grooms.length, 1);
 });
 
@@ -162,7 +162,7 @@ test("twelve zeros do not become a trend", () => {
   const metrics = readGoogleAdsResult([
     { keyword: "banho e tosa", search_volume: 0, competition: "LOW", monthly_searches: zeros },
   ]);
-  assert.equal(metrics[0]?.trend.tipo, "sem_tendencia");
+  assert.equal(metrics[0]?.trend.type, "sem_tendencia");
   assert.equal(metrics[0]?.volume.tipo, "pouca_busca");
 });
 
@@ -178,7 +178,7 @@ test("the grid link takes the phrase to /app/grid", () => {
   assert.equal(url.searchParams.get("q"), "banho e tosa Foz do Iguaçu");
 });
 
-const pure = (neighborhoods: string[], service = "banho e tosa", synonyms: string[] = []) => buildVariants({ service, perfil: { cidade: city, neighborhoods }, synonyms }).map((v) => v.text);
+const pure = (neighborhoods: string[], service = "banho e tosa", synonyms: string[] = []) => buildVariants({ service, profile: { city, neighborhoods }, synonyms }).map((v) => v.text);
 
 test("the phrases cover city, 'in city', 'best', neighborhood, modifier and synonym", () => {
   assert.deepEqual(pure(["Centro"], "banho e tosa", ["pet shop"]), [
@@ -238,15 +238,15 @@ test("the list goes from highest volume to lowest, with low search last", async 
   const research = await runResearch(request, googleAdsSourceStub());
   assert.equal(research.ok, true);
   if (!research.ok) return;
-  const values = research.termos.map((t) => (t.volume.tipo === "numero" ? t.volume.valor : -1));
+  const values = research.terms.map((t) => (t.volume.tipo === "numero" ? t.volume.valor : -1));
   assert.deepEqual(values, [...values].sort((a, b) => b - a));
   assert.equal(values.at(-1), -1);
-  assert.equal(research.termos[0]?.texto, "banho e tosa");
+  assert.equal(research.terms[0]?.text, "banho e tosa");
   const tie = sort([
-    { ...research.termos[0]!, texto: "b", volume: { tipo: "numero", valor: 5 }, localIntent: false },
-    { ...research.termos[0]!, texto: "z", volume: { tipo: "numero", valor: 5 }, localIntent: true },
-    { ...research.termos[0]!, texto: "a", volume: { tipo: "numero", valor: 5 }, localIntent: false },
-  ]).map((t) => t.texto);
+    { ...research.terms[0]!, text: "b", volume: { tipo: "numero", valor: 5 }, localIntent: false },
+    { ...research.terms[0]!, text: "z", volume: { tipo: "numero", valor: 5 }, localIntent: true },
+    { ...research.terms[0]!, text: "a", volume: { tipo: "numero", valor: 5 }, localIntent: false },
+  ]).map((t) => t.text);
   assert.deepEqual(tie, ["z", "a", "b"]);
 });
 
@@ -289,14 +289,14 @@ function accentSource(calls: string[][]) {
 
 test("phrases equal after folding accents and case become one, with the best spelling and the highest volume", async () => {
   const calls: string[][] = [];
-  const research = await runResearch({ service: "ultrassom morfológico", perfil: { cidade: goiania, neighborhoods: [] }, synonyms: [] }, accentSource(calls));
+  const research = await runResearch({ service: "ultrassom morfológico", profile: { city: goiania, neighborhoods: [] }, synonyms: [] }, accentSource(calls));
   assert.equal(research.ok, true);
   if (!research.ok) return;
-  const texts = research.termos.map((term) => term.texto);
-  assert.equal(new Set(research.termos.map((term) => term.texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase())).size, texts.length);
-  const byText = new Map(research.termos.map((term) => [term.texto, term]));
+  const texts = research.terms.map((term) => term.text);
+  assert.equal(new Set(research.terms.map((term) => term.text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase())).size, texts.length);
+  const byText = new Map(research.terms.map((term) => [term.text, term]));
   assert.deepEqual(byText.get("ultrassom morfológico Goiânia")?.volume, { tipo: "numero", valor: 70 });
-  assert.equal(byText.get("ultrassom morfológico Goiânia")?.origem, "variacao");
+  assert.equal(byText.get("ultrassom morfológico Goiânia")?.origin, "variacao");
   assert.deepEqual(byText.get("ultrassom morfológico em Goiânia")?.volume, { tipo: "numero", valor: 20 });
   assert.deepEqual(byText.get("ultrassom morfológico")?.volume, { tipo: "numero", valor: 480 });
   assert.deepEqual(byText.get("exame morfológico")?.volume, { tipo: "numero", valor: 90 });
@@ -309,9 +309,9 @@ test("phrases equal after folding accents and case become one, with the best spe
 test("the folded form only joins the one volume call and never repeats a phrase", () => {
   assert.deepEqual(volumeLookups(["Café Centro", "café centro", "cafe centro", "Pão"]), ["Café Centro", "cafe centro", "Pão", "pao"]);
   const merged = mergeFolded([
-    { texto: "exame morfologico", origem: "ideia_google", localIntent: false },
-    { texto: "Exame Morfológico", origem: "ideia_google", localIntent: true },
-    { texto: "exame morfológico", origem: "variacao", localIntent: false },
+    { text: "exame morfologico", origin: "ideia_google", localIntent: false },
+    { text: "Exame Morfológico", origin: "ideia_google", localIntent: true },
+    { text: "exame morfológico", origin: "variacao", localIntent: false },
   ]);
-  assert.deepEqual(merged, [{ texto: "exame morfológico", origem: "variacao", localIntent: true }]);
+  assert.deepEqual(merged, [{ text: "exame morfológico", origin: "variacao", localIntent: true }]);
 });

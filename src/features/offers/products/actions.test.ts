@@ -87,8 +87,8 @@ describe("the photo of a product", () => {
 
   it("is refused when it is small or not a picture, and nothing is saved", async () => {
     const { accountId, main } = await twoBusinesses();
-    assert.deepEqual(await saveProductAction(main, null, form({ name: "Cake" }, await picture(100))), { ok: false, erro: "foto_pequena" });
-    assert.deepEqual(await saveProductAction(main, null, form({ name: "Cake" }, Buffer.from("hello"))), { ok: false, erro: "foto_tipo" });
+    assert.deepEqual(await saveProductAction(main, null, form({ name: "Cake" }, await picture(100))), { ok: false, error: "foto_pequena" });
+    assert.deepEqual(await saveProductAction(main, null, form({ name: "Cake" }, Buffer.from("hello"))), { ok: false, error: "foto_tipo" });
     assert.deepEqual(await products(accountId, main), []);
   });
 });
@@ -107,11 +107,11 @@ describe("the mark that says a product is on Google", () => {
 describe("who may change products", () => {
   it("refuses another account, a reader, a missing item and an empty name", async () => {
     const { foreign, main } = await twoBusinesses();
-    assert.deepEqual(await saveProductAction(foreign, null, form({ name: "Cake" })), { ok: false, erro: "acesso" });
-    assert.deepEqual(await markProductAction(main, "nothing", true), { ok: false, erro: "nao_achado" });
-    assert.deepEqual(await saveProductAction(main, "nothing", form({ name: "Cake" })), { ok: false, erro: "nao_achado" });
-    assert.deepEqual(await saveProductAction(main, null, form({ name: " " })), { ok: false, erro: "nome_vazio" });
+    assert.deepEqual(await saveProductAction(foreign, null, form({ name: "Cake" })), { ok: false, error: "acesso" });
+    assert.deepEqual(await markProductAction(main, "nothing", true), { ok: false, error: "nao_achado" });
+    assert.deepEqual(await saveProductAction(main, "nothing", form({ name: "Cake" })), { ok: false, error: "nao_achado" });
+    assert.deepEqual(await saveProductAction(main, null, form({ name: " " })), { ok: false, error: "nome_vazio" });
     const reader = await twoBusinesses("leitor");
-    assert.deepEqual(await saveProductAction(reader.main, null, form({ name: "Cake" }, PHOTO)), { ok: false, erro: "acesso" });
+    assert.deepEqual(await saveProductAction(reader.main, null, form({ name: "Cake" }, PHOTO)), { ok: false, error: "acesso" });
   });
 });

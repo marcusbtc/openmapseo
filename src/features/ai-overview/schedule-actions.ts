@@ -43,7 +43,7 @@ export async function runAiScheduleNowAction(profileId: string, confirmedCost: n
   const owner = await pageBusiness(profileId);
   const result = await runAiScheduleNow(owner.accountId, owner.profileId, Number(confirmedCost));
   revalidatePath(PATH);
-  if (result.ok) return { ok: true, done: result.result.checked, cited: result.result.citado, charged: result.result.charged };
+  if (result.ok) return { ok: true, done: result.result.checked, cited: result.result.cited, charged: result.result.charged };
   if (result.code === "nao_achou") return { ok: false, code: "missing" };
   if (result.code === "confirmar") return { ok: false, code: "price", cost: result.cost };
   if (result.code === "saldo") return { ok: false, code: "balance", cost: result.cost, balance: result.balance };

@@ -259,7 +259,7 @@ describe("rank run: billing", () => {
     assert.deepEqual(events, []);
     const without = deps({ credentials: () => false });
     assert.deepEqual(await track(input(["a"]), without.d), { ok: false, codigo: "sem_acesso" });
-    const poor = deps({ debitar: async () => ({ ok: false, saldo: 2 }) });
+    const poor = deps({ debitar: async () => ({ ok: false, balance: 2 }) });
     assert.deepEqual(await track(input(["a"]), poor.d), { ok: false, codigo: "saldo", balance: 2, cost: 3 });
   });
 
@@ -283,7 +283,7 @@ describe("screen and links", () => {
     assert.doesNotMatch(action, /request\??\.(site|domain)/);
     const store = read("src/features/organic-rank/store.ts");
     assert.match(store, /spendCredits\(account, "posicaoOrganica", quantity, reference, \{ source: "real" \}\)/);
-    assert.match(store, /where: \{ accountId, active: true, id: request\.perfilId \}/);
+    assert.match(store, /where: \{ accountId, active: true, id: request\.profileId \}/);
   });
 
   it("the screen is in the menu and the bug report", () => {

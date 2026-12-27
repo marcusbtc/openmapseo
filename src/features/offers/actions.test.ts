@@ -37,18 +37,18 @@ describe("each business has its own products and services", () => {
     assert.deepEqual(await names(accountId, main), []);
     const row = await db.businessOffers.findUniqueOrThrow({ where: { profileId: second } });
     const [{ id }] = row.products as Array<{ id: string }> as [{ id: string }];
-    assert.deepEqual(await removeOffer(main, "products", id), { ok: false, erro: "nao_achado" });
+    assert.deepEqual(await removeOffer(main, "products", id), { ok: false, error: "nao_achado" });
     assert.deepEqual(await removeOffer(second, "products", id), { ok: true });
     assert.deepEqual(await names(accountId, second), []);
   });
 
   it("refuses a business the person may not see and a person who only reads", async () => {
     const { accountId, main, second, foreign } = await twoBusinesses("analista", "second");
-    for (const profileId of [main, foreign, null, undefined, { not: "" }]) assert.deepEqual(await saveOffer(profileId, "products", null, bread), { ok: false, erro: "acesso" });
+    for (const profileId of [main, foreign, null, undefined, { not: "" }]) assert.deepEqual(await saveOffer(profileId, "products", null, bread), { ok: false, error: "acesso" });
     assert.deepEqual(await saveOffer(second, "products", null, bread), { ok: true });
     assert.deepEqual(await names(accountId, main), []);
     const reader = await twoBusinesses("leitor");
-    assert.deepEqual(await saveOffer(reader.second, "products", null, bread), { ok: false, erro: "acesso" });
+    assert.deepEqual(await saveOffer(reader.second, "products", null, bread), { ok: false, error: "acesso" });
   });
 
   it("reads nothing when there is no business", async () => {
@@ -79,7 +79,7 @@ describe("the list the account kept before", () => {
   it("stays with that business when another one is added as the main one before anyone opens the list", async () => {
     const { accountId, main } = await twoBusinesses();
     await db.offerList.create({ data: { accountId, products: [old], services: [] } });
-    const added = await connectProfile(accountId, { nome: "Third shop", cidade: "Austin", link: "" }, { makeMain: true });
+    const added = await connectProfile(accountId, { name: "Third shop", city: "Austin", link: "" }, { makeMain: true });
     assert.ok(added.ok);
     assert.deepEqual(await names(accountId, added.profile.id), []);
     assert.deepEqual(await names(accountId, main), ["Old cake"]);

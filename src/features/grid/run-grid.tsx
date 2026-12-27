@@ -145,7 +145,7 @@ export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSi
         sem_permissao: t.errNoPermission,
         center_too_far: t.errCenterFar,
       };
-      if (r.codigo === "saldo") setNotice({ tone: "erro", text: fill(t.errBalance, { balance: r.saldo, requested: r.pedido }), balance: true });
+      if (r.codigo === "saldo") setNotice({ tone: "erro", text: fill(t.errBalance, { balance: r.balance, requested: r.request }), balance: true });
       else setNotice({ tone: "erro", text: texts[r.codigo] ?? t.errApi });
     });
   }

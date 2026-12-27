@@ -66,9 +66,9 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
   const kilometers = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const { runTexts, levels, spacings } = runOptions({ t, texts, balance, kilometers });
   const sizes = oddSizes();
-  const savedList = typeof sp.list === "string" ? await readKeywordList(accountId, sp.list, profile.id, scope.perfis) : null;
+  const savedList = typeof sp.list === "string" ? await readKeywordList(accountId, sp.list, profile.id, scope.profiles) : null;
   const listKeyword = savedList?.items[0]?.keyword;
-  const requestedKeyword = typeof sp.q === "string" && sp.q.trim() ? readKeyword(sp.q) : listKeyword ? readKeyword(listKeyword) : (reading?.palavra ?? profile.category?.trim().toLowerCase() ?? "");
+  const requestedKeyword = typeof sp.q === "string" && sp.q.trim() ? readKeyword(sp.q) : listKeyword ? readKeyword(listKeyword) : (reading?.keyword ?? profile.category?.trim().toLowerCase() ?? "");
   const suggest = await suggestConfig(
     accountId,
     profile.id,

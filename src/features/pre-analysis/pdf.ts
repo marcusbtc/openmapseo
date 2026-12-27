@@ -132,7 +132,7 @@ function drawReadings(sheet: PdfSheet, report: Report, copy: PreAnalysisCopy) {
   }
 }
 
-export function pdfDe(report: Report, brand?: PdfBrand, copy: PreAnalysisCopy = preAnalysisCopy()): Uint8Array {
+export function pdfOf(report: Report, brand?: PdfBrand, copy: PreAnalysisCopy = preAnalysisCopy()): Uint8Array {
   const sheet = pdfSheet();
   if (brand) {
     sheet.text(brand.name, { size: 12, bold: true });

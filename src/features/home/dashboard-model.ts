@@ -123,6 +123,6 @@ export function buildSteps(input: { reviews: WaitingReviews | null; health: Prof
   return [
     ...(reviews ? [{ kind: "reviews" as const, waiting: reviews }] : []),
     ...(needsCredits ? [{ kind: "credits" as const }] : []),
-    ...fixes.map((item) => ({ kind: "fix" as const, item: item.id, points: item.pointsLost, score: health!.nota })),
+    ...fixes.map((item) => ({ kind: "fix" as const, item: item.id, points: item.pointsLost, score: health!.score })),
   ];
 }

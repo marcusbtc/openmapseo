@@ -14,7 +14,7 @@ export type ProductNotice = { kind: "sample" } | { kind: "outdated" | "published
 type Setup = { businessId: string | null; products: OfferItem[]; sample: boolean };
 
 const EMPTY: ProductDraft = { id: null, name: "", description: "", price: "", photo: null, file: null, onGoogle: false };
-const FAILED: ProductResult = { ok: false, erro: "falhou" };
+const FAILED: ProductResult = { ok: false, error: "falhou" };
 
 const draftOf = (item: OfferItem): ProductDraft => ({ id: item.id, name: item.name, description: item.description, price: item.price, photo: item.photo ?? null, file: null, onGoogle: item.onGoogle });
 
@@ -88,7 +88,7 @@ export function useProducts({ businessId, products, sample }: Setup) {
     }
     start(async () => {
       const result = await send().catch(() => FAILED);
-      if (!result.ok) return setError(result.erro);
+      if (!result.ok) return setError(result.error);
       settle(after);
       router.refresh();
     });
@@ -98,7 +98,7 @@ export function useProducts({ businessId, products, sample }: Setup) {
     event.preventDefault();
     if (!draft) return;
     const read = readInput(draft);
-    if (!read.ok) return setError(read.erro);
+    if (!read.ok) return setError(read.error);
     setError(null);
     const { id, name, photo, onGoogle } = draft;
     run(

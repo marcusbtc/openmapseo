@@ -119,11 +119,11 @@ function hundredth(n: number): number {
 type Window = { x: number; y: number; width: number; height: number };
 
 function pixels(place: Place, mosaic: Mosaic): { x: number; y: number } {
-  return { x: (place.left / 100) * mosaic.width, y: (place.topo / 100) * mosaic.height };
+  return { x: (place.left / 100) * mosaic.width, y: (place.top / 100) * mosaic.height };
 }
 
 function inWindow(point: { x: number; y: number }, view: Window): Place {
-  return { left: hundredth(((point.x - view.x) / view.width) * 100), topo: hundredth(((point.y - view.y) / view.height) * 100) };
+  return { left: hundredth(((point.x - view.x) / view.width) * 100), top: hundredth(((point.y - view.y) / view.height) * 100) };
 }
 
 function latticeWindow(points: ReadonlyArray<{ x: number; y: number }>): Window {
@@ -219,7 +219,7 @@ export function activeOffsets(state: PlanState): PinOffset[] {
 export type PlanRequest = { size: number; pins?: PinOffset[]; spacingKm: number; center?: Center };
 
 export function inView(place: Place): boolean {
-  return place.left >= 0 && place.left <= 100 && place.topo >= 0 && place.topo <= 100;
+  return place.left >= 0 && place.left <= 100 && place.top >= 0 && place.top <= 100;
 }
 
 export function dragMeters(plan: Pick<PlanPreview, "pitchX" | "pitchY" | "spacing">, dx: number, dy: number, width: number, height: number): { north: number; east: number } {

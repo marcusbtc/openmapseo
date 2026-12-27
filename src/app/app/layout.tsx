@@ -75,7 +75,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     scope ? mainBusinessFor(scope) : Promise.resolve(null),
     scope ? requestedBusiness(scope, undefined) : Promise.resolve(null),
   ]);
-  const role = scope?.papel ?? "dono";
+  const role = scope?.role ?? "dono";
   const businesses = profiles.map((p) => ({ ...p, primary: p.id === main?.id }));
   const user = {
     name: [eu?.name, eu?.lastName].filter(Boolean).join(" ") || session?.user?.name || tAccount("you"),

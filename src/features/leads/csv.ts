@@ -8,7 +8,7 @@ function cell(value: string): string {
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
-export function paraCsv(items: readonly LeadBusiness[]): string {
+export function toCsv(items: readonly LeadBusiness[]): string {
   const rows = items.map((n) =>
     [
       n.name,

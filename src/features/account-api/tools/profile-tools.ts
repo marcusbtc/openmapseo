@@ -72,8 +72,8 @@ const getProfile = defineAction({
       rating: rating(profile.notaCentesimos),
       reviewCount: profile.totalAvaliacoes,
       main: profile.favorite,
-      updatedAt: profile.atualizadaEm.toISOString(),
-      latestHealth: reading ? { readAt: reading.readAt.toISOString(), score: reading.nota, readings: reading.total, data: reading.profile } : null,
+      updatedAt: profile.updatedAt.toISOString(),
+      latestHealth: reading ? { readAt: reading.readAt.toISOString(), score: reading.score, readings: reading.total, data: reading.profile } : null,
     };
   },
 });
@@ -108,17 +108,17 @@ const listLocations = defineAction({
     return {
       locations: rows.map((row) => ({
         id: row.id,
-        name: row.nome,
-        city: row.cidade,
-        category: row.categoria,
-        group: row.grupo,
+        name: row.name,
+        city: row.city,
+        category: row.category,
+        group: row.group,
         main: row.principal,
-        rating: row.nota,
-        reviewCount: row.avaliacoes,
-        healthScore: row.saude,
-        readyItems: row.prontos,
+        rating: row.rating,
+        reviewCount: row.reviewCount,
+        healthScore: row.health,
+        readyItems: row.ready,
         totalItems: row.total,
-        healthReadAt: row.lidaEm ? row.lidaEm.toISOString() : null,
+        healthReadAt: row.readAt ? row.readAt.toISOString() : null,
         owners: row.owners,
       })),
     };
@@ -152,18 +152,18 @@ const getOverview = defineAction({
   async run({ accountId }) {
     const home = await readHome(accountId);
     return {
-      balance: home.saldo,
-      googleConnected: home.comGoogle,
-      profiles: home.perfis.map((p) => ({
+      balance: home.balance,
+      googleConnected: home.googleConnected,
+      profiles: home.profiles.map((p) => ({
         id: p.id,
-        name: p.nome,
-        city: p.cidade,
-        category: p.categoria,
+        name: p.name,
+        city: p.city,
+        category: p.category,
         main: p.favorite,
-        rating: p.nota,
-        reviewCount: p.avaliacoes,
-        health: p.saude
-          ? { score: p.saude.nota, readyItems: p.saude.prontos, totalItems: p.saude.total, readAt: p.saude.lidaEm.toISOString(), groups: p.saude.groups.map((g) => ({ group: HEALTH_GROUP[g.grupo], score: g.nota })) }
+        rating: p.rating,
+        reviewCount: p.reviewCount,
+        health: p.health
+          ? { score: p.health.score, readyItems: p.health.ready, totalItems: p.health.total, readAt: p.health.readAt.toISOString(), groups: p.health.groups.map((g) => ({ group: HEALTH_GROUP[g.group], score: g.score })) }
           : null,
       })),
     };
@@ -199,7 +199,7 @@ const getGoogleListing = defineAction({
     const state = await listingState(accountId, business, String(args.language));
     requireLink(state);
     const connected = googleConnection(state);
-    if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, listing: null };
+    if (state.type !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, listing: null };
     const listing = state.listing;
     return {
       connection: connected,
@@ -212,7 +212,7 @@ const getGoogleListing = defineAction({
         services: listing.services.map((s) => ({ name: s.name, description: s.description })),
         structuredServices: listing.structuredCount,
         servicesEditable: listing.canServices,
-        mapsLink: listing.linkMaps,
+        mapsLink: listing.mapsLink,
       },
     };
   },
@@ -259,7 +259,7 @@ const getProfileInsights = defineAction({
     const state = await insightsState(accountId, business, readInsightsPeriod(args.days));
     requireLink(state);
     const connected = googleConnection(state);
-    if (state.tipo !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, insights: null };
+    if (state.type !== "conectado") return { connection: connected, location: "local" in state ? state.local : null, insights: null };
     return { connection: connected, location: state.local, insights: insightsView(state.insights) };
   },
 });

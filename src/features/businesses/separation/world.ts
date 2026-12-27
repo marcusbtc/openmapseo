@@ -42,7 +42,7 @@ async function seed(accountId: string, active: boolean, favorite: boolean): Prom
   const grid = await db.gridReading.create({ data: { accountId, profileId: id, reference: `grade:seed-${mark}`, keyword: mark, size: 3, source: "real", ...PLACE, pointsJson: POINTS, competitorsJson: "[]", average: 2, nearAverage: 2, inTop3: 9, inTop20: 9, total: 9 } });
   const post = `post-${mark}`;
   const drafted = await changeAccountSchedule(accountId, { tipo: "criar", id: post, postType: "novidade", titulo: mark, texto: "Fresh bread every morning.", dia: "2027-03-10", cta: { tipo: "nenhum" }, profileId: id });
-  if (!drafted.ok) throw new Error(`the post of ${mark} was not stored: ${drafted.erro}`);
+  if (!drafted.ok) throw new Error(`the post of ${mark} was not stored: ${drafted.error}`);
   return { id, mark, campaign: campaign.id, list: list.id, grid: grid.id, post, offer: offers[0]!.id, rival };
 }
 
@@ -54,7 +54,7 @@ export async function worldOf(shape: Shape): Promise<World> {
   const chosen = own[shape.chosen % own.length]!.id;
   const user = await db.user.create({ data: { accountId: account.id, name: "Ada", email: `ada-${account.id}@example.com`, passwordHash: "x", role: shape.role, chosenProfileId: chosen } });
   for (const [index, business] of shape.businesses.entries()) if (business.granted) await db.profileAccess.create({ data: { userId: user.id, profileId: own[index]!.id } });
-  signInAs({ id: user.id, nome: "Ada", email: user.email, accountId: account.id });
+  signInAs({ id: user.id, name: "Ada", email: user.email, accountId: account.id });
   const sees = ({ granted, active }: Shape["businesses"][number]) => SEES_EVERYTHING.includes(shape.role) || (granted && active);
   return { accountId: account.id, targets: [...own.map((business, index) => ({ ...business, active: shape.businesses[index]!.active, visible: sees(shape.businesses[index]!) })), { ...outsider, active: true, visible: false }] };
 }

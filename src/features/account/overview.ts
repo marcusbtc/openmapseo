@@ -57,7 +57,7 @@ async function readAlertEmails(accountId: string): Promise<AlertEmailRoute> {
 }
 
 export async function readAccountOverview(scope: Scope, now: Date = new Date()): Promise<AccountOverview> {
-  const { accountId, papel: role } = scope;
+  const { accountId, role } = scope;
   const billing = isBillingOn();
   const manages = can(role, "gerirConta");
   const [profiles, team, google, credits, alertEmails, plan] = await Promise.all([

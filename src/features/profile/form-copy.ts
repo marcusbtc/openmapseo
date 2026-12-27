@@ -13,9 +13,9 @@ export function profileFormTexts(t: Translate, alreadyHasProfile: boolean): Form
     connect: t("connect"),
     lookingUp: t("connecting"),
     connectedOk: t("connectedOk"),
-    erroVazio: t("errorEmpty"),
-    erroLink: t("errorLink"),
-    erroSaldo: t("errorBalance"),
+    errorEmpty: t("errorEmpty"),
+    errorLink: t("errorLink"),
+    errorBalance: t("errorBalance"),
     errorGeneric: t("errorGeneric"),
     lookupNotice: t("warnLookup"),
   };

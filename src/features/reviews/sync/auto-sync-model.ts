@@ -43,11 +43,11 @@ export function lastSyncedAt(marks: ReadonlyMap<string, { lastSyncAt: Date | nul
   return latest;
 }
 
-export function reviewsToAlert<T extends Pick<ReviewInput, "criadaEm">>(created: readonly T[], previousSyncAt: Date | null): T[] {
+export function reviewsToAlert<T extends Pick<ReviewInput, "createdAt">>(created: readonly T[], previousSyncAt: Date | null): T[] {
   if (!previousSyncAt) return [];
   const since = previousSyncAt.getTime() - ALERT_LOOKBACK_MS;
   return created.filter((review) => {
-    const written = Date.parse(review.criadaEm);
+    const written = Date.parse(review.createdAt);
     return Number.isFinite(written) && written >= since;
   });
 }

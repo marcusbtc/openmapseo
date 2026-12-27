@@ -26,7 +26,7 @@ function figureTable(rows: readonly Row[]): string {
 export function buildEmail(
   d: ReportData,
   brand: { name: string; color: string },
-  links: { pagina: string; pdf: string },
+  links: { page: string; pdf: string },
   t: Translate,
   language: ReportLanguage,
   options: { hideNext: boolean } = { hideNext: false },
@@ -49,7 +49,7 @@ export function buildEmail(
     `<p style="margin:0;font-size:17px;line-height:1.45">${escape(story.headline)}${story.headlineNote ? ` <span style="color:${TONE[story.headlineDirection]}">${escape(story.headlineNote)}</span>` : ""}</p>`,
     figureTable(figures),
     searches ? `<p style="margin:20px 0 6px;font-size:14px"><b>${escape(t("ui.searchesTitle"))}</b><br><span style="color:#4C6074;font-size:13px">${escape(t("ui.searchesNote"))}</span></p><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.5">${searches}</ul>` : "",
-    `<p style="margin:24px 0 10px"><a href="${escape(links.pagina)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:${color};color:${textColor(color)};text-decoration:none;font-weight:600">${escape(t("emailOpen"))}</a></p>`,
+    `<p style="margin:24px 0 10px"><a href="${escape(links.page)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:${color};color:${textColor(color)};text-decoration:none;font-weight:600">${escape(t("emailOpen"))}</a></p>`,
     `<p style="margin:0"><a href="${escape(links.pdf)}" style="color:#092742">${escape(t("downloadPdf"))}</a></p>`,
     `</div></div>`,
   ].join("");

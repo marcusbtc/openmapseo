@@ -4,13 +4,13 @@ import { LIMIT_MAX, type LeadsQuery, type QueryError, type LeadBusiness } from "
 export const MAPS_LEADS = "serp/google/maps/live/advanced";
 
 export const COUNTRIES = [
-  { id: "BR", local: 2076, idioma: "pt" },
-  { id: "PY", local: 2600, idioma: "es" },
-  { id: "AR", local: 2032, idioma: "es" },
-  { id: "MX", local: 2484, idioma: "es" },
-  { id: "PT", local: 2620, idioma: "pt" },
-  { id: "ES", local: 2724, idioma: "es" },
-  { id: "US", local: 2840, idioma: "en" },
+  { id: "BR", local: 2076, language: "pt" },
+  { id: "PY", local: 2600, language: "es" },
+  { id: "AR", local: 2032, language: "es" },
+  { id: "MX", local: 2484, language: "es" },
+  { id: "PT", local: 2620, language: "pt" },
+  { id: "ES", local: 2724, language: "es" },
+  { id: "US", local: 2840, language: "en" },
 ] as const;
 
 function countryById(id: string): (typeof COUNTRIES)[number] | null {
@@ -45,7 +45,7 @@ export function mapsRequest(c: LeadsQuery, cityCode: number | null = null, cente
   if (!country) throw new RangeError("pais");
   return {
     endpoint: MAPS_LEADS,
-    body: mapsBody({ term: c.term, city: c.city, language: country.idioma, depth: c.limite, where: center ?? { location: cityCode ?? country.local } }),
+    body: mapsBody({ term: c.term, city: c.city, language: country.language, depth: c.limite, where: center ?? { location: cityCode ?? country.local } }),
   };
 }
 

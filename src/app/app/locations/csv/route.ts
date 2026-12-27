@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   if (!e) return new Response("Unauthorized", { status: 401 });
   const [t, locale] = await Promise.all([getTranslations("app.locais"), getLocale()]);
   const f = readFilter(Object.fromEntries(new URL(req.url).searchParams));
-  const rows = sortLocations(filterLocations(await readLocations(e.accountId, can(e.papel, "verTodos")), f), f.order, locale);
+  const rows = sortLocations(filterLocations(await readLocations(e.accountId, can(e.role, "verTodos")), f), f.order, locale);
   const body = locationsCsv(rows, locationsCsvHeader(t), (state) => t(`state.${state}`));
   const day = new Date().toISOString().slice(0, 10);
   return new Response(`﻿${body}`, {

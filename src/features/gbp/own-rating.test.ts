@@ -86,10 +86,10 @@ describe("own rating: competitors and the client report read the known rating", 
 
   it("shows 4.2 and 66 reviews in a competitor reading that was saved without them", async () => {
     const saved = buildReading({
-      perfil: { nome: profile.name, placeId: profile.placeId, linkMaps: null, nota: null, totalAvaliacoes: null, site: null },
-      termo: "fetal ultrasound",
-      cidade: "Goiania",
-      fonte: "dataforseo",
+      profile: { nome: profile.name, placeId: profile.placeId, linkMaps: null, nota: null, totalAvaliacoes: null, site: null },
+      term: "fetal ultrasound",
+      city: "Goiania",
+      source: "dataforseo",
       places: [],
     });
     assert.equal(saved.you.rating, null);
@@ -97,10 +97,10 @@ describe("own rating: competitors and the client report read the known rating", 
       data: { accountId: account.id, profileId: profile.id, reference: "competitors-1", term: "fetal ultrasound", city: "Goiania", dataJson: JSON.stringify(saved), readAt: new Date("2026-12-16T23:52:00Z") },
     });
     const state = await readCompetitorsState(account.id, profile.id);
-    assert.equal(state.alvo?.nota, 4.2);
-    assert.equal(state.alvo?.totalAvaliacoes, 66);
-    assert.equal(state.ultima?.leitura.you.rating, 4.2);
-    assert.equal(state.ultima?.leitura.you.reviewCount, 66);
+    assert.equal(state.target?.nota, 4.2);
+    assert.equal(state.target?.totalAvaliacoes, 66);
+    assert.equal(state.latest?.reading.you.rating, 4.2);
+    assert.equal(state.latest?.reading.you.reviewCount, 66);
   });
 
   it("shows 4.2 and 66 reviews on the Locations row and in its CSV", async () => {
@@ -108,8 +108,8 @@ describe("own rating: competitors and the client report read the known rating", 
     const { locationsCsv } = await import("@/features/agency/locations");
     const rows = await readAccountLocations(account.id, false, {});
     const row = rows.find((r) => r.id === profile.id);
-    assert.equal(row?.nota, 4.2);
-    assert.equal(row?.avaliacoes, 66);
+    assert.equal(row?.rating, 4.2);
+    assert.equal(row?.reviewCount, 66);
     const line = locationsCsv(rows, ["name"]).trim().split("\n")[1] ?? "";
     assert.match(line, /,4\.2,66,/);
   });
@@ -117,22 +117,22 @@ describe("own rating: competitors and the client report read the known rating", 
   it("shows 4.2 and 66 reviews on the Home business list", async () => {
     const { readAccountHome } = await import("@/features/home/data");
     const home = await readAccountHome(account.id, {});
-    const row = home.perfis.find((p) => p.id === profile.id);
-    assert.equal(row?.nota, 4.2);
-    assert.equal(row?.avaliacoes, 66);
+    const row = home.profiles.find((p) => p.id === profile.id);
+    assert.equal(row?.rating, 4.2);
+    assert.equal(row?.reviewCount, 66);
   });
 
   it("keeps a report built before the reading as built, and puts 4.2 and 66 reviews in a rebuilt one", async () => {
     const { reportByToken } = await import("@/features/reports/shared-report/load-shared");
-    const early = await buildReport({ accountId: account.id, perfilId: profile.id, periodo: "2026-12", language: "en", agora: new Date("2026-12-10T12:00:00Z") });
+    const early = await buildReport({ accountId: account.id, profileId: profile.id, period: "2026-12", language: "en", now: new Date("2026-12-10T12:00:00Z") });
     assert.ok(early);
-    assert.equal((await reportByToken(early.token))?.dados.reviews, null);
-    const report = await buildReport({ accountId: account.id, perfilId: profile.id, periodo: "2026-12", language: "en", agora: new Date("2026-12-16T23:53:00Z") });
+    assert.equal((await reportByToken(early.token))?.data.reviews, null);
+    const report = await buildReport({ accountId: account.id, profileId: profile.id, period: "2026-12", language: "en", now: new Date("2026-12-16T23:53:00Z") });
     assert.ok(report);
     assert.equal(report.token, early.token);
     const data = readData(report.dataJson);
     assert.equal(data?.reviews?.rating, 4.2);
     assert.equal(data?.reviews?.total, 66);
-    assert.equal((await reportByToken(report.token))?.dados.reviews?.rating, 4.2);
+    assert.equal((await reportByToken(report.token))?.data.reviews?.rating, 4.2);
   });
 });

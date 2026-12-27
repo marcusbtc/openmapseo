@@ -5,7 +5,7 @@ import { sees } from "@/platform/auth/roles";
 import type { Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 
-export async function listedBusinesses({ accountId, perfis: profiles }: Pick<Scope, "accountId" | "perfis">, businessId: string): Promise<string[]> {
+export async function listedBusinesses({ accountId, profiles }: Pick<Scope, "accountId" | "profiles">, businessId: string): Promise<string[]> {
   if ((await mainBusinessId(accountId)) !== businessId) return [businessId];
   const outOfUse = await db.googleProfile.findMany({ where: { accountId, active: false }, select: { id: true } });
   return [businessId, ...outOfUse.map((business) => business.id).filter((id) => sees(profiles, id))];

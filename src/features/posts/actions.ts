@@ -26,8 +26,8 @@ const ROUTE = "/app/posts";
 
 function actionError(error: unknown): "noAccess" | "plan" | "save" {
   if (error instanceof TranslatableError && error.ns === "servidor.acesso") {
-    if (error.chave === "semConta") return "noAccess";
-    if (error.chave === "plano") return "plan";
+    if (error.key === "semConta") return "noAccess";
+    if (error.key === "plano") return "plan";
   }
   return "save";
 }
@@ -163,7 +163,7 @@ async function chosenBusiness(profileId: unknown): Promise<string | undefined | 
 
 export async function schedulePostAction(input: { id?: unknown; time?: unknown; timeZone?: unknown; day?: unknown; profileId?: unknown }): Promise<{ ok: true } | { ok: false; error: string }> {
   const owner = await googleOwner();
-  if ("erro" in owner) return { ok: false, error: await scheduleError("noAccess") };
+  if ("error" in owner) return { ok: false, error: await scheduleError("noAccess") };
   if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, error: await scheduleError("save") };
   if (!(await postInScope(owner.accountId, input.id))) return { ok: false, error: await scheduleError("fora") };
   const profileId = await chosenBusiness(input.profileId);
@@ -177,7 +177,7 @@ export async function schedulePostAction(input: { id?: unknown; time?: unknown; 
       day: typeof input.day === "string" ? input.day : undefined,
       language: await getLocale(),
       profileId,
-      allowed: scope?.perfis ?? null,
+      allowed: scope?.profiles ?? null,
     });
     if (!result.ok) return { ok: false, error: await scheduleError(result.error) };
   } catch {
@@ -189,7 +189,7 @@ export async function schedulePostAction(input: { id?: unknown; time?: unknown; 
 
 export async function cancelScheduleAction(id: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
   const owner = await googleOwner();
-  if ("erro" in owner) return { ok: false, error: await scheduleError("noAccess") };
+  if ("error" in owner) return { ok: false, error: await scheduleError("noAccess") };
   if (typeof id !== "string" || !(await postInScope(owner.accountId, id))) return { ok: false, error: await scheduleError("fora") };
   const result = await cancelSchedule(owner.accountId, id);
   if (!result.ok) return { ok: false, error: await scheduleError(result.error) };
@@ -208,7 +208,7 @@ function targetsOf(raw: unknown): Array<{ profileId: string; title: string | nul
 
 export async function scheduleProfilesAction(input: { id?: unknown; time?: unknown; timeZone?: unknown; day?: unknown; targets?: unknown }): Promise<{ ok: true; count: number; failures: Array<{ profileId: string; reason: string }> } | { ok: false; error: string }> {
   const owner = await googleOwner();
-  if ("erro" in owner) return { ok: false, error: await scheduleError("noAccess") };
+  if ("error" in owner) return { ok: false, error: await scheduleError("noAccess") };
   if (typeof input.id !== "string" || typeof input.time !== "string") return { ok: false, error: await scheduleError("save") };
   if (!(await postInScope(owner.accountId, input.id))) return { ok: false, error: await scheduleError("fora") };
   try {
@@ -220,9 +220,9 @@ export async function scheduleProfilesAction(input: { id?: unknown; time?: unkno
       day: typeof input.day === "string" ? input.day : undefined,
       language: await getLocale(),
       targets: targetsOf(input.targets),
-      allowed: scope?.perfis ?? null,
+      allowed: scope?.profiles ?? null,
     });
-    if (!result.ok) return { ok: false, error: await scheduleError(result.erro) };
+    if (!result.ok) return { ok: false, error: await scheduleError(result.error) };
     const failures = await Promise.all(result.results.filter((item) => !item.ok).map(async (item) => ({ profileId: item.profileId, reason: await scheduleError(item.error ?? "save") })));
     revalidatePath(ROUTE);
     return { ok: true, count: result.results.filter((item) => item.ok).length, failures };

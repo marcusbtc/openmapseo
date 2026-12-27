@@ -27,9 +27,9 @@ const SAMPLE_WRITER = sampleWriter();
 
 const signalsOf = (state: State) => state.avaliacoes.map((a) => a.sinal);
 
-function stateAfter(r: { ok: boolean; estado: State }): State {
+function stateAfter(r: { ok: boolean; state: State }): State {
   assert.equal(r.ok, true);
-  return r.estado;
+  return r.state;
 }
 
 test("a real-source draft costs 0 with the client's key and 1 with ours", () => {
@@ -78,7 +78,7 @@ test("the monitor marks a new review, filters and flags the change", () => {
   assert.equal(again.avaliacoes.length, 3);
 
   const newBruno = FICTIONAL_REVIEWS.map((a) =>
-    a.id === "fic-bruno" ? { ...a, texto: "Voltei e a espera continuou longa." } : a,
+    a.id === "fic-bruno" ? { ...a, text: "Voltei e a espera continuou longa." } : a,
   );
   const changed = stateAfter(ingest(again, newBruno));
   const bruno = changed.avaliacoes.find((a) => a.id === "fic-bruno");
@@ -89,7 +89,7 @@ test("the monitor marks a new review, filters and flags the change", () => {
   const views = stateAfter(markSeen(changed));
   assert.deepEqual(signalsOf(views), ["visto", "visto", "visto"]);
   const third = FICTIONAL_REVIEWS.map((a) =>
-    a.id === "fic-bruno" ? { ...a, texto: "A terceira visita também demorou." } : a,
+    a.id === "fic-bruno" ? { ...a, text: "A terceira visita também demorou." } : a,
   );
   const other = stateAfter(ingest(views, third));
   assert.equal(other.avaliacoes.find((a) => a.id === "fic-bruno")?.sinal, "mudou");
@@ -103,7 +103,7 @@ test("a draft waits for approval and approving does not publish on Google", () =
   const early = approve(state, "fic-bruno");
   assert.equal(early.ok, false);
   if (!early.ok) assert.equal(early.error, "fase_errada");
-  assert.equal(early.estado.avaliacoes.find((a) => a.id === "fic-bruno")?.fase.tipo, "sem_rascunho");
+  assert.equal(early.state.avaliacoes.find((a) => a.id === "fic-bruno")?.fase.tipo, "sem_rascunho");
 
   state = stateAfter(requestDraft(state, "fic-bruno", "nossa", TEST_AI));
   assert.equal(state.creditos, 1);
@@ -147,9 +147,9 @@ test("a draft waits for approval and approving does not publish on Google", () =
 
 test("invalid input does not get into the list", () => {
   const r = ingest(EMPTY_STATE, [
-    { id: "", autor: "Sem id", estrelas: 5, texto: "oi", criadaEm: "2026-11-01T00:00:00.000Z", respostaGoogle: null },
-    { id: "ruim", autor: "Ruim", estrelas: 0, texto: "oi", criadaEm: "2026-11-01T00:00:00.000Z", respostaGoogle: null },
-    { id: "ok", autor: "Ok", estrelas: 3, texto: "Serviço no meio do caminho.", criadaEm: "2026-11-01T00:00:00.000Z", respostaGoogle: null },
+    { id: "", author: "Sem id", stars: 5, text: "oi", createdAt: "2026-11-01T00:00:00.000Z", googleReply: null },
+    { id: "ruim", author: "Ruim", stars: 0, text: "oi", createdAt: "2026-11-01T00:00:00.000Z", googleReply: null },
+    { id: "ok", author: "Ok", stars: 3, text: "Serviço no meio do caminho.", createdAt: "2026-11-01T00:00:00.000Z", googleReply: null },
   ]);
   const state = stateAfter(r);
   assert.deepEqual(state.avaliacoes.map((a) => a.id), ["ok"]);

@@ -22,7 +22,7 @@ export type ProfileBrandFields = Pick<ProfileBrand, "color" | "accent" | "imageS
 function refusedStyle(style: string | null): boolean {
   if (!style) return false;
   const checked = checkImagePrompt(style);
-  return !checked.ok && checked.erro !== "short";
+  return !checked.ok && checked.error !== "short";
 }
 
 const textOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");

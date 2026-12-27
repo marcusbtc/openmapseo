@@ -159,9 +159,9 @@ function storeDeps(accountId: string): SearchDeps {
     async debitar(account, key, finding) {
       try {
         const spend = await spendCredits(account, "leads", 1, `leads:${key}`, finding);
-        return spend.ok ? { ok: true, saldo: spend.balance, charged: spend.charged } : { ok: false, saldo: spend.balance };
+        return spend.ok ? { ok: true, balance: spend.balance, charged: spend.charged } : { ok: false, balance: spend.balance };
       } catch (error) {
-        if (single(error)) return { ok: true, saldo: await readBalance(account), charged: 0 };
+        if (single(error)) return { ok: true, balance: await readBalance(account), charged: 0 };
         throw error;
       }
     },

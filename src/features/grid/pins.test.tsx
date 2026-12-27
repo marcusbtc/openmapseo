@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ClientBrand } from "@/features/reports/brand/brand-base";
-import { gradeDoMes } from "@/features/reports/monthly/monthly";
+import { monthGrid } from "@/features/reports/monthly/monthly";
 import { gridChange, type GridHistoryPoint } from "@/features/tracking/model";
 
 import en from "../../../messages/en.json";
@@ -305,13 +305,13 @@ function customReading(ranks: Array<number | null>, competitors: Array<Array<num
   return readingView({
     name: "Padaria do Largo",
     reading: {
-      palavra: "padaria",
+      keyword: "padaria",
       size,
       pins: TEN,
       spacing: 2000,
-      pontos: measured,
-      concorrentes: competitors.map((ranks, i) => ({ key: `c${i}`, name: `Rival ${i}`, category: null, rating: null, reviews: null, ranks })),
-      lidaEm: new Date("2026-12-10T15:00:00Z"),
+      points: measured,
+      competitors: competitors.map((ranks, i) => ({ key: `c${i}`, name: `Rival ${i}`, category: null, rating: null, reviews: null, ranks })),
+      readAt: new Date("2026-12-10T15:00:00Z"),
     },
   });
 }
@@ -349,7 +349,7 @@ describe("a reading of a custom pin set", () => {
 
   it("keeps the old sentence for a plain 1 km square", () => {
     const size = gridSize(3)!;
-    const grid = readingView({ name: "X", reading: { palavra: "p", size, pontos: gridPoints(CENTER, size).map((p) => ({ ...p, rank: 1 })), concorrentes: [], lidaEm: new Date() } });
+    const grid = readingView({ name: "X", reading: { keyword: "p", size, points: gridPoints(CENTER, size).map((p) => ({ ...p, rank: 1 })), competitors: [], readAt: new Date() } });
     assert.equal(grid.custom, false);
     assert.match(renderToStaticMarkup(<GridScreen view={grid} texts={GRID_TEXTS_EN} />), /“p” on a 3×3 grid, searched/);
   });
@@ -377,7 +377,7 @@ describe("comparing readings", () => {
     const plain = shapeKey(7, null, 1000);
     const custom = shapeKey(7, TEN, 1000);
     assert.equal(gridChange([point(1, 9, plain), point(2, 3, custom)]), null);
-    assert.deepEqual(gridChange([point(1, 9, plain), point(2, 4, custom), point(3, 5, plain)]), { nearbyAverage: 4, noTopo3: 0 });
+    assert.deepEqual(gridChange([point(1, 9, plain), point(2, 4, custom), point(3, 5, plain)]), { nearbyAverage: 4, inTop3: 0 });
   });
 
   it("the monthly report compares a keyword only with an earlier month of the same pins and spacing", () => {
@@ -386,8 +386,8 @@ describe("comparing readings", () => {
     const end = new Date(Date.UTC(2026, 11, 1));
     const plain = shapeKey(7, null, 1000);
     const custom = shapeKey(7, TEN, 2000);
-    assert.equal(gradeDoMes([row(20, 5, custom), row(2, 9, plain)], start, end)!.keywords[0]!.previous, null);
-    assert.equal(gradeDoMes([row(20, 5, custom), row(2, 9, plain), row(1, 7, custom)], start, end)!.keywords[0]!.previous, 7);
+    assert.equal(monthGrid([row(20, 5, custom), row(2, 9, plain)], start, end)!.keywords[0]!.previous, null);
+    assert.equal(monthGrid([row(20, 5, custom), row(2, 9, plain), row(1, 7, custom)], start, end)!.keywords[0]!.previous, 7);
   });
 });
 

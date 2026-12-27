@@ -10,7 +10,7 @@ import { accountLocked, LOCKED_PATH } from "@/platform/selling/account";
 
 import { authServer } from "./server";
 
-export type SignedInUser = { id: string; nome: string; email: string; accountId: string };
+export type SignedInUser = { id: string; name: string; email: string; accountId: string };
 
 export const signedInUser = cache(async (): Promise<SignedInUser | null> => {
   const found = await authServer()
@@ -19,7 +19,7 @@ export const signedInUser = cache(async (): Promise<SignedInUser | null> => {
   if (!found) return null;
   const user = await db.user.findUnique({ where: { id: found.user.id }, select: { id: true, name: true, email: true, accountId: true } });
   if (!user) return null;
-  return { id: user.id, nome: user.name, email: user.email, accountId: user.accountId };
+  return { id: user.id, name: user.name, email: user.email, accountId: user.accountId };
 });
 
 export const sessionUser = cache(async () => {

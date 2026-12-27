@@ -37,7 +37,7 @@ const inviteTeamMember = defineAction({
   async run(context, args) {
     const owner = await requireKeyOwner(context, "gerirEquipe");
     const sent = await inviteMember(context.accountId, owner.userId, String(args.email), ROLES[args.role as RoleName], args.profile_ids as string[], translator(String(args.language), "app.equipe"));
-    if (!sent.ok) return fail(sent.codigo);
+    if (!sent.ok) return fail(sent.code);
     const invite = await prisma.teamInvite.findUnique({ where: { id: sent.id }, select: { expiresAt: true } });
     return { id: sent.id, email: String(args.email), role: args.role as RoleName, link: sent.link, emailed: sent.emailed, expiresAt: (invite?.expiresAt ?? new Date()).toISOString() };
   },
@@ -132,19 +132,19 @@ const saveBrandAction = defineAction({
     const saved = await saveBrand(
       context.accountId,
       {
-        name: pick(args.name, current.nome),
-        color: pick(args.color, current.cor),
+        name: pick(args.name, current.name),
+        color: pick(args.color, current.color),
         site: pick(args.site, current.site),
         email: pick(args.email, current.email),
-        phone: pick(args.phone, current.telefone),
-        footer: pick(args.footer, stored?.rodape ?? null),
+        phone: pick(args.phone, current.phone),
+        footer: pick(args.footer, stored?.footer ?? null),
         hideOpenMap: typeof args.hide_open_map_seo === "boolean" ? args.hide_open_map_seo : !current.showOpenMap,
       },
       logoChange(args),
     );
-    if (!saved.ok) return "field" in saved ? fail(`marca_${saved.field}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.chave] ?? "logo_formato") : "logo_formato");
+    if (!saved.ok) return "field" in saved ? fail(`marca_${saved.field}`) : fail(saved.logo instanceof TranslatableError ? (LOGO_ERRORS[saved.logo.key] ?? "logo_formato") : "logo_formato");
     const brand = brandForReport(saved.brand, account?.name ?? null);
-    return { name: brand.nome, logoUrl: brand.logoUrl, color: brand.cor, site: brand.site, email: brand.email, phone: brand.telefone, footer: brand.rodape, showsOpenMapSeo: brand.showOpenMap };
+    return { name: brand.name, logoUrl: brand.logoUrl, color: brand.color, site: brand.site, email: brand.email, phone: brand.phone, footer: brand.footer, showsOpenMapSeo: brand.showOpenMap };
   },
 });
 

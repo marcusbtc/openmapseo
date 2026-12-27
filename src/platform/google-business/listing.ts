@@ -21,7 +21,7 @@ export type GoogleListing = {
   structuredCount: number;
   category: string | null;
   canServices: boolean;
-  linkMaps: string | null;
+  mapsLink: string | null;
 };
 
 export type Edit = { descricao?: string; horario?: Period[]; servicos?: GoogleService[] };
@@ -119,7 +119,7 @@ export function readListing(raw: unknown): GoogleListing {
     structuredCount: structured,
     category: str(obj(obj(l.categories).primaryCategory).name),
     canServices: meta.canModifyServiceList !== false,
-    linkMaps: str(meta.mapsUri),
+    mapsLink: str(meta.mapsUri),
   };
 }
 

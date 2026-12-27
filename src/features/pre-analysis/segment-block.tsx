@@ -12,13 +12,13 @@ function TileMap({ map, t }: { map: SegmentMapView; t: Translate }) {
   const { mosaic, places } = map;
   return (
     <div className="gr-map" role="group" aria-label={t("report.segment.mapLabel")} style={{ aspectRatio: `${mosaic.width} / ${mosaic.height}` }}>
-      <div className="gr-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.linhas}, 1fr)` }}>
+      <div className="gr-tiles" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`, gridTemplateRows: `repeat(${mosaic.rows}, 1fr)` }}>
         {mosaic.tiles.map((tile) => (
           <img key={`${tile.x}-${tile.y}`} alt="" src={tile.url} width={256} height={256} />
         ))}
       </div>
       {places.map((place, index) => {
-        const at = { left: `${place.left}%`, top: `${place.topo}%` };
+        const at = { left: `${place.left}%`, top: `${place.top}%` };
         return place.own ? (
           <span key={index} className="gr-plan-pin" role="img" aria-label={`${t("report.segment.own")}: ${place.name}`} title={place.name} style={at}>
             <BusinessPin />

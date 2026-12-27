@@ -19,7 +19,7 @@ export async function ConnectedAgents({ accountId }: { accountId: string | null 
   const scope = await currentScope();
   if (!accountId || !scope || scope.accountId !== accountId) return null;
   const [agents, t, locale] = await Promise.all([activeAgents(accountId), getTranslations("mcpAuth.agents"), getLocale()]);
-  const owner = can(scope.papel, "gerirEquipe");
+  const owner = can(scope.role, "gerirEquipe");
   return (
     <section className="oml-card ma-agents" aria-labelledby="ma-agents-title">
       <div className="cx-connections-section-header">

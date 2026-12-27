@@ -44,12 +44,12 @@ function reading(ranks: Array<number | null>, competitors: Array<{ name: string;
   return readingView({
     name: "Padaria do Largo",
     reading: {
-      palavra: "padaria",
+      keyword: "padaria",
       size: SIZE,
       level,
-      pontos: points,
-      concorrentes: competitors.map((c, index) => ({ key: `c${index}`, name: c.name, category: "Bakery", rating: null, reviews: null, ranks: c.ranks })),
-      lidaEm: new Date("2026-12-10T15:00:00Z"),
+      points,
+      competitors: competitors.map((c, index) => ({ key: `c${index}`, name: c.name, category: "Bakery", rating: null, reviews: null, ranks: c.ranks })),
+      readAt: new Date("2026-12-10T15:00:00Z"),
     },
   });
 }
@@ -270,7 +270,7 @@ describe("grid PDF", () => {
     const size = gridSize(15)!;
     const points: GridPoint[] = gridPoints(CENTER, size).map((point, index) => ({ ...point, rank: (index % 22) + 1 > 20 ? null : (index % 22) + 1 }));
     const competitors = Array.from({ length: 40 }, (_, index) => ({ key: `k${index}`, name: `Business ${index}`, category: null, rating: null, reviews: null, ranks: points.map(() => 1) }));
-    const big = shareView(readingView({ name: "Padaria", reading: { palavra: "pão", size, pontos: points, concorrentes: competitors, lidaEm: new Date() } }));
+    const big = shareView(readingView({ name: "Padaria", reading: { keyword: "pão", size, points, competitors, readAt: new Date() } }));
     assert.equal(big.ahead.length, 20);
     const raw = Buffer.from(gridPdf(big, AGENCY, TEXTS, "en", "")).toString("latin1");
     assert.ok(Number(/\/Count (\d+)/.exec(raw)![1]) >= 2);

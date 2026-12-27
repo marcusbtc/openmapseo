@@ -13,6 +13,7 @@ The complete local SEO app that a person installs on their own server: Next.js, 
 | `npm run lint` | ESLint, the comment check, the file size limits and the main business rule |
 | `npm test` | Every test. `npm test -- src/features/grid/model.test.ts` runs one file |
 | `npx next build` | The production build |
+| `npm run speed` | Opens the main screens of that build with invented data, and fails when one is over its limit in `src/features/speed-budget/budget.ts` |
 | `ACCOUNT_API_DOCS=write npm test -- src/features/account-api/tools.test.ts` | Writes `docs/account-api.md` again after a change in an API tool |
 | `node scripts/repository-standards.mjs check <n>` | Checks a pull request. `check-issue <n>` checks an issue, and `batch` lists what waits in `dev` |
 

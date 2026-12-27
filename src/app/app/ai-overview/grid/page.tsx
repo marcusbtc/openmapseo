@@ -59,7 +59,7 @@ export default async function AiGridPage({ searchParams }: { searchParams: Promi
       </PageHeader>
       <AiTabs current="grid" />
       {!profile ? (
-        <EmptyCard titulo={ta("noProfileTitle")} texto={ta("noProfileText")} acao={{ href: "/app/profile", rotulo: ta("noProfileAction"), principal: true }} />
+        <EmptyCard title={ta("noProfileTitle")} text={ta("noProfileText")} action={{ href: "/app/profile", label: ta("noProfileAction"), principal: true }} />
       ) : (
         <>
           <AiGridForm

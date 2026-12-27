@@ -56,7 +56,7 @@ describe("competitors: building the reading", () => {
   it("finds you by placeId, keeps the rank and takes the first 10 that are not you", () => {
     const places = Array.from({ length: 15 }, (_, i) => place(i + 1));
     places.splice(3, 0, place(99, { placeId: "voce", name: "Barbearia do Zé", rating: 4.5, reviewCount: 41, site: "https://ze.invalid" }));
-    const l = buildReading({ perfil: PROFILE, termo: "Barbearia", cidade: "São Paulo", fonte: "google", places });
+    const l = buildReading({ profile: PROFILE, term: "Barbearia", city: "São Paulo", source: "google", places });
     assert.equal(l.you.rank, 4);
     assert.equal(l.you.rating, 4.5, "the current Maps result wins over what the app stored");
     assert.equal(l.you.reviewCount, 41);
@@ -73,10 +73,10 @@ describe("competitors: building the reading", () => {
   it("finds you by name when the placeId does not match, without accents or punctuation", () => {
     assert.equal(comparableName("Barbearia do Zé – Centro!"), "barbearia do ze centro");
     const l = buildReading({
-      perfil: { ...PROFILE, placeId: null },
-      termo: "Barbearia",
-      cidade: "São Paulo",
-      fonte: "reach",
+      profile: { ...PROFILE, placeId: null },
+      term: "Barbearia",
+      city: "São Paulo",
+      source: "reach",
       places: [place(1), place(2, { name: "BARBEARIA DO ZE" })],
     });
     assert.equal(l.you.rank, 2);
@@ -85,10 +85,10 @@ describe("competitors: building the reading", () => {
 
   it("outside the list: null rank, numbers and place from the stored profile", () => {
     const l = buildReading({
-      perfil: { ...PROFILE, linkMaps: "https://www.google.com/maps/place/Z/data=!3d-23.56!4d-46.64" },
-      termo: "Barbearia",
-      cidade: "São Paulo",
-      fonte: "google",
+      profile: { ...PROFILE, linkMaps: "https://www.google.com/maps/place/Z/data=!3d-23.56!4d-46.64" },
+      term: "Barbearia",
+      city: "São Paulo",
+      source: "google",
       places: [place(1), place(1), place(2)],
     });
     assert.equal(l.you.rank, null);
@@ -100,10 +100,10 @@ describe("competitors: building the reading", () => {
 
 describe("competitors: segment average and comparison", () => {
   const base: CompetitorsReading = buildReading({
-    perfil: PROFILE,
-    termo: "Barbearia",
-    cidade: "São Paulo",
-    fonte: "google",
+    profile: PROFILE,
+    term: "Barbearia",
+    city: "São Paulo",
+    source: "google",
     places: [
       place(1, { rating: 4.0, reviewCount: 10, site: "s" }),
       place(2, { rating: 5.0, reviewCount: 20, site: null }),
@@ -140,24 +140,24 @@ describe("competitors: map", () => {
     assert.equal(map.pins.filter((p) => p.you).length, 1);
     for (const p of map.pins) {
       assert.ok(p.left > 0 && p.left < 100, `${p.name} inside the map`);
-      assert.ok(p.topo > 0 && p.topo < 100, `${p.name} inside the map`);
+      assert.ok(p.top > 0 && p.top < 100, `${p.name} inside the map`);
     }
     assert.equal(map.noPlace, 0);
   });
 
   it("leaves out those without a place or too far away, and disappears with no place", () => {
     const l = buildReading({
-      perfil: PROFILE,
-      termo: "Barbearia",
-      cidade: "São Paulo",
-      fonte: "reach",
+      profile: PROFILE,
+      term: "Barbearia",
+      city: "São Paulo",
+      source: "reach",
       places: [place(1), place(2, { latitude: null, longitude: null }), place(3, { latitude: -3.1, longitude: -60 })],
     });
     const map = readingMap(l);
     assert.ok(map);
     assert.equal(map.pins.length, 1);
     assert.equal(map.noPlace, 2);
-    const empty = buildReading({ perfil: PROFILE, termo: "B", cidade: "C", fonte: "reach", places: [place(1, { latitude: null, longitude: null })] });
+    const empty = buildReading({ profile: PROFILE, term: "B", city: "C", source: "reach", places: [place(1, { latitude: null, longitude: null })] });
     assert.equal(readingMap(empty), null);
   });
 });
@@ -185,7 +185,7 @@ describe("competitors: search now", () => {
       async debitar(_account, reference) {
         calls.debit.push(reference);
         if (booked.has(reference)) return { ok: true, charged: 0 };
-        if (balance < 15) return { ok: false, saldo: balance };
+        if (balance < 15) return { ok: false, balance };
         balance -= 15;
         booked.add(reference);
         return { ok: true, charged: 15 };
@@ -226,7 +226,7 @@ describe("competitors: search now", () => {
   it("no balance: stops before searching", async () => {
     const { d, calls } = deps({ balance: 3 });
     const r = await searchCompetitors({ accountId: "a", alvo: TARGET, chave: "c1234567890" }, d);
-    assert.deepEqual(r, { ok: false, codigo: "saldo", saldo: 3, preco: 15 });
+    assert.deepEqual(r, { ok: false, codigo: "saldo", balance: 3, price: 15 });
     assert.equal(calls.search, 0);
     assert.deepEqual(calls.debit, []);
   });

@@ -11,12 +11,12 @@ export type ScopedBusiness = { id: string; name: string; city: string | null; go
 
 export type RequestedBusiness = { state: "found"; business: ScopedBusiness } | { state: "none" } | { state: "refused" };
 
-type BusinessScope = Pick<Scope, "accountId" | "papel" | "perfis"> & Partial<Pick<Scope, "chosen">>;
+type BusinessScope = Pick<Scope, "accountId" | "role" | "profiles"> & Partial<Pick<Scope, "chosen">>;
 
 const FIELDS = { id: true, name: true, city: true, googleLocation: true } as const;
 
 export async function scopedBusiness(scope: BusinessScope, profileId: unknown): Promise<ScopedBusiness | null> {
-  if (typeof profileId !== "string" || !profileId || !sees(scope.perfis, profileId)) return null;
+  if (typeof profileId !== "string" || !profileId || !sees(scope.profiles, profileId)) return null;
   return db.googleProfile.findFirst({ where: { id: profileId, accountId: scope.accountId, active: true }, select: FIELDS });
 }
 
@@ -28,7 +28,7 @@ export async function requestedBusiness(scope: BusinessScope, requested: string 
   const chosen = await scopedBusiness(scope, scope.chosen);
   if (chosen) return { state: "found", business: chosen };
   const main = await db.googleProfile.findFirst({
-    where: { accountId: scope.accountId, active: true, ...(scope.perfis ? { id: { in: scope.perfis } } : {}) },
+    where: { accountId: scope.accountId, active: true, ...(scope.profiles ? { id: { in: scope.profiles } } : {}) },
     orderBy: MAIN_FIRST,
     select: FIELDS,
   });
@@ -36,8 +36,8 @@ export async function requestedBusiness(scope: BusinessScope, requested: string 
 }
 
 export async function mainBusinessFor(scope: BusinessScope): Promise<ScopedBusiness | null> {
-  const main = await requestedBusiness({ ...scope, perfis: null, chosen: null }, undefined);
-  return main.state === "found" && sees(scope.perfis, main.business.id) ? main.business : null;
+  const main = await requestedBusiness({ ...scope, profiles: null, chosen: null }, undefined);
+  return main.state === "found" && sees(scope.profiles, main.business.id) ? main.business : null;
 }
 
 export async function saveChoice(userId: string, profileId: string): Promise<void> {
@@ -45,7 +45,7 @@ export async function saveChoice(userId: string, profileId: string): Promise<voi
 }
 
 export async function actionBusiness(scope: BusinessScope, profileId: unknown, permission: Permission): Promise<ScopedBusiness> {
-  if (!can(scope.papel, permission)) throw new TranslatableError("servidor.acesso", "semPermissao");
+  if (!can(scope.role, permission)) throw new TranslatableError("servidor.acesso", "semPermissao");
   const business = await scopedBusiness(scope, profileId);
   if (!business) throw new TranslatableError("servidor.acesso", "clienteFora");
   return business;

@@ -64,13 +64,13 @@ async function validProfiles(accountId: string, role: TeamRole, ids: readonly st
   return rows.map((l) => l.id);
 }
 
-export type InviteResult = { ok: true; token: string; id: string } | { ok: false; codigo: "ja_membro" | "email_em_uso" | "sem_clientes" };
+export type InviteResult = { ok: true; token: string; id: string } | { ok: false; code: "ja_membro" | "email_em_uso" | "sem_clientes" };
 
 export async function createInvite(accountId: string, createdById: string, email: string, role: TeamRole, profiles: readonly string[]): Promise<InviteResult> {
   const existing = await db.user.findUnique({ where: { email }, select: { accountId: true } });
-  if (existing) return { ok: false, codigo: existing.accountId === accountId ? "ja_membro" : "email_em_uso" };
+  if (existing) return { ok: false, code: existing.accountId === accountId ? "ja_membro" : "email_em_uso" };
   const validItems = await validProfiles(accountId, role, profiles);
-  if (asksClients(role) && validItems.length === 0) return { ok: false, codigo: "sem_clientes" };
+  if (asksClients(role) && validItems.length === 0) return { ok: false, code: "sem_clientes" };
   const token = randomToken(32);
   const data = { role, profilesJson: JSON.stringify(validItems), hash: sha256(token), createdById, expiresAt: new Date(Date.now() + INVITE_TTL_MS) };
   const c = await db.$transaction(async (tx) => {

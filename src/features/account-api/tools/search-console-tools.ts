@@ -56,8 +56,8 @@ export const getSearchConsole = defineAction({
     const profile = await accountProfile(accountId, args.profile_id);
     const state = await searchConsoleState(accountId, profile.site);
     const connected = googleConnection(state);
-    if (state.tipo === "conectado") return { connection: connected, site: profile.site, data: searchConsoleView(state.data) };
-    if (state.tipo === "sem_propriedade") return { connection: "no_property" as const, site: state.site, properties: state.properties, data: null };
-    return { connection: state.tipo === "sem_site" ? ("no_website" as const) : state.tipo === "sem_escopo" ? ("missing_permission" as const) : connected, site: profile.site, data: null };
+    if (state.type === "conectado") return { connection: connected, site: profile.site, data: searchConsoleView(state.data) };
+    if (state.type === "sem_propriedade") return { connection: "no_property" as const, site: state.site, properties: state.properties, data: null };
+    return { connection: state.type === "sem_site" ? ("no_website" as const) : state.type === "sem_escopo" ? ("missing_permission" as const) : connected, site: profile.site, data: null };
   },
 });

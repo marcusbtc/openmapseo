@@ -16,7 +16,7 @@ const PATH = "/app/keyword-lists";
 
 async function writer(): Promise<Scope | null> {
   const scope = await currentScope();
-  return scope && can(scope.papel, "escrever") ? scope : null;
+  return scope && can(scope.role, "escrever") ? scope : null;
 }
 
 function itemsOf(raw: unknown): KeywordItem[] {
@@ -36,7 +36,7 @@ function incoming(input: { paste?: unknown; items?: unknown }): KeywordItem[] {
 
 function profileOf(scope: Scope, raw: unknown): string | null | false {
   if (raw === null || raw === undefined || raw === "") return null;
-  return typeof raw === "string" && sees(scope.perfis, raw) ? raw : false;
+  return typeof raw === "string" && sees(scope.profiles, raw) ? raw : false;
 }
 
 export async function createKeywordListAction(input: { name: string; profileId?: string | null; country?: string | null; paste?: string; items?: KeywordItem[] }): Promise<ListAnswer> {
@@ -56,7 +56,7 @@ export async function updateKeywordListAction(id: string, change: { name?: strin
   const profileId = change?.profileId === undefined ? undefined : profileOf(scope, change.profileId);
   if (profileId === false) return { ok: false, code: "no_profile" };
   const remove = Array.isArray(change?.remove) ? change.remove.filter((k): k is string => typeof k === "string").slice(0, ITEMS_MAX) : [];
-  const done = await updateKeywordList(scope.accountId, String(id), profileId ?? null, { name: change?.name, profileId, add: incoming(change ?? {}), remove }, scope.perfis);
+  const done = await updateKeywordList(scope.accountId, String(id), profileId ?? null, { name: change?.name, profileId, add: incoming(change ?? {}), remove }, scope.profiles);
   if (!done.ok) return { ok: false, code: done.code };
   revalidatePath(PATH);
   return { ok: true, id: done.list.id, added: done.added, skipped: done.skipped };
@@ -65,7 +65,7 @@ export async function updateKeywordListAction(id: string, change: { name?: strin
 export async function deleteKeywordListAction(id: string): Promise<ListAnswer> {
   const scope = await writer();
   if (!scope) return { ok: false, code: "role" };
-  if (!(await deleteKeywordList(scope.accountId, String(id), scope.perfis))) return { ok: false, code: "not_found" };
+  if (!(await deleteKeywordList(scope.accountId, String(id), scope.profiles))) return { ok: false, code: "not_found" };
   revalidatePath(PATH);
   return { ok: true, id: String(id), added: 0, skipped: 0 };
 }
@@ -82,7 +82,7 @@ export async function clusterKeywordListAction(id: string, businessId: string | 
   if (!scope) return { ok: false, code: "role" };
   const business = await openBusiness(scope, businessId);
   if (business === false) return { ok: false, code: "no_profile" };
-  const done = await clusterListWithAi(scope.accountId, String(id), business, await getLocale(), key(idempotencyKey), scope.perfis);
+  const done = await clusterListWithAi(scope.accountId, String(id), business, await getLocale(), key(idempotencyKey), scope.profiles);
   if (!done.ok) return { ok: false, code: done.error };
   revalidatePath(PATH);
   return { ok: true, id: done.list.id, added: 0, skipped: 0, charged: done.charged };
@@ -93,7 +93,7 @@ export async function keywordListVolumeAction(id: string, businessId: string | n
   if (!scope) return { ok: false, code: "role" };
   const business = await openBusiness(scope, businessId);
   if (business === false) return { ok: false, code: "no_profile" };
-  const done = await addListVolumes(scope.accountId, String(id), business, key(idempotencyKey), scope.perfis);
+  const done = await addListVolumes(scope.accountId, String(id), business, key(idempotencyKey), scope.profiles);
   if (!done.ok) return { ok: false, code: done.code === "limit" ? "volume_limit" : done.code };
   revalidatePath(PATH);
   return { ok: true, id: done.list.id, added: 0, skipped: 0, charged: done.charged };

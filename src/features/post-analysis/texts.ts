@@ -21,12 +21,12 @@ export function savedTile(post: PostView, index: number): TilePost {
 export function googleTile(post: GooglePost, buttons: ButtonNames, states: Record<string, string>): TilePost {
   return {
     id: post.name,
-    date: post.criadaEm,
-    text: post.texto,
+    date: post.createdAt,
+    text: post.text,
     button: post.cta ? buttons[post.cta] : null,
     buttonUrl: post.ctaUrl,
-    image: post.imagem,
+    image: post.image,
     link: post.link,
-    state: post.estado && post.estado !== "LIVE" ? { name: states[post.estado] ?? post.estado, bad: post.estado === "REJECTED" } : null,
+    state: post.state && post.state !== "LIVE" ? { name: states[post.state] ?? post.state, bad: post.state === "REJECTED" } : null,
   };
 }

@@ -38,7 +38,7 @@ export default async function ReviewThemesPage({ searchParams }: { searchParams:
     );
   }
   const [quoted, latest, competitors, queued] = await Promise.all([ownQuote(accountId, profile.id), latestSentiments(accountId, profile.id), readCompetitorsState(accountId, profile.id), queuedCount(accountId, profile.googleLocation ? [profile.googleLocation] : [])]);
-  const list = (competitors.ultima?.leitura.competitors ?? []).slice(0, 8).map((competitor) => ({ placeId: competitor.placeId, name: competitor.name, rating: competitor.rating, reviewCount: competitor.reviewCount }));
+  const list = (competitors.latest?.reading.competitors ?? []).slice(0, 8).map((competitor) => ({ placeId: competitor.placeId, name: competitor.name, rating: competitor.rating, reviewCount: competitor.reviewCount }));
   return (
     <div className="oml-page ap">
       <PageHeader title={t("title")} lede={t("lede")}>

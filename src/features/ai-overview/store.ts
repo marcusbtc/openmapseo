@@ -126,14 +126,14 @@ function storeDeps(accountId: string): VerifyDeps {
 
 export async function verifyAccount(
   accountId: string,
-  request: { buscas: readonly unknown[]; motores: readonly unknown[]; pais: unknown; chave: string; confirmedCost: number },
+  request: { searches: readonly unknown[]; engines: readonly unknown[]; country: unknown; key: string; confirmedCost: number },
   profileId: string | null,
 ): Promise<VerifyResult | { ok: false; codigo: "sem_perfil" }> {
   const profile = profileId ? await db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true, name: true, site: true, city: true } }) : null;
   if (!profile) return { ok: false, codigo: "sem_perfil" };
-  if (!isAiCountry(request.pais)) return { ok: false, codigo: "invalido" };
+  if (!isAiCountry(request.country)) return { ok: false, codigo: "invalido" };
   return verify(
-    { accountId, perfil: profile, buscas: request.buscas, motores: request.motores, pais: request.pais, chave: request.chave, confirmedCost: request.confirmedCost },
+    { accountId, perfil: profile, buscas: request.searches, motores: request.engines, pais: request.country, chave: request.key, confirmedCost: request.confirmedCost },
     storeDeps(accountId),
   );
 }

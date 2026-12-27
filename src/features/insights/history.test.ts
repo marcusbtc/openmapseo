@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { METRICAS, type Serie } from "@/platform/google-business/performance-api";
+import { METRICS, type Series } from "@/platform/google-business/performance-api";
 
 import { completeMonths, coverage, daysFromSeries, googleFloor, mergeSeries, monthsBetween, seriesFromDays, trendingTerms } from "./history";
 
-function series(values: Record<string, Partial<Record<(typeof METRICAS)[number], number>>>): Serie {
-  const s = Object.fromEntries(METRICAS.map((m) => [m, new Map<string, number>()])) as Serie;
-  for (const [day, metrics] of Object.entries(values)) for (const [m, v] of Object.entries(metrics)) s[m as (typeof METRICAS)[number]].set(day, v);
+function series(values: Record<string, Partial<Record<(typeof METRICS)[number], number>>>): Series {
+  const s = Object.fromEntries(METRICS.map((m) => [m, new Map<string, number>()])) as Series;
+  for (const [day, metrics] of Object.entries(values)) for (const [m, v] of Object.entries(metrics)) s[m as (typeof METRICS)[number]].set(day, v);
   return s;
 }
 

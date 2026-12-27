@@ -47,9 +47,9 @@ export async function generatePreAnalysis(raw: unknown, key: unknown): Promise<G
   const read = requestOf({ placeId: place.id, profundidade: fields.profundidade, esconderPendencias: fields.esconderPendencias });
   if (!read.ok) return { ok: false, message: t("errors.placeId") };
   if (typeof key !== "string") return { ok: false, message: t(ERROR_KEYS.invalido) };
-  const r = await writeAccountPreAnalysis(user.accountId, read.pedido, key, searchLanguageOf(copy.locale), async (readings) => generateFromReadings(read.pedido, readings, await documentBrand(user.accountId, copy.locale), copy));
+  const r = await writeAccountPreAnalysis(user.accountId, read.request, key, searchLanguageOf(copy.locale), async (readings) => generateFromReadings(read.request, readings, await documentBrand(user.accountId, copy.locale), copy));
   if (!r.ok) {
-    if (r.codigo === "saldo") return { ok: false, message: t("errors.balance", { price: r.preco, balance: r.saldo }) };
+    if (r.codigo === "saldo") return { ok: false, message: t("errors.balance", { price: r.price, balance: r.balance }) };
     return { ok: false, message: t(ERROR_KEYS[r.codigo]) };
   }
   return { ok: true, view: r.document.view, pdfBase64: pdfBase64(r.document.pdf), ...(r.snapshotId ? { snapshotId: r.snapshotId } : {}) };

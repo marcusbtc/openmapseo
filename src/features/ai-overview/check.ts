@@ -35,8 +35,8 @@ export type VerifyDeps = {
 };
 
 export type VerifyResult =
-  | { ok: true; checked: number; failed: number; citado: number; charged: number; repeated: boolean }
-  | { ok: false; codigo: "saldo"; saldo: number; cost: number }
+  | { ok: true; checked: number; failed: number; cited: number; charged: number; repeated: boolean }
+  | { ok: false; codigo: "saldo"; balance: number; cost: number }
   | { ok: false; codigo: "confirmar"; cost: number }
   | { ok: false; codigo: "sem_acesso" | "sem_buscas" | "sem_motor" | "invalido" | "api" };
 
@@ -61,7 +61,7 @@ export async function verify(input: VerifyInput, deps: VerifyDeps): Promise<Veri
   const run = `${profile.id}:${key}`;
   const reference: AiReference = `visao-ia:${run}`;
   const storedItems = await deps.alreadyRan(accountId, run);
-  if (storedItems > 0) return { ok: true, checked: storedItems, failed: 0, citado: 0, charged: 0, repeated: true };
+  if (storedItems > 0) return { ok: true, checked: storedItems, failed: 0, cited: 0, charged: 0, repeated: true };
   if (!deps.credentials()) return { ok: false, codigo: "sem_acesso" };
 
   const groups = priceGroups(searches.length, engines);
@@ -70,7 +70,7 @@ export async function verify(input: VerifyInput, deps: VerifyDeps): Promise<Veri
   return chargedGroups(
     { accountId, groups, reference },
     deps,
-    (saldo): VerifyResult => ({ ok: false, codigo: "saldo", saldo, cost }),
+    (balance): VerifyResult => ({ ok: false, codigo: "saldo", balance, cost }),
     (paid) => askAndStore({ ...input, run, searches, engines }, paid, deps),
   );
 }
@@ -116,5 +116,5 @@ async function askAndStore(
     return { ok: false, codigo: "api" };
   }
   if (failed === rows.length) return { ok: false, codigo: "api" };
-  return { ok: true, checked: rows.length - failed, failed, citado: rows.filter((l) => l.reading?.cited).length, charged: keptTotal(settled), repeated: false };
+  return { ok: true, checked: rows.length - failed, failed, cited: rows.filter((l) => l.reading?.cited).length, charged: keptTotal(settled), repeated: false };
 }

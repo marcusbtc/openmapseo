@@ -13,8 +13,8 @@ export type RecommendationsAnswer = { ok: true; charged: number; cached: boolean
 
 export async function runRecommendationsAction(profileId: string, key: string): Promise<RecommendationsAnswer> {
   const scope = await currentScope();
-  if (!scope || !can(scope.papel, "escrever")) return { ok: false, code: "role" };
-  if (typeof profileId !== "string" || !sees(scope.perfis, profileId)) return { ok: false, code: "no_profile" };
+  if (!scope || !can(scope.role, "escrever")) return { ok: false, code: "role" };
+  if (typeof profileId !== "string" || !sees(scope.profiles, profileId)) return { ok: false, code: "no_profile" };
   if (typeof key !== "string" || !/^[\w-]{8,80}$/.test(key)) return { ok: false, code: "key" };
   const done = await runRecommendations(scope.accountId, profileId, writingLanguageOf(await currentLanguage()), key);
   if (!done.ok) return { ok: false, code: done.error };

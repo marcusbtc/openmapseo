@@ -19,7 +19,7 @@ const GRID = quote("visaoIaBusca", 9);
 const PAID: Record<string, Paid> = {
   "AI check": {
     price: CHECK,
-    ask: ({ accountId, profileId }) => verifyAccount(accountId, { buscas: ["best bakery in austin", "birthday cakes in austin"], motores: ["google"], pais: "US", chave: KEY, confirmedCost: CHECK }, profileId),
+    ask: ({ accountId, profileId }) => verifyAccount(accountId, { searches: ["best bakery in austin", "birthday cakes in austin"], engines: ["google"], country: "US", key: KEY, confirmedCost: CHECK }, profileId),
   },
   "AI grid": {
     price: GRID,

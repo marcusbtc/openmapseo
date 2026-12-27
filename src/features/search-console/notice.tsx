@@ -126,14 +126,14 @@ const appButton = (href: string, label: string) => (
 
 const isKnownError = (code: string): code is KnownError => (KNOWN_ERRORS as readonly string[]).includes(code);
 
-export function Notice({ state, site, t }: { state: Exclude<SearchConsoleState, { tipo: "conectado" }>; site: string | null; t: SearchConsoleTexts }) {
+export function Notice({ state, site, t }: { state: Exclude<SearchConsoleState, { type: "conectado" }>; site: string | null; t: SearchConsoleTexts }) {
   const reconnect = (oauth: boolean) => (
     <a href={oauth ? CONNECT : "/app/connections"} className="oml-btn">
       {t(oauth ? "connect" : "openConnections")}
     </a>
   );
   const preview = <Preview t={t} />;
-  switch (state.tipo) {
+  switch (state.type) {
     case "desconectado":
       return (
         <NoticeHero title={t("connectTitle")} text={t("connectText")} action={appButton("/app/connections", t("openConnections"))}>
@@ -174,7 +174,7 @@ export function Notice({ state, site, t }: { state: Exclude<SearchConsoleState, 
       );
     case "erro":
       return (
-        <NoticeHero title={t("errorTitle")} text={t(`error.${isKnownError(state.codigo) ? state.codigo : "outro"}`)} action={appButton("/app/search-console", t("tryAgain"))}>
+        <NoticeHero title={t("errorTitle")} text={t(`error.${isKnownError(state.code) ? state.code : "outro"}`)} action={appButton("/app/search-console", t("tryAgain"))}>
           {preview}
         </NoticeHero>
       );

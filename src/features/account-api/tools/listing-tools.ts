@@ -70,7 +70,7 @@ function listingView(listing: GoogleListing) {
     services: servicesView(listing.services),
     structuredServices: listing.structuredCount,
     servicesEditable: listing.canServices,
-    mapsLink: listing.linkMaps,
+    mapsLink: listing.mapsLink,
   };
 }
 

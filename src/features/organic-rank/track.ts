@@ -30,7 +30,7 @@ export type TrackDeps = {
   credentials: () => boolean;
   chamar: (task: unknown) => Promise<{ ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null }>;
   alreadyRan: (accountId: string, run: string) => Promise<number>;
-  debitar: (accountId: string, quantity: number, reference: RankReference) => Promise<{ ok: true; charged: number } | { ok: false; saldo: number }>;
+  debitar: (accountId: string, quantity: number, reference: RankReference) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
   refund: (accountId: string, credits: number, reference: string) => Promise<void>;
   gravar: (rows: StoredRow[]) => Promise<void>;
 };
@@ -64,7 +64,7 @@ export async function track(
   if (input.confirmedCost !== cost) return { ok: false, codigo: "confirmar", cost };
   return chargedWork(
     { reference, book: () => deps.debitar(accountId, keywords.length, reference), refund: (credits, refundReference) => deps.refund(accountId, credits, refundReference) },
-    ({ saldo: balance }): TrackResult => ({ ok: false, codigo: "saldo", balance, cost }),
+    ({ balance }): TrackResult => ({ ok: false, codigo: "saldo", balance, cost }),
     async ({ charged, giveBack }): Promise<TrackResult> => {
       if (charged === 0 && cost > 0) return { ok: true, feitas: 0, falharam: 0, achadas: 0, charged: 0, repetida: true };
       const shares = shareCredits(cost, keywords.length);

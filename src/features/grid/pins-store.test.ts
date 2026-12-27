@@ -97,9 +97,9 @@ describe("a custom pin set through the real store and ledger", () => {
       const row = await db.gridReading.findUniqueOrThrow({ where: { id: result.id } });
       assert.deepEqual([row.size, row.spacingMeters, JSON.parse(row.pinsJson ?? "null"), row.total], [5, 500, PINS, 7]);
       const view = rowView(row)!;
-      assert.deepEqual([view.pins, view.spacing, view.pontos.length], [PINS, 500, 7]);
+      assert.deepEqual([view.pins, view.spacing, view.points.length], [PINS, 500, 7]);
       assert.deepEqual(
-        view.pontos.map((p) => [p.row - 2, p.column - 2]),
+        view.points.map((p) => [p.row - 2, p.column - 2]),
         PINS.map(([r, c]) => [r, c]),
       );
       const state = await readGridState(accountId, null, profile.id);
@@ -124,7 +124,7 @@ describe("a custom pin set through the real store and ledger", () => {
       data: { ...row, id: undefined, reference: "old-row", pinsJson: null, spacingMeters: null, shareToken: null },
     });
     const view = rowView(old)!;
-    assert.deepEqual([view.pins, view.spacing, view.pontos.length], [null, 1000, 9]);
+    assert.deepEqual([view.pins, view.spacing, view.points.length], [null, 1000, 9]);
     assert.equal(readingShapeKey(old), readingShapeKey(row));
     const broken = rowView({ ...old, pinsJson: "[[0,1]]" });
     assert.equal(broken, null);
@@ -190,12 +190,12 @@ describe("a custom pin set through the real store and ledger", () => {
     const view = rowView(row)!;
     assert.deepEqual(view.center, CENTER);
     assert.deepEqual(view.gridCenter, moved);
-    assert.deepEqual([view.pontos[4]!.latitude, view.pontos[4]!.longitude], [moved.latitude, moved.longitude]);
+    assert.deepEqual([view.points[4]!.latitude, view.points[4]!.longitude], [moved.latitude, moved.longitude]);
 
     const second = await runGrid({ accountId, alvo: profile, palavra: "padaria", tamanho: 3, chave: "pins-key-0004", idioma: "pt" }, run.deps);
     assert.ok(second.ok);
     const plain = rowView(await db.gridReading.findUniqueOrThrow({ where: { id: second.id } }))!;
     assert.equal(plain.gridCenter, null);
-    assert.deepEqual([plain.pontos[4]!.latitude, plain.pontos[4]!.longitude], [CENTER.latitude, CENTER.longitude]);
+    assert.deepEqual([plain.points[4]!.latitude, plain.points[4]!.longitude], [CENTER.latitude, CENTER.longitude]);
   });
 });

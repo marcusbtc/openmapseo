@@ -63,7 +63,7 @@ describe("the monthly report reads the campaign runs", () => {
     await db.gridReading.create({
       data: { accountId: s.accountId, profileId: s.profileId, reference: "grade:hand", keyword: "croissant", size: 3, source: "real", pointsJson: points([1, 1, 1]), average: 1, nearAverage: 1, inTop3: 3, inTop20: 3, total: 3, readAt: new Date("2027-01-20T09:00:00Z") },
     });
-    const report = await buildReport({ accountId: s.accountId, perfilId: s.profileId, periodo: "2027-01", language: "en", agora: new Date("2027-02-02T12:00:00Z") });
+    const report = await buildReport({ accountId: s.accountId, profileId: s.profileId, period: "2027-01", language: "en", now: new Date("2027-02-02T12:00:00Z") });
     const data = readData(report!.dataJson)!;
     assert.deepEqual(data.rankTracking?.keywords.map((k) => [k.keyword, k.latest?.readAt ?? null, k.previous?.readAt ?? null]), [
       ["bakery", "2027-01-27T09:00:00.000Z", "2026-12-28T09:00:00.000Z"],
@@ -74,11 +74,11 @@ describe("the monthly report reads the campaign runs", () => {
 
   it("leaves the section out for a profile without campaigns, and keeps a saved report as it was built", async () => {
     const s = await setup();
-    const plain = await buildReport({ accountId: s.accountId, perfilId: s.otherId, periodo: "2027-01", language: "en", agora: new Date("2027-02-02T12:00:00Z") });
+    const plain = await buildReport({ accountId: s.accountId, profileId: s.otherId, period: "2027-01", language: "en", now: new Date("2027-02-02T12:00:00Z") });
     assert.equal("rankTracking" in readData(plain!.dataJson)!, false);
-    const before = await buildReport({ accountId: s.accountId, perfilId: s.profileId, periodo: "2027-01", language: "en", agora: new Date("2027-02-02T12:00:00Z") });
+    const before = await buildReport({ accountId: s.accountId, profileId: s.profileId, period: "2027-01", language: "en", now: new Date("2027-02-02T12:00:00Z") });
     await grid(s.accountId, s.profileId, s.campaignId, "bakery", "2027-01-29T09:00:00Z", [1, 1, 1]);
     const shared = await reportByToken(before!.token);
-    assert.equal(shared?.dados.rankTracking?.keywords[0]!.latest, null);
+    assert.equal(shared?.data.rankTracking?.keywords[0]!.latest, null);
   });
 });

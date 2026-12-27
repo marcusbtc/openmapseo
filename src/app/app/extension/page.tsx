@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ExtensionPage() {
   const [user, t, ta] = await Promise.all([requireUser(), getTranslations("app.extension"), getTranslations("app.telas.account")]);
   const [admin, paid] = await Promise.all([userIsAdmin(), accountHasPaid(user.accountId)]);
-  const tabs = <AccountTabs atual="/app/extension" conta={ta("title")} ajustes={ta("settings")} extensao={ta("extension")} aria={ta("aria")} admin={admin} />;
+  const tabs = <AccountTabs current="/app/extension" account={ta("title")} settings={ta("settings")} extension={ta("extension")} aria={ta("aria")} admin={admin} />;
 
   if (!extensionOpen({ admin, paid })) {
     return (

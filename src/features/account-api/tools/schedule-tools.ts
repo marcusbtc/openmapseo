@@ -61,7 +61,7 @@ const saveReportScheduleAction = defineAction({
     const profile = await accountProfile(context.accountId, args.profile_id);
     await requireKeyWriter(context, profile.id);
     const saved = await saveReportSchedule(context.accountId, profile.id, { active: args.active === true, emails: (args.emails as string[]).join(","), day: String(args.day), language: args.language, ...(typeof args.hide_next_steps === "boolean" ? { hideNext: args.hide_next_steps } : {}) });
-    if (!saved.ok) return fail(`agenda_${saved.codigo}`);
+    if (!saved.ok) return fail(`agenda_${saved.code}`);
     return { profile: { id: profile.id, name: profile.name }, schedule: scheduleView(saved.schedule) };
   },
 });
@@ -78,7 +78,7 @@ const sendReport = defineAction({
     if (!found) return fail("nao_achou");
     const owner = await requireKeyWriter(context, found.profileId);
     const sent = await sendReportNow(context.accountId, found.profileId, String(args.id), owner?.userId ?? context.key.id);
-    if (!sent.ok) return fail(`envio_${sent.codigo}`);
+    if (!sent.ok) return fail(`envio_${sent.code}`);
     return { id: String(args.id), sentTo: sent.sent };
   },
 });

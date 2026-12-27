@@ -5,7 +5,7 @@ import { dropStaleSchedules } from "./schedule-store";
 
 const EMPTY_SCHEDULE: PostSchedule = { posts: [] };
 
-export type ScheduleFailure = { ok: false; erro: "ilegivel" | "conta" };
+export type ScheduleFailure = { ok: false; error: "ilegivel" | "conta" };
 
 const queues = new Map<string, Promise<unknown>>();
 
@@ -25,7 +25,7 @@ export async function readAccountSchedule(accountId: string): Promise<{ ok: true
   const reading = await readScheduleFrom(dirPosts(), accountId);
   if (reading.ok) return reading;
   if (reading.error === "ausente") return { ok: true, schedule: EMPTY_SCHEDULE };
-  return { ok: false, erro: reading.error };
+  return { ok: false, error: reading.error };
 }
 
 export async function storeAccountSchedule(accountId: string, schedule: PostSchedule): Promise<void> {
@@ -48,7 +48,7 @@ export async function changeAccountSchedule(accountId: string, command: Command,
   return serialized(accountId, async () => {
     const reading = await readAccountSchedule(accountId);
     if (!reading.ok) return reading;
-    if (!mayChange(reading.schedule, command, reach)) return { ok: false, erro: "fora" };
+    if (!mayChange(reading.schedule, command, reach)) return { ok: false, error: "fora" };
     const changed = apply(reading.schedule, command);
     if (!changed.ok) return changed;
     await storeAccountSchedule(accountId, changed.schedule);

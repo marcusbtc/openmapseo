@@ -27,6 +27,6 @@ describe("reviews API address", () => {
     assert.equal(await client.reply("accounts/1/locations/b/reviews/r1", "Thanks"), "Thanks");
     assert.ok(calls[0]!.url.startsWith("http://127.0.0.1:3172/accounts/1/locations/b/reviews?"));
     assert.equal(calls[1]!.url, "http://127.0.0.1:3172/accounts/1/locations/b/reviews/r1/reply");
-    await assert.rejects(client.reply("accounts/1/locations/a/reviews/r9", "Thanks"), (error: unknown) => error instanceof LocalPostsError && error.codigo === "nao_encontrado");
+    await assert.rejects(client.reply("accounts/1/locations/a/reviews/r9", "Thanks"), (error: unknown) => error instanceof LocalPostsError && error.code === "nao_encontrado");
   });
 });

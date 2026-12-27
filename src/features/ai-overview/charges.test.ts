@@ -31,7 +31,7 @@ describe("charges of a check with several prices", () => {
   });
 
   it("gives the earlier charges back, and does no work, when the balance ends at a later one", async () => {
-    const { deps, refunds } = money({ ok: false, saldo: 1 });
+    const { deps, refunds } = money({ ok: false, balance: 1 });
     assert.deepEqual(await run(deps, async () => assert.fail("no work without all the charges")), { ok: false, balance: 1 });
     assert.deepEqual(refunds, [
       [`reembolso-saldo:${REFERENCE}`, 2],

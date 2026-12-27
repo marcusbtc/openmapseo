@@ -24,7 +24,7 @@ function profile(partial: Partial<ProfileView> = {}): ProfileView {
     origem: "dataforseo",
     favorite: true,
     costMicroUsd: 5400,
-    atualizadaEm: new Date("2026-11-20T12:00:00Z"),
+    updatedAt: new Date("2026-11-20T12:00:00Z"),
     ...partial,
   };
 }
@@ -51,16 +51,16 @@ function reading(when: string, partial: Record<string, unknown> = {}): CardReadi
   });
   assert.equal(read.ok, true);
   if (!read.ok) throw new Error("leitura");
-  return { lidaEm: new Date(when), nota: 80, perfil: read.profile };
+  return { readAt: new Date(when), score: 80, profile: read.profile };
 }
 
 describe("profile card", () => {
   it("without a reading, shows only what was stored, without repeating the primary in the extras", () => {
     const c = buildCard(profile(), null);
-    assert.equal(c.leitura, null);
-    assert.deepEqual(c.categoria, { valor: { principal: "Pet store", extras: ["Pet groomer"] }, source: "perfil" });
-    assert.deepEqual(c.nota, { valor: { valor: 4.6, total: 128 }, source: "perfil" });
-    assert.equal(c.telefone?.source, "perfil");
+    assert.equal(c.reading, null);
+    assert.deepEqual(c.category, { value: { principal: "Pet store", extras: ["Pet groomer"] }, source: "perfil" });
+    assert.deepEqual(c.rating, { value: { value: 4.6, total: 128 }, source: "perfil" });
+    assert.equal(c.phone?.source, "perfil");
   });
 
   it("typed profile without a reading: nothing invented, all null", () => {
@@ -69,35 +69,35 @@ describe("profile card", () => {
       null,
     );
     assert.equal(c.source, "manual");
-    for (const field of [c.categoria, c.telefone, c.site, c.reivindicado, c.nota, c.endereco, c.placeId, c.linkMaps]) assert.equal(field, null);
+    for (const field of [c.category, c.phone, c.site, c.claimed, c.rating, c.address, c.placeId, c.mapsLink]) assert.equal(field, null);
   });
 
   it("a newer reading beats the stored one and says where it came from", () => {
     const c = buildCard(profile(), reading("2026-12-02T17:00:00Z"));
-    assert.deepEqual(c.telefone, { valor: "+55 45 3333-0000", source: "leitura" });
-    assert.deepEqual(c.reivindicado, { valor: false, source: "leitura" });
-    assert.deepEqual(c.nota, { valor: { valor: 4.8, total: 140 }, source: "leitura" });
-    assert.deepEqual(c.categoria?.valor, { principal: "Pet groomer", extras: ["Pet store"] });
-    assert.equal(c.endereco, "R. Exemplo, 123 - Centro, Foz do Iguaçu - PR");
+    assert.deepEqual(c.phone, { value: "+55 45 3333-0000", source: "leitura" });
+    assert.deepEqual(c.claimed, { value: false, source: "leitura" });
+    assert.deepEqual(c.rating, { value: { value: 4.8, total: 140 }, source: "leitura" });
+    assert.deepEqual(c.category?.value, { principal: "Pet groomer", extras: ["Pet store"] });
+    assert.equal(c.address, "R. Exemplo, 123 - Centro, Foz do Iguaçu - PR");
   });
 
   it("an older reading only fills what is missing", () => {
     const c = buildCard(profile({ telefone: null, notaCentesimos: null, totalAvaliacoes: null }), reading("2026-10-01T12:00:00Z"));
-    assert.deepEqual(c.telefone, { valor: "+55 45 3333-0000", source: "leitura" });
-    assert.equal(c.nota?.source, "leitura");
+    assert.deepEqual(c.phone, { value: "+55 45 3333-0000", source: "leitura" });
+    assert.equal(c.rating?.source, "leitura");
     assert.equal(c.site?.source, "perfil");
-    assert.equal(c.site?.valor, "petshopexemplo.example");
-    assert.equal(c.reivindicado?.source, "perfil");
+    assert.equal(c.site?.value, "petshopexemplo.example");
+    assert.equal(c.claimed?.source, "perfil");
   });
 
   it("unknown claimed in the reading does not erase the stored one", () => {
     const c = buildCard(profile(), reading("2026-12-02T17:00:00Z", { claimed: null }));
-    assert.deepEqual(c.reivindicado, { valor: true, source: "perfil" });
+    assert.deepEqual(c.claimed, { value: true, source: "perfil" });
   });
 
   it("summarizes the reading: photos, services and attributes count only the filled ones", () => {
     const c = buildCard(profile(), reading("2026-12-02T17:00:00Z"));
-    assert.deepEqual(c.leitura, {
+    assert.deepEqual(c.reading, {
       count: { ok: 8, parcial: 2, falta: 1, desconhecido: 0 },
       readAt: new Date("2026-12-02T17:00:00Z"),
       healthScore: 80,
@@ -111,6 +111,6 @@ describe("profile card", () => {
   });
 
   it("a blank city becomes null", () => {
-    assert.equal(buildCard(profile({ cidade: "  " }), null).cidade, null);
+    assert.equal(buildCard(profile({ cidade: "  " }), null).city, null);
   });
 });

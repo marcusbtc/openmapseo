@@ -17,7 +17,7 @@ export function GridMap({ view, texts, lang }: { view: GridView; texts: GridText
           aria-hidden="true"
           style={{
             gridTemplateColumns: `repeat(${mosaic.columns}, 1fr)`,
-            gridTemplateRows: `repeat(${mosaic.linhas}, 1fr)`,
+            gridTemplateRows: `repeat(${mosaic.rows}, 1fr)`,
           }}
         >
           {mosaic.tiles.map((tile) => (
@@ -31,7 +31,7 @@ export function GridMap({ view, texts, lang }: { view: GridView; texts: GridText
             role="img"
             data-band={RANK_BAND_ATTR[point.band]}
             data-center={point.center ? "true" : undefined}
-            style={{ left: `${point.left}%`, top: `${point.topo}%` }}
+            style={{ left: `${point.left}%`, top: `${point.top}%` }}
             aria-label={pointLabel(point, texts, depth, moved)}
             title={pointLabel(point, texts, depth, moved)}
           >
@@ -39,7 +39,7 @@ export function GridMap({ view, texts, lang }: { view: GridView; texts: GridText
           </span>
         ))}
         {view.businessSlot ? (
-          <span className="gr-plan-pin" role="img" aria-label={texts.businessPin} data-grid="business-pin" style={{ left: `${view.businessSlot.left}%`, top: `${view.businessSlot.topo}%` }}>
+          <span className="gr-plan-pin" role="img" aria-label={texts.businessPin} data-grid="business-pin" style={{ left: `${view.businessSlot.left}%`, top: `${view.businessSlot.top}%` }}>
             <BusinessPin />
           </span>
         ) : null}

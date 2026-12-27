@@ -8,7 +8,7 @@ import { readLocations } from "@/features/agency/locations-store";
 import { extensionOpen } from "@/features/extension/access";
 import { issueForAccount } from "@/features/extension/connect";
 import { connectProfile } from "@/features/gbp/charges";
-import { paraCsv } from "@/features/leads/csv";
+import { toCsv } from "@/features/leads/csv";
 import { readSearch } from "@/features/leads/run";
 import { BUG_FREQUENCIES, BUG_SCREENS, MAX_EXTRA, MAX_TEXT, MIN_TEXT } from "@/features/reports/bug-report/bug-options";
 import { readBugReportFields } from "@/features/reports/bug-report/bug";
@@ -68,8 +68,8 @@ const connectProfileAction = defineAction({
     creditsCharged: z.number(),
   }),
   async run(context, args) {
-    const done = await connectProfile(context.accountId, { nome: String(args.name), cidade: String(args.city), link: String(args.maps_link) }, { makeMain: false });
-    if (!done.ok) return fail(done.codigo === "saldo" ? "saldo" : `conectar_${done.codigo}`);
+    const done = await connectProfile(context.accountId, { name: String(args.name), city: String(args.city), link: String(args.maps_link) }, { makeMain: false });
+    if (!done.ok) return fail(done.code === "saldo" ? "saldo" : `conectar_${done.code}`);
     const p = done.profile;
     return { id: p.id, name: p.nome, city: p.cidade, address: p.endereco, phone: p.telefone, website: p.site, category: p.categoria, placeId: p.placeId, mapsLink: p.linkMaps, main: p.favorite, lookupFailed: done.warningCode !== null, creditsCharged: done.credits };
   },
@@ -131,7 +131,7 @@ const exportLeadSearchCsv = defineAction({
   async run({ accountId }, args) {
     const items = await readSearch(accountId, String(args.id));
     if (!items) return fail("nao_achou");
-    return { filename: `leads-${String(args.id).slice(0, 40)}.csv`, csv: paraCsv(items) };
+    return { filename: `leads-${String(args.id).slice(0, 40)}.csv`, csv: toCsv(items) };
   },
 });
 

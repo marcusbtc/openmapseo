@@ -16,8 +16,8 @@ export async function postHomes(accountId: string): Promise<PostHomes> {
   return { main, active: new Set(active.map((business) => business.id)) };
 }
 
-export async function postReach(scope: Pick<Scope, "accountId" | "perfis">): Promise<PostReach> {
-  return { allowed: scope.perfis, main: await mainBusinessId(scope.accountId) };
+export async function postReach(scope: Pick<Scope, "accountId" | "profiles">): Promise<PostReach> {
+  return { allowed: scope.profiles, main: await mainBusinessId(scope.accountId) };
 }
 
 export async function businessTarget(accountId: string, profileId: string): Promise<PostBusiness> {

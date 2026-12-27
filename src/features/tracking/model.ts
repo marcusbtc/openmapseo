@@ -117,7 +117,7 @@ export type GridHistoryPoint = {
 
 export type GridChange = {
   nearbyAverage: number;
-  noTopo3: number;
+  inTop3: number;
 };
 
 export function gridChange(points: readonly GridHistoryPoint[]): GridChange | null {
@@ -125,5 +125,5 @@ export function gridChange(points: readonly GridHistoryPoint[]): GridChange | nu
   const last = points[points.length - 1];
   const first = points.find((p) => p.size === last.size && p.shape === last.shape);
   if (!first || first === last) return null;
-  return { nearbyAverage: first.nearAverage - last.nearAverage, noTopo3: last.inTop3 - first.inTop3 };
+  return { nearbyAverage: first.nearAverage - last.nearAverage, inTop3: last.inTop3 - first.inTop3 };
 }

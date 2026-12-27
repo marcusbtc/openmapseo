@@ -31,7 +31,7 @@ export type CampaignActionResult = { ok: true; id: string } | { ok: false; code:
 
 async function editor(): Promise<Scope | null> {
   const scope = await currentScope();
-  return scope && can(scope.papel, "gerirConta") ? scope : null;
+  return scope && can(scope.role, "gerirConta") ? scope : null;
 }
 
 function refresh() {
@@ -42,7 +42,7 @@ function refresh() {
 export async function saveCampaignAction(input: CampaignFormInput): Promise<CampaignActionResult> {
   const scope = await editor();
   if (!scope) return { ok: false, code: (await currentScope()) ? "papel" : "sessao" };
-  if (typeof input?.profileId !== "string" || !sees(scope.perfis, input.profileId)) return { ok: false, code: "sem_perfil" };
+  if (typeof input?.profileId !== "string" || !sees(scope.profiles, input.profileId)) return { ok: false, code: "sem_perfil" };
   const parsed = readCampaignInput({
     keywords: input.keywords,
     size: Number(input.size),
@@ -60,7 +60,7 @@ export async function saveCampaignAction(input: CampaignFormInput): Promise<Camp
   try {
     if (input.id) {
       const current = await readCampaign(scope.accountId, String(input.id));
-      if (!current || !sees(scope.perfis, current.profileId)) return { ok: false, code: "nao_achou" };
+      if (!current || !sees(scope.profiles, current.profileId)) return { ok: false, code: "nao_achou" };
       const saved = await updateCampaign(scope.accountId, current.id, { ...parsed, center: parsed.center ?? null, ...(input.profileId === current.profileId ? {} : { profileId: input.profileId }) });
       if (!saved.ok) return saved;
       refresh();
@@ -79,7 +79,7 @@ async function owned(id: string): Promise<{ scope: Scope; id: string } | { ok: f
   const scope = await editor();
   if (!scope) return { ok: false, code: (await currentScope()) ? "papel" : "sessao" };
   const current = await readCampaign(scope.accountId, String(id));
-  if (!current || !sees(scope.perfis, current.profileId)) return { ok: false, code: "nao_achou" };
+  if (!current || !sees(scope.profiles, current.profileId)) return { ok: false, code: "nao_achou" };
   return { scope, id: current.id };
 }
 
@@ -104,6 +104,6 @@ export type PreviewResult = { position: ProfilePosition | null; address: string 
 
 export async function campaignPreviewAction(profileId: string): Promise<PreviewResult> {
   const scope = await currentScope();
-  if (!scope || typeof profileId !== "string" || !sees(scope.perfis, profileId)) return { position: null, address: null, city: null };
+  if (!scope || typeof profileId !== "string" || !sees(scope.profiles, profileId)) return { position: null, address: null, city: null };
   return previewPlace(scope.accountId, profileId);
 }

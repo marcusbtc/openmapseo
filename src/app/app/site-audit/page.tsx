@@ -30,7 +30,7 @@ export default async function SiteAuditPage({ searchParams }: { searchParams: Pr
       <PageHeader title={t("title")} lede={t("lede")}>
         <BusinessSelect />
       </PageHeader>
-      <SiteAuditScreen accountId={scope.accountId} businessId={screen.business?.id ?? null} asked={query.view} canRun={can(scope.papel, "escrever")} />
+      <SiteAuditScreen accountId={scope.accountId} businessId={screen.business?.id ?? null} asked={query.view} canRun={can(scope.role, "escrever")} />
     </div>
   );
 }

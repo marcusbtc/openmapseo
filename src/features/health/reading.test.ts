@@ -197,7 +197,7 @@ describe("read the profile now", () => {
 
   it("insufficient balance: does not call the API and does not store", async () => {
     const { state, deps } = build({ balance: 1 });
-    assert.deepEqual(await readNow(input, deps), { ok: false, codigo: "saldo", saldo: 1 });
+    assert.deepEqual(await readNow(input, deps), { ok: false, codigo: "saldo", balance: 1 });
     assert.equal(state.calls, 0);
     assert.equal(state.storedItems.length, 0);
   });

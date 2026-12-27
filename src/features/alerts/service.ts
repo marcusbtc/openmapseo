@@ -288,7 +288,7 @@ export async function alertRankDrop(accountId: string, profileId: string, readin
 export type ProfileReviews = { profile: { id: string; name: string }; reviews: readonly ReviewInput[] };
 
 function reviewAlerts({ profile, reviews }: ProfileReviews, p: Preferences): NewAlert[] {
-  const parsed = reviews.map((r) => ({ id: reviewIdOf(r.id), author: r.autor.slice(0, 80), rating: r.estrelas, text: originalReviewText(r.texto).slice(0, 600), date: r.criadaEm, answered: r.respostaGoogle !== null }));
+  const parsed = reviews.map((r) => ({ id: reviewIdOf(r.id), author: r.author.slice(0, 80), rating: r.stars, text: originalReviewText(r.text).slice(0, 600), date: r.createdAt, answered: r.googleReply !== null }));
   return ofProfile(profile.id, newReviewAlerts(profile.name, profile.id, parsed, p, translator(p.language, "alertas")).filter((a) => enabledKind(p, a.kind)));
 }
 
@@ -356,11 +356,11 @@ export async function sendTest(accountId: string): Promise<TestResult> {
   return { ...r, to: emails[0] ?? null };
 }
 
-export async function alertsSummary(accountId: string, now = new Date()): Promise<{ recentes: number; critical: number }> {
+export async function alertsSummary(accountId: string, now = new Date()): Promise<{ recent: number; critical: number }> {
   const since = new Date(now.getTime() - 30 * 86_400_000);
   const [recentItems, critical] = await Promise.all([
     db.profileAlert.count({ where: { accountId, createdAt: { gte: since } } }),
     db.profileAlert.count({ where: { accountId, createdAt: { gte: since }, severity: "critico" } }),
   ]);
-  return { recentes: recentItems, critical };
+  return { recent: recentItems, critical };
 }

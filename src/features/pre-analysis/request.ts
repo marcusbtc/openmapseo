@@ -21,7 +21,7 @@ export function requestOf(raw: unknown): ParsedRequest {
   }
   return {
     ok: true,
-    pedido: {
+    request: {
       placeId: read.data.placeId,
       profundidade: read.data.profundidade,
       esconderPendencias: read.data.esconderPendencias,

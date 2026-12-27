@@ -36,17 +36,17 @@ type GridProfile = { id: string; name: string; city: string | null; placeId: str
 
 export type GridReadingView = {
   id: string;
-  palavra: string;
+  keyword: string;
   size: GridSize;
   level: GridLevel;
   pins: PinOffset[] | null;
   spacing: SpacingMeters;
   center: { latitude: number; longitude: number };
   gridCenter: { latitude: number; longitude: number } | null;
-  pontos: GridPoint[];
-  concorrentes: Competitor[];
+  points: GridPoint[];
+  competitors: Competitor[];
   credits: number;
-  lidaEm: Date;
+  readAt: Date;
 };
 
 type GridReadingSummary = {
@@ -133,17 +133,17 @@ export function rowView(l: GridRow): GridReadingView | null {
   if (pins ? !samePlaces(points, shapeCells({ size, pins })) : points.length !== size * size) return null;
   return {
     id: l.id,
-    palavra: l.keyword,
+    keyword: l.keyword,
     size,
     level: storedLevel(l.level),
     pins,
     spacing: storedSpacing(l.spacingMeters),
     center: { latitude: l.latitude, longitude: l.longitude },
     gridCenter: storedGridCenter(l),
-    pontos: points,
-    concorrentes: readCompetitors(parseJson(l.competitorsJson), points.length),
+    points,
+    competitors: readCompetitors(parseJson(l.competitorsJson), points.length),
     credits: l.credits,
-    lidaEm: l.readAt,
+    readAt: l.readAt,
   };
 }
 
@@ -242,7 +242,7 @@ export function storeDeps(accountId: string, trackingId: string | null = null): 
     },
     async debitar(account, points, reference, level) {
       const r = await spendCredits(account, LEVEL_PRICE_ITEM[level], points, reference, { source: "real" });
-      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+      return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
     refund: (account, credits, reference, level) => refundCharge(account, LEVEL_PRICE_ITEM[level], credits, reference),
     async gravar(l) {

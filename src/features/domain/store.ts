@@ -129,7 +129,7 @@ function storeDeps(accountId: string): AnalysisDeps {
     },
     async debitar(account, item, reference) {
       const r = await spendCredits(account, item, 1, reference, { source: "real" });
-      return r.ok ? { ok: true, charged: r.charged } : { ok: false, saldo: r.balance };
+      return r.ok ? { ok: true, charged: r.charged } : { ok: false, balance: r.balance };
     },
     refund: (account, item, credits, reference) => refundCharge(account, item, credits, reference),
     async gravar(a) {
@@ -152,8 +152,8 @@ function storeDeps(accountId: string): AnalysisDeps {
   };
 }
 
-export async function analyzeAccountDomain(accountId: string, request: { dominio: unknown; pais: unknown; chave: string }, profileId: string | null): Promise<AnalysisResult> {
-  if (!isDomainCountry(request.pais)) return { ok: false, codigo: "invalido" };
+export async function analyzeAccountDomain(accountId: string, request: { domain: unknown; country: unknown; key: string }, profileId: string | null): Promise<AnalysisResult> {
+  if (!isDomainCountry(request.country)) return { ok: false, codigo: "invalido" };
   const profile = profileId ? await db.googleProfile.findFirst({ where: { accountId, active: true, id: profileId }, select: { id: true } }) : null;
-  return analyzeDomain({ accountId, perfilId: profile?.id ?? null, dominio: request.dominio, pais: request.pais, chave: request.chave }, storeDeps(accountId));
+  return analyzeDomain({ accountId, perfilId: profile?.id ?? null, dominio: request.domain, pais: request.country, chave: request.key }, storeDeps(accountId));
 }

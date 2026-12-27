@@ -66,6 +66,5 @@ export function calendarChangeOf(value: unknown, now: Date): Command | null {
 export async function changeCalendar(accountId: string, value: unknown, by: PostReach & { now?: Date }): Promise<CalendarChangeResult> {
   const command = calendarChangeOf(value, by.now ?? new Date());
   if (!command) return { ok: false, error: "shape" };
-  const changed = await changeAccountSchedule(accountId, command, by);
-  return changed.ok ? changed : { ok: false, error: changed.erro };
+  return changeAccountSchedule(accountId, command, by);
 }

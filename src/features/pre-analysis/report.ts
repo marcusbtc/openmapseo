@@ -3,7 +3,7 @@ import { charge } from "./price";
 import { checklistOf, scoreOf } from "./scale";
 import { readStub } from "./stubs";
 import { SOURCES_BY_DEPTH, type Listing, type Readings, type ReadSource, type ReadingOrigin, type Request, type Depth, type Report } from "./types";
-import { pdfDe, type PdfBrand } from "./pdf";
+import { pdfOf, type PdfBrand } from "./pdf";
 import { viewOf } from "./view";
 
 class UnexpectedSource extends Error {
@@ -74,7 +74,7 @@ export function buildReport(input: { request: Request; readings: Readings; origi
 }
 
 function deliver(report: Report, copy: PreAnalysisCopy, brand?: PdfBrand) {
-  return { report, pdf: pdfDe(report, brand, copy), view: viewOf(report, copy) };
+  return { report, pdf: pdfOf(report, brand, copy), view: viewOf(report, copy) };
 }
 
 export function generate(request: Request, read: ReadSource = readStub, copy: PreAnalysisCopy = preAnalysisCopy()) {

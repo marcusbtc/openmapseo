@@ -245,13 +245,13 @@ test("the OSM mosaic covers each point and points to the public tiles", () => {
   for (const point of points) {
     const place = mosaicSlot(point, mosaic);
     assert.ok(place.left > 0 && place.left < 100);
-    assert.ok(place.topo > 0 && place.topo < 100);
+    assert.ok(place.top > 0 && place.top < 100);
   }
   const middle = points.find((p) => p.row === 4 && p.column === 4);
   assert.ok(middle);
   const middlePlace = mosaicSlot(middle, mosaic);
   assert.ok(Math.abs(middlePlace.left - 50) < 15);
-  assert.ok(Math.abs(middlePlace.topo - 50) < 15);
+  assert.ok(Math.abs(middlePlace.top - 50) < 15);
 });
 
 test("the summary counts bands and averages and weighs points near the address more", () => {

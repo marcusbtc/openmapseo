@@ -8,7 +8,7 @@ import { microUsd } from "@/platform/money";
 import { bookCharge, refundCharge } from "@/features/gbp/charges";
 
 import type { CallFn, FlowDeps, LogEntry, Status } from "./flow";
-import { isEngine, enginePurchase, type Motor } from "./prices";
+import { isEngine, enginePurchase, type Engine } from "./prices";
 
 type AnalysisRow = Awaited<ReturnType<typeof db.engineAnalysis.findFirst>>;
 
@@ -124,7 +124,7 @@ export function storeDeps(accountId: string): FlowDeps {
   };
 }
 
-export type AnalysisSummary = { id: string; engine: Motor; status: Status; credits: number; error: string | null; createdAt: Date };
+export type AnalysisSummary = { id: string; engine: Engine; status: Status; credits: number; error: string | null; createdAt: Date };
 
 export async function listAnalyses(accountId: string, limit = 50): Promise<AnalysisSummary[]> {
   const rows = await db.engineAnalysis.findMany({
@@ -136,7 +136,7 @@ export async function listAnalyses(accountId: string, limit = 50): Promise<Analy
   return rows.flatMap((l) => (isEngine(l.engine) ? [{ id: l.id, engine: l.engine, status: l.status as Status, credits: l.credits, error: l.error, createdAt: l.createdAt }] : []));
 }
 
-export async function readyForTargets(accountId: string, engine: Motor, targetKeys: readonly string[], since: Date): Promise<LogEntry[]> {
+export async function readyForTargets(accountId: string, engine: Engine, targetKeys: readonly string[], since: Date): Promise<LogEntry[]> {
   if (!targetKeys.length) return [];
   const rows = await db.engineAnalysis.findMany({
     where: { accountId, engine, targetKey: { in: [...targetKeys] }, status: "pronta", createdAt: { gte: since } },
@@ -146,7 +146,7 @@ export async function readyForTargets(accountId: string, engine: Motor, targetKe
   return rows.map(fromRow).filter((entry) => !seen.has(entry.targetKey) && seen.add(entry.targetKey));
 }
 
-export async function latestForTarget(accountId: string, engine: Motor, targetKey: string, since: Date): Promise<LogEntry | null> {
+export async function latestForTarget(accountId: string, engine: Engine, targetKey: string, since: Date): Promise<LogEntry | null> {
   const l = await db.engineAnalysis.findFirst({
     where: { accountId, engine, targetKey, OR: [{ status: "rodando" }, { status: "pronta", createdAt: { gte: since } }] },
     orderBy: { createdAt: "desc" },

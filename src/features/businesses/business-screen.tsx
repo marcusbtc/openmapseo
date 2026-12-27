@@ -32,7 +32,7 @@ export async function businessScreen(pathname: string, query: PageQuery, asked =
   const scope = await currentScope();
   if (!scope) return WITHOUT_BUSINESS;
   const screen = await openedScreen(scope, pathname, query, asked);
-  const nothingToShow = !screen.notice && !screen.business && scope.perfis && (await hasBusiness(scope.accountId));
+  const nothingToShow = !screen.notice && !screen.business && scope.profiles && (await hasBusiness(scope.accountId));
   return nothingToShow ? { notice: <NoBusinessYet />, business: null } : screen;
 }
 

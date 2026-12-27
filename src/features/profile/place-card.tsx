@@ -29,7 +29,7 @@ function Rating({ value, total }: { value: number; total: number }) {
   return (
     <>
       <strong>{stars}</strong>
-      <Stars nota={value} aria={home("stars", { rating: stars })} />
+      <Stars rating={value} aria={home("stars", { rating: stars })} />
       <span>{t("reviewsCount", { n: total })}</span>
     </>
   );

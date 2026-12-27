@@ -32,7 +32,7 @@ export type PointView = {
   column: number;
   rank: number | null;
   left: number;
-  topo: number;
+  top: number;
   band: RankBand;
   center: boolean;
 };
@@ -67,7 +67,7 @@ export type GridView = {
 };
 
 function visibleSlot(place: Place): Place | null {
-  return place.left >= 0 && place.left <= 100 && place.topo >= 0 && place.topo <= 100 ? place : null;
+  return place.left >= 0 && place.left <= 100 && place.top >= 0 && place.top <= 100 ? place : null;
 }
 
 function buildView(input: {
@@ -143,14 +143,14 @@ export function gridView(input: { rawSize?: string; rawKeyword?: string | string
 export function readingView(input: {
   name: string;
   reading: {
-    palavra: string;
+    keyword: string;
     size: GridSize;
     level?: GridLevel;
     pins?: readonly PinOffset[] | null;
     spacing?: SpacingMeters;
-    pontos: GridPoint[];
-    concorrentes: readonly Competitor[];
-    lidaEm: Date;
+    points: GridPoint[];
+    competitors: readonly Competitor[];
+    readAt: Date;
     center?: Center | null;
     gridCenter?: Center | null;
   };
@@ -159,14 +159,14 @@ export function readingView(input: {
   return buildView({
     source: "real",
     name: input.name,
-    keyword: reading.palavra,
+    keyword: reading.keyword,
     size: reading.size,
     level: reading.level,
     pins: reading.pins,
     spacing: reading.spacing,
-    points: reading.pontos,
-    competitors: reading.concorrentes,
-    readAt: reading.lidaEm,
+    points: reading.points,
+    competitors: reading.competitors,
+    readAt: reading.readAt,
     business: reading.center ?? null,
     gridCenter: reading.gridCenter ?? null,
   });

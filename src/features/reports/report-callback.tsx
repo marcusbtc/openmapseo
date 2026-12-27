@@ -13,7 +13,7 @@ export function ReportCallback({ result }: { result: ReportResult | null }) {
     </p>
   ) : (
     <p className="oml-s oml-bad" role="alert">
-      {t(`errors.${result.codigo}`)}
+      {t(`errors.${result.code}`)}
     </p>
   );
 }

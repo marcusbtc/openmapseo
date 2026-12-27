@@ -3,7 +3,7 @@
 import { ImageOff } from "lucide-react";
 import { useState } from "react";
 
-export function PostImage({ src, alt, aviso: notice }: { src: string | null; alt: string; aviso: string }) {
+export function PostImage({ src, alt, notice }: { src: string | null; alt: string; notice: string }) {
   const [broken, setBroken] = useState(false);
   if (!src || broken) {
     return (

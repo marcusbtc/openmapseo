@@ -58,25 +58,25 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
   const failed = text(sp.failed);
   const failure = FAILURES.find((reason) => reason === failed) ?? null;
   const result = prepared.request && !failure ? storedResearch(prepared.request) : null;
-  const related = result?.tipo === "real" ? result.related : null;
-  const terms = result?.tipo === "real" ? (related ? sort([...result.research.termos, ...related.terms]) : result.research.termos) : null;
+  const related = result?.type === "real" ? result.related : null;
+  const terms = result?.type === "real" ? (related ? sort([...result.research.terms, ...related.terms]) : result.research.terms) : null;
   const moreFailure = MORE_FAILURES.find((reason) => reason === text(sp.more)) ?? null;
-  const origin = result?.tipo === "real" ? result.nivel : "cidade";
+  const origin = result?.type === "real" ? result.level : "cidade";
   const waiting = Boolean(prepared.request) && !failure && !result;
   const balance = await readBalance(scope.accountId);
 
   const listTexts = (messages as unknown as { app: { keywordLists: { saveLabel: string; saveNew: string; saveShown: string; saving: string; savedTo: string; openList: string; errors: Record<string, string> } } }).app.keywordLists;
   const save =
-    terms && can(scope.papel, "escrever") ? (
+    terms && can(scope.role, "escrever") ? (
       <SaveToList
         config={{
-          lists: (await listKeywordLists(scope.accountId, scope.perfis)).filter((l) => l.country === listCountry).map((l) => ({ id: l.id, name: l.name, profileId: l.profileId })),
+          lists: (await listKeywordLists(scope.accountId, scope.profiles)).filter((l) => l.country === listCountry).map((l) => ({ id: l.id, name: l.name, profileId: l.profileId })),
           profileId: businessId,
           country: listCountry,
           newName: [service, place].filter(Boolean).join(" · ").slice(0, 80),
           texts: { label: listTexts.saveLabel, newList: listTexts.saveNew, save: listTexts.saveShown, saving: listTexts.saving, saved: listTexts.savedTo, open: listTexts.openList, errors: listTexts.errors },
         }}
-        items={terms.map((x) => ({ keyword: x.texto, volume: x.volume.tipo === "numero" ? x.volume.valor : 0, cpc: x.cpc }))}
+        items={terms.map((x) => ({ keyword: x.text, volume: x.volume.tipo === "numero" ? x.volume.valor : 0, cpc: x.cpc }))}
       />
     ) : undefined;
 
@@ -85,7 +85,7 @@ export default async function KeywordsPage({ searchParams }: { searchParams: Pro
       <PageHeader title={texts.title} lede={texts.lede}>
         <BusinessSelect />
       </PageHeader>
-      <KeywordsScreen key={businessId} market={market} city={city} country={country} countries={countries} starters={await starterKeywords(scope.accountId, businessId)} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} terms={terms} texts={texts} locale={locale} level={origin} failure={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} more={can(scope.papel, "escrever") ? { related, failure: moreFailure, credits: moreKeywordsCredits(), action: runRelatedKeywordsAction } : undefined} save={save} businessId={businessId} />
+      <KeywordsScreen key={businessId} market={market} city={city} country={country} countries={countries} starters={await starterKeywords(scope.accountId, businessId)} service={service} synonyms={synonymsText} neighborhoods={neighborhoodsText} terms={terms} texts={texts} locale={locale} level={origin} failure={failure} credits={keywordResearchCredits()} balance={balance} waiting={waiting} action={runKeywordResearchAction} more={can(scope.role, "escrever") ? { related, failure: moreFailure, credits: moreKeywordsCredits(), action: runRelatedKeywordsAction } : undefined} save={save} businessId={businessId} />
     </div>
   );
 }

@@ -41,20 +41,20 @@ export default async function KeywordListsPage({ searchParams }: { searchParams:
   const scope = await currentScope();
   if (!scope) return null;
   const sp = await searchParams;
-  const owner = typeof sp.list === "string" ? await listBusiness(scope.accountId, sp.list, scope.perfis) : null;
+  const owner = typeof sp.list === "string" ? await listBusiness(scope.accountId, sp.list, scope.profiles) : null;
   const screen = await itemScreen("/app/keyword-lists", sp, owner ? async () => owner : null);
   if (screen.notice) return screen.notice;
   const businessId = screen.business?.id ?? null;
-  const canWrite = can(scope.papel, "escrever");
+  const canWrite = can(scope.role, "escrever");
   const [lists, profileRows, place, suggest] = await Promise.all([
-    listKeywordLists(scope.accountId, scope.perfis),
+    listKeywordLists(scope.accountId, scope.profiles),
     db.googleProfile.findMany({ where: { accountId: scope.accountId, active: true }, orderBy: MAIN_FIRST, select: { id: true, name: true, city: true } }),
     businessId ? previewPlace(scope.accountId, businessId) : null,
     canWrite && businessId ? suggestConfig(scope.accountId, businessId, { titleKey: "title" }) : null,
   ]);
-  const profiles = profileRows.filter((p) => sees(scope.perfis, p.id)).map((p) => ({ id: p.id, label: [p.name, p.city].filter(Boolean).join(" · ") }));
+  const profiles = profileRows.filter((p) => sees(scope.profiles, p.id)).map((p) => ({ id: p.id, label: [p.name, p.city].filter(Boolean).join(" · ") }));
   const wanted = typeof sp.list === "string" ? sp.list : ((lists.find((l) => l.profileId === businessId) ?? lists.find((l) => l.profileId === null))?.id ?? null);
-  const list = wanted ? await readKeywordList(scope.accountId, wanted, businessId, scope.perfis) : null;
+  const list = wanted ? await readKeywordList(scope.accountId, wanted, businessId, scope.profiles) : null;
   const center = place?.position ?? null;
   const setup: BoardSetup = {
     businessId,

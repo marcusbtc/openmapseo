@@ -17,11 +17,11 @@ const NETWORK = "GOOGLE_BUSINESS" as const;
 export type ListingBusiness = { id: string; name: string; googleLocation: string | null };
 
 export type ListingState =
-  | { tipo: "desconectado"; oauth: boolean }
-  | { tipo: "sem_vinculo"; oauth: boolean; local: string }
-  | { tipo: "caiu"; oauth: boolean; local: string }
-  | { tipo: "conectado"; local: string; listing: GoogleListing }
-  | { tipo: "erro"; oauth: boolean; local: string; codigo: ListingErrorCode };
+  | { type: "desconectado"; oauth: boolean }
+  | { type: "sem_vinculo"; oauth: boolean; local: string }
+  | { type: "caiu"; oauth: boolean; local: string }
+  | { type: "conectado"; local: string; listing: GoogleListing }
+  | { type: "erro"; oauth: boolean; local: string; code: ListingErrorCode };
 
 export type ListingConnection = { type: "desconectado" | "caiu" | "conectado"; oauth: boolean; local: string | null };
 
@@ -57,18 +57,18 @@ function errorCode(e: unknown): ListingErrorCode | "caiu" {
 
 export async function listingState(accountId: string, business: ListingBusiness, language: string): Promise<ListingState> {
   const c = await listingConnection(accountId);
-  if (c.type === "desconectado") return { tipo: "desconectado", oauth: c.oauth };
+  if (c.type === "desconectado") return { type: "desconectado", oauth: c.oauth };
   const local = business.name;
   const location = business.googleLocation;
-  if (!location) return { tipo: "sem_vinculo", oauth: c.oauth, local };
-  if (c.type === "caiu") return { tipo: "caiu", oauth: c.oauth, local };
+  if (!location) return { type: "sem_vinculo", oauth: c.oauth, local };
+  if (c.type === "caiu") return { type: "caiu", oauth: c.oauth, local };
   try {
     const listing = await readOn(accountId, location, language, (l) => l.read());
-    return { tipo: "conectado", local, listing };
+    return { type: "conectado", local, listing };
   } catch (e) {
     const code = errorCode(e);
-    if (code === "caiu") return { tipo: "caiu", oauth: c.oauth, local };
-    return { tipo: "erro", oauth: c.oauth, local, codigo: code };
+    if (code === "caiu") return { type: "caiu", oauth: c.oauth, local };
+    return { type: "erro", oauth: c.oauth, local, code };
   }
 }
 

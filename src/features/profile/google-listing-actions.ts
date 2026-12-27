@@ -35,8 +35,8 @@ async function owner(profileId: unknown): Promise<{ accountId: string; business:
     if (found.accountId !== s.accountId) return { ok: false, error: "fora" };
     return { accountId: found.accountId, business: found.business };
   } catch (e) {
-    if (e instanceof TranslatableError && e.chave === "clienteFora") return { ok: false, error: "fora" };
-    if (e instanceof TranslatableError && e.chave === "semConta") return { ok: false, error: "sessao" };
+    if (e instanceof TranslatableError && e.key === "clienteFora") return { ok: false, error: "fora" };
+    if (e instanceof TranslatableError && e.key === "semConta") return { ok: false, error: "sessao" };
     return { ok: false, error: "dono" };
   }
 }

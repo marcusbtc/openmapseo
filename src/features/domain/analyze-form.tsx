@@ -68,7 +68,7 @@ export function AnalyzeDomain({ profileId, t, configured, initialDomain, initial
       }
       switch (r.codigo) {
         case "saldo":
-          setNotice({ tone: "erro", text: fill(t.balanceError, { balance: r.saldo, cost: r.custo }), balance: true });
+          setNotice({ tone: "erro", text: fill(t.balanceError, { balance: r.balance, cost: r.cost }), balance: true });
           break;
         case "sem_acesso":
           setNotice({ tone: "erro", text: t.noAccessError });

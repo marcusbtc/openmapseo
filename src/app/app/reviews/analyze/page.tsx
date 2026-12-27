@@ -52,7 +52,7 @@ export default async function ReviewAnalysis({ searchParams }: { searchParams: P
           </Link>
         </nav>
       </PageHeader>
-      <EngineScreen motor={hotel ? "hotel" : "avaliacoes"} alvo={target} own={own} businessId={businessId} doLink={cameFromLink(sp)} />
+      <EngineScreen engine={hotel ? "hotel" : "avaliacoes"} target={target} own={own} businessId={businessId} doLink={cameFromLink(sp)} />
     </div>
   );
 }

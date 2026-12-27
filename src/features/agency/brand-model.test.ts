@@ -6,22 +6,22 @@ import { DEFAULT_COLOR, DEFAULT_NAME, validColor, absoluteLogo, brandForReport, 
 describe("agency brand (white-label)", () => {
   it("falls back to the account name and the default color when nothing was saved", () => {
     const m = brandForReport(null, "Agência Norte");
-    assert.equal(m.nome, "Agência Norte");
-    assert.equal(m.cor, DEFAULT_COLOR);
+    assert.equal(m.name, "Agência Norte");
+    assert.equal(m.color, DEFAULT_COLOR);
     assert.equal(m.logoUrl, null);
     assert.equal(m.showOpenMap, true);
     assert.equal(m.defaultValue, true);
-    assert.equal(m.rodape, "Agência Norte");
-    assert.equal(brandForReport(null, null).nome, DEFAULT_NAME);
+    assert.equal(m.footer, "Agência Norte");
+    assert.equal(brandForReport(null, null).name, DEFAULT_NAME);
   });
 
   it("uses the saved brand and builds the footer with the contact", () => {
     const m = brandForReport(
-      { name: "Pin Digital", logoUrl: "/api/uploads/marca/logo-1.webp", color: "#FFD400", site: "https://pin.com.br", email: "oi@pin.com.br", telefone: "11 9999-0000", rodape: null, hideOpenMap: true },
+      { name: "Pin Digital", logoUrl: "/api/uploads/marca/logo-1.webp", color: "#FFD400", site: "https://pin.com.br", email: "oi@pin.com.br", phone: "11 9999-0000", footer: null, hideOpenMap: true },
       "Conta",
     );
-    assert.equal(m.nome, "Pin Digital");
-    assert.equal(m.rodape, "Pin Digital · pin.com.br · oi@pin.com.br · 11 9999-0000");
+    assert.equal(m.name, "Pin Digital");
+    assert.equal(m.footer, "Pin Digital · pin.com.br · oi@pin.com.br · 11 9999-0000");
     assert.equal(m.showOpenMap, false);
     assert.equal(m.defaultValue, false);
     assert.notEqual(m.colorOnWhite, "#FFD400");

@@ -50,22 +50,22 @@ describe("Google Business OAuth", () => {
 
 describe("post draft", () => {
   it("normalizes text, button and image", () => {
-    assert.deepEqual(readDraft({ texto: "  Oi\r\nmundo ", cta: "BOOK", ctaUrl: "https://example.com/r", imagem: "https://example.com/i.jpg" }), {
+    assert.deepEqual(readDraft({ text: "  Oi\r\nmundo ", cta: "BOOK", ctaUrl: "https://example.com/r", image: "https://example.com/i.jpg" }), {
       ok: true,
-      draft: { texto: "Oi\nmundo", cta: "BOOK", ctaUrl: "https://example.com/r", imagem: "https://example.com/i.jpg" },
+      draft: { text: "Oi\nmundo", cta: "BOOK", ctaUrl: "https://example.com/r", image: "https://example.com/i.jpg" },
     });
-    assert.deepEqual(readDraft({ texto: "x", cta: "CALL", ctaUrl: "https://example.com" }), { ok: true, draft: { texto: "x", cta: "CALL", ctaUrl: null, imagem: null } });
-    assert.deepEqual(readDraft({ texto: "x", cta: "none" }), { ok: true, draft: { texto: "x", cta: null, ctaUrl: null, imagem: null } });
+    assert.deepEqual(readDraft({ text: "x", cta: "CALL", ctaUrl: "https://example.com" }), { ok: true, draft: { text: "x", cta: "CALL", ctaUrl: null, image: null } });
+    assert.deepEqual(readDraft({ text: "x", cta: "none" }), { ok: true, draft: { text: "x", cta: null, ctaUrl: null, image: null } });
   });
   it("rejects what Google would reject", () => {
-    const error = (e: unknown) => (readDraft(e) as { erro?: string }).erro;
-    assert.equal(error({ texto: "   " }), "texto_vazio");
-    assert.equal(error({ texto: "a".repeat(1501) }), "texto_longo");
-    assert.equal(error({ texto: "x", cta: "GET_OFFER" }), "cta_invalido");
-    assert.equal(error({ texto: "x", cta: "LEARN_MORE", ctaUrl: "http://example.com" }), "cta_url");
-    assert.equal(error({ texto: "x", cta: "LEARN_MORE" }), "cta_url");
-    assert.equal(error({ texto: "x", imagem: "javascript:alert(1)" }), "imagem_url");
-    assert.equal(readDraft({ texto: "a".repeat(1500) }).ok, true);
+    const error = (e: unknown) => (readDraft(e) as { error?: string }).error;
+    assert.equal(error({ text: "   " }), "texto_vazio");
+    assert.equal(error({ text: "a".repeat(1501) }), "texto_longo");
+    assert.equal(error({ text: "x", cta: "GET_OFFER" }), "cta_invalido");
+    assert.equal(error({ text: "x", cta: "LEARN_MORE", ctaUrl: "http://example.com" }), "cta_url");
+    assert.equal(error({ text: "x", cta: "LEARN_MORE" }), "cta_url");
+    assert.equal(error({ text: "x", image: "javascript:alert(1)" }), "imagem_url");
+    assert.equal(readDraft({ text: "a".repeat(1500) }).ok, true);
   });
 });
 
@@ -77,7 +77,7 @@ describe("official localPosts API (fake fetch)", () => {
     assert.equal(g.requests[0].auth, `Bearer ${TOKEN}`);
     assert.equal(list.length, 3);
     assert.deepEqual(
-      list.map((p) => [p.cta, p.ctaUrl, p.imagem, p.estado, p.editavel]),
+      list.map((p) => [p.cta, p.ctaUrl, p.image, p.state, p.editable]),
       [
         ["LEARN_MORE", "https://example.com/saiba-mais", "https://example.com/google/foto-1.jpg", "LIVE", true],
         ["CALL", null, null, "PROCESSING", true],
@@ -89,7 +89,7 @@ describe("official localPosts API (fake fetch)", () => {
   it("creates STANDARD with text, button and photo by sourceUrl", async () => {
     const created = { ...LIST.localPosts[0], name: `${LOCAL}/localPosts/novo1` };
     const g = fakeGoogleClient({ [`POST ${POSTS}`]: { body: created } });
-    const r: Draft = { texto: "Nova", cta: "ORDER", ctaUrl: "https://example.com/pedir", imagem: "https://example.com/nova.jpg" };
+    const r: Draft = { text: "Nova", cta: "ORDER", ctaUrl: "https://example.com/pedir", image: "https://example.com/nova.jpg" };
     const p = await client(g.f).create(r);
     assert.equal(p.name, `${LOCAL}/localPosts/novo1`);
     assert.deepEqual(g.requests[0].body, {
@@ -105,8 +105,8 @@ describe("official localPosts API (fake fetch)", () => {
     const current = LIST.localPosts[0];
     const g = fakeGoogleClient({ [`GET ${P1}`]: { body: current }, [`PATCH ${P1}?updateMask=summary`]: { body: { ...current, summary: "Texto novo" } } });
     const before = readLocalPost(current)!;
-    const p = await client(g.f).edit(current.name, { ...before, texto: "Texto novo" });
-    assert.equal(p.texto, "Texto novo");
+    const p = await client(g.f).edit(current.name, { ...before, text: "Texto novo" });
+    assert.equal(p.text, "Texto novo");
     assert.deepEqual(
       g.requests.map((x) => `${x.method} ${x.url}`),
       [`GET ${P1}`, `PATCH ${P1}?updateMask=summary`],
@@ -118,16 +118,16 @@ describe("official localPosts API (fake fetch)", () => {
     const current = LIST.localPosts[0];
     const url = `${P1}?updateMask=callToAction,media`;
     const g = fakeGoogleClient({ [`GET ${P1}`]: { body: current }, [`PATCH ${url}`]: { body: current } });
-    await client(g.f).edit(current.name, { texto: current.summary, cta: null, ctaUrl: null, imagem: "https://example.com/outra.jpg" });
+    await client(g.f).edit(current.name, { text: current.summary, cta: null, ctaUrl: null, image: "https://example.com/outra.jpg" });
     assert.deepEqual(g.requests[1].body, { media: [{ mediaFormat: "PHOTO", sourceUrl: "https://example.com/outra.jpg" }] });
   });
 
   it("nothing changed, an event or another profile's post: no PATCH", async () => {
     const current = LIST.localPosts[0];
     const g = fakeGoogleClient({ [`GET ${P1}`]: { body: current }, [`GET ${V4}/${LOCAL}/localPosts/aaa3`]: { body: LIST.localPosts[2] } });
-    await assert.rejects(client(g.f).edit(current.name, readLocalPost(current)!), { codigo: "nada_mudou" });
-    await assert.rejects(client(g.f).edit(`${LOCAL}/localPosts/aaa3`, { texto: "x", cta: null, ctaUrl: null, imagem: null }), { codigo: "nao_editavel" });
-    await assert.rejects(client(g.f).edit("accounts/9/locations/9/localPosts/zz", { texto: "x", cta: null, ctaUrl: null, imagem: null }), { codigo: "nao_encontrado" });
+    await assert.rejects(client(g.f).edit(current.name, readLocalPost(current)!), { code: "nada_mudou" });
+    await assert.rejects(client(g.f).edit(`${LOCAL}/localPosts/aaa3`, { text: "x", cta: null, ctaUrl: null, image: null }), { code: "nao_editavel" });
+    await assert.rejects(client(g.f).edit("accounts/9/locations/9/localPosts/zz", { text: "x", cta: null, ctaUrl: null, image: null }), { code: "nao_encontrado" });
     assert.equal(g.requests.filter((p) => p.method === "PATCH").length, 0);
   });
 
@@ -142,8 +142,8 @@ describe("official localPosts API (fake fetch)", () => {
     ];
     for (const [status, body, code] of cases) {
       const g = fakeGoogleClient({ [`GET ${POSTS}?pageSize=20`]: { status, body } });
-      const e = await client(g.f).list().catch((x: unknown) => x as Error & { codigo: string; detalhe: string | null });
-      assert.equal((e as { codigo: string }).codigo, code);
+      const e = await client(g.f).list().catch((x: unknown) => x as Error & { code: string; detail: string | null });
+      assert.equal((e as { code: string }).code, code);
       assert.equal(JSON.stringify(e).includes(TOKEN) || String((e as Error).message).includes(TOKEN), false);
     }
   });
@@ -156,8 +156,8 @@ describe("official localPosts API (fake fetch)", () => {
 });
 
 describe("preview and confirmation before publishing", () => {
-  const input = { texto: "Promoção da semana", cta: "LEARN_MORE", ctaUrl: "https://example.com/p", imagem: "" };
-  const created = { ...LIST.localPosts[0], name: `${LOCAL}/localPosts/novo2`, summary: input.texto };
+  const input = { text: "Promoção da semana", cta: "LEARN_MORE", ctaUrl: "https://example.com/p", image: "" };
+  const created = { ...LIST.localPosts[0], name: `${LOCAL}/localPosts/novo2`, summary: input.text };
 
   function use(f: ReturnType<typeof fakeGoogleClient>["f"]) {
     return (fn: (c: LocalPostsClient) => Promise<GooglePost>) => fn(client(f));
@@ -167,12 +167,12 @@ describe("preview and confirmation before publishing", () => {
     const g = fakeGoogleClient({});
     const preview = preparePreview(SECRET, "conta-1", "novo", input);
     assert.equal(preview.ok, true);
-    const signature = preview.ok ? preview.assinatura : "";
-    const base = { secret: SECRET, accountId: "conta-1", alvo: "novo", use: use(g.f) };
-    assert.deepEqual(await publishConfirmed({ ...base, input, assinatura: signature, confirmed: false }), { ok: false, erro: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, input, assinatura: "forjada", confirmed: true }), { ok: false, erro: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, input: { ...input, texto: "Outro texto" }, assinatura: signature, confirmed: true }), { ok: false, erro: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, accountId: "conta-2", input, assinatura: signature, confirmed: true }), { ok: false, erro: "confirmar" });
+    const signature = preview.ok ? preview.signature : "";
+    const base = { secret: SECRET, accountId: "conta-1", target: "novo", use: use(g.f) };
+    assert.deepEqual(await publishConfirmed({ ...base, input, signature, confirmed: false }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, input, signature: "forjada", confirmed: true }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, input: { ...input, text: "Outro texto" }, signature, confirmed: true }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, accountId: "conta-2", input, signature, confirmed: true }), { ok: false, error: "confirmar" });
     assert.equal(g.requests.length, 0);
   });
 
@@ -180,7 +180,7 @@ describe("preview and confirmation before publishing", () => {
     const g = fakeGoogleClient({ [`POST ${POSTS}`]: { body: created } });
     const preview = preparePreview(SECRET, "conta-1", "novo", input);
     assert.ok(preview.ok);
-    const r = await publishConfirmed({ secret: SECRET, accountId: "conta-1", alvo: "novo", input: preview.rascunho, assinatura: preview.assinatura, confirmed: true, use: use(g.f) });
+    const r = await publishConfirmed({ secret: SECRET, accountId: "conta-1", target: "novo", input: preview.draft, signature: preview.signature, confirmed: true, use: use(g.f) });
     assert.equal(r.ok, true);
     assert.equal(g.requests.length, 1);
     assert.equal(g.requests[0].method, "POST");
@@ -190,14 +190,14 @@ describe("preview and confirmation before publishing", () => {
     const g = fakeGoogleClient({ [`POST ${POSTS}`]: { body: created } });
     const preview = preparePreview(SECRET, "conta-1", "novo", input, LOCAL);
     assert.ok(preview.ok);
-    const base = { secret: SECRET, accountId: "conta-1", alvo: "novo", input: preview.rascunho, assinatura: preview.assinatura, confirmed: true, use: use(g.f) };
-    assert.deepEqual(await publishConfirmed({ ...base, location: "accounts/111/locations/333" }), { ok: false, erro: "confirmar" });
-    assert.deepEqual(await publishConfirmed({ ...base, location: null }), { ok: false, erro: "confirmar" });
+    const base = { secret: SECRET, accountId: "conta-1", target: "novo", input: preview.draft, signature: preview.signature, confirmed: true, use: use(g.f) };
+    assert.deepEqual(await publishConfirmed({ ...base, location: "accounts/111/locations/333" }), { ok: false, error: "confirmar" });
+    assert.deepEqual(await publishConfirmed({ ...base, location: null }), { ok: false, error: "confirmar" });
     assert.equal(g.requests.length, 0);
     assert.equal((await publishConfirmed({ ...base, location: LOCAL })).ok, true);
   });
 
   it("the preview does not accept an odd target", () => {
-    assert.deepEqual(preparePreview(SECRET, "conta-1", "../../v1/accounts", input), { ok: false, erro: "nao_encontrado" });
+    assert.deepEqual(preparePreview(SECRET, "conta-1", "../../v1/accounts", input), { ok: false, error: "nao_encontrado" });
   });
 });

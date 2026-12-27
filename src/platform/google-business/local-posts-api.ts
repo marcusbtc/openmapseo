@@ -9,10 +9,10 @@ export type GoogleErrorCode = GoogleFailureCode | "nada_mudou" | "nao_editavel";
 
 export class LocalPostsError extends Error {
   constructor(
-    readonly codigo: GoogleErrorCode,
-    readonly detalhe: string | null = null,
+    readonly code: GoogleErrorCode,
+    readonly detail: string | null = null,
   ) {
-    super(codigo);
+    super(code);
   }
 }
 
@@ -54,7 +54,7 @@ export function localPostsClient({ token, local, language = "pt-BR", fetch, base
     async edit(name: string, r: Draft): Promise<GooglePost> {
       const url = doLocal(name);
       const before = read(await ask("GET", url));
-      if (!before.editavel) throw new LocalPostsError("nao_editavel");
+      if (!before.editable) throw new LocalPostsError("nao_editavel");
       const { mask, body } = editBody(before, r);
       if (!mask.length) throw new LocalPostsError("nada_mudou");
       return read(await ask("PATCH", `${url}?updateMask=${mask.join(",")}`, body));
@@ -63,7 +63,7 @@ export function localPostsClient({ token, local, language = "pt-BR", fetch, base
 }
 
 function signPreview(secret: Buffer | string, accountId: string, target: string, r: Draft, location: string | null): string {
-  const data = JSON.stringify([accountId, location ?? "", target, r.texto, r.cta, r.ctaUrl, r.imagem]);
+  const data = JSON.stringify([accountId, location ?? "", target, r.text, r.cta, r.ctaUrl, r.image]);
   return createHmac("sha256", secret).update(data).digest("base64url");
 }
 
@@ -75,39 +75,39 @@ function isPostTarget(v: unknown): v is string {
   return v === "novo" || (typeof v === "string" && POST_NAME.test(v));
 }
 
-export type Preview = { ok: true; rascunho: Draft; assinatura: string } | { ok: false; erro: DraftError | "nao_encontrado" };
+export type Preview = { ok: true; draft: Draft; signature: string } | { ok: false; error: DraftError | "nao_encontrado" };
 
 export function preparePreview(secret: Buffer | string, accountId: string, target: unknown, input: unknown, location: string | null = null): Preview {
-  if (!isPostTarget(target)) return { ok: false, erro: "nao_encontrado" };
+  if (!isPostTarget(target)) return { ok: false, error: "nao_encontrado" };
   const r = readDraft(input);
   if (!r.ok) return r;
-  return { ok: true, rascunho: r.draft, assinatura: signPreview(secret, accountId, target, r.draft, location) };
+  return { ok: true, draft: r.draft, signature: signPreview(secret, accountId, target, r.draft, location) };
 }
 
-export type PublishResult = { ok: true; post: GooglePost } | { ok: false; erro: DraftError | GoogleErrorCode | "confirmar"; detalhe?: string | null };
+export type PublishResult = { ok: true; post: GooglePost } | { ok: false; error: DraftError | GoogleErrorCode | "confirmar"; detail?: string | null };
 
 export async function publishConfirmed(p: {
   secret: Buffer | string;
   accountId: string;
-  alvo: unknown;
+  target: unknown;
   input: unknown;
-  assinatura: unknown;
+  signature: unknown;
   confirmed: unknown;
   location?: string | null;
   use: (fn: (c: LocalPostsClient) => Promise<GooglePost>) => Promise<GooglePost>;
 }): Promise<PublishResult> {
-  if (p.confirmed !== true) return { ok: false, erro: "confirmar" };
-  const preview = preparePreview(p.secret, p.accountId, p.alvo, p.input, p.location ?? null);
+  if (p.confirmed !== true) return { ok: false, error: "confirmar" };
+  const preview = preparePreview(p.secret, p.accountId, p.target, p.input, p.location ?? null);
   if (!preview.ok) return preview;
-  const received = Buffer.from(typeof p.assinatura === "string" ? p.assinatura : "");
-  const expected = Buffer.from(preview.assinatura);
-  if (received.length !== expected.length || !timingSafeEqual(received, expected)) return { ok: false, erro: "confirmar" };
-  const target = p.alvo as string;
+  const received = Buffer.from(typeof p.signature === "string" ? p.signature : "");
+  const expected = Buffer.from(preview.signature);
+  if (received.length !== expected.length || !timingSafeEqual(received, expected)) return { ok: false, error: "confirmar" };
+  const target = p.target as string;
   try {
-    const post = await p.use((c) => (target === "novo" ? c.create(preview.rascunho) : c.edit(target, preview.rascunho)));
+    const post = await p.use((c) => (target === "novo" ? c.create(preview.draft) : c.edit(target, preview.draft)));
     return { ok: true, post };
   } catch (e) {
-    if (e instanceof LocalPostsError) return { ok: false, erro: e.codigo, detalhe: e.detalhe };
+    if (e instanceof LocalPostsError) return { ok: false, error: e.code, detail: e.detail };
     throw e;
   }
 }

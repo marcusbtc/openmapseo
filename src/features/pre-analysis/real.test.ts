@@ -25,7 +25,7 @@ const KEY = "clique-0001";
 function request(depth: "rapida" | "completa"): Request {
   const read = requestOf({ placeId: PLACE, profundidade: depth, esconderPendencias: false });
   if (!read.ok) throw new Error("request");
-  return read.pedido;
+  return read.request;
 }
 
 const envelope = (status: number, result: unknown[] | null, id = "t-1") => ({
@@ -167,8 +167,8 @@ test("without credentials or balance, stops before querying", async () => {
   assert.deepEqual(await readLivePreAnalysis({ accountId: "c1", pedido: request("completa"), chave: KEY, language: "en" }, poor.deps), {
     ok: false,
     codigo: "saldo",
-    saldo: 4,
-    preco: 5,
+    balance: 4,
+    price: 5,
   });
   assert.deepEqual([...without.calls, ...poor.calls], []);
 });
@@ -220,12 +220,12 @@ test("a site that is down only leaves the FAQ open", async () => {
 
 test("a debit rejected at charge time comes back as balance", async () => {
   const m = build();
-  m.deps.debitar = async () => ({ ok: false, saldo: 1 });
+  m.deps.debitar = async () => ({ ok: false, balance: 1 });
   assert.deepEqual(await readLivePreAnalysis({ accountId: "c1", pedido: request("rapida"), chave: KEY, language: "en" }, m.deps), {
     ok: false,
     codigo: "saldo",
-    saldo: 1,
-    preco: 2,
+    balance: 1,
+    price: 2,
   });
 });
 
@@ -370,12 +370,12 @@ test("a CID reads the listing by cid and the full reading follows the place id i
     if (body) bodies.push({ endpoint, body: body[0] });
     return endpoint === ENDPOINTS_PRE.info ? { ok: true, corpo: info, erro: null } : call(endpoint, body);
   };
-  const r = await readLivePreAnalysis({ accountId: "c1", pedido: byCid.pedido, chave: KEY, language: "en" }, withCid.deps);
+  const r = await readLivePreAnalysis({ accountId: "c1", pedido: byCid.request, chave: KEY, language: "en" }, withCid.deps);
   assert.equal(r.ok, true);
   assert.deepEqual((bodies.find((b) => b.endpoint === ENDPOINTS_PRE.info)?.body as { keyword: string }).keyword, "cid:15393184993623242602");
   assert.equal((bodies.find((b) => b.endpoint === ENDPOINTS_PRE.reviewsPost)?.body as { place_id: string }).place_id, PLACE);
   assert.equal((bodies.find((b) => b.endpoint === ENDPOINTS_PRE.updatesPost)?.body as { keyword: string }).keyword, `place_id:${PLACE}`);
-  assert.equal(listingFromBody(INFO, byCid.pedido.placeId), null);
+  assert.equal(listingFromBody(INFO, byCid.request.placeId), null);
 });
 
 test("the full one keeps every other business on the map with its votes and position", async () => {

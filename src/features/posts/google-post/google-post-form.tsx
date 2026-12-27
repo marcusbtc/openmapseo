@@ -28,9 +28,9 @@ export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase,
       </div>
       <label className="oml-lb">
         <span>{texts.text}</span>
-        <textarea className="oml-in" required rows={5} maxLength={TEXT_MAX} value={c.texto} onChange={(e) => changes({ texto: e.target.value })} />
+        <textarea className="oml-in" required rows={5} maxLength={TEXT_MAX} value={c.text} onChange={(e) => changes({ text: e.target.value })} />
         <span className="cx-post-count" aria-live="polite">
-          {texts.count.replace("{n}", String([...c.texto].length))}
+          {texts.count.replace("{n}", String([...c.text].length))}
         </span>
       </label>
       <div className="cx-post-editor-row">
@@ -52,7 +52,7 @@ export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase,
           </label>
         ) : null}
       </div>
-      <ImageField value={c.imagem} changes={(image) => changes({ imagem: image })} texts={texts} busy={setUploadingPhoto} />
+      <ImageField value={c.image} changes={(image) => changes({ image })} texts={texts} busy={setUploadingPhoto} />
       {phase.error ? (
         <p className="oml-notice" data-tone="bad" role="alert">
           {phase.error}

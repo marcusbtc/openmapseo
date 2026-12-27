@@ -60,7 +60,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const { business } = screen;
   if (!business) return <ReviewsWithoutBusiness google={await googleLink(ctx.accountId)} t={t} inboxT={inboxT} />;
   const scope = await currentScope();
-  const owns = await reviewsOf(ctx.accountId, business, scope?.perfis !== null);
+  const owns = await reviewsOf(ctx.accountId, business, scope?.profiles !== null);
   const [state, google, queued, autoReplies, own, sentiments] = await Promise.all([
     readBusinessReviews(ctx.accountId, owns),
     googleLink(ctx.accountId),
@@ -69,12 +69,12 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
     knownRatingOf(ctx.accountId, business.id),
     latestSentiments(ctx.accountId, business.id),
   ]);
-  const notLinked = google.tipo === "conectado" && business.googleLocation === null;
+  const notLinked = google.type === "conectado" && business.googleLocation === null;
   const errorCode = errorKey(firstValue(sp.erro));
   const fetched = fetchedCount(sp);
   const error = errorCode ? t(errorCode) : null;
   const starLabel = (n: number) => t("stars", { n });
-  const canPublish = (a: Review) => google.tipo === "conectado" && isGoogleReview(a.id) && a.id.startsWith(`${business.googleLocation}/`) && publishableText(a) !== null;
+  const canPublish = (a: Review) => google.type === "conectado" && isGoogleReview(a.id) && a.id.startsWith(`${business.googleLocation}/`) && publishableText(a) !== null;
   const activeFilter = filterOf(sp);
   const now = new Date();
   const summary = summarizeReviews(state.avaliacoes, now);
@@ -83,13 +83,13 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const shown = list.slice(0, shownOf(sp));
   const back = hrefOf(sp, {});
   const none = state.avaliacoes.length === 0;
-  const canReply = google.tipo === "conectado" && !notLinked;
+  const canReply = google.type === "conectado" && !notLinked;
   const fetchLook = canReply && summary.waiting > 0 ? "oml-btn2" : "oml-btn";
   const source = notLinked ? (
     <Link className="oml-btn" href="/app/connections">
       {t("openConnections")}
     </Link>
-  ) : google.tipo === "conectado" ? (
+  ) : google.type === "conectado" ? (
     <form action={searchGoogleAction}>
       <input type="hidden" name="volta" value={back} />
       <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
@@ -108,7 +108,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         {none ? null : source}
       </PageHeader>
       <ReviewTabs current="profile" queued={queued} />
-      {google.tipo === "caiu" ? <p className="oml-notice">{t("googleDropped")}</p> : null}
+      {google.type === "caiu" ? <p className="oml-notice">{t("googleDropped")}</p> : null}
       {notLinked && !none ? <p className="oml-notice">{t("notLinked", { name: business.name })}</p> : null}
       {fetched !== null ? (
         <p className="oml-notice" data-tone="ok" role="status">
@@ -122,7 +122,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       ) : null}
       {none ? (
         <section className="oml-empty">
-          <p className="oml-p">{notLinked ? t("notLinked", { name: business.name }) : google.tipo === "conectado" ? t("emptyConnected") : t("emptyDisconnected")}</p>
+          <p className="oml-p">{notLinked ? t("notLinked", { name: business.name }) : google.type === "conectado" ? t("emptyConnected") : t("emptyDisconnected")}</p>
           {source}
         </section>
       ) : (

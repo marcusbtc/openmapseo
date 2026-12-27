@@ -4,17 +4,17 @@ export type LocationState = "sem_leitura" | "ruim" | "atencao" | "ok";
 
 export type LocationRow = {
   id: string;
-  nome: string;
-  cidade: string | null;
-  categoria: string | null;
-  grupo: string | null;
+  name: string;
+  city: string | null;
+  category: string | null;
+  group: string | null;
   principal: boolean;
-  nota: number | null;
-  avaliacoes: number | null;
-  saude: number | null;
-  prontos: number | null;
+  rating: number | null;
+  reviewCount: number | null;
+  health: number | null;
+  ready: number | null;
   total: number | null;
-  lidaEm: Date | null;
+  readAt: Date | null;
   state: LocationState;
   owners: string[];
 };
@@ -49,10 +49,10 @@ export function filterLocations(rows: readonly LocationRow[], f: Pick<LocationsF
   const term = normal(f.q.trim());
   return rows.filter(
     (l) =>
-      (!term || normal([l.nome, l.cidade, l.categoria, l.grupo].filter(Boolean).join(" ")).includes(term)) &&
+      (!term || normal([l.name, l.city, l.category, l.group].filter(Boolean).join(" ")).includes(term)) &&
       (!f.state || l.state === f.state) &&
-      (!f.city || l.cidade === f.city) &&
-      (!f.group || l.grupo === f.group),
+      (!f.city || l.city === f.city) &&
+      (!f.group || l.group === f.group),
   );
 }
 
@@ -60,23 +60,23 @@ const WEIGHT: Record<LocationState, number> = { ruim: 0, sem_leitura: 1, atencao
 const desc = (a: number | null, b: number | null) => (a === null ? (b === null ? 0 : 1) : b === null ? -1 : b - a);
 
 export function sortLocations(rows: readonly LocationRow[], order: LocationsOrder, locale: string): LocationRow[] {
-  const name = (a: LocationRow, b: LocationRow) => a.nome.localeCompare(b.nome, locale);
+  const name = (a: LocationRow, b: LocationRow) => a.name.localeCompare(b.name, locale);
   const list = [...rows];
   switch (order) {
     case "nome":
       return list.sort(name);
     case "cidade":
-      return list.sort((a, b) => (a.cidade ?? "￿").localeCompare(b.cidade ?? "￿", locale) || name(a, b));
+      return list.sort((a, b) => (a.city ?? "￿").localeCompare(b.city ?? "￿", locale) || name(a, b));
     case "saude":
-      return list.sort((a, b) => desc(a.saude, b.saude) || name(a, b));
+      return list.sort((a, b) => desc(a.health, b.health) || name(a, b));
     case "nota":
-      return list.sort((a, b) => desc(a.nota, b.nota) || name(a, b));
+      return list.sort((a, b) => desc(a.rating, b.rating) || name(a, b));
     case "avaliacoes":
-      return list.sort((a, b) => desc(a.avaliacoes, b.avaliacoes) || name(a, b));
+      return list.sort((a, b) => desc(a.reviewCount, b.reviewCount) || name(a, b));
     case "leitura":
-      return list.sort((a, b) => desc(a.lidaEm?.getTime() ?? null, b.lidaEm?.getTime() ?? null) || name(a, b));
+      return list.sort((a, b) => desc(a.readAt?.getTime() ?? null, b.readAt?.getTime() ?? null) || name(a, b));
     default:
-      return list.sort((a, b) => WEIGHT[a.state] - WEIGHT[b.state] || (a.saude ?? 0) - (b.saude ?? 0) || name(a, b));
+      return list.sort((a, b) => WEIGHT[a.state] - WEIGHT[b.state] || (a.health ?? 0) - (b.health ?? 0) || name(a, b));
   }
 }
 
@@ -92,21 +92,21 @@ export type LocationsSummary = {
 export function summarizeLocations(rows: readonly LocationRow[]): LocationsSummary {
   const byState: Record<LocationState, number> = { sem_leitura: 0, ruim: 0, atencao: 0, ok: 0 };
   for (const l of rows) byState[l.state] += 1;
-  const readItems = rows.filter((l) => l.saude !== null);
-  const withRating = rows.filter((l) => l.nota !== null);
-  const weights = withRating.map((l) => Math.max(1, l.avaliacoes ?? 0));
+  const readItems = rows.filter((l) => l.health !== null);
+  const withRating = rows.filter((l) => l.rating !== null);
+  const weights = withRating.map((l) => Math.max(1, l.reviewCount ?? 0));
   const weightSum = weights.reduce((s, p) => s + p, 0);
   return {
     total: rows.length,
     byState,
-    averageHealth: readItems.length ? Math.round(readItems.reduce((s, l) => s + (l.saude ?? 0), 0) / readItems.length) : null,
+    averageHealth: readItems.length ? Math.round(readItems.reduce((s, l) => s + (l.health ?? 0), 0) / readItems.length) : null,
     readCount: readItems.length,
-    averageRating: withRating.length ? Math.round((withRating.reduce((s, l, i) => s + (l.nota ?? 0) * weights[i], 0) / weightSum) * 10) / 10 : null,
-    reviews: rows.reduce((s, l) => s + (l.avaliacoes ?? 0), 0),
+    averageRating: withRating.length ? Math.round((withRating.reduce((s, l, i) => s + (l.rating ?? 0) * weights[i], 0) / weightSum) * 10) / 10 : null,
+    reviews: rows.reduce((s, l) => s + (l.reviewCount ?? 0), 0),
   };
 }
 
-export function options(rows: readonly LocationRow[], field: "cidade" | "grupo", locale: string): string[] {
+export function options(rows: readonly LocationRow[], field: "city" | "group", locale: string): string[] {
   return [...new Set(rows.map((l) => l[field]).filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, locale));
 }
 
@@ -142,7 +142,7 @@ export function locationsCsv(rows: readonly LocationRow[], header: readonly stri
     return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   const body = rows.map((l) =>
-    [l.nome, l.cidade, l.categoria, l.grupo, stateLabel(l.state), l.saude, l.nota, l.avaliacoes, l.lidaEm ? isoInZone(l.lidaEm) : null, l.owners.join("; ")].map(field).join(","),
+    [l.name, l.city, l.category, l.group, stateLabel(l.state), l.health, l.rating, l.reviewCount, l.readAt ? isoInZone(l.readAt) : null, l.owners.join("; ")].map(field).join(","),
   );
   return [header.map(field).join(","), ...body].join("\n") + "\n";
 }

@@ -123,7 +123,7 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
   function applyCommand(command: Command): PostSchedule | null {
     const result = apply(schedule, command);
     if (!result.ok) {
-      setError(messageOf(result.erro));
+      setError(messageOf(result.error));
       return null;
     }
     setSchedule(result.schedule);
