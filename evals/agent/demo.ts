@@ -9,6 +9,7 @@ const server = `${process.env.EVAL_PUBLIC_URL}/api/account/mcp?tools=best`;
 const { accountId, key } = await seedAccount("demo");
 const owner = await db.user.findFirstOrThrow({ where: { accountId }, orderBy: { createdAt: "asc" } });
 await db.user.update({ where: { id: owner.id }, data: { email: EMAIL } });
+await db.accountApiKey.updateMany({ where: { accountId }, data: { name: "Claude Code" } });
 await db.$disconnect();
 
 console.log(`
