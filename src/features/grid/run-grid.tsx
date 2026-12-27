@@ -2,15 +2,16 @@
 
 import Link from "@/ui/app/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { withBusiness } from "@/ui/app/business-address";
-import { runGridAction } from "@/features/grid/actions";
+import { watchGridAction, type GridActionResult } from "@/features/grid/actions";
 import type { SpacingMeters } from "@/features/grid/lattice";
-import type { GridLevel } from "@/features/grid/model";
-import type { PlanRequest } from "@/features/grid/plan/plan";
+import { LEVEL_DEPTH, type GridLevel } from "@/features/grid/model";
+import type { PlanRequest, ScanEvent } from "@/features/grid/plan/plan";
 import { LevelChoice, SizeMenu, SpacingChoice, type LevelOption, type SpacingOption } from "@/features/grid/plan/shape-controls";
+import { readPoints } from "@/features/grid/point-stream";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { KeywordSuggestions, type SuggestConfig } from "@/features/keyword-suggestions/chips";
 import { fill } from "@/platform/i18n/fill";
@@ -59,7 +60,7 @@ type RunPlan = {
   count: number;
   onSize: (size: number) => void;
   onSpacing: (spacing: SpacingMeters) => void;
-  onPending?: (pending: boolean) => void;
+  onScan?: (event: ScanEvent) => void;
 };
 
 export type RunGridProps = {
@@ -79,12 +80,21 @@ export type RunGridProps = {
 
 export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSize, spacing: initialSpacing, sizes, spacings, levels, regularText = "", balance, plan, suggest }: RunGridProps) {
   const router = useRouter();
-  const [pending, begin] = useTransition();
+  const [scanning, setScanning] = useState(false);
+  const [opening, open] = useTransition();
+  const pending = scanning || opening;
   const [keyword, setKeyword] = useState(initialKeyword);
   const [ownSize, setOwnSize] = useState(initialSize);
   const [ownSpacing, setOwnSpacing] = useState<SpacingMeters>(initialSpacing);
   const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string; balance?: boolean } | null>(null);
   const key = useRef<string | null>(null);
+  const onScreen = useRef(false);
+  useEffect(() => {
+    onScreen.current = true;
+    return () => {
+      onScreen.current = false;
+    };
+  }, []);
   const [level, setLevel] = useState<GridLevel>(levels[0].id);
   const size = plan?.size ?? ownSize;
   const spacing = plan?.spacing ?? ownSpacing;
@@ -107,47 +117,61 @@ export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSi
     plan?.onSpacing(meters);
   }
 
-  function run(event: React.FormEvent<HTMLFormElement>) {
+  async function scan(used: string): Promise<GridActionResult | null> {
+    try {
+      const { points, result } = await watchGridAction({ profileId, keyword, key: used, level, ...request });
+      const reading = readPoints(points, (point) => plan?.onScan?.({ kind: "arrived", point, size: request.size, depth: LEVEL_DEPTH[level] })).catch(() => undefined);
+      const answer = await result;
+      await reading;
+      return answer;
+    } catch {
+      return null;
+    }
+  }
+
+  function showScan() {
+    open(() => {
+      if (onScreen.current) router.push(withBusiness("/app/grid", profileId));
+      router.refresh();
+    });
+  }
+
+  async function run(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!keyword.trim()) {
       setNotice({ tone: "erro", text: t.errInvalid });
       return;
     }
     key.current ??= newKey();
-    const used = key.current;
     setNotice(null);
-    plan?.onPending?.(true);
-    begin(async () => {
-      let r: Awaited<ReturnType<typeof runGridAction>>;
-      try {
-        r = await runGridAction({ profileId, keyword, key: used, level, ...request });
-      } catch {
-        setNotice({ tone: "erro", text: t.errDropped });
-        plan?.onPending?.(false);
-        return;
-      }
-      plan?.onPending?.(false);
-      key.current = null;
-      if (r.ok) {
-        setNotice({ tone: "ok", text: r.repeated ? t.repeated : t.done });
-        router.push(withBusiness("/app/grid", profileId));
-        router.refresh();
-        return;
-      }
-      const texts: Record<string, string> = {
-        sem_acesso: t.errNoAccess,
-        nao_achou: t.errNotFound,
-        outro_perfil: t.errOtherProfile,
-        sem_local: t.errNoLocation,
-        invalido: t.errInvalid,
-        sem_perfil: t.errNoProfile,
-        em_andamento: t.errBusy,
-        sem_permissao: t.errNoPermission,
-        center_too_far: t.errCenterFar,
-      };
-      if (r.codigo === "saldo") setNotice({ tone: "erro", text: fill(t.errBalance, { balance: r.balance, requested: r.request }), balance: true });
-      else setNotice({ tone: "erro", text: texts[r.codigo] ?? t.errApi });
-    });
+    setScanning(true);
+    plan?.onScan?.({ kind: "started" });
+    const r = await scan(key.current);
+    setScanning(false);
+    plan?.onScan?.({ kind: r?.ok ? "done" : "failed" });
+    if (!r) {
+      setNotice({ tone: "erro", text: t.errDropped });
+      return;
+    }
+    key.current = null;
+    if (r.ok) {
+      setNotice({ tone: "ok", text: r.repeated ? t.repeated : t.done });
+      showScan();
+      return;
+    }
+    const texts: Record<string, string> = {
+      sem_acesso: t.errNoAccess,
+      nao_achou: t.errNotFound,
+      outro_perfil: t.errOtherProfile,
+      sem_local: t.errNoLocation,
+      invalido: t.errInvalid,
+      sem_perfil: t.errNoProfile,
+      em_andamento: t.errBusy,
+      sem_permissao: t.errNoPermission,
+      center_too_far: t.errCenterFar,
+    };
+    if (r.codigo === "saldo") setNotice({ tone: "erro", text: fill(t.errBalance, { balance: r.balance, requested: r.request }), balance: true });
+    else setNotice({ tone: "erro", text: texts[r.codigo] ?? t.errApi });
   }
 
   return (

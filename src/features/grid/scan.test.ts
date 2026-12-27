@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { PROVIDER_DOWN } from "@/platform/dataforseo/queue";
+import { PROVIDER_DOWN, type QueuedTask } from "@/platform/dataforseo/queue";
 import { shiftCenter } from "./grid-center";
 import { gridCost, gridSize, GRID_LEVELS, type GridLevel } from "./model";
 import {
@@ -16,6 +16,7 @@ import {
   mapItems,
   pointTask,
   runGrid,
+  type ArrivedPoint,
   type GridDeps,
   type NewGridReading,
 } from "./scan";
@@ -125,9 +126,9 @@ function deps(options: { balance?: number; center?: boolean; map?: (index: numbe
       daily.calls.push(request.endpoint);
       return { ok: true, corpo: INFO_BODY, costMicroUsd: 5400, erro: null };
     },
-    async queue(tasks, level) {
+    async queue(tasks, level, arrived) {
       daily.queued.push({ level, tasks });
-      return tasks.map((task) => {
+      const results = tasks.map((task): QueuedTask => {
         daily.calls.push(MAPS_TASK);
         const key = JSON.stringify(task);
         const attempt = attempts.get(key) ?? 0;
@@ -137,6 +138,8 @@ function deps(options: { balance?: number; center?: boolean; map?: (index: numbe
         if (body === "falha") return { ok: false, corpo: null, costMicroUsd: 600, erro: "task 50000" };
         return { ok: true, corpo: body, costMicroUsd: 600, erro: null };
       });
+      results.forEach((result, position) => arrived(position, result));
+      return results;
     },
     async same() {
       return options.same ? { id: "antiga" } : null;
@@ -523,4 +526,15 @@ test("a far centre found only after reading the business returns the credits", a
   assert.equal(daily.debits.length, 1);
   assert.deepEqual(daily.refunds, [[3, "reembolso:grade:perfil1:chave-12345"]]);
   assert.equal(daily.storedItems.length, 0);
+});
+
+test("each pin is told once when it arrives, also after a second try, and matches the stored scan", async () => {
+  const { d, daily } = deps({ center: true, map: (i, attempt) => (i === 3 && attempt === 0 ? "falha" : mapBody([item(i === 3 || i === -1 ? 7 : 2, "Pet Shop do Largo", { cid: "111" })])) });
+  const told: ArrivedPoint[] = [];
+  const result = await runGrid(INPUT, { ...d, pointArrived: (point) => told.push(point) });
+  assert.ok(result.ok);
+  const inOrder = (points: readonly ArrivedPoint[]) => points.map(({ row, column, rank }) => [row, column, rank] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  assert.equal(told.length, 9);
+  assert.deepEqual([told.at(-1)?.row, told.at(-1)?.column], [1, 0]);
+  assert.deepEqual(inOrder(told), inOrder(daily.storedItems[0]!.points));
 });

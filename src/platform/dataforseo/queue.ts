@@ -28,6 +28,8 @@ export type QueueTiming = { timeoutMs: number; intervalMs: number };
 
 export type QueuedTask = { ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null };
 
+export type TaskArrived = (index: number, result: QueuedTask) => void;
+
 export async function inBatches<T, R>(items: readonly T[], limit: number, task: (item: T, index: number) => Promise<R>): Promise<R[]> {
   const output = new Array<R>(items.length);
   let next = 0;
@@ -85,7 +87,7 @@ async function postAll(endpoint: string, bodies: readonly unknown[], deps: Queue
   return pending;
 }
 
-export async function runQueuedTasks(endpoints: QueueEndpoints, bodies: readonly unknown[], deps: QueueDeps, timing: QueueTiming): Promise<QueuedTask[]> {
+export async function runQueuedTasks(endpoints: QueueEndpoints, bodies: readonly unknown[], deps: QueueDeps, timing: QueueTiming, arrived?: TaskArrived): Promise<QueuedTask[]> {
   const results = new Array<QueuedTask>(bodies.length);
   if (!bodies.length) return results;
   const deadline = deps.now() + timing.timeoutMs;
@@ -104,6 +106,7 @@ export async function runQueuedTasks(endpoints: QueueEndpoints, bodies: readonly
       if (status !== null && STILL_QUEUED.has(status)) return p;
       const done = response.ok && (status === TASK_READY || status === NO_RESULTS);
       results[p.index] = { ...results[p.index], ok: done, corpo: response.corpo, erro: done ? null : `task ${status ?? "unknown"}` };
+      arrived?.(p.index, results[p.index]);
       return null;
     });
     pending = still.filter((p): p is Pending => p !== null);
@@ -118,24 +121,27 @@ function heldTask(task: Obj | undefined): QueuedTask {
   return { ok: done, corpo: task ? { status_code: TASK_READY, tasks: [task] } : null, costMicroUsd: 0, erro: done ? null : failure };
 }
 
-export async function runHeldTasks(bodies: readonly unknown[], post: (tasks: unknown[]) => Promise<{ ok: boolean; corpo: unknown }>): Promise<QueuedTask[]> {
+export async function runHeldTasks(bodies: readonly unknown[], post: (tasks: unknown[]) => Promise<{ ok: boolean; corpo: unknown }>, arrived?: TaskArrived): Promise<QueuedTask[]> {
   const chunks = Array.from({ length: Math.ceil(bodies.length / TASKS_PER_HELD_POST) }, (_, index) => bodies.slice(index * TASKS_PER_HELD_POST, (index + 1) * TASKS_PER_HELD_POST));
-  const answers = await inBatches(chunks, HELD_POSTS_IN_PARALLEL, async (chunk) => {
+  const answers = await inBatches(chunks, HELD_POSTS_IN_PARALLEL, async (chunk, position) => {
     const response = await post(chunk).catch(() => null);
     const tasks = response?.ok ? list(obj(response.corpo).tasks).map(obj) : [];
-    return chunk.map((_, index) => heldTask(tasks[index]));
+    const results = chunk.map((_, index) => heldTask(tasks[index]));
+    results.forEach((result, index) => arrived?.(position * TASKS_PER_HELD_POST + index, result));
+    return results;
   });
   return answers.flat();
 }
 
 export type LiveCall = (endpoint: string, tasks: unknown[]) => Promise<QueuedTask>;
 
-export async function runLiveTasks(endpoint: string, bodies: readonly unknown[], call: LiveCall): Promise<QueuedTask[]> {
+export async function runLiveTasks(endpoint: string, bodies: readonly unknown[], call: LiveCall, arrived?: TaskArrived): Promise<QueuedTask[]> {
   let failuresInARow = 0;
-  const attempt = async (body: unknown): Promise<QueuedTask> => {
+  const attempt = async (body: unknown, index: number): Promise<QueuedTask> => {
     if (failuresInARow >= LIVE_IN_PARALLEL) return { ok: false, corpo: null, costMicroUsd: 0, erro: PROVIDER_DOWN };
     const answer = await liveTask(endpoint, body, call);
     failuresInARow = answer.ok ? 0 : failuresInARow + 1;
+    arrived?.(index, answer);
     return answer;
   };
   return inBatches(bodies, LIVE_IN_PARALLEL, attempt);

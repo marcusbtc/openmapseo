@@ -1,6 +1,6 @@
 import { chargedWork } from "@/features/gbp/charged-work";
 import { itemFromBody, sameProfile, readingRequest, type ReadingTarget } from "@/features/health/reading";
-import { firstTaskStatus, NO_RESULTS, PROVIDER_DOWN, QUEUE_TIMEOUT, TASK_READY, type QueuedTask } from "@/platform/dataforseo/queue";
+import { firstTaskStatus, NO_RESULTS, PROVIDER_DOWN, QUEUE_TIMEOUT, TASK_READY, type QueuedTask, type TaskArrived } from "@/platform/dataforseo/queue";
 import { list, num, obj } from "@/platform/json";
 
 import {
@@ -198,13 +198,16 @@ export type NewGridReading = {
 
 type ApiResponse = { ok: boolean; corpo: unknown; costMicroUsd: number; erro: string | null };
 
+export type ArrivedPoint = { row: number; column: number; rank: number | null };
+
 type GridReference = `grade:${string}`;
 
 export type GridDeps = {
   agora: () => Date;
   credentials: () => boolean;
   chamar: (request: { endpoint: string; corpo: unknown }) => Promise<ApiResponse>;
-  queue: (tasks: unknown[], level: GridLevel) => Promise<QueuedTask[]>;
+  queue: (tasks: unknown[], level: GridLevel, arrived: TaskArrived) => Promise<QueuedTask[]>;
+  pointArrived?: (point: ArrivedPoint) => void;
   same: (accountId: string, reference: string) => Promise<{ id: string } | null>;
   storedCenter: (accountId: string, profileId: string) => Promise<ProfileCenter | null>;
   debitar: (accountId: string, points: number, reference: GridReference, level: GridLevel) => Promise<{ ok: true; charged: number } | { ok: false; balance: number }>;
@@ -303,22 +306,28 @@ async function fetchAndStore(
 
   const geometry = shapePoints(gridCenter ?? center, shape);
   const tasks = geometry.map((point) => pointTask(keyword, point, e.idioma, depth));
-  const runQueue = async (bodies: unknown[]): Promise<QueuedTask[]> => {
+  const runQueue = async (pointIndexes: readonly number[]): Promise<QueuedTask[]> => {
+    const bodies = pointIndexes.map((index) => tasks[index]);
+    const arrived: TaskArrived = (position, result) => {
+      const items = pointItems(result, depth);
+      const point = geometry[pointIndexes[position]!];
+      if (items && point) deps.pointArrived?.({ row: point.row, column: point.column, rank: profileRank(items, profile) });
+    };
     try {
-      const results = await deps.queue(bodies, level);
+      const results = await deps.queue(bodies, level, arrived);
       cost += results.reduce((sum, r) => sum + r.costMicroUsd, 0);
       return results;
     } catch {
       return bodies.map(() => ({ ok: false, corpo: null, costMicroUsd: 0, erro: "queue failed" }));
     }
   };
-  const first = await runQueue(tasks);
+  const first = await runQueue(tasks.map((_, index) => index));
   if (first.some((r) => r.erro === QUEUE_TIMEOUT || r.erro === PROVIDER_DOWN)) return fail("api");
   const readItems = first.map((result) => pointItems(result, depth));
   const missing = readItems.flatMap((items, i) => (items === null ? [i] : []));
   if (missing.length === tasks.length) return fail("api");
   if (missing.length) {
-    const retried = await runQueue(missing.map((i) => tasks[i]));
+    const retried = await runQueue(missing);
     missing.forEach((pointIndex, i) => {
       readItems[pointIndex] = pointItems(retried[i], depth);
     });

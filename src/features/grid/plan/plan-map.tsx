@@ -3,8 +3,9 @@
 import { useId, useRef, type ReactNode } from "react";
 
 import { BusinessPin } from "@/features/grid/plan/business-pin";
-import { densePlan, inView, isCenterPin, pinKey, type PlanPreview, type PlanTexts } from "@/features/grid/plan/plan";
+import { densePlan, inView, isCenterPin, NO_SCAN, pinKey, type PlanPreview, type PlanScan, type PlanTexts, type ScannedPin } from "@/features/grid/plan/plan";
 import { useCenterDrag, usePinFocus, type CenterDrag } from "@/features/grid/plan/plan-map-gestures";
+import { rankBand, RANK_BAND_ATTR } from "@/features/grid/model";
 import { fill } from "@/platform/i18n/fill";
 
 export type { PlanTexts } from "@/features/grid/plan/plan";
@@ -22,14 +23,25 @@ export type PlanTools = {
 
 const TAP = 44;
 
-export function pinLabel(texts: PlanTexts, row: number, column: number, on: boolean): string {
+export function pinLabel(texts: PlanTexts, row: number, column: number, state: string): string {
   const parts = [
     row < 0 ? fill(texts.pinNorth, { n: -row }) : null,
     row > 0 ? fill(texts.pinSouth, { n: row }) : null,
     column > 0 ? fill(texts.pinEast, { n: column }) : null,
     column < 0 ? fill(texts.pinWest, { n: -column }) : null,
   ].filter((part): part is string => part !== null);
-  return fill(texts.pinLabel, { where: parts.join(", "), state: on ? texts.pinOn : texts.pinOff });
+  return fill(texts.pinLabel, { where: parts.join(", "), state });
+}
+
+function ArrivedPin({ pin, place, center, texts, row, column }: { pin: ScannedPin; place: { left: string; top: string }; center: boolean; texts: PlanTexts; row: number; column: number }) {
+  const { rank, depth } = pin;
+  const state = rank === null ? fill(texts.outside, { n: depth }) : fill(texts.rank, { n: rank });
+  const label = center ? state : pinLabel(texts, row, column, state);
+  return (
+    <span className="cx-grid-dot" role="img" data-arrived="true" data-band={RANK_BAND_ATTR[rankBand(rank)]} data-center={center ? "true" : undefined} style={place} aria-label={label} title={label}>
+      {rank ?? fill(texts.outPin, { n: depth })}
+    </span>
+  );
 }
 
 function CenterPin({ center, place, label, disabled }: { center: CenterDrag; place: { left: string; top: string }; label: string; disabled: boolean }) {
@@ -66,6 +78,7 @@ export function PlanMap({
   spanKm,
   tools,
   disabled = false,
+  scan = NO_SCAN,
   moved = false,
   onCenterMove,
   children,
@@ -81,6 +94,7 @@ export function PlanMap({
   spanKm: number;
   tools?: PlanTools;
   disabled?: boolean;
+  scan?: PlanScan;
   moved?: boolean;
   onCenterMove?: (north: number, east: number) => void;
   children?: ReactNode;
@@ -127,7 +141,10 @@ export function PlanMap({
             const key = pinKey(pin.row, pin.column);
             const isOn = active.has(key);
             const place = { left: `${pin.left}%`, top: `${pin.top}%` };
-            if (isCenterPin(pin.row, pin.column)) {
+            const isCenter = isCenterPin(pin.row, pin.column);
+            const arrived = scan.pins.get(key);
+            if (arrived) return <ArrivedPin key={key} pin={arrived} place={place} center={isCenter} texts={texts} row={pin.row} column={pin.column} />;
+            if (isCenter) {
               if (!onCenterMove) return <span key={key} className="gr-plan-dot" data-on="true" data-center="true" aria-hidden="true" style={place} />;
               return <CenterPin key={key} center={center} place={place} label={texts.centerPinLabel} disabled={disabled} />;
             }
@@ -143,7 +160,7 @@ export function PlanMap({
                 data-pin={key}
                 data-on={isOn ? "true" : "false"}
                 aria-pressed={isOn}
-                aria-label={pinLabel(texts, pin.row, pin.column, isOn)}
+                aria-label={pinLabel(texts, pin.row, pin.column, isOn ? texts.pinOn : texts.pinOff)}
                 tabIndex={key === pins.roving ? 0 : -1}
                 disabled={disabled || !tools}
                 style={place}
@@ -163,8 +180,8 @@ export function PlanMap({
         </div>
       </div>
       <div className="gr-plan-notes">
-        <p className="oml-s gr-plan-status" data-grid="pins-on" aria-live="polite">
-          {fill(texts.pinsOn, { on, total: plan.pins.length })}
+        <p className="oml-s gr-plan-status" data-grid="pins-on" aria-live={scan.running ? "off" : "polite"}>
+          {scan.running ? fill(texts.pinsArrived, { done: scan.pins.size, total: on }) : fill(texts.pinsOn, { on, total: plan.pins.length })}
         </p>
         {tools ? (
           <div className="gr-plan-tools">
