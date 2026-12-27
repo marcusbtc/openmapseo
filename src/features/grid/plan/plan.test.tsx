@@ -13,7 +13,7 @@ import { GridEmpty, GridScreen } from "../grid-screen";
 import { GRID_TEXTS_EN } from "../grid-texts";
 import { gridView } from "../grid-view";
 import { oddSizes, SPACING_METERS, STEP_METERS } from "../model";
-import { fullPlan, PLAN_TEXT_KEYS, planPreview, planSpanKm, type PlanTexts } from "./plan";
+import { followScan, fullPlan, NO_SCAN, PLAN_TEXT_KEYS, planPreview, planSpanKm, type PlanScan, type PlanTexts } from "./plan";
 import { PlanMap } from "./plan-map";
 
 registerHooks({
@@ -37,7 +37,7 @@ type Locale = keyof typeof MESSAGES;
 const GOIANIA = { latitude: -16.6769539, longitude: -49.2754011 };
 const count = (html: string, pattern: RegExp) => (html.match(pattern) ?? []).length;
 
-function plan(size: number, source: "exact" | "address" | "city", locale: Locale = "en") {
+function plan(size: number, source: "exact" | "address" | "city", locale: Locale = "en", scan?: PlanScan) {
   const texts = MESSAGES[locale].app.grid as Record<string, string>;
   const state = fullPlan(size);
   return renderToStaticMarkup(
@@ -51,6 +51,8 @@ function plan(size: number, source: "exact" | "address" | "city", locale: Locale
       source={source}
       lang={locale}
       spanKm={planSpanKm(state)}
+      scan={scan}
+      disabled={scan?.running}
     />,
   );
 }
@@ -66,6 +68,25 @@ describe("business choice on the grid screen", () => {
       assert.ok(html.indexOf("</header>") < html.indexOf('data-grid="business"'));
     }
     assert.doesNotMatch(renderToStaticMarkup(<GridScreen view={gridView({})} />), /data-grid="business"/);
+  });
+});
+
+describe("map while a scan runs", () => {
+  const arrived = (row: number, column: number, rank: number | null) => ({ kind: "arrived", point: { row, column, rank }, size: 3, depth: 20 }) as const;
+  const running = [{ kind: "started" } as const, arrived(0, 0, 2), arrived(1, 1, null)].reduce(followScan, NO_SCAN);
+
+  it("shows the rank of each pin that arrived and how many are done", () => {
+    const html = plan(3, "exact", "en", running);
+    assert.equal(count(html, /data-arrived="true"/g), 2);
+    assert.equal(count(html, /class="gr-plan-hit"/g), 7);
+    assert.match(html, /data-band="top"[^>]*aria-label="Pin 1 north, 1 west, rank 2"[^>]*>2</);
+    assert.match(html, /data-band="outside" data-center="true"[^>]*aria-label="outside the top 20"[^>]*>20\+</);
+    assert.match(html, /2 of 9 pins searched\./);
+  });
+
+  it("goes back to the plan when the scan fails, and starts empty the next time", () => {
+    assert.equal(plan(3, "exact", "en", followScan(running, { kind: "failed" })), plan(3, "exact"));
+    assert.equal(followScan(followScan(running, { kind: "done" }), { kind: "started" }).pins.size, 0);
   });
 });
 

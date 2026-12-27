@@ -30,7 +30,7 @@ import { keepExactCenter, profileCenter, storedPosition, type CenterDeps, type P
 import { storedGridCenter } from "./grid-center";
 import { gridMetrics, type GridMetrics } from "./metrics";
 import { runPointsQueue } from "./points-queue";
-import { runGrid, type Competitor, type GridDeps, type GridResult } from "./scan";
+import { runGrid, type ArrivedPoint, type Competitor, type GridDeps, type GridResult } from "./scan";
 
 type GridProfile = { id: string; name: string; city: string | null; placeId: string | null; cid: string | null; category: string | null };
 
@@ -227,12 +227,13 @@ export async function previewPlace(accountId: string, profileId: string): Promis
   return { position: await profileCenter(profile, centerDeps), address: profile.address, city: profile.city };
 }
 
-export function storeDeps(accountId: string, trackingId: string | null = null): GridDeps {
+export function storeDeps(accountId: string, trackingId: string | null = null, pointArrived?: (point: ArrivedPoint) => void): GridDeps {
   return {
     agora: () => new Date(),
     credentials: () => dataForSeoCredentials() !== null,
     chamar: (request) => callDataForSeoLogged(accountId, request, 5_400),
-    queue: (tasks, level) => runPointsQueue(accountId, tasks, level),
+    queue: (tasks, level, arrived) => runPointsQueue(accountId, tasks, level, arrived),
+    pointArrived,
     async same(account, reference) {
       return db.gridReading.findUnique({ where: { accountId_reference: { accountId: account, reference } }, select: { id: true } });
     },
@@ -290,9 +291,10 @@ export async function runProfileGrid(
   accountId: string,
   profileId: string | null,
   request: { palavra: string; tamanho: number; chave: string; idioma: string; level?: unknown; pins?: unknown; spacingKm?: unknown; center?: unknown; trackingId: string | null },
+  pointArrived?: (point: ArrivedPoint) => void,
 ): Promise<GridResult | { ok: false; codigo: "sem_perfil" }> {
   const profile = profileId ? await db.googleProfile.findFirst({ where: { id: profileId, accountId, active: true }, select: PROFILE }) : null;
   if (!profile) return { ok: false, codigo: "sem_perfil" };
   const { trackingId, ...rest } = request;
-  return runGrid({ accountId, alvo: profile, ...rest }, storeDeps(accountId, trackingId));
+  return runGrid({ accountId, alvo: profile, ...rest }, storeDeps(accountId, trackingId, pointArrived));
 }

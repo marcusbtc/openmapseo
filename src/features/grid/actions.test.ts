@@ -8,7 +8,7 @@ import { removeTestDatabase } from "@/features/businesses/action-test/setup";
 const { db } = await import("@/platform/db/db");
 const { twoBusinesses } = await import("@/features/businesses/action-test/fixtures");
 const { gridsOfBoth } = await import("./business-world");
-const { runGridAction } = await import("./actions");
+const { runGridAction, watchGridAction } = await import("./actions");
 
 const KEY = "grid-12345678";
 const request = (profileId: string) => ({ profileId, keyword: "bakery", size: 3, key: KEY });
@@ -33,5 +33,10 @@ describe("a grid scan acts on the business the page shows", () => {
   it("is refused for a business the person may not see", async () => {
     const { main, foreign } = await twoBusinesses("analista", "second");
     for (const id of [main, foreign, ""]) assert.deepEqual(await runGridAction(request(id)), { ok: false, codigo: "sem_permissao" });
+    for (const id of [main, foreign, ""]) {
+      const { points, result } = await watchGridAction(request(id));
+      assert.deepEqual(await result, { ok: false, codigo: "sem_permissao" });
+      assert.deepEqual(await points.getReader().read(), { done: true, value: undefined });
+    }
   });
 });

@@ -1,5 +1,5 @@
 .gr-plan-frame { gap: var(--space-3); }
-.gr-plan-map { max-height: none; isolation: isolate; }
+.gr-plan-map { max-height: none; isolation: isolate; scroll-margin-top: 80px; }
 .gr-plan-notes { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .gr-plan-notes > * { margin: 0; overflow-wrap: anywhere; }
 .gr .gr-plan-where { font-weight: 500; }

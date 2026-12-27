@@ -86,6 +86,7 @@ export const GRID_TEXTS_EN = {
   pinWest: "{n} west",
   pinOn: "on",
   pinOff: "off",
+  pinsArrived: "{done} of {total} pins searched. They fill in as Google Maps answers.",
   addRing: "Add a ring",
   ringAdded: "New pins start off. Tap the ones you want.",
   reset: "Reset",

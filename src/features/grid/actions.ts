@@ -5,7 +5,8 @@ import { getLocale } from "next-intl/server";
 
 import { businessForAction } from "@/features/businesses/scoped-business";
 import { runProfileGrid } from "@/features/grid/store";
-import { searchLanguage, type GridResult } from "@/features/grid/scan";
+import { pointStream } from "@/features/grid/point-stream";
+import { searchLanguage, type ArrivedPoint, type GridResult } from "@/features/grid/scan";
 import { requireUser } from "@/platform/auth/session";
 import { addressLookup } from "@/platform/geocode/address";
 
@@ -21,12 +22,14 @@ export async function findGridCenterAction(address: string): Promise<CenterLooku
   return answer.status === "found" ? { status: "found", center: { latitude: answer.center.latitude, longitude: answer.center.longitude } } : { status: answer.status };
 }
 
-export async function runGridAction(input: { profileId: string; keyword: string; size: number; key: string; level?: string; pins?: ReadonlyArray<readonly [number, number]>; spacingKm?: number; center?: Center }): Promise<GridActionResult> {
+type GridActionInput = { profileId: string; keyword: string; size: number; key: string; level?: string; pins?: ReadonlyArray<readonly [number, number]>; spacingKm?: number; center?: Center };
+
+async function startGrid(input: GridActionInput, pointArrived?: (point: ArrivedPoint) => void): Promise<{ result: Promise<GridActionResult> }> {
   await requireUser();
   const scoped = await businessForAction(input?.profileId, "escrever").catch(() => null);
-  if (!scoped) return { ok: false, codigo: "sem_permissao" };
+  if (!scoped) return { result: Promise.resolve({ ok: false, codigo: "sem_permissao" }) };
   const language = searchLanguage(await getLocale());
-  const result = await runProfileGrid(scoped.accountId, scoped.business.id, {
+  const request = {
     palavra: String(input?.keyword ?? ""),
     tamanho: Number(input?.size),
     chave: String(input?.key ?? ""),
@@ -36,7 +39,18 @@ export async function runGridAction(input: { profileId: string; keyword: string;
     spacingKm: input?.spacingKm,
     center: input?.center,
     trackingId: null,
-  });
+  };
+  return { result: runProfileGrid(scoped.accountId, scoped.business.id, request, pointArrived) };
+}
+
+export async function runGridAction(input: GridActionInput): Promise<GridActionResult> {
+  const result = await (await startGrid(input)).result;
   if (result.ok) revalidatePath("/app/grid");
   return result;
+}
+
+export async function watchGridAction(input: GridActionInput): Promise<{ points: ReadableStream<ArrivedPoint>; result: Promise<GridActionResult> }> {
+  const { points, push, end } = pointStream();
+  const { result } = await startGrid(input, push);
+  return { points, result: result.finally(end) };
 }

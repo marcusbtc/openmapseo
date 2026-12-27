@@ -49,6 +49,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/gbp/identity-actions#connectProfileAction": ["connect_profile"],
   "features/grid/actions#findGridCenterAction": ["find_grid_center"],
   "features/grid/actions#runGridAction": ["run_grid", "get_grid"],
+  "features/grid/actions#watchGridAction": ["run_grid", "get_grid"],
   "features/grid/share/share-actions#createGridLink": ["create_grid_link", "get_grid_link"],
   "features/grid/share/share-actions#revokeGridLink": ["revoke_grid_link"],
   "features/health/actions#readHealthAction": ["run_health", "get_health"],
