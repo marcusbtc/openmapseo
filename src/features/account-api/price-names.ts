@@ -2,8 +2,6 @@ import { REVERSAL_ITEMS, REVERSAL_MOVEMENT, topUpItemName } from "@/features/cre
 import { PRICE_ITEMS, rateInForce, type PriceItem } from "@/features/gbp/prices";
 import { PRICE_NAMES } from "@/platform/hosted/price-names";
 
-export { PRICE_NAMES } from "@/platform/hosted/price-names";
-
 export type PriceName = (typeof PRICE_NAMES)[PriceItem];
 
 export const PRICE_NAME_LIST = PRICE_ITEMS.map((item) => PRICE_NAMES[item]) as [PriceName, ...PriceName[]];
