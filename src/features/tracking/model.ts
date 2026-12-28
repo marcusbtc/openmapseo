@@ -28,18 +28,22 @@ export function readChoice(v: unknown): FrequencyChoice | null {
   return isFrequency(v) ? v : null;
 }
 
-export function addPeriod(from: Date, frequency: Frequency): Date {
-  if (frequency === "semanal") return new Date(from.getTime() + 7 * DAY_MS);
+function onDay(from: Date, monthsLater: number, day: number): Date {
   const year = from.getUTCFullYear();
-  const month = from.getUTCMonth() + 1;
+  const month = from.getUTCMonth() + monthsLater;
   const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const d = Math.min(from.getUTCDate(), lastDay);
-  return new Date(Date.UTC(year, month, d, from.getUTCHours(), from.getUTCMinutes(), from.getUTCSeconds(), from.getUTCMilliseconds()));
+  return new Date(Date.UTC(year, month, Math.min(day, lastDay), from.getUTCHours(), from.getUTCMinutes(), from.getUTCSeconds(), from.getUTCMilliseconds()));
 }
 
-export function nextAfter(marked: Date, frequency: Frequency, now: Date): Date {
-  let next = addPeriod(marked, frequency);
-  for (let i = 0; next.getTime() <= now.getTime() && i < 1_000; i += 1) next = addPeriod(next, frequency);
+export function addPeriod(from: Date, frequency: Frequency, day = from.getUTCDate()): Date {
+  if (frequency === "semanal") return new Date(from.getTime() + 7 * DAY_MS);
+  const sameMonth = onDay(from, 0, day);
+  return sameMonth.getTime() > from.getTime() ? sameMonth : onDay(from, 1, day);
+}
+
+export function nextAfter(marked: Date, frequency: Frequency, now: Date, day = marked.getUTCDate()): Date {
+  let next = addPeriod(marked, frequency, day);
+  for (let i = 0; next.getTime() <= now.getTime() && i < 1_000; i += 1) next = addPeriod(next, frequency, day);
   return next;
 }
 
@@ -60,6 +64,7 @@ export type Scheduled = {
   frequency: Frequency;
   keyword: string;
   size: number;
+  day: number | null;
   nextAt: Date;
 };
 
@@ -68,9 +73,9 @@ export type RunResult = { ok: true } | { ok: false; code: string; retry: boolean
 export type ScheduleDeps = {
   now: () => Date;
   overdue: (now: Date, limit: number) => Promise<Scheduled[]>;
-  claim: (id: string, from: Date, to: Date) => Promise<boolean>;
+  claim: (item: Scheduled, now: Date) => Promise<boolean>;
   run: (item: Scheduled, key: string) => Promise<RunResult>;
-  record: (id: string, entry: { at: Date; status: string; nextAt?: Date }) => Promise<void>;
+  finish: (item: Scheduled, entry: { at: Date; status: string; day: number; nextAt: Date }) => Promise<void>;
 };
 
 export type RunSummary = { overdue: number; ran: number; ok: number; failures: Array<{ id: string; codigo: string }> };
@@ -80,8 +85,9 @@ export async function runDue(deps: ScheduleDeps, limit = PER_RUN_LIMIT, concurre
   const list = await deps.overdue(now, limit);
   const summary: RunSummary = { overdue: list.length, ran: 0, ok: 0, failures: [] };
   await forEachLimited(list, concurrency, async (item) => {
-    const next = nextAfter(item.nextAt, item.frequency, now);
-    if (!(await deps.claim(item.id, item.nextAt, next))) return;
+    const day = item.day ?? item.nextAt.getUTCDate();
+    const next = nextAfter(item.nextAt, item.frequency, now, day);
+    if (!(await deps.claim(item, now))) return;
     summary.ran += 1;
     let result: RunResult;
     try {
@@ -91,13 +97,13 @@ export async function runDue(deps: ScheduleDeps, limit = PER_RUN_LIMIT, concurre
     }
     if (result.ok) {
       summary.ok += 1;
-      await deps.record(item.id, { at: now, status: "ok" });
+      await deps.finish(item, { at: now, status: "ok", day, nextAt: next });
       return;
     }
     summary.failures.push({ id: item.id, codigo: result.code });
     const attempt = new Date(now.getTime() + RETRY_WAIT_MS);
     const before = result.retry && attempt.getTime() < next.getTime();
-    await deps.record(item.id, { at: now, status: result.code, ...(before ? { nextAt: attempt } : {}) });
+    await deps.finish(item, { at: now, status: result.code, day, nextAt: before ? attempt : next });
   });
   return summary;
 }
