@@ -62,7 +62,7 @@ export function RankLadder({ rows, domain, t }: { rows: RankRow[]; domain: strin
 
 export function LadderGuide({ t }: { t: RankTexts }) {
   return (
-    <section className="rk-hero rk-guide" aria-labelledby="rk-guide-title">
+    <section className="oml-hero oml-hero-solo rk-guide" aria-labelledby="rk-guide-title">
       <h2 className="rk-guide-title" id="rk-guide-title">
         {t("guideTitle")}
       </h2>

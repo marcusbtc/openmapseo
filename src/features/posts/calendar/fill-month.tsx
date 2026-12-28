@@ -55,7 +55,7 @@ export function FillMonth({ dialog, onDone, profileId, price, imagePrice, defaul
 
   return (
     <dialog ref={dialog} className="oml-dialog" aria-labelledby={`${id}-title`} data-fill-month="">
-      <div className="oml-row oml-sp">
+      <div className="oml-dialog-head">
         <h2 className="oml-h2" id={`${id}-title`}>
           {t("fill.title")}
         </h2>

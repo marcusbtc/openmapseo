@@ -73,8 +73,8 @@ export function AuditHero({ audit, canRun, t, ts, language }: { audit: SiteAudit
   const { latest, profile } = audit;
   const when = dateFormatter(language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return (
-    <section className="site-hero" aria-labelledby="site-score-title" data-audit={audit.kind === "read" ? "summary" : "first"}>
-      <div className="site-hero-text">
+    <section className="oml-hero oml-hero-wide site-hero" aria-labelledby="site-score-title" data-audit={audit.kind === "read" ? "summary" : "first"}>
+      <div className="oml-hero-panel site-hero-text">
         {audit.kind === "read" ? <Score view={audit.view} reading={audit.reading} t={t} ts={ts} language={language} /> : <Pitch kind={audit.kind} t={t} />}
         <div className="site-hero-foot">
           {latest ? <p className="site-hero-date">{t("lastRun", { date: when.format(latest.at) })}</p> : null}

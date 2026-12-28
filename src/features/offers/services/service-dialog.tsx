@@ -22,7 +22,7 @@ export function ServiceDialog({ offers, connected, titleId }: { offers: OffersSt
     <dialog ref={panel} className="oml-dialog sv-dialog" aria-labelledby={titleId} onClose={() => setEditing(null)} onCancel={(e) => busy && e.preventDefault()}>
       {editing ? (
         <form className="oml-form" onSubmit={save} noValidate>
-          <div className="sv-dialog-top">
+          <div className="oml-dialog-head">
             <h2 className="oml-h2" id={titleId}>
               {editing.id ? ts("editTitle") : ts("newTitle")}
             </h2>
@@ -57,19 +57,19 @@ export function ServiceDialog({ offers, connected, titleId }: { offers: OffersSt
             </p>
           ) : null}
           <div className="sv-dialog-foot">
+            <span className="oml-row">
+              <button type="submit" className="oml-btn" disabled={busy}>
+                {busy && !confirmRemoval ? t("saving") : t("save")}
+              </button>
+              <button type="button" className="oml-btn3" onClick={close} disabled={busy}>
+                {t("cancel")}
+              </button>
+            </span>
             {editing.id ? (
               <button type="button" className="oml-btn3 oml-bad" onClick={remove} disabled={busy}>
                 {busy && confirmRemoval ? t("removing") : confirmRemoval ? t("removeConfirm") : t("remove")}
               </button>
             ) : null}
-            <span className="sv-dialog-actions">
-              <button type="button" className="oml-btn3" onClick={close} disabled={busy}>
-                {t("cancel")}
-              </button>
-              <button type="submit" className="oml-btn" disabled={busy}>
-                {busy && !confirmRemoval ? t("saving") : t("save")}
-              </button>
-            </span>
           </div>
         </form>
       ) : null}

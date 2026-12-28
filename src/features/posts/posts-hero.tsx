@@ -33,8 +33,8 @@ export function PostsHero({ setup, calendar, overview, onFill }: Props) {
   const why = { fix: t("why.fix", { n: stuck.length }), first: t("why.first"), connect: t("why.connect"), review: t("why.review", { n: ready.length }), fill: t("why.fill", { n: gaps.length }), write: t("why.write") }[step];
 
   return (
-    <section className="pd-hero" aria-labelledby="pd-standing">
-      <div className="pd-panel">
+    <section className="oml-hero" aria-labelledby="pd-standing">
+      <div className="oml-hero-panel pd-panel">
         <p className="pd-score">
           {covered}
           <span>{t("scoreOf", { total: weeks.length })}</span>

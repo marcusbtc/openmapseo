@@ -47,7 +47,7 @@ export function RankTable({ rows, t, day, setting }: { rows: RankRow[]; t: RankT
   const latest = day.format(Math.max(...rows.map((row) => row.checkedAt.getTime())));
 
   return (
-    <section className="oml-card cx-report-card-table" aria-labelledby="rk-table">
+    <section className="oml-card" aria-labelledby="rk-table">
       <div className="rk-title">
         <h2 id="rk-table" className="oml-h2">
           {t("tableLabel")}

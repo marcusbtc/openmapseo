@@ -22,8 +22,8 @@ export function StandingHero({ rows, domain, lastCheck, number, t, children }: {
   const facts: Array<[string, string | number]> = standing.gained === null ? [] : [[t("factRose"), standing.rose], [t("factDropped"), standing.dropped], [t("factSame"), standing.same]];
   if (standing.average !== null) facts.push([t("averageLabel"), number.format(standing.average)]);
   return (
-    <section className="rk-hero" aria-labelledby="rk-standing">
-      <div className="rk-panel">
+    <section className="oml-hero" aria-labelledby="rk-standing">
+      <div className="oml-hero-panel">
         <p className="rk-score">
           {standing.firstPage}
           <span>{t("scoreOf", { total: standing.total })}</span>

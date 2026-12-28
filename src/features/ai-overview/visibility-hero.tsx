@@ -24,8 +24,8 @@ export function VisibilityHero({ answers, business, day, t, children }: { answer
   ];
   if (visibility.silent) facts.push([t("factSilent"), visibility.silent]);
   return (
-    <section className="ai-hero" aria-labelledby="ai-score">
-      <div className="ai-panel">
+    <section className="oml-hero" aria-labelledby="ai-score">
+      <div className="oml-hero-panel">
         <p className="ai-score">
           {visibility.named}
           <span>{t("scoreOf", { total: visibility.answered })}</span>

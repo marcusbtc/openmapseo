@@ -85,3 +85,7 @@
   .al-check input { margin: 0; }
   .al-changes > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+@media (max-width: 640px) {
+  .al-open { display: inline-flex; align-items: center; min-height: 44px; }
+}

@@ -2,34 +2,12 @@
 .oml-page .dom-form { display: flex; flex-direction: column; gap: var(--space-4); }
 .oml-page .dom-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 180px); gap: var(--space-3) var(--space-4); align-items: start; }
 .oml-page .dom-submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.dom-dialog { --focus-ring: var(--color-navy); }
-.dom-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
 .oml-page .dom-link { color: var(--oml-link); overflow-wrap: anywhere; }
 .oml-page .dom-link:hover { color: var(--oml-link-h); }
 
-.dom-hero {
-  --focus-ring: var(--color-accent);
-  display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
-  gap: var(--gap-surface);
-  min-width: 0;
-  padding: var(--space-3);
-  border-radius: var(--radius-card);
-  background: radial-gradient(circle at 65% 45%, var(--color-navy) 0, var(--color-navy-side) 70%);
-  color: var(--color-ghost);
-}
 .dom-hero [data-band="strong"] { --band: var(--color-success-on-navy); }
 .dom-hero [data-band="medium"] { --band: var(--color-notice-on-navy); }
 .dom-hero [data-band="weak"] { --band: var(--sky-300); }
-.dom-panel {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--pad-card);
-  border-radius: var(--radius-tile);
-  background: var(--color-wash-on-navy);
-  box-shadow: inset 0 0 0 1px var(--color-line-on-navy);
-}
 .dom-score { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 .dom-score > span { font-size: var(--text-2xl); font-weight: 500; letter-spacing: -0.01em; color: var(--navy-100); }
 .dom-score-text { margin: var(--space-2-5) 0 0; font-size: var(--text-md); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
@@ -72,7 +50,6 @@
 .dom-strength { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--band); font-size: var(--text-sm); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--color-navy); }
 
 .dom-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--gap-surface); }
-.dom-hero.dom-guide { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--pad-card); }
 .dom-guide-title { margin: 0; font-size: var(--text-lg); font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
 .dom-guide > .dom-stage { flex: none; min-height: 340px; }
 .dom-ring-name { position: absolute; left: 50%; font-size: var(--text-sm); font-weight: 500; line-height: 1.4; color: var(--band); white-space: nowrap; transform: translate(-50%, 6px); }
@@ -134,7 +111,6 @@
 }
 
 @container conteudo (max-width: 780px) {
-  .dom-hero,
   .dom-pair,
   .dom-start { grid-template-columns: minmax(0, 1fr); }
 }

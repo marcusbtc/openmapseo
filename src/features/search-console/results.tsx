@@ -50,8 +50,8 @@ export function Results({ data, t, locale }: { data: ScData; t: SearchConsoleTex
 
   return (
     <>
-      <div className="rk-hero">
-        <section className="rk-panel" aria-labelledby="sc-clicks">
+      <div className="oml-hero">
+        <section className="oml-hero-panel" aria-labelledby="sc-clicks">
           <p className="rk-score">{number.format(totals.clicks)}</p>
           <h2 className="rk-score-text" id="sc-clicks">
             {t("clicksText", { n: totals.clicks })}

@@ -26,7 +26,7 @@ export function SettingsDialog({ id, title, children }: { id: string; title: str
   return (
     <dialog id={id} className="oml-dialog" aria-labelledby={`${id}-title`}>
       <div className="set-dialog">
-        <div className="set-dialog-head">
+        <div className="oml-dialog-head">
           <h2 className="oml-h2" id={`${id}-title`}>
             {title}
           </h2>

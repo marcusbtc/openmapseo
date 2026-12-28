@@ -8,9 +8,9 @@
 .kl-ask { margin-top: var(--space-4); }
 
 .kl-words { overflow: hidden; }
-.kl-filters { display: flex; flex-wrap: wrap; gap: var(--space-0-5); padding: var(--space-3); border-bottom: 1px solid var(--oml-line); }
-.kl-filters button { min-height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; font: inherit; font-size: var(--text-sm); font-weight: 500; color: var(--oml-t2); white-space: nowrap; cursor: pointer; }
-.kl-filters button:hover { background: var(--oml-washed); color: var(--oml-ink); }
+.kl-filters { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-3); border-bottom: 1px solid var(--oml-line); }
+.kl-filters button { min-height: 36px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: var(--oml-quiet); font: inherit; font-size: var(--text-sm); font-weight: 500; color: var(--oml-t2); white-space: nowrap; cursor: pointer; }
+.kl-filters button:hover { background: var(--oml-quiet-h); color: var(--oml-ink); }
 .kl-filters button[aria-pressed="true"] { background: var(--color-navy); color: var(--color-ghost); }
 .kl-filters button:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 1px; }
 .kl-filters span { margin-left: var(--space-0-5); font-variant-numeric: tabular-nums; opacity: 0.72; }

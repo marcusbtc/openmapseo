@@ -31,7 +31,7 @@
   white-space: nowrap;
 }
 .gr-menu > .gr-choice::-webkit-details-marker { display: none; }
-.gr-arrow { flex: none; transition: transform 180ms var(--oml-ease-out); }
+.gr-arrow { flex: none; color: var(--oml-t3); transition: transform 180ms var(--oml-ease-out); }
 .gr-menu[open] .gr-arrow { transform: rotate(180deg); }
 
 .gr .gr-menu-list {

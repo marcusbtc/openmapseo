@@ -104,8 +104,8 @@ export function ServicesHero({ businessName, rating, items, status, step, open, 
   const connected = status === "connected";
   const listed = connected ? items.filter((i) => i.onGoogle) : items;
   return (
-    <section className="sv-hero" aria-labelledby="sv-standing">
-      <div className="sv-panel">
+    <section className="oml-hero" aria-labelledby="sv-standing">
+      <div className="oml-hero-panel">
         {items.length ? (
           <Score items={items} connected={connected} />
         ) : (

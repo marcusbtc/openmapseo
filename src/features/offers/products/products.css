@@ -1,22 +1,5 @@
-.shelf-hero {
-  --focus-ring: var(--color-accent);
-  display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
-  gap: var(--gap-surface);
-  min-width: 0;
-  padding: var(--space-3);
-  border-radius: var(--radius-card);
-  background: radial-gradient(circle at 75% 20%, var(--color-navy) 0, var(--color-navy-side) 70%);
-  color: var(--color-ghost);
-}
-.shelf-hero[data-queue] { grid-template-columns: 276px minmax(0, 1fr) 232px; }
-.shelf-panel {
-  display: flex;
-  flex-direction: column;
-  padding: var(--pad-card);
-  border-radius: var(--radius-tile);
-  background: var(--color-wash-on-navy);
-  box-shadow: inset 0 0 0 1px var(--color-line-on-navy);
+@container conteudo (min-width: 1041px) {
+  .shelf-hero[data-queue] { grid-template-columns: 276px minmax(0, 1fr) 232px; }
 }
 .shelf-score { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 .shelf-score > span { font-size: var(--text-2xl); font-weight: 500; letter-spacing: -0.01em; color: var(--navy-100); }
@@ -92,9 +75,6 @@
 
 .shelf-dialog { width: min(880px, calc(100vw - 32px)); }
 .shelf-guide { width: min(600px, calc(100vw - 32px)); }
-.shelf-dialog-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
-.shelf-dialog-top > button { flex: none; }
-.shelf-dialog-top > div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
 .shelf-form-columns { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: var(--space-5); }
 .shelf-form-preview { display: flex; flex-direction: column; gap: var(--space-2-5); min-width: 0; padding: var(--space-3); border-radius: var(--radius-tile); background: var(--color-navy-side); }
 .shelf-form-preview > p { color: var(--navy-100); }
@@ -108,7 +88,6 @@
 .shelf-photo-text > strong { font-weight: 600; }
 .shelf-photo-text > small { font-size: var(--text-xs); color: var(--oml-t3); }
 .shelf-dialog-end { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--oml-line); }
-.shelf-dialog-main { display: flex; gap: var(--space-2); margin-left: auto; }
 
 .shelf-steps { --step-mark: 26px; display: flex; flex-direction: column; gap: var(--space-5); margin: var(--space-3) 0; padding: 0; list-style: none; counter-reset: shelf-step; }
 .shelf-steps > li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; padding-left: calc(var(--step-mark) + var(--space-3)); counter-increment: shelf-step; }
@@ -122,13 +101,10 @@
 .shelf-copy dd > img { display: block; width: 72px; height: 54px; border-radius: var(--radius-xs); object-fit: cover; }
 
 @container conteudo (max-width: 1040px) {
-  .shelf-hero[data-queue] { grid-template-columns: 276px minmax(0, 1fr); }
   .shelf-queue { grid-column: 1 / -1; }
   .shelf-queue > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 }
 @container conteudo (max-width: 760px) {
-  .shelf-hero,
-  .shelf-hero[data-queue] { grid-template-columns: minmax(0, 1fr); }
   .shelf-stage { grid-row: 2; }
 }
 @container conteudo (max-width: 560px) {

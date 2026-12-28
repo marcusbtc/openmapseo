@@ -10,7 +10,6 @@
   gap: var(--space-4);
   min-width: 0;
 }
-.oml-card.cx-report-card-table { padding-bottom: var(--space-2); }
 .oml-tile {
   background: var(--oml-card);
   color: var(--oml-ink);
@@ -76,11 +75,11 @@
   border: 0;
   box-shadow: var(--oml-shadow-sm);
   border-radius: var(--radius-card);
-  padding: var(--space-4) var(--pad-card);
+  padding: var(--pad-card);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2-5);
+  gap: var(--space-3);
   min-width: 0;
 }
 .oml-empty:not([data-align="center"]):has(> .oml-p):has(> :is(.oml-btn, .oml-btn2)):not(:has(> form)):not(:has(> .oml-form)):not(:has(> .oml-h2)):not(:has(> .oml-h3)) {
@@ -88,7 +87,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2-5) var(--space-4);
+  gap: var(--space-3) var(--space-4);
 }
 .oml-empty > .oml-p { max-width: 66ch; }
 .oml-empty.oml-inline {

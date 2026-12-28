@@ -1,15 +1,3 @@
-.cit-hero {
-  --focus-ring: var(--color-accent);
-  display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
-  gap: var(--gap-surface);
-  min-width: 0;
-  padding: var(--space-3);
-  border-radius: var(--radius-card);
-  background: radial-gradient(circle at 75% 20%, var(--color-navy) 0, var(--color-navy-side) 70%);
-  color: var(--color-ghost);
-}
-.cit-panel { display: flex; flex-direction: column; padding: var(--pad-card); border-radius: var(--radius-tile); background: var(--color-wash-on-navy); box-shadow: inset 0 0 0 1px var(--color-line-on-navy); }
 .cit-score { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 .cit-score > span { font-size: var(--text-2xl); font-weight: 500; letter-spacing: -0.01em; color: var(--navy-100); }
 .cit-pitch { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
@@ -67,7 +55,6 @@
 .cit-clear > svg { flex: none; color: var(--oml-ok); }
 
 @container conteudo (max-width: 780px) {
-  .cit-hero { grid-template-columns: minmax(0, 1fr); }
   .cit-facts { grid-template-columns: minmax(0, 1fr); }
 }
 

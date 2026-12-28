@@ -1,25 +1,6 @@
 .rk-title { display: flex; flex-direction: column; gap: var(--space-1); }
 .rk-settings { align-self: flex-start; }
 
-.rk-hero {
-  --focus-ring: var(--color-accent);
-  display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
-  gap: var(--space-5);
-  min-width: 0;
-  padding: var(--space-3);
-  border-radius: var(--radius-card);
-  background: radial-gradient(circle at 75% 20%, var(--color-navy) 0, var(--color-navy-side) 70%);
-  color: var(--color-ghost);
-}
-.rk-panel {
-  display: flex;
-  flex-direction: column;
-  padding: var(--pad-card);
-  border-radius: var(--radius-tile);
-  background: var(--color-wash-on-navy);
-  box-shadow: inset 0 0 0 1px var(--color-line-on-navy);
-}
 .rk-score { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 .rk-score > span { font-size: var(--text-2xl); font-weight: 500; letter-spacing: -0.01em; color: var(--navy-100); }
 .rk-score-text { margin: var(--space-2-5) 0 0; font-size: var(--text-md); font-weight: 500; line-height: 1.4; text-wrap: pretty; }
@@ -64,12 +45,9 @@
 .rk-chip .rk-move[data-direction="down"] { color: var(--color-error-on-navy); }
 
 .rk-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--gap-surface); }
-.rk-hero.rk-guide { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--pad-card); }
 .rk-guide > .rk-ladder { align-self: stretch; padding: 0; }
 .rk-guide-title { margin: 0; font-size: var(--text-lg); font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
 .rk-meaning { font-size: var(--text-base); line-height: 1.45; color: var(--navy-100); text-wrap: pretty; }
-.rk-dialog { --focus-ring: var(--color-navy); }
-.rk-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
 
 .rk-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-surface); }
 .rk-focus { margin: 0; padding: 0; list-style: none; }
@@ -125,8 +103,7 @@
 .rk-page { max-width: 24ch; font-size: var(--text-sm); overflow-wrap: anywhere; }
 
 @container conteudo (max-width: 780px) {
-  .rk-hero { grid-template-columns: minmax(0, 1fr); }
-  .rk-ladder { padding: var(--space-2); }
+  .rk-ladder { padding: var(--space-2) 0; }
   .rk-pair,
   .rk-start { grid-template-columns: minmax(0, 1fr); }
 }

@@ -29,7 +29,7 @@ export function ClientDialog({ profiles, client }: { profiles: ProfileOption[]; 
         {t(client ? "edit" : "newTitle")}
       </button>
       <dialog ref={dialog} className="oml-dialog" aria-labelledby={title} onClose={() => setOpen(false)}>
-        <div className="cl-dialog-head">
+        <div className="oml-dialog-head">
           <h2 className="oml-h2" id={title}>
             {t(client ? "editTitle" : "newTitle")}
           </h2>

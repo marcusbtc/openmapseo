@@ -110,7 +110,7 @@ export async function QueueScreen({ sp, access, business }: { sp: InboxSearch; a
           </Link>
         </section>
       ) : (
-        <form action={approveSelectedAction} className="oml-col">
+        <form action={approveSelectedAction} className="oml-form">
           <input type="hidden" name="back" value={withBusiness("/app/reviews/queue", business?.id ?? null)} />
           <input type="hidden" name={BUSINESS_PARAM} value={business?.id} />
           <ul className={`oml-card oml-flush ${styles.list}`} aria-label={t("queue.listLabel")}>
@@ -129,7 +129,7 @@ export async function QueueScreen({ sp, access, business }: { sp: InboxSearch; a
           ) : null}
         </form>
       )}
-      <section className="oml-card oml-col" aria-labelledby="queue-recent">
+      <section className="oml-card" aria-labelledby="queue-recent">
         <h2 id="queue-recent" className="oml-h2">
           {t("queue.recent")}
         </h2>

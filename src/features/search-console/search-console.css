@@ -1,7 +1,7 @@
 .sc-fact { display: inline-flex; align-items: center; gap: var(--space-2); }
-.rk-panel .rk-move { font-weight: 500; }
-.rk-panel .rk-move[data-direction="up"] { color: var(--color-success-on-navy); }
-.rk-panel .rk-move[data-direction="down"] { color: var(--color-error-on-navy); }
+.oml-hero-panel .rk-move { font-weight: 500; }
+.oml-hero-panel .rk-move[data-direction="up"] { color: var(--color-success-on-navy); }
+.oml-hero-panel .rk-move[data-direction="down"] { color: var(--color-error-on-navy); }
 .oml-page .sc-google { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 36px; margin-bottom: calc(var(--space-2) * -1); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: 500; color: var(--color-ghost); text-decoration: none; }
 .oml-page .sc-google:hover { text-decoration: underline; text-underline-offset: 3px; }
 .oml-page .sc-google:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
@@ -38,7 +38,7 @@
 .sc-missing { min-height: 380px; }
 .sc-missing-title { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
 .sc-missing-text { margin: var(--space-2-5) 0 0; font-size: var(--text-base); line-height: 1.5; color: var(--navy-100); text-wrap: pretty; }
-.sc-guide { display: flex; flex-direction: column; gap: var(--space-3); align-self: center; min-width: 0; padding: var(--pad-card) var(--pad-card) var(--pad-card) 0; }
+.sc-guide { display: flex; flex-direction: column; gap: var(--space-3); align-self: center; min-width: 0; padding: var(--space-2) var(--space-3) var(--space-2) 0; }
 .sc-guide-title { margin: 0; font-size: var(--text-md); font-weight: 600; line-height: 1.3; }
 .sc-guide > :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
 .sc-guide li { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) 0; border-top: 1px solid var(--color-line-on-navy); }
@@ -53,7 +53,7 @@
 
 @container conteudo (max-width: 780px) {
   .sc-chart,
-  .sc-guide { padding: var(--space-2) var(--pad-card) var(--pad-card); }
+  .sc-guide { padding: var(--space-2) 0; }
   .sc-focus,
   .sc-focus[data-count="2"] { grid-template-columns: minmax(0, 1fr); }
 }

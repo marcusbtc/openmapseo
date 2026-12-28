@@ -120,11 +120,11 @@ Pick a value by its role, never by eye. The same role looks the same on every sc
 | Inside a card, a dialog block, a panel or a fold | `--pad-card` | `20px` |
 | Inside a tile | `--pad-tile` | `16px` |
 | Inside an inset or a notice | `--pad-inset` | `12px 16px` |
-| Between the edge of a navy card and the panel in it | `--space-3` | `12px` |
-| Between two fields of a form | `--space-3` | `12px` |
+| Between the edge of `oml-hero` and the panel in it | `--space-3` | `12px` |
+| Between two fields of a form, beside or below each other | `--space-3` | `12px` |
 | Above and below a row of a list | `--space-3` | `12px` |
 | Between buttons that belong together, and between a group of folds | `--space-2` | `8px` |
-| Between an icon and its text | `--space-2` | `8px` |
+| Between an icon and its text (6px inside a button) | `--space-2` | `8px` |
 | Between a heading and the line under it | `--space-1` | `4px` |
 
 Things that belong together sit closer than things that do not. When a gap looks wrong, check which role it has before you pick another number.
@@ -137,7 +137,7 @@ A line says one of three things.
 |---|---|---|
 | Solid, 1px | Two things are apart | `1px solid var(--oml-line)`. A control uses `--oml-line-2`, and `--oml-line-3` under the pointer |
 | Solid ring, 2px, navy | This one is selected | `inset 0 0 0 2px var(--oml-ink)`, which moves nothing |
-| Dashed, 1.5px | This place is empty and you can fill it | `1.5px dashed var(--oml-line-3)` |
+| Dashed, 1.5px | This place is empty and you can fill it, or a draft is not out yet | `1.5px dashed var(--oml-line-3)` |
 
 A card has a shadow and no border. An inset has a border and no shadow. Nothing has both.
 
@@ -147,11 +147,13 @@ A card has a shadow and no border. An inset has a border and no shadow. Nothing 
 
 - **What can be pressed looks pressable.** A button has a fill or an outline in all three levels. A link in text has an underline. A row or a card that opens something shows an arrow or changes under the pointer.
 - **A list to choose from has one arrow.** Every `select.oml-in` gets its arrow from the shared piece. Do not draw another.
-- **What folds has one arrow, after its name.** Use `oml-fold`. The arrow turns when it opens.
-- **On and off have one switch.** Use `oml-switch` on a checkbox or on a `role="switch"` button. It is green when it is on.
+- **What folds has one arrow.** Use `oml-fold`. The arrow comes after the name, or at the right end of a boxed row, and turns when it opens.
+- **One setting that is on or off is a switch.** Use `oml-switch` on a checkbox or on a `role="switch"` button. It is green when it is on. Several items to pick from are checkboxes.
 - **The header says what the screen is about.** The title is on the left. The business, the period and the actions are on the right.
 - **Tabs between screens sit in their own row under the header line.** They never sit in the header.
-- **One problem has one look.** A broken Google connection is an amber `oml-notice` with the button that fixes it, on every screen.
+- **One problem has one look.** A broken Google connection is an amber `oml-notice` with the button that fixes it. A screen that opens on a navy card says it in the panel of that card instead, as its next step.
+- **The main button of a form comes first.** Cancel sits beside it, and a button that removes something sits alone at the right end.
+- **The text of a table lines up with the title of its card.** `oml-t-scroll` takes care of it.
 - **Every screen has the same width**, so the right edge never moves between two screens.
 
 ## Shared pieces
@@ -168,7 +170,9 @@ Every signed-in screen is built from these classes. `src/ui/styles/oml.css` impo
 | Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px) |
 | Heading | `oml-h1`, `oml-h2` (`oml-h2-lg` is 20px), `oml-h3` |
 | Tag and chip | `oml-tag`, `oml-chip`; tone with `data-tone` (`"ok"` and `"warn"` on tags, `"ok"`, `"warn"` and `"bad"` on chips); `oml-chip-m` sets 13px text |
-| Table | `table.oml-t` inside `oml-t-scroll`. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/m/l/xl` (560, 640, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
+| Table | `table.oml-t` inside `oml-t-scroll`. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/l/xl` (560, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
+| Navy card | `oml-hero` with an `oml-hero-panel`: one number and the next step in the panel, and what explains it beside the panel. `oml-hero-wide` gives the panel more room, and `oml-hero-solo` has no panel. A white block inside it sets `--focus-ring` back to navy |
+| Dialog head | `oml-dialog-head`: the title and the close button |
 | Empty state | `oml-empty`: one sentence (`oml-p`) and the main action of the screen. A form inside it goes in `oml-form` |
 | Disclosure | `details.oml-fold`; with a hairline above `oml-fold-line`; as a boxed row `oml-fold-box`; a stack of them in `oml-folds` |
 | Rank pin | `oml-pin`, round and numbered; band color `oml-r1` to `oml-r4`; your own business `oml-you`; `oml-pin-label` holds a word instead of a number; `oml-pin-phone-s` shrinks a pin on a map on phones |
@@ -304,7 +308,7 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 
 `/app/settings` answers one question: which services this install runs on, and which one is missing. `src/features/settings/settings-screen.css` holds its layout.
 
-- The navy card (`set-hero`) counts the services that are on. A service that is on is a light card; one that is off is a dashed outline on the navy.
+- The navy card (`oml-hero`) counts the services that are on. A service that is on is a light card; one that is off is a dashed outline on the navy.
 - The pear button turns on the first missing service: Google, ranking data, AI, then email. With everything on there is no pear button.
 - Every form opens in a dialog. AI and email take their key there. Google and ranking data live in the server setup, so their dialog lists the steps and the lines to copy.
 - An openmapseo.com account can run the ranking data and the AI instead of own keys. Its card, above "This install", shows the account, its credits, where to buy more and what runs on it. A service on it counts as on, and says `openmapseo.com` where an own key shows its provider.
@@ -341,7 +345,7 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 
 ## Site audit
 
-`/app/site-audit` opens on a navy card (`site-hero`) with one score on the left and the website as Google reads it on the right (`src/features/site-audit/site-preview.tsx`). Each of the six checks is a part of that drawing: the address bar, the loading line, the services, the map, the contact line and the hidden data. A gap is tinted, shows the points it gives back and links to its row in the list of fixes.
+`/app/site-audit` opens on a navy card (`oml-hero`) with one score on the left and the website as Google reads it on the right (`src/features/site-audit/site-preview.tsx`). Each of the six checks is a part of that drawing: the address bar, the loading line, the services, the map, the contact line and the hidden data. A gap is tinted, shows the points it gives back and links to its row in the list of fixes.
 
 - The only pear button runs the six checks and then reads the pages of the site. Both are free.
 - The points of the fixes add up to what is missing from 100 (`pointsBack` in `src/features/site-audit/analyze.ts`).
@@ -353,7 +357,7 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 
 ## Profile health
 
-`/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
+`/app/health` opens on a navy card (`oml-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
 
 - The pear button is the first fix. With nothing to fix, or before the first reading, it is the read button.
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
@@ -387,7 +391,7 @@ The report is what the client opens at `/report/[token]`, as a PDF and in the em
 
 ## My account
 
-`/app/account` opens on a navy card (`ma-hero`, `src/features/account/my-account.css`): who is signed in on the left, and what the account uses on the right.
+`/app/account` opens on a navy card (`oml-hero`): who is signed in on the left, and what the account uses on the right.
 
 - With billing on, owners and managers see the credit balance, the credits spent per day in the last 30 days and the three reads that spent the most. A refund comes off the day of its charge. Everyone else, and every install without billing, sees what their role can do.
 - The name turns into a field in place. Save is the only pear button, and it shows only while the name is being edited. Without a photo, the initials sit on the pear.
@@ -431,7 +435,7 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml/`.
 
 ## Search Console
 
-`/app/search-console` answers three questions in order: how many clicks Google Search brought, what to improve first, and which searches and pages they came through. `src/features/search-console/search-console.css` holds its layout, and the navy card, the panel and the icons come from `rankings.css`.
+`/app/search-console` answers three questions in order: how many clicks Google Search brought, what to improve first, and which searches and pages they came through. `src/features/search-console/search-console.css` holds its layout, the navy card is `oml-hero`, and the figures and icons in it come from `rankings.css`.
 
 - The navy card holds one number, the clicks of the last 28 days, and 12 weekly bars in three groups of 28 days. The pear group is the number in the panel and the sky group is what it is compared with.
 - A website with no clicks yet shows how often it appeared in the same chart and lists.

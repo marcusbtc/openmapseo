@@ -40,8 +40,8 @@ export function ReportHero({ month, monthFull, counts, next, language, children 
   const ready = total - counts.missing;
   const nextText = !next ? null : next.kind === "build" ? t("nextBuild", { n: next.count, month }) : next.kind === "check" ? t("nextCheck", { client: next.client }) : next.kind === "wait" ? t("nextWait", { n: next.count }) : t("nextDone", { month });
   return (
-    <section className="rl-hero" aria-labelledby="rl-month">
-      <div className="rl-hero-text">
+    <section className="oml-hero oml-hero-wide rl-hero" aria-labelledby="rl-month">
+      <div className="oml-hero-panel">
         <h2 id="rl-month" className="rl-hero-month">
           {monthFull}
         </h2>

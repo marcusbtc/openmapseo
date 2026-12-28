@@ -85,8 +85,8 @@ function Change({ change, t }: { change: number | null; t: CitationTexts }) {
 
 export function CitationHero({ nap, lanes, standing, total, t, children }: { nap: NapBase; lanes: Record<Lane, LaneItem[]> | null; standing: Standing | null; total: LaneItem[]; t: CitationTexts; children: ReactNode }) {
   return (
-    <section className="cit-hero" aria-labelledby="cit-standing">
-      <div className="cit-panel">
+    <section className="oml-hero cit-hero" aria-labelledby="cit-standing">
+      <div className="oml-hero-panel">
         {standing ? (
           <>
             <p className="cit-score">

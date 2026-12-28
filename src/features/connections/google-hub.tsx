@@ -97,8 +97,8 @@ export function GoogleHub({ state, status, tone, email, read, totals, accounts, 
   const t = useTranslations("app.telas.connectionsPanel");
   const linked = accounts.shown.length > 0;
   return (
-    <section className="cn-hero" data-state={state} aria-label={t("hubLabel")}>
-      <div className="cn-panel">
+    <section className="oml-hero oml-hero-wide cn-hero" data-state={state} aria-label={t("hubLabel")}>
+      <div className="oml-hero-panel cn-panel">
         <p className="cn-status" data-tone={tone}>
           {status}
         </p>

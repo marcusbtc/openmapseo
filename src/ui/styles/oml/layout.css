@@ -36,6 +36,8 @@
   font-size: 28px;
   font-weight: 600;
 }
+:is(.oml-g2, .oml-g3, .oml-g4):has(> .oml-lb) { gap: var(--space-3); }
+.oml-card :is(.oml-g2, .oml-g3, .oml-g4):has(> .oml-tile):not(:has(> :not(.oml-tile))) { border-radius: var(--radius-tile); box-shadow: var(--oml-shadow-sm); }
 .oml-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .oml-col { display: flex; flex-direction: column; gap: var(--space-2-5); min-width: 0; }
 .oml-sp { justify-content: space-between; }
@@ -122,4 +124,4 @@
 .oml-r3 { background: var(--color-rank-low); }
 .oml-r4 { background: var(--color-error); }
 
-.oml-t-scroll { max-width: 100%; min-width: 0; overflow-x: auto; }
+.oml-t-scroll { margin-inline: calc(-1 * var(--space-3)); min-width: 0; overflow-x: auto; }

@@ -56,7 +56,6 @@
 
 @container (max-width: 560px) {
   .health-history-list li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 var(--space-2-5); }
-  .health-history-date { min-height: 32px; }
   .health-history-score { grid-column: 3; grid-row: 1; text-align: right; }
   .health-history-tag { grid-column: 2; grid-row: 1; }
   .health-history-change { grid-column: 1 / -1; }

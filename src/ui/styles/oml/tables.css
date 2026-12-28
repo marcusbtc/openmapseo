@@ -28,7 +28,6 @@ table.oml-t :is(th, td).oml-t-num { text-align: right; font-variant-numeric: tab
 table.oml-t.oml-t-tabular { font-variant-numeric: tabular-nums; }
 table.oml-t.oml-t-fixed { table-layout: fixed; }
 table.oml-t.oml-t-min-s { min-width: 560px; }
-table.oml-t.oml-t-min-m { min-width: 640px; }
 table.oml-t.oml-t-min-l { min-width: 760px; }
 table.oml-t.oml-t-min-xl { min-width: 860px; }
 table.oml-t.oml-t-rowhead tbody th { padding: var(--space-3); text-align: left; font-size: var(--text-base); font-weight: 500; color: var(--oml-ink); overflow-wrap: anywhere; }

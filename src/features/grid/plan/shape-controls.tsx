@@ -17,8 +17,8 @@ export function SizeMenu({ label, sizes, size, sizeText, disabled, onPick }: { l
       <details className="gr-menu" ref={menu}>
         <summary className="oml-in gr-choice" aria-label={`${label}: ${sizeText}`} aria-disabled={disabled || undefined}>
           <span>{sizeText}</span>
-          <svg className="gr-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <svg className="gr-arrow" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
+            <path d="M.5.5 5 5 9.5.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           </svg>
         </summary>
         <div className="oml-tile gr-menu-list" role="group" aria-label={label}>

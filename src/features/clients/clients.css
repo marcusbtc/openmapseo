@@ -26,7 +26,6 @@
 .cl-start-map { display: grid; place-items: center; padding: var(--space-6); background: radial-gradient(circle at 50% 50%, var(--color-navy) 0, var(--color-navy-side) 75%); }
 .cl-start-map .cl-pins { width: min(100%, 260px); height: auto; }
 
-.cl-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
 .cl-locations { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
 .cl-locations > legend { padding: 0; }
 .cl-locations-list { display: flex; flex-direction: column; gap: var(--space-0-5); max-height: 260px; overflow: auto; padding: var(--space-1); border: 1px solid var(--oml-line-2); border-radius: var(--radius-control); }

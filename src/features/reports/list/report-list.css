@@ -1,5 +1,3 @@
-.rl-hero { --focus-ring: var(--color-accent); display: grid; grid-template-columns: minmax(290px, 0.9fr) minmax(0, 1.1fr); min-width: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--color-navy); color: var(--color-ghost); }
-.rl-hero-text { display: flex; flex-direction: column; min-width: 0; padding: var(--pad-card); }
 .rl-hero-month { margin: 0; font-size: var(--text-base); font-weight: 500; color: var(--navy-100); }
 .rl-hero-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: var(--space-3) 0 0; font-size: var(--text-md); font-weight: 500; }
 .rl-hero-count strong { font-size: 56px; font-weight: 600; line-height: 1.05; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
@@ -20,7 +18,7 @@
 .rl-hero-form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .rl-hero-problem { margin: 0; font-size: var(--text-sm); color: var(--color-error-on-navy); }
 
-.rl-hero-paper { display: flex; justify-content: center; min-width: 0; max-height: 400px; padding: var(--pad-card) var(--pad-card) 0; overflow: hidden; background: var(--color-navy-side); }
+.rl-hero-paper { display: flex; justify-content: center; min-width: 0; max-height: 400px; margin-bottom: calc(-1 * var(--space-3)); padding: var(--space-3) var(--space-3) 0; overflow: hidden; }
 .rl-paper-none { align-self: center; max-width: 34ch; margin: 0 0 var(--pad-card); font-size: var(--text-base); line-height: 1.5; text-align: center; color: var(--navy-100); }
 .oml-page .rl-paper { display: flex; flex-direction: column; gap: var(--space-2); width: min(100%, 440px); height: fit-content; min-height: 400px; padding: 0 var(--pad-card) var(--pad-card); border-top: 4px solid var(--brand); border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--color-ghost); color: var(--color-navy); text-decoration: none; transition: transform var(--duration) var(--curve); }
 .oml-page .rl-paper:hover { transform: translateY(-4px); }
@@ -63,7 +61,6 @@
 .rl-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .rl-problem { flex-basis: 100%; }
 
-.rl-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .rl-dialog > * + * { margin-top: var(--space-4); }
 .rl-option { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--oml-line); }
 .rl-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
@@ -85,7 +82,6 @@
   .rl-cell:has(.rl-cell-none) { display: none; }
 }
 @container conteudo (max-width: 700px) {
-  .rl-hero { grid-template-columns: minmax(0, 1fr); }
   .rl-hero-paper { max-height: 300px; }
   .rl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rl-state { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

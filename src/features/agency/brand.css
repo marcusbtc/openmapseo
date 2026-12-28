@@ -56,7 +56,9 @@
 .br-clients { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .br-search { max-width: 240px; }
 .oml-page .br-client { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px var(--oml-line-2); color: var(--oml-ink); text-decoration: none; transition: box-shadow var(--duration-short) var(--curve); }
-.oml-page .br-client:hover { box-shadow: inset 0 0 0 1px var(--oml-line-3); }
+.oml-page .br-client:not([data-started]) { border: 1.5px dashed var(--oml-line-3); box-shadow: none; }
+.oml-page .br-client[data-started]:hover { box-shadow: inset 0 0 0 1px var(--oml-line-3); }
+.oml-page .br-client:not([data-started]):hover { border-color: var(--color-navy); }
 .br-client-face { display: grid; place-items: center; height: 96px; margin: 1px 1px 0; padding: var(--pad-inset); border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--oml-washed); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--oml-t3); }
 .br-client[data-started] .br-client-face { background: var(--color-ghost); color: var(--color-navy); border-bottom: 1px solid var(--oml-line); }
 .br-client-face img { min-width: 0; max-width: 100%; height: 56px; object-fit: contain; }
