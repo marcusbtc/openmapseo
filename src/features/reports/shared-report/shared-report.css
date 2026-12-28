@@ -44,9 +44,8 @@
 .rp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-surface); max-width: 1120px; margin: 0 auto; }
 .rp-kpi { display: flex; flex-direction: column; gap: var(--space-1-5); padding: var(--pad-card); border-radius: var(--radius-card); background: var(--color-ghost); color: var(--color-navy); }
 .rp-kpi-label { margin: 0; font-size: var(--text-sm); color: var(--navy-800); }
-.rp-kpi-value { margin: var(--space-1) 0 0; font-size: var(--text-3xl); line-height: 1; letter-spacing: -0.03em; font-weight: 500; }
+.rp-kpi-value { margin: var(--space-1) 0 0; font-size: var(--text-3xl); line-height: 1; letter-spacing: -0.03em; font-weight: 600; }
 .rp-kpi-value[data-empty] { color: var(--navy-400); }
-.rp-kpi-suffix { margin-left: var(--space-0-5); font-size: 0.45em; color: var(--navy-800); letter-spacing: 0; }
 .rp-kpi-note { margin: 0; font-size: var(--text-sm); color: var(--navy-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .rp-body { max-width: 1120px; margin: 0 auto; padding: var(--space-6) clamp(var(--space-4), 5vw, var(--space-7)) var(--space-7); box-sizing: content-box; }

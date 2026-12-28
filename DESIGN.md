@@ -430,7 +430,7 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml/`.
 - Buttons: `oml-btn` (lime, primary action), `oml-btn2` (light), `oml-btn3` (quiet fill). `oml-sm` makes them smaller.
 - Fields: `oml-lb` (label), `oml-in` (input, select, textarea), `oml-hint`.
 - Text: `oml-k`, `oml-h1`, `oml-h2`, `oml-h3`, `oml-p`, `oml-s`, `oml-num`, `oml-mono`.
-- Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
+- Other: `oml-chip`, `oml-tag`, `oml-seg` (44px tall, the height of a field, so both line up in a form), `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
 - Add the screen to `APP_ROUTES` in `src/ui/app/routes.ts`, so the top bar can name it. `src/ui/app/routes.test.ts` fails on a screen without a name.
 - New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.
 

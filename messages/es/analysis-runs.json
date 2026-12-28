@@ -24,6 +24,8 @@
       "analysisKind": "Tipo de análisis",
       "postsTitle": "Análisis de publicaciones",
       "postsLede": "Con qué frecuencia publica este negocio en Google y qué hacer ahora",
+      "postsNoProfile": "Conecta tu perfil de Google para ver con qué frecuencia publica",
+      "postsConnect": "Conectar un perfil",
       "cardTitle": "Tarjeta de reseña",
       "cardLede": "Un QR que abre el formulario de reseña de Google de este negocio. Imprímelo o guárdalo.",
       "cardNeedsPlace": "Abre esta tarjeta desde la extensión, en un perfil de Google Maps",

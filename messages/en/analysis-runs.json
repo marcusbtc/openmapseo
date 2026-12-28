@@ -24,6 +24,8 @@
       "analysisKind": "Kind of analysis",
       "postsTitle": "Posts analysis",
       "postsLede": "How often this business posts on Google, and what to do next",
+      "postsNoProfile": "Connect your Google profile to see how often it posts",
+      "postsConnect": "Connect a profile",
       "cardTitle": "Review card",
       "cardLede": "A QR code that opens the Google review form for this business. Print it or save it.",
       "cardNeedsPlace": "Open this card from a Google Maps profile in the extension",
