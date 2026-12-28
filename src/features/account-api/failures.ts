@@ -203,6 +203,7 @@ const KNOWN: Record<string, Known> = {
   ilegivel: UNREADABLE,
   conta: UNREADABLE,
   em_andamento: { status: 409, code: "in_progress", message: "This read is already running. Retry with the same idempotency_key." },
+  outcome_unknown: { status: 409, code: "outcome_unknown", message: "The first call with this idempotency_key stopped before it stored a result, so its action may have happened. Check that first. To run it again, send a new idempotency_key." },
   sem_acesso: NOT_CONFIGURED,
   config: NOT_CONFIGURED,
   indisponivel: NOT_CONFIGURED,
