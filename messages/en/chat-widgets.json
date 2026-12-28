@@ -18,7 +18,12 @@
       "planned": "{total} pins to check",
       "credits": "Credits spent",
       "askForMap": "Ask for this grid to see the map",
-      "noPins": "This grid has no pins"
+      "noPins": "This grid has no pins",
+      "when": "Date of the reading",
+      "whose": "Whose positions to show",
+      "beforeFailed": "The earlier reading did not come. Try again.",
+      "pinHint": "Choose a pin to see who appears there",
+      "atPin": "Row {row}, column {col}"
     },
     "competitors": {
       "title": "{term} in {city}",
@@ -36,7 +41,16 @@
       "shown": "{shown} of {total}",
       "none": "No reviews match this request",
       "neverFetched": "The reviews of this business were not fetched from Google yet",
-      "refused": "Google did not accept the reply. {reason}"
+      "refused": "Google did not accept the reply. {reason}",
+      "all": "All",
+      "waitingReply": "Without a reply ({n})",
+      "replyTo": "Reply to {name}",
+      "publishOnGoogle": "Publish on Google",
+      "goesPublic": "Everyone will see this reply on Google.",
+      "publish": "Publish now",
+      "publishing": "Publishing",
+      "back": "Go back to the text",
+      "queued": "Google is busy. The reply is approved and goes out on the next try."
     },
     "post": {
       "publishedOn": "Published {date}",

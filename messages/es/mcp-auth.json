@@ -72,6 +72,147 @@
         "run": "Ejecutar",
         "billing": "Cobro",
         "install": "Instalación propia: gasta créditos en datos e IA"
+      },
+      "limit": {
+        "title": "Límite diario sin preguntar",
+        "lede": "Los agentes pueden gastar hasta este número de créditos cada 24 horas sin preguntarte. Por encima, o con 0, preguntan siempre. Publicar, borrar y crear campañas siempre piden un sí.",
+        "field": "Créditos cada 24 horas",
+        "save": "Guardar",
+        "left": "Quedan {left} ahora"
+      }
+    },
+    "approval": {
+      "title": "{client} pide tu aprobación",
+      "lede": "Todavía no se hizo nada. Aprueba solo lo que quieres. Desmarca lo que no quieres.",
+      "earlier": "Se pidió antes que los demás. Márcalo si todavía lo quieres.",
+      "kind": {
+        "measure": "Nuevo mapa de posiciones",
+        "campaign": "Nueva campaña",
+        "replies": "Publicar respuestas en Google",
+        "post": "Publicar una publicación en Google"
+      },
+      "act": {
+        "spend": "Gastar créditos",
+        "publish": "Publicar o cambiar en Google",
+        "delete": "Borrar o desconectar",
+        "change": "Cambiar algo en la cuenta"
+      },
+      "measures": "“{keywords}” en {pins} puntos alrededor de {business}",
+      "frequency": {
+        "daily": "Cada día",
+        "weekly": "Cada semana",
+        "biweekly": "Cada dos semanas",
+        "monthly": "Cada mes"
+      },
+      "startsNow": "La primera medición empieza ahora",
+      "startsLater": "La primera medición espera su día y su hora",
+      "replyTo": "Para {author}, {stars} estrellas · {business}",
+      "replyUnknown": "Para una reseña que este agente no ve",
+      "onlyBusiness": "El negocio conectado",
+      "when": "{day} a las {time}",
+      "tool": "Herramienta",
+      "cost": "{credits, plural, one {Cuesta # crédito} other {Cuesta # créditos}}",
+      "costEachRun": "Cuesta {credits} créditos por medición, unos {monthly} al mes hasta que la pauses",
+      "total": "{credits, plural, one {# crédito ahora} other {# créditos ahora}} por todo lo que hay aquí. Tu saldo es {balance}.",
+      "approve": "{count, plural, one {Aprobar} other {Aprobar lo marcado}}",
+      "decline": "Rechazar",
+      "approved": {
+        "title": "Aprobado",
+        "lede": "Vuelve a tu agente y dile que aprobaste. Entonces hará el trabajo."
+      },
+      "declined": {
+        "title": "Rechazado",
+        "lede": "No se hizo nada. Puedes volver a tu agente."
+      },
+      "none": {
+        "title": "No se aprobó nada",
+        "lede": "No había nada marcado, o alguien ya había respondido. Vuelve a tu agente y pídelo de nuevo."
+      },
+      "decided": {
+        "title": "Ya respondido",
+        "lede": "Alguien de esta cuenta ya respondió a este pedido. Vuelve a tu agente."
+      },
+      "expired": {
+        "title": "Este enlace ya no funciona",
+        "lede": "Dura 24 horas y solo funciona con la cuenta que usa tu agente. Pide un enlace nuevo a tu agente."
+      },
+      "role": {
+        "title": "Pide ayuda a un dueño o gerente",
+        "lede": "Solo un dueño o gerente de la cuenta puede aprobar lo que hace un agente."
+      },
+      "limitLink": "Dejar que los agentes gasten algunos créditos al día sin preguntar",
+      "toolName": {
+        "revoke_grid_link": "Desactivar el enlace de un mapa compartido",
+        "run_health": "Revisar la salud del perfil",
+        "run_competitors": "Buscar los competidores",
+        "run_citations": "Revisar las citas",
+        "run_lead_search": "Buscar posibles clientes",
+        "update_campaign": "Cambiar una campaña",
+        "resume_campaign": "Reanudar una campaña",
+        "delete_campaign": "Borrar una campaña",
+        "run_campaign_now": "Ejecutar una campaña ahora",
+        "research_keywords": "Investigar palabras clave",
+        "run_rankings": "Revisar las posiciones en Google",
+        "run_ai_overview": "Revisar las respuestas de las búsquedas con IA",
+        "run_domain_analysis": "Analizar un sitio",
+        "run_keyword_gap": "Comparar palabras clave con un competidor",
+        "run_question_search": "Buscar las preguntas que la gente le hace a Google",
+        "save_ai_visibility_schedule": "Programar las revisiones de las búsquedas con IA",
+        "resume_ai_visibility_schedule": "Reanudar las revisiones de las búsquedas con IA",
+        "run_ai_visibility_schedule_now": "Ejecutar ahora las revisiones de las búsquedas con IA",
+        "delete_ai_visibility_schedule": "Borrar la programación de las búsquedas con IA",
+        "run_ai_grid": "Medir un mapa de respuestas de IA",
+        "research_ai_prompts": "Sugerir preguntas para las búsquedas con IA",
+        "run_analysis": "Analizar un negocio en Google",
+        "run_pre_analysis": "Hacer el preanálisis de un negocio",
+        "find_business": "Encontrar un negocio en Google",
+        "remove_citation_directory": "Quitar un directorio de citas",
+        "revoke_data_feed_token": "Desactivar la clave del feed de datos",
+        "draft_review_reply": "Escribir con IA la respuesta de una reseña",
+        "draft_review_replies_bulk": "Escribir con IA las respuestas de reseñas",
+        "set_review_auto_reply": "Cambiar las respuestas automáticas de reseñas",
+        "run_review_themes": "Encontrar los temas de las reseñas",
+        "run_competitor_review_themes": "Encontrar los temas de las reseñas de los competidores",
+        "write_post_draft": "Escribir una publicación con IA",
+        "fill_post_month": "Escribir un mes de publicaciones con IA",
+        "generate_post_image": "Crear una imagen para una publicación",
+        "delete_post": "Borrar una publicación",
+        "publish_google_post": "Publicar una publicación en Google",
+        "update_alert_settings": "Cambiar las alertas y quién las recibe",
+        "set_tracking_schedule": "Programar revisiones automáticas",
+        "delete_client": "Borrar un cliente",
+        "delete_product": "Borrar un producto",
+        "delete_service": "Borrar un servicio",
+        "connect_profile": "Conectar un negocio",
+        "save_google_listing": "Cambiar la ficha en Google",
+        "send_google_services": "Cambiar los servicios en Google",
+        "enable_protection": "Activar la protección del perfil",
+        "keep_profile_change": "Mantener un cambio hecho en Google",
+        "restore_profile_change": "Deshacer un cambio hecho en Google",
+        "update_profile_fields": "Cambiar el perfil en Google",
+        "write_business_description": "Cambiar la descripción en Google",
+        "run_profile_recommendations": "Hacer recomendaciones para el perfil",
+        "suggest_keywords_ai": "Sugerir palabras clave con IA",
+        "get_keyword_volume": "Leer el volumen de búsqueda de palabras clave",
+        "delete_keyword_list": "Borrar una lista de palabras clave",
+        "cluster_keyword_list": "Agrupar una lista de palabras clave",
+        "add_keyword_list_volume": "Agregar el volumen de búsqueda a una lista",
+        "save_report_schedule": "Enviar informes por correo cada mes",
+        "send_report": "Enviar un informe por correo",
+        "check_alerts": "Revisar las alertas ahora",
+        "send_test_alert": "Enviar una alerta de prueba",
+        "disconnect_google": "Desconectar Google",
+        "revoke_api_key": "Desactivar una clave de API",
+        "invite_team_member": "Invitar a una persona al equipo",
+        "revoke_team_invite": "Cancelar una invitación al equipo",
+        "update_team_member": "Cambiar lo que puede hacer una persona del equipo",
+        "remove_team_member": "Quitar a una persona del equipo",
+        "delete_webhook": "Borrar un webhook",
+        "revoke_connected_agent": "Desconectar un agente",
+        "connect_google_with_token": "Conectar Google con una clave",
+        "cancel_subscription": "Cancelar la suscripción",
+        "run_grid": "Medir un mapa de posiciones",
+        "create_campaign": "Crear una campaña"
       }
     }
   }

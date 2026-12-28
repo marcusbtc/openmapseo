@@ -63,9 +63,9 @@ export function canUse(key: AccountKey, action: AccountAction): boolean {
   return action.scope === "any" || scopesOf(key).includes(action.scope);
 }
 
-export async function usableActions(context: AccountContext): Promise<AccountAction[]> {
+export async function usableActions(context: AccountContext, actions: readonly AccountAction[] = ACCOUNT_ACTIONS): Promise<AccountAction[]> {
   const person = await keyPerson(context);
-  return ACCOUNT_ACTIONS.filter((action) => canUse(context.key, action) && !refusal(person, action.permission));
+  return actions.filter((action) => canUse(context.key, action) && !refusal(person, action.permission));
 }
 
 const getAccount = defineAction({
@@ -242,10 +242,14 @@ function jsonSchema(schema: z.ZodType, io: "input" | "output"): Record<string, u
   return converted;
 }
 
-export function inputJsonSchema(action: AccountAction): Record<string, unknown> {
-  return jsonSchema(action.input, "input");
+function oncePerAction(schemaOf: (action: AccountAction) => Record<string, unknown>) {
+  const known = new WeakMap<AccountAction, Record<string, unknown>>();
+  return (action: AccountAction): Record<string, unknown> => {
+    const schema = known.get(action) ?? schemaOf(action);
+    known.set(action, schema);
+    return schema;
+  };
 }
 
-export function outputJsonSchema(action: AccountAction): Record<string, unknown> {
-  return jsonSchema(action.output, "output");
-}
+export const inputJsonSchema = oncePerAction((action) => jsonSchema(action.input, "input"));
+export const outputJsonSchema = oncePerAction((action) => jsonSchema(action.output, "output"));

@@ -45,3 +45,17 @@ openmapseo.com offers one more, `install`, for an Open Map SEO on its own server
 `connect_google_business` returns a link (and a QR code of it) for a person to open in a browser. It works for one hour and only for a person of the same account. The link starts the usual Google connection and ends on a page that says the person can go back to the agent. `get_google_connection` says whether Google is connected, how many businesses Google listed, which are in use, and the page where a person picks them.
 
 The MCP server instructions tell the agent the order for a new person: sign in, connect Google, choose businesses, then use the tools. On openmapseo.com they also say how to [buy credits](https://openmapseo.com/docs/buy-credits) when the account is locked.
+
+## Approving what an agent asks
+
+The short list of tools (`/api/account/mcp?tools=best`) never spends, publishes, writes to other people or deletes on the word of the agent. The full list, a REST call and a script with a key work as before, without this step.
+
+| The app of the agent | What the person sees |
+| --- | --- |
+| Can open a form in a window (protocol 2026-07-28 with form elicitation) | A window of that app with what the call does and costs. When it closes without an answer, `confirmation_required` with the link of the next row |
+| Any other | `confirmation_required` with a link to `/oauth/approval?id=…`, where the person checks what they want and approves or declines |
+
+- The page needs a signed-in person of the account who may manage it. It shows every request that the same agent made within half an hour. The ones older than the last answer of the agent start without a check.
+- The yes is stored in `agent_approvals` for one exact call: tool, arguments, agent and what it does. The agent sends that call again and it runs once. The link lasts 24 hours, and the same call can be repeated for 30 minutes after it ran, with the same result and no new charge.
+- **Connections → API and MCP → Daily limit without asking** lets agents spend a number of credits every 24 hours without a yes. It starts at 0, and the setting appears after an agent asked for the first approval, in a window or on the page. It covers one-off readings with a fixed price, and never a campaign, a publication or a deletion. The limit is reserved before the call and does not come back when the call fails.
+- No tool can approve a request or change the limit.

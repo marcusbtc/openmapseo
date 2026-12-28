@@ -1,6 +1,6 @@
-import { AUTHORIZE_PATH, GOOGLE_CONNECT_PATH } from "@/platform/auth/agents/paths";
+import { APPROVAL_PATH, AUTHORIZE_PATH, GOOGLE_CONNECT_PATH } from "@/platform/auth/agents/paths";
 
-const RETURN_PATHS = [AUTHORIZE_PATH, GOOGLE_CONNECT_PATH];
+const RETURN_PATHS = [AUTHORIZE_PATH, GOOGLE_CONNECT_PATH, APPROVAL_PATH];
 const MAX_RETURN_LENGTH = 6000;
 const PROBE_ORIGIN = "http://return.invalid";
 
