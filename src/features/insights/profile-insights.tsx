@@ -219,7 +219,7 @@ function NotLinked({ name, t }: { name: string; t: InsightsT }) {
   return (
     <section className="oml-empty" data-insights="unlinked">
       <p className="oml-p">{name ? t("notLinked", { name }) : t("noBusiness")}</p>
-      <Link prefetch={false} className="oml-btn2" href="/app/connections" data-connect-google="">
+      <Link prefetch={false} className="oml-btn" href="/app/connections" data-connect-google="">
         {t("linkInConnections")}
       </Link>
     </section>

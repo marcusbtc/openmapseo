@@ -186,7 +186,7 @@ export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSi
       {suggest ? <KeywordSuggestions config={suggest} picked={[keyword]} onPick={setKeyword} disabled={pending} /> : null}
       <SizeMenu label={t.size} sizes={sizes} size={size} sizeText={sizeText} disabled={pending} onPick={pickSize} />
       <SpacingChoice label={t.spacing} spacings={spacings} spacing={spacing} disabled={pending} onPick={pickSpacing} />
-      <div className="oml-row">
+      <div className="oml-row gr-run">
         <button className="oml-btn" type="submit" disabled={pending} data-grid="run" data-pins={count}>
           {pending ? t.running : count === 1 ? t.runPin : fill(t.runPins, { n: count })}
         </button>

@@ -95,8 +95,7 @@ export function GridSharePage({ grid, brand, texts, lang, pdfHref }: { grid: Gri
           <div className="rp-kpi">
             <dt className="rp-kpi-label">{texts.solv}</dt>
             <dd className="rp-kpi-value" data-share="top3">
-              {view.solv}
-              <span className="rp-kpi-suffix">%</span>
+              {view.solv}%
             </dd>
             <dd className="rp-kpi-note">{fillText(texts.solvNote, { top3: view.inTop3, total: view.total })}</dd>
           </div>

@@ -58,7 +58,7 @@
 .oml-notice > svg { flex: none; margin-top: var(--space-0-5); }
 .oml-notice a:not(.oml-btn, .oml-btn2, .oml-btn3) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
-.oml-seg { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--oml-line); border-radius: var(--radius-tile); background: var(--oml-washed); }
+.oml-seg { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: calc(var(--space-1) - 1px); border: 1px solid var(--oml-line); border-radius: var(--radius-tile); background: var(--oml-washed); }
 .oml-seg :is(a, button),
 .oml-page .oml-seg :is(a, button) {
   display: inline-flex;

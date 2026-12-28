@@ -16,6 +16,7 @@
 .gr-about { overflow-wrap: anywhere; }
 
 .gr-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.gr-run { min-height: var(--control-height); }
 .gr-field { flex: 0 1 180px; }
 .gr-field--keyword { flex-basis: 220px; }
 
