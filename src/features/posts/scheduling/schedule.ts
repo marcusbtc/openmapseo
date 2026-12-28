@@ -1,3 +1,5 @@
+import { oneAtATime } from "@/platform/one-at-a-time";
+
 import { dirPosts, readScheduleFrom, storeScheduleIn } from "../archive";
 import { apply, type PostSchedule, type Command, type PostError } from "../model";
 import { EVERY_POST, mayChange, type PostReach } from "../post-scope";
@@ -7,19 +9,7 @@ const EMPTY_SCHEDULE: PostSchedule = { posts: [] };
 
 export type ScheduleFailure = { ok: false; error: "ilegivel" | "conta" };
 
-const queues = new Map<string, Promise<unknown>>();
-
-export async function serialized<T>(accountId: string, run: () => Promise<T>): Promise<T> {
-  const previous = queues.get(accountId) ?? Promise.resolve();
-  const current = previous.catch(() => undefined).then(run);
-  const settled = current.catch(() => undefined);
-  queues.set(accountId, settled);
-  try {
-    return await current;
-  } finally {
-    if (queues.get(accountId) === settled) queues.delete(accountId);
-  }
-}
+export const serialized = oneAtATime();
 
 export async function readAccountSchedule(accountId: string): Promise<{ ok: true; schedule: PostSchedule } | ScheduleFailure> {
   const reading = await readScheduleFrom(dirPosts(), accountId);

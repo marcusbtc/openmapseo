@@ -9,8 +9,8 @@ import { dirPosts } from "../archive";
 import { googleInputOf } from "../google-post/google-input";
 import { apply, dayOf, type PostSchedule, type Post, type PostErrorCode } from "../model";
 import { businessForSchedule, businessTarget, pauseSchedule, soleLinkedBusiness } from "../post-business";
-import { readPublications, recordPublication } from "../published";
-import { earlierAttempt, listWithGoogle, mayBeOnGoogle, STOPPED, type EarlierAttempt, type ListGooglePosts } from "./already-on-google";
+import { otherGoogleNames, readPublications, recordPublication } from "../published";
+import { earlierAttempt, listWithGoogle, mayBeOnGoogle, STOPPED, type ListGooglePosts } from "./already-on-google";
 import { readAccountSchedule, serialized, storeAccountSchedule } from "./schedule";
 import { afterFailure, checkWhen, CLAIM_MS, type WhenProblem } from "../schedule-rules";
 import { readSchedules, scheduleView } from "./schedule-store";
@@ -18,6 +18,7 @@ import { isClockTime, isTimeZone, zonedInstant } from "./time-zone";
 
 const NETWORK = "GOOGLE_BUSINESS" as const;
 const BATCH = 50;
+const UNREADABLE_RETRY_MS = 5 * 60 * 1000;
 
 export type PublishDeps = {
   publish: (accountId: string, language: string, post: Post, target: string, location: string) => Promise<PublishResult>;
@@ -29,7 +30,8 @@ async function publishWithGoogle(accountId: string, language: string, post: Post
   const input = googleInputOf(post);
   const preview = preparePost(accountId, target, input, location);
   if (!preview.ok) return preview;
-  return publishPost(accountId, language, { target, input, signature: preview.signature, confirmed: true }, location);
+  const othersPosts = await otherGoogleNames(dirPosts(), accountId, post.id);
+  return publishPost(accountId, language, { target, input, signature: preview.signature, confirmed: true, othersPosts }, location);
 }
 
 async function notifyWithAlerts(accountId: string, failure: { postId: string; title: string; code: string; detail: string | null }): Promise<void> {
@@ -132,12 +134,18 @@ export async function cancelSchedule(accountId: string, postId: string): Promise
 
 export type RunSummary = { due: number; published: number; retried: number; failed: number; dropped: number; stopped: number; paused: number };
 
-async function claim(id: string, now: Date): Promise<boolean> {
+function clockFrom(start: Date): () => Date {
+  const began = Date.now();
+  return () => new Date(start.getTime() + Date.now() - began);
+}
+
+async function claim(id: string, now: Date): Promise<Date | null> {
+  const claimedUntil = new Date(now.getTime() + CLAIM_MS);
   const claimed = await db.scheduledPost.updateMany({
     where: { id, status: "scheduled", nextAttemptAt: { lte: now } },
-    data: { status: "publishing", claimedUntil: new Date(now.getTime() + CLAIM_MS), attempts: { increment: 1 } },
+    data: { status: "publishing", claimedUntil, attempts: { increment: 1 } },
   });
-  return claimed.count === 1;
+  return claimed.count === 1 ? claimedUntil : null;
 }
 
 async function releaseStopped(now: Date, deps: PublishDeps): Promise<{ stopped: number; published: number }> {
@@ -161,25 +169,29 @@ async function releaseStopped(now: Date, deps: PublishDeps): Promise<{ stopped: 
   return released;
 }
 
-async function stoppedAttempt(row: ScheduledRow, deps: PublishDeps): Promise<EarlierAttempt> {
+async function stoppedAttempt(row: ScheduledRow, deps: PublishDeps): Promise<{ known: boolean; post: { name: string } | null }> {
   try {
+    const recorded = (await readPublications(dirPosts(), row.accountId))[row.postId];
+    if (recorded) return { known: true, post: { name: recorded.googleName } };
     const reading = await readAccountSchedule(row.accountId);
     const post = reading.ok ? reading.schedule.posts.find((item) => item.id === row.postId) : undefined;
     const business = post ? await businessForSchedule(row.accountId, row, post) : null;
-    return post && business?.ok ? await earlierAttempt(deps.list, row, post, business.location) : { known: false };
+    if (!post || !business?.ok) return { known: false, post: null };
+    const earlier = await earlierAttempt(deps.list, row, post, business.location);
+    return { known: earlier.known, post: earlier.known ? earlier.post : null };
   } catch (error) {
     await reportJobError("scheduled-posts", error, { accountId: row.accountId });
-    return { known: false };
+    return { known: false, post: null };
   }
 }
 
-async function savePublished(row: Pick<ScheduledRow, "id" | "accountId" | "postId">, googleName: string): Promise<void> {
+async function savePublished(row: Pick<ScheduledRow, "id" | "accountId" | "postId" | "claimedUntil">, googleName: string): Promise<void> {
   const publishedAt = new Date();
+  await recordPublication(dirPosts(), row.accountId, row.postId, { at: publishedAt.toISOString(), googleName });
   await db.scheduledPost.updateMany({
-    where: { id: row.id, status: "publishing" },
+    where: { id: row.id, OR: [{ status: "publishing", claimedUntil: row.claimedUntil }, { status: "failed", errorCode: STOPPED }] },
     data: { status: "published", claimedUntil: null, googleName, publishedAt, errorCode: null, errorText: null },
   });
-  await recordPublication(dirPosts(), row.accountId, row.postId, { at: publishedAt.toISOString(), googleName });
 }
 
 async function notifySafely(deps: PublishDeps, accountId: string, postId: string, code: string, detail: string | null): Promise<void> {
@@ -192,7 +204,7 @@ async function notifySafely(deps: PublishDeps, accountId: string, postId: string
   }
 }
 
-type ScheduledRow = { id: string; accountId: string; postId: string; profileId: string | null; language: string; attempts: number; errorCode: string | null; createdAt: Date };
+type ScheduledRow = { id: string; accountId: string; postId: string; profileId: string | null; language: string; attempts: number; errorCode: string | null; createdAt: Date; claimedUntil: Date | null };
 
 async function publishOnce(row: ScheduledRow, post: Post, target: string, location: string, deps: PublishDeps): Promise<PublishResult> {
   if (target === "novo" && mayBeOnGoogle(row.errorCode)) {
@@ -204,10 +216,16 @@ async function publishOnce(row: ScheduledRow, post: Post, target: string, locati
 }
 
 async function publishClaimed(row: ScheduledRow, now: Date, deps: PublishDeps): Promise<"published" | "retried" | "failed" | "dropped" | "paused"> {
+  const held = { id: row.id, status: "publishing", claimedUntil: row.claimedUntil };
   const reading = await readAccountSchedule(row.accountId);
-  const post = reading.ok ? reading.schedule.posts.find((item) => item.id === row.postId) : undefined;
+  if (!reading.ok) {
+    await db.scheduledPost.updateMany({ where: held, data: { status: "scheduled", claimedUntil: null, attempts: row.attempts, nextAttemptAt: new Date(now.getTime() + UNREADABLE_RETRY_MS) } });
+    await reportJobError("scheduled-posts", new Error(`calendar file not readable: ${reading.error}`), { accountId: row.accountId });
+    return "retried";
+  }
+  const post = reading.schedule.posts.find((item) => item.id === row.postId);
   if (!post || post.fase !== "aprovado") {
-    await db.scheduledPost.deleteMany({ where: { id: row.id, status: "publishing" } });
+    await db.scheduledPost.deleteMany({ where: held });
     return "dropped";
   }
   const business = await businessForSchedule(row.accountId, row, post);
@@ -236,24 +254,25 @@ async function publishClaimed(row: ScheduledRow, now: Date, deps: PublishDeps): 
   const step = afterFailure(attempts, result.error, now);
   if (step.state === "scheduled") {
     await db.scheduledPost.updateMany({
-      where: { id: row.id, status: "publishing" },
+      where: held,
       data: { status: "scheduled", claimedUntil: null, nextAttemptAt: step.nextAttemptAt, errorCode: result.error, errorText: detail },
     });
     return "retried";
   }
-  await db.scheduledPost.updateMany({ where: { id: row.id, status: "publishing" }, data: { status: "failed", claimedUntil: null, errorCode: result.error, errorText: detail } });
+  await db.scheduledPost.updateMany({ where: held, data: { status: "failed", claimedUntil: null, errorCode: result.error, errorText: detail } });
   await notifySafely(deps, row.accountId, row.postId, result.error, detail);
   return "failed";
 }
 
-export async function runDuePosts(now: Date = new Date(), deps: PublishDeps = realPublishDeps()): Promise<RunSummary> {
+export async function runDuePosts(now: Date = new Date(), deps: PublishDeps = realPublishDeps(), clock: () => Date = clockFrom(now)): Promise<RunSummary> {
   const summary: RunSummary = { due: 0, published: 0, retried: 0, failed: 0, dropped: 0, stopped: 0, paused: 0 };
   Object.assign(summary, await releaseStopped(now, deps));
   const due = await db.scheduledPost.findMany({ where: { status: "scheduled", nextAttemptAt: { lte: now } }, orderBy: { nextAttemptAt: "asc" }, take: BATCH });
   summary.due = due.length;
   for (const row of due) {
-    if (!(await claim(row.id, now))) continue;
-    const outcome = await publishClaimed(row, now, deps);
+    const claimedUntil = await claim(row.id, clock());
+    if (!claimedUntil) continue;
+    const outcome = await publishClaimed({ ...row, claimedUntil }, now, deps);
     summary[outcome] += 1;
   }
   return summary;

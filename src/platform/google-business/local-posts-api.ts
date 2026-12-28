@@ -69,6 +69,29 @@ function signPreview(secret: Buffer | string, accountId: string, target: string,
 
 export type LocalPostsClient = ReturnType<typeof localPostsClient>;
 
+const REPEAT_WINDOW_MS = 60 * 60_000;
+const words = (text: string) => text.replace(/\s+/g, " ").trim();
+
+function sameContent(post: GooglePost, draft: Draft): boolean {
+  return words(post.text) === words(draft.text) && post.cta === draft.cta && post.ctaUrl === draft.ctaUrl && Boolean(post.image) === Boolean(draft.image);
+}
+
+async function createOnce(client: LocalPostsClient, draft: Draft, othersPosts: ReadonlySet<string>): Promise<GooglePost> {
+  const since = Date.now() - REPEAT_WINDOW_MS;
+  const alreadyThere = async () =>
+    (await client.list(MAX_POSTS_PER_PAGE)).find((post) => !othersPosts.has(post.name) && post.createdAt !== null && Date.parse(post.createdAt) >= since && sameContent(post, draft));
+  const earlier = await alreadyThere();
+  if (earlier) return earlier;
+  try {
+    return await client.create(draft);
+  } catch (error) {
+    const answerLost = error instanceof LocalPostsError && error.code === "indisponivel";
+    const late = answerLost ? await alreadyThere().catch(() => undefined) : undefined;
+    if (late) return late;
+    throw error;
+  }
+}
+
 const POST_NAME = /^accounts\/[\w-]+\/locations\/[\w-]+\/localPosts\/[\w-]+$/;
 
 function isPostTarget(v: unknown): v is string {
@@ -94,6 +117,7 @@ export async function publishConfirmed(p: {
   signature: unknown;
   confirmed: unknown;
   location?: string | null;
+  othersPosts?: ReadonlySet<string>;
   use: (fn: (c: LocalPostsClient) => Promise<GooglePost>) => Promise<GooglePost>;
 }): Promise<PublishResult> {
   if (p.confirmed !== true) return { ok: false, error: "confirmar" };
@@ -104,7 +128,7 @@ export async function publishConfirmed(p: {
   if (received.length !== expected.length || !timingSafeEqual(received, expected)) return { ok: false, error: "confirmar" };
   const target = p.target as string;
   try {
-    const post = await p.use((c) => (target === "novo" ? c.create(preview.draft) : c.edit(target, preview.draft)));
+    const post = await p.use((c) => (target === "novo" ? createOnce(c, preview.draft, p.othersPosts ?? new Set()) : c.edit(target, preview.draft)));
     return { ok: true, post };
   } catch (e) {
     if (e instanceof LocalPostsError) return { ok: false, error: e.code, detail: e.detail };
