@@ -294,7 +294,7 @@ export async function openSlot(row: CampaignRow, slotAt: Date, now: Date, mode: 
   });
 }
 
-export async function refreshSummary(campaignId: string, slotAt: Date): Promise<void> {
+export async function refreshSummary(campaignId: string, slotAt: Date, announce: () => Promise<void> = async () => {}): Promise<void> {
   const rows = await db.gridCampaignRun.findMany({ where: { campaignId, slotAt }, select: { status: true, credits: true, gridReadingId: true, finishedAt: true } });
   const ids = rows.flatMap((row) => (row.gridReadingId ? [row.gridReadingId] : []));
   const readings = ids.length ? await db.gridReading.findMany({ where: { id: { in: ids } }, select: { id: true, average: true, inTop3: true, total: true, credits: true, level: true, pointsJson: true } }) : [];
@@ -308,8 +308,10 @@ export async function refreshSummary(campaignId: string, slotAt: Date): Promise<
     }),
   );
   const latest = await db.gridCampaignRun.findFirst({ where: { campaignId }, orderBy: { slotAt: "desc" }, select: { slotAt: true } });
-  if (latest && latest.slotAt.getTime() > slotAt.getTime()) return;
-  await db.gridCampaign.updateMany({ where: { id: campaignId }, data: { lastStatus: status, lastSummaryJson: JSON.stringify(summary), ...(finishedAt ? { lastAt: finishedAt } : {}) } });
+  const isLatest = !latest || latest.slotAt.getTime() <= slotAt.getTime();
+  if (isLatest) await db.gridCampaign.updateMany({ where: { id: campaignId }, data: { lastStatus: status, lastSummaryJson: JSON.stringify(summary) } });
+  await announce();
+  if (isLatest && finishedAt) await db.gridCampaign.updateMany({ where: { id: campaignId }, data: { lastAt: finishedAt } });
 }
 
 export type CampaignRunView = { id: string; keyword: string; status: string; gridId: string | null; credits: number; error: string | null };

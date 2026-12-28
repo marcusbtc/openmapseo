@@ -50,6 +50,7 @@ function schedulerDefaults(): SchedulerOptions {
 }
 
 const LEASE_MS = 10 * 60_000;
+const FORGOTTEN_AFTER_MS = 7 * 86_400_000;
 
 export type SchedulerSummary = {
   adopted: number;
@@ -133,6 +134,13 @@ async function openDueSlots(deps: SchedulerDeps, limit: number, campaignId?: str
   return { opened, skipped };
 }
 
+async function cancelPaused(now: Date, campaignId?: string): Promise<void> {
+  await db.gridCampaignRun.updateMany({
+    where: { OR: [{ status: "pending" }, { status: "running", claimedAt: { lt: new Date(now.getTime() - LEASE_MS) } }], campaign: { active: false }, ...(campaignId ? { campaignId } : {}) },
+    data: { status: "cancelled", finishedAt: now, error: "paused", quotedCredits: 0 },
+  });
+}
+
 function readyWhere(now: Date, campaignId?: string) {
   return {
     OR: [{ status: "pending", readyAt: { lte: now } }, { status: "running", claimedAt: { lt: new Date(now.getTime() - LEASE_MS) } }],
@@ -192,14 +200,36 @@ async function compared(accountId: string, readingId: string): Promise<RankReadi
   return previous ? { keyword: reading.keyword, before: previous.nearAverage, now: reading.nearAverage } : null;
 }
 
-async function closeSlot(run: Claimed, deps: SchedulerDeps): Promise<void> {
-  const slot = { campaignId: run.campaignId, slotAt: run.slotAt };
-  if (await db.gridCampaignRun.count({ where: { ...slot, status: { in: [...OPEN_STATUSES] } } })) return;
-  const { profileId } = run.campaign;
+type Slot = { accountId: string; campaignId: string; profileId: string; slotAt: Date };
+
+async function hasOpenRuns(campaignId: string, slotAt: Date): Promise<boolean> {
+  return (await db.gridCampaignRun.count({ where: { campaignId, slotAt, status: { in: [...OPEN_STATUSES] } } })) > 0;
+}
+
+async function announceSlot({ accountId, campaignId, profileId, slotAt }: Slot, deps: SchedulerDeps): Promise<void> {
+  if (await hasOpenRuns(campaignId, slotAt)) return;
+  const slot = { campaignId, slotAt };
   const done = await db.gridCampaignRun.findMany({ where: { ...slot, status: "done", gridReadingId: { not: null } }, orderBy: { createdAt: "asc" }, select: { gridReadingId: true } });
-  const readings = (await Promise.all(done.map(({ gridReadingId }) => compared(run.accountId, gridReadingId!)))).filter((reading) => reading !== null);
-  if (readings.length) await deps.alertDrops(run.accountId, profileId, readings).catch((error: unknown) => reportFailure(error, run.accountId));
-  await deps.runFinished?.(run.accountId, { ...slot, profileId }).catch((error: unknown) => reportFailure(error, run.accountId));
+  const readings = (await Promise.all(done.map(({ gridReadingId }) => compared(accountId, gridReadingId!)))).filter((reading) => reading !== null);
+  if (readings.length) await deps.alertDrops(accountId, profileId, readings).catch((error: unknown) => reportFailure(error, accountId));
+  await deps.runFinished?.(accountId, { ...slot, profileId }).catch((error: unknown) => reportFailure(error, accountId));
+}
+
+async function closeForgottenSlots(deps: SchedulerDeps, campaignId?: string): Promise<void> {
+  const now = deps.now().getTime();
+  const ended = await db.gridCampaignRun.groupBy({
+    by: ["campaignId"],
+    where: { finishedAt: { gte: new Date(now - FORGOTTEN_AFTER_MS), lt: new Date(now - LEASE_MS) }, status: { in: ["done", "failed", "skipped_balance"] }, ...(campaignId ? { campaignId } : {}) },
+    _max: { slotAt: true, finishedAt: true },
+  });
+  const campaigns = new Map((await db.gridCampaign.findMany({ where: { id: { in: ended.map((slot) => slot.campaignId) }, active: true }, select: { id: true, accountId: true, profileId: true, lastAt: true } })).map((row) => [row.id, row]));
+  for (const { campaignId: id, _max } of ended) {
+    const campaign = campaigns.get(id);
+    if (!campaign || !_max.slotAt || !_max.finishedAt || (campaign.lastAt && campaign.lastAt >= _max.finishedAt)) continue;
+    if (await hasOpenRuns(id, _max.slotAt)) continue;
+    const slot = { accountId: campaign.accountId, campaignId: id, profileId: campaign.profileId, slotAt: _max.slotAt };
+    await refreshSummary(id, slot.slotAt, () => announceSlot(slot, deps)).catch((error: unknown) => reportFailure(error, campaign.accountId));
+  }
 }
 
 type Outcome = "done" | "pending" | "failed" | "skipped_balance" | "cancelled" | "lost";
@@ -254,8 +284,8 @@ async function processRun(run: Claimed, deps: SchedulerDeps): Promise<{ outcome:
     const open = await db.gridCampaignRun.count({ where: { campaignId: campaign.id, slotAt: run.slotAt, status: "skipped_balance" } });
     await deps.alertBalance(run.accountId, await noticeFor(campaign, run.slotAt, open * (run.quotedCredits || 0), balance)).catch((error: unknown) => reportFailure(error, run.accountId));
   }
-  await refreshSummary(campaign.id, run.slotAt);
-  if (decision.status !== "pending") await closeSlot(run, deps);
+  if (decision.status === "pending") await cancelPaused(done, campaign.id);
+  await refreshSummary(campaign.id, run.slotAt, () => announceSlot({ accountId: run.accountId, campaignId: campaign.id, profileId: campaign.profileId, slotAt: run.slotAt }, deps));
   const source = !outcome.ok && SOURCE_ERRORS.has(outcome.codigo);
   return { outcome: decision.status, source };
 }
@@ -265,6 +295,8 @@ export async function runCampaigns(deps: SchedulerDeps = liveDeps(), options: Pa
   const started = deps.clock();
   const summary: SchedulerSummary = { adopted: 0, slotsOpened: 0, slotsSkipped: 0, claimed: 0, done: 0, retrying: 0, failed: 0, skippedBalance: 0, stoppedBy: "empty", accounts: 0 };
   if (!settings.campaignId) summary.adopted = await adoptLegacySchedules().catch((error: unknown) => reportFailure(error).then(() => 0));
+  await cancelPaused(deps.now(), settings.campaignId);
+  await closeForgottenSlots(deps, settings.campaignId);
   const slots = await openDueSlots(deps, settings.dueLimit, settings.campaignId);
   summary.slotsOpened = slots.opened;
   summary.slotsSkipped = slots.skipped;
