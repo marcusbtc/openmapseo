@@ -54,7 +54,7 @@ export async function enableProtection(accountId: string, profileId: string, opt
       }
       billing = { periodItem: "protecaoMes", periodCredits: row.periodCredits + extra };
     }
-    const data = { status: "on", pauseReason: null, autoRestore: options.autoRestore, approvedJson, approvedAt: now, checkedAt: now, checkError: null, claimedUntil: null, ...billing };
+    const data = { status: "on", pauseReason: null, autoRestore: options.autoRestore, approvedJson, approvedAt: now, checkedAt: now, checkError: null, ...billing };
     const saved = await tx.profileProtection.upsert({ where: { accountId_profileId: { accountId, profileId } }, create: { accountId, profileId, ...data }, update: data });
     await tx.profileChange.updateMany({ where: { protectionId: saved.id, status: { in: [...OPEN_CHANGE] } }, data: { status: "cleared", resolvedAt: now } });
     return { ok: true, charged, paidThrough: saved.paidThrough, already: false, autoRestore: saved.autoRestore };
@@ -86,7 +86,7 @@ export async function setAutoRestore(accountId: string, profileId: string, on: b
 }
 
 export async function disableProtection(accountId: string, profileId: string): Promise<{ ok: true } | { ok: false; code: "no_profile" }> {
-  const done = await db.profileProtection.updateMany({ where: { accountId, profileId }, data: { status: "off", pauseReason: null, claimedUntil: null } });
+  const done = await db.profileProtection.updateMany({ where: { accountId, profileId }, data: { status: "off", pauseReason: null } });
   return done.count ? { ok: true } : { ok: false, code: "no_profile" };
 }
 

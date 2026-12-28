@@ -34,7 +34,7 @@ async function renewIn(tx: Tx, stale: ProtectionRow, now: Date): Promise<Renewal
   const credits = quote(item);
   const spent = await spendIn(tx, row.accountId, item, credits, period.reference);
   if (spent.ok) await tx.profileProtection.update({ where: { id: row.id }, data: { periodStart: period.start, paidThrough: period.end, periodItem: item, periodCredits: credits } });
-  else await tx.profileProtection.updateMany({ where: { id: row.id, status: "on" }, data: { status: "paused", pauseReason: "balance", claimedUntil: null } });
+  else await tx.profileProtection.updateMany({ where: { id: row.id, status: "on" }, data: { status: "paused", pauseReason: "balance" } });
   return { ...spent, reference: period.reference };
 }
 
@@ -126,18 +126,27 @@ async function autoRestore(row: ProtectionRow, profileName: string, notices: Pro
 export async function checkProtection(protectionId: string, deps: ProtectionDeps = liveDeps()): Promise<CheckSummary> {
   const summary: CheckSummary = { checked: false, changes: 0, restored: 0, failed: 0, paused: false, charged: 0, error: null };
   const now = deps.now();
+  const claimedUntil = new Date(now.getTime() + CLAIM_MS);
   const claimed = await db.profileProtection.updateMany({
     where: { id: protectionId, status: "on", OR: [{ claimedUntil: null }, { claimedUntil: { lt: now } }] },
-    data: { claimedUntil: new Date(now.getTime() + CLAIM_MS) },
+    data: { claimedUntil },
   });
   if (claimed.count !== 1) return summary;
+  try {
+    return await checkClaimed(protectionId, claimedUntil, now, summary, deps);
+  } finally {
+    await db.profileProtection.updateMany({ where: { id: protectionId, claimedUntil }, data: { claimedUntil: null } });
+  }
+}
+
+async function checkClaimed(protectionId: string, claimedUntil: Date, now: Date, summary: CheckSummary, deps: ProtectionDeps): Promise<CheckSummary> {
   let row = await db.profileProtection.findUnique({ where: { id: protectionId } });
   if (!row) return summary;
   const profile = await managedProfile(row.accountId, row.profileId);
   const name = profile?.name ?? "";
-  const release = (data: { checkError: string | null }) => db.profileProtection.update({ where: { id: protectionId }, data: { ...data, checkedAt: deps.now(), claimedUntil: null } });
+  const record = (data: { checkError: string | null }) => db.profileProtection.updateMany({ where: { id: protectionId, claimedUntil }, data: { ...data, checkedAt: deps.now() } });
   if (!profile || !(await googleReady(row.accountId))) {
-    await release({ checkError: "no_google" });
+    await record({ checkError: "no_google" });
     return { ...summary, error: "no_google" };
   }
   const renewal = await renew(row, name, deps);
@@ -150,7 +159,7 @@ export async function checkProtection(protectionId: string, deps: ProtectionDeps
     live = await deps.google(row.accountId, profile.googleLocation, (c) => c.read());
   } catch (e) {
     const problem = problemOf(e);
-    await release({ checkError: problem.code });
+    await record({ checkError: problem.code });
     return { ...summary, error: problem.code };
   }
   summary.checked = true;
@@ -179,7 +188,7 @@ export async function checkProtection(protectionId: string, deps: ProtectionDeps
   } finally {
     if (notices.length) await deps.notify(row.accountId, notices);
   }
-  await release({ checkError: null });
+  await record({ checkError: null });
   return summary;
 }
 
@@ -209,7 +218,6 @@ export async function runProtectionChecks(deps: ProtectionDeps = liveDeps(), opt
     } catch (e) {
       out.errors += 1;
       await reportJobError("profile-protection", e, { accountId });
-      await db.profileProtection.updateMany({ where: { id }, data: { claimedUntil: null } }).catch(() => {});
     }
   }
   return out;

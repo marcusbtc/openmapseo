@@ -203,6 +203,23 @@ describe("review auto-sync", () => {
     assert.deepEqual(google.accounts(), [shop.accountId]);
   });
 
+  it("leaves the lock of a newer run alone when it ends after its own lock", async () => {
+    const shop = await account();
+    const lock = async () => (await db.reviewAutoSync.findUniqueOrThrow({ where: { accountId: shop.accountId } })).claimedUntil?.getTime();
+    const slow = fakeGoogle({});
+    let newer: number | undefined;
+    await runReviewAutoSync({
+      ...slow.deps,
+      open: async <T,>(accountId: string, run: (google: LocationsGoogle) => Promise<T>) => {
+        newer = clock + 11 * 60_000;
+        await db.reviewAutoSync.update({ where: { accountId }, data: { claimedUntil: new Date(newer) } });
+        return slow.deps.open(accountId, run);
+      },
+    });
+    assert.ok(newer);
+    assert.equal(await lock(), newer);
+  });
+
   it("works in batches: the limit and the time budget leave the other accounts for the next hourly run", async () => {
     const shops = [await account(), await account(), await account()];
     const ids = shops.map((shop) => shop.accountId);

@@ -34,7 +34,7 @@ const CHANGED = "https://someone-else.example";
 const MINUTE = 60_000;
 let serial = 0;
 
-async function interruptedChange(status: "restoring" | "keeping", options: { minutesAgo: number; autoRestore: boolean }) {
+async function protectedListing() {
   serial += 1;
   const { id: accountId } = await db.account.create({ data: { name: `Interrupted ${serial}` } });
   await db.creditBalance.create({ data: { accountId, balance: 100 } });
@@ -42,9 +42,13 @@ async function interruptedChange(status: "restoring" | "keeping", options: { min
     data: { accountId, network: "GOOGLE_BUSINESS", encryptedToken: encryptSecret("ya29.protection-test-token-0000000000"), externalAccountId: "accounts/111/locations/222", displayName: "Padaria Bella", validatedAt: new Date() },
   });
   const { id: profileId } = await db.googleProfile.create({ data: { accountId, name: "Padaria Bella", source: "google_empresa", googleLocation: "accounts/111/locations/222", favorite: true } });
-  const listing = { website: APPROVED, writes: 0 };
+  const listing = { website: APPROVED, writes: 0, duringRead: async () => {} };
   const client = {
-    read: async () => ({ values: { website: listing.website }, google: {}, googleFields: [], pendingFields: [], attributesRead: false }),
+    read: async () => {
+      const { website } = listing;
+      await listing.duringRead();
+      return { values: { website }, google: {}, googleFields: [], pendingFields: [], attributesRead: false };
+    },
     write: async (_field: string, value: unknown) => {
       listing.website = String(value);
       listing.writes += 1;
@@ -53,6 +57,11 @@ async function interruptedChange(status: "restoring" | "keeping", options: { min
   const deps: Deps = { now: () => new Date(), google: (_accountId, _location, run) => run(client), notify: async () => {} };
   assert.ok((await service.enableProtection(accountId, profileId, { autoRestore: false }, deps)).ok);
   const { id: protectionId } = await db.profileProtection.findFirstOrThrow({ where: { accountId } });
+  return { accountId, profileId, protectionId, listing, deps };
+}
+
+async function interruptedChange(status: "restoring" | "keeping", options: { minutesAgo: number; autoRestore: boolean }) {
+  const { accountId, profileId, protectionId, listing, deps } = await protectedListing();
   listing.website = CHANGED;
   await checkProtection(protectionId, deps);
   const { id: changeId } = await db.profileChange.findFirstOrThrow({ where: { accountId } });
@@ -108,5 +117,35 @@ describe("profile protection: a restore or a keep that stopped before it ended",
     await checkProtection(protectionId, deps);
     assert.equal(await approvedWebsite(), APPROVED);
     assert.equal(await statusNow(), "open");
+  });
+});
+
+describe("profile protection: one check at a time", () => {
+  it("does not start a second check when the owner turns it off and on during the first", async () => {
+    const { accountId, profileId, protectionId, listing, deps } = await protectedListing();
+    listing.website = CHANGED;
+    const second: boolean[] = [];
+    listing.duringRead = async () => {
+      listing.duringRead = async () => {};
+      await service.disableProtection(accountId, profileId);
+      listing.website = APPROVED;
+      assert.ok((await service.enableProtection(accountId, profileId, { autoRestore: false }, deps)).ok);
+      listing.website = CHANGED;
+      second.push((await checkProtection(protectionId, deps)).checked);
+    };
+    await checkProtection(protectionId, deps);
+    assert.deepEqual(second, [false]);
+    assert.equal(await db.profileChange.count({ where: { protectionId, status: "open" } }), 1);
+  });
+
+  it("lets the next check start after one that was turned off in the middle or that failed", async () => {
+    const { accountId, profileId, protectionId, listing, deps } = await protectedListing();
+    listing.duringRead = async () => void (await service.disableProtection(accountId, profileId));
+    await checkProtection(protectionId, deps);
+    listing.duringRead = async () => {};
+    assert.ok((await service.enableProtection(accountId, profileId, { autoRestore: false }, deps)).ok);
+    listing.website = CHANGED;
+    await assert.rejects(checkProtection(protectionId, { ...deps, notify: async () => Promise.reject(new Error("no mail")) }), /no mail/);
+    assert.equal((await checkProtection(protectionId, deps)).checked, true);
   });
 });

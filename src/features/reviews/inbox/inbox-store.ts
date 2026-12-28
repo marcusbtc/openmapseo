@@ -13,7 +13,7 @@ import { accountReviewsRoot, readFrom } from "../store";
 import type { SyncMark } from "../sync/throttle";
 
 export const CLAIM_MS = 2 * 60_000;
-const STOPPED = "interrompido";
+export const STOPPED = "interrompido";
 
 const inNameOrder = <T,>(items: readonly T[], nameOf: (item: T) => string): T[] => [...items].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 
@@ -194,8 +194,9 @@ export async function storeReviews(accountId: string, location: string, inputs: 
         created.add(input);
         continue;
       }
-      const googleReply = input.googleReply ?? (current.state === "published" ? current.googleReply : null);
-      await tx.profileReview.update({ where: { accountId_reviewName: { accountId, reviewName: input.id } }, data: { ...fields, googleReply } });
+      const review = { accountId, reviewName: input.id };
+      await tx.profileReview.update({ where: { accountId_reviewName: review }, data: input.googleReply === null ? fields : { ...fields, googleReply: input.googleReply } });
+      if (input.googleReply === null) await tx.profileReview.updateMany({ where: { ...review, state: { not: "published" } }, data: { googleReply: null } });
       const corrected = correction(current.draft, current, { ...fields, reply: input.googleReply }, now);
       if (corrected) await tx.profileReview.updateMany({ where: { accountId, reviewName: input.id, state: { in: ["awaiting", "approved", "failed"] }, autoState: { in: [...corrected.from] } }, data: corrected.data });
     }
