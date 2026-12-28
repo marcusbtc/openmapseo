@@ -23,6 +23,7 @@ import {
   MapPin,
   MapPinned,
   Menu,
+  MessageCircleQuestionMark,
   MessageSquareQuote,
   Package,
   Repeat,
@@ -83,6 +84,7 @@ const ICONS = {
   list: ListChecks,
   messages: MessageSquareQuote,
   key: KeyRound,
+  question: MessageCircleQuestionMark,
   creditCard: CreditCard,
   command: Command,
 } satisfies Record<string, LucideIcon>;

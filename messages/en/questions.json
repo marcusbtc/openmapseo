@@ -1,0 +1,102 @@
+{
+  "app": {
+    "questions": {
+      "title": "Questions",
+      "lede": "What people ask Google about any subject, and what they want when they search",
+      "formLabel": "Search a subject",
+      "subjectLabel": "Subject",
+      "subjectPlaceholder": "vegan birthday cake",
+      "countryLabel": "Country",
+      "ask": "Search",
+      "askAgain": "Search again",
+      "asking": "Searching Google…",
+      "cost": "{credits} credits per search",
+      "balance": "Balance: {balance, plural, one {# credit} other {# credits}}",
+      "topUp": "Add credits",
+      "done": "{n, plural, =0 {Done. Google shows no questions for this subject, so look at the related searches.} one {Done: # question found} other {Done: # questions found}}",
+      "repeated": "This search was already done. Nothing was charged again.",
+      "errorBalance": "Not enough credits: you have {balance} and this search costs {cost}",
+      "errorNoAccess": "Question search isn't set up on this server yet. Nothing was charged.",
+      "errorSubject": "Type a subject with at least two letters",
+      "errorInvalid": "Something in this request is off. Reload the page and try again.",
+      "errorRunning": "This search is still running. Wait a few seconds and reload the page.",
+      "errorEmpty": "Google shows no questions or related searches for this. Nothing was charged. Try fewer words.",
+      "errorApi": "Google's results didn't arrive. Nothing was charged; try again in a moment.",
+      "notConfigured": "Question search isn't set up on this server yet",
+      "startTitle": "What do you want to know about?",
+      "startText": "Type any subject. It doesn't have to be about your business.",
+      "readyTitle": "Search this subject?",
+      "readyText": "You haven't searched it yet. Press Search to see its questions.",
+      "examples": "For example:",
+      "example1": "how to clean a couch",
+      "example2": "best running shoes for beginners",
+      "example3": "freelancer health insurance",
+      "intentLabel": "What people want",
+      "readAt": "Read on {when}, {country}",
+      "whyTitle": "How we know",
+      "intents": {
+        "learn": {
+          "title": "To learn",
+          "text": "People who search “{subject}” want to understand it. Answer the question first and sell later."
+        },
+        "compare": {
+          "title": "To compare",
+          "text": "People who search “{subject}” are choosing between options. Show the differences and the prices."
+        },
+        "buy": {
+          "title": "To buy",
+          "text": "People who search “{subject}” are ready to pay. Show the price and how to order."
+        },
+        "visit": {
+          "title": "To go somewhere near",
+          "text": "People who search “{subject}” want a place close to them. Your Google profile matters more than your website here."
+        },
+        "mixed": {
+          "title": "A bit of everything",
+          "text": "People search “{subject}” for different reasons. Pick one of the questions below and answer that one."
+        }
+      },
+      "reasons": {
+        "words": {
+          "learn": "The words of the search ask for an explanation",
+          "compare": "The words of the search ask for a comparison",
+          "buy": "The words of the search talk about buying"
+        },
+        "titles": {
+          "learn": "{count} of the first pages explain the subject",
+          "compare": "{count} of the first pages compare options",
+          "buy": "{count} of the first pages sell"
+        },
+        "products": "Google shows products with prices",
+        "ads": "{count, plural, one {# company pays} other {# companies pay}} for an ad here",
+        "places": "Google shows a map with businesses",
+        "direct": "Google answers right at the top",
+        "questions": "Google lists {count, plural, one {# question} other {# questions}} on the page",
+        "answer": "Google writes its own answer with AI"
+      },
+      "questionsTitle": "{n, plural, one {# question people ask} other {# questions people ask}}",
+      "questionsNoneTitle": "No questions on this one",
+      "questionsNone": "Google shows no question box for this subject. The related searches are a good next step.",
+      "groupsLabel": "Show questions",
+      "groups": {
+        "all": "All",
+        "learn": "To learn",
+        "compare": "To compare",
+        "buy": "To buy",
+        "broad": "Other"
+      },
+      "copy": "Copy questions",
+      "noAnswer": "Google shows the question without an answer",
+      "goDeeper": "Search this question",
+      "searchesTitle": "People also search for",
+      "searchesText": "Open one to search it next",
+      "searchesNone": "Google shows no related searches for this subject",
+      "answerTitle": "The answer Google writes",
+      "answerSources": "Pages it reads",
+      "answerNone": "Google doesn't write an AI answer for this subject",
+      "pagesTitle": "Who shows up first",
+      "pagesText": "The pages you'd have to beat",
+      "recentTitle": "Earlier searches"
+    }
+  }
+}

@@ -43,6 +43,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/connections/network-actions#disconnectNetworkAction": ["disconnect_google"],
   "features/data-feed/actions#revokeFeedTokenAction": ["revoke_data_feed_token", "get_data_feed"],
   "features/description-writer/actions#writeDescriptionAction": ["write_business_description"],
+  "features/questions/actions#askQuestionsAction": ["run_question_search", "get_questions"],
   "features/domain/actions#analyzeDomainAction": ["run_domain_analysis", "get_domain"],
   "features/engines/actions#startEngine": ["run_analysis"],
   "features/engines/actions#advanceEngine": ["get_analysis"],

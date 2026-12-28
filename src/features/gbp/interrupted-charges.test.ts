@@ -63,6 +63,10 @@ const STORED: Record<StoredKind, Stored> = {
     references: ["dominio:key-00001:visao", "dominio:key-00001:backlinks"],
     store: (accountId) => domainRow(accountId, { overviewJson: "{}", backlinksJson: "{}" }),
   },
+  questions: {
+    references: ["questions:key-00001"],
+    store: (accountId) => db.questionSearch.create({ data: { accountId, reference: "questions:key-00001", subject: "bread", subjectKey: "bread", country: "US", readingJson: "{}" } }),
+  },
   posicao: {
     references: ["posicao:p1:key-00001"],
     store: (accountId) => rankRow(accountId, "ok"),

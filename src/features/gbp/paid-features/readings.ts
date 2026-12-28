@@ -19,6 +19,7 @@ const { createKeywordList, addListVolumes } = await import("@/features/keyword-l
 const { researchKeywords, researchRelated } = await import("@/features/keywords/store");
 const { executeSearch } = await import("@/features/leads/run");
 const { trackAccount } = await import("@/features/organic-rank/store");
+const { askAccountQuestions } = await import("@/features/questions/store");
 const { searchAccountBusinesses, writeAccountPreAnalysis } = await import("@/features/pre-analysis/store");
 const { liveSentimentDeps } = await import("@/features/sentiment/live");
 const { advanceSentiment, runOwnSentiment, startCompetitorSentiment } = await import("@/features/sentiment/run");
@@ -78,6 +79,11 @@ export const READINGS = {
     price: quote("dominioVisao") + quote("dominioBacklinks"),
     saves: [table("analises_dominio")],
     ready: async ({ accountId, profileId }, key) => async () => (await analyzeAccountDomain(accountId, { domain: "bella.example", country: "US", key }, profileId)).ok,
+  },
+  questions: {
+    price: quote("questionSearch"),
+    saves: [table("question_searches")],
+    ready: async ({ accountId, profileId }, key) => async () => (await askAccountQuestions(accountId, profileId, { subject: "sourdough bread", country: "US", key })).ok,
   },
   posicao: {
     price: quote("posicaoOrganica"),

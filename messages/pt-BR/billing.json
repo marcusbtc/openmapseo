@@ -103,7 +103,8 @@
         "competitorReviewThemes": "Temas das avaliações de concorrentes",
         "aiAnswerClaude": "Verificação da Visão geral de IA no Claude",
         "aiAnswerPerplexity": "Verificação da Visão geral de IA no Perplexity",
-        "alertEmail": "Alertas do perfil, e-mail"
+        "alertEmail": "Alertas do perfil, e-mail",
+        "questionSearch": "Perguntas"
       }
     }
   }

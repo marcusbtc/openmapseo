@@ -156,6 +156,7 @@ const KNOWN: Record<string, Known> = {
   sem_buscas: invalid("searches has no usable search."),
   sem_motor: invalid("engines has no supported engine."),
   dominio: invalid("domain is not a valid domain."),
+  assunto: invalid("subject needs at least two letters."),
   alvo: invalid("The Google Maps link or keyword does not identify a business for this analysis."),
   nome_vazio: invalid("name is empty."),
   nome_longo: invalid("name is too long."),

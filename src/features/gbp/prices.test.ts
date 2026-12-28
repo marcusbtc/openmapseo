@@ -56,10 +56,14 @@ describe("current prices", () => {
     assert.deepEqual(PRICE_ITEMS.slice(35, 37), ["aiAnswerClaude", "aiAnswerPerplexity"]);
   });
 
-  it("prices one alert email to one address at 1 credit, listed last", () => {
+  it("prices one alert email to one address at 1 credit", () => {
     assert.equal(CURRENT_PRICE.alertEmail, 1);
-    assert.equal(PRICE_ITEMS.at(-1), "alertEmail");
     assert.equal(quote("alertEmail", 3), 3);
+  });
+
+  it("prices one question search at 3 credits, listed last", () => {
+    assert.equal(CURRENT_PRICE.questionSearch, 3);
+    assert.equal(PRICE_ITEMS.at(-1), "questionSearch");
   });
 });
 

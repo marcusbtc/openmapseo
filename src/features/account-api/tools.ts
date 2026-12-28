@@ -37,6 +37,7 @@ import { POST_ACTIONS } from "./tools/post-tools";
 import { PROFILE_EDIT_ACTIONS } from "./tools/profile-edit-tools";
 import { PROTECTION_ACTIONS } from "./tools/protection-tools";
 import { PROFILE_ACTIONS } from "./tools/profile-tools";
+import { QUESTION_ACTIONS } from "./tools/question-tools";
 import { REPORT_ACTIONS } from "./tools/report-tools";
 import { REVIEW_AUTO_REPLY_ACTIONS } from "./tools/review-auto-reply-tools";
 import { REVIEW_ACTIONS } from "./tools/review-tools";
@@ -149,6 +150,7 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...CAMPAIGN_ACTIONS,
   ...SEARCH_ACTIONS,
   ...DOMAIN_ACTIONS,
+  ...QUESTION_ACTIONS,
   ...AI_SCHEDULE_ACTIONS,
   ...AI_VISIBILITY_ACTIONS,
   ...ANALYSIS_ACTIONS,

@@ -158,6 +158,7 @@ describe("profile_id", () => {
     run_rankings: { keywords: ["bakery"], country: "US" },
     run_ai_overview: { searches: ["best bakery"], country: "US" },
     run_domain_analysis: { domain: "example.com", country: "US" },
+    run_question_search: { subject: "how to clean a couch", country: "US" },
     set_tracking_schedule: { kind: "health", frequency: "weekly" },
     publish_google_post: { text: "Hello", confirm: true },
     publish_review_reply: { id: "review-1", text: "Thanks" },

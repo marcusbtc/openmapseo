@@ -36,6 +36,7 @@ const ROW_THAT_KEEPS_THE_CHARGE: Readonly<Record<StoredKind, FindRow>> = {
     return db.engineAnalysis.findFirst({ where: { accountId, engine, key, OR: [{ status: "pronta" }, taskMayAnswer] }, select: { id: true } });
   },
   sentiment: (accountId, reference) => db.reviewSentiment.findFirst({ where: { accountId, reference, status: "ready" }, select: { id: true } }),
+  questions: (accountId, reference) => db.questionSearch.findUnique(byReference(accountId, reference)),
 };
 
 async function isKept(accountId: string, reference: string, now: Date): Promise<boolean> {
