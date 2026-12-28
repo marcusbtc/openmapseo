@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { loadProfileFieldsAction, previewProfileFieldsAction, saveProfileFieldsAction, type DiffLine, type LoadedFields } from "./actions";
 import type { EditableField } from "./model";
 import { inputOf, type Form } from "./profile-form";
+import { useWork } from "@/ui/state/use-work";
 
 type Start = { form: Form; term?: string; note?: string };
 
@@ -22,7 +23,7 @@ export function useProfileEdit(profileId: string) {
   const t = useTranslations("app.profileEdit");
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const errorOf = (code: string, detail?: string | null) => (code === "recusado" && detail ? t("errors.refusedBy", { detail }) : t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.indisponivel"));
   const fieldName = (f: EditableField) => t(`field.${f}`);
 

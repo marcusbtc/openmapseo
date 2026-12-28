@@ -8,7 +8,7 @@ import { buildRequestedReport, setReportPassword } from "@/features/reports/mont
 import { saveHidesNext } from "@/features/reports/shared-report/client-view";
 import { readPassword } from "@/features/reports/shared-report/lock";
 import { isLanguage } from "@/features/reports/monthly/report-period";
-import { buildAllReports, saveReportSchedule, sendReportNow } from "@/features/reports/monthly/schedule-store";
+import { buildAllReports, readReportSchedule, saveReportSchedule, sendReportNow } from "@/features/reports/monthly/schedule-store";
 import { sessionUser } from "@/platform/auth/session";
 
 export type ReportResult =
@@ -27,12 +27,19 @@ async function sessionProfile(f: FormData): Promise<Session> {
   return { user, accountId: user.accountId, profileId: profile.id };
 }
 
+function sent(result: Awaited<ReturnType<typeof sendReportNow>>): ReportResult {
+  return result.ok ? { ok: true, action: "enviado", n: result.sent.length } : result;
+}
+
 export async function saveSchedule(_: ReportResult | null, f: FormData): Promise<ReportResult> {
   const s = await sessionProfile(f);
   if ("error" in s) return { ok: false, code: s.error };
-  const saved = await saveReportSchedule(s.accountId, s.profileId, { active: f.get("ativo") === "on", emails: f.get("emails"), day: f.get("dia"), language: f.get("idioma") });
+  const report = String(f.get("send") ?? "");
+  const active = report ? ((await readReportSchedule(s.accountId, s.profileId))?.active ?? false) : f.get("ativo") === "on";
+  const saved = await saveReportSchedule(s.accountId, s.profileId, { active, emails: f.get("emails"), day: f.get("dia"), language: f.get("idioma") });
   if (!saved.ok) return saved;
   revalidatePath("/app/reports");
+  if (report) return sent(await sendReportNow(s.accountId, s.profileId, report, s.user.id));
   return { ok: true, action: "salvo" };
 }
 
@@ -53,14 +60,6 @@ export async function buildAllNow(_: ReportResult | null, f: FormData): Promise<
   if (built.length === 0) return { ok: false, code: "perfil" };
   revalidatePath("/app/reports");
   return { ok: true, action: "builtAll", n: built.length };
-}
-
-export async function sendNow(_: ReportResult | null, f: FormData): Promise<ReportResult> {
-  const s = await sessionProfile(f);
-  if ("error" in s) return { ok: false, code: s.error };
-  const r = await sendReportNow(s.accountId, s.profileId, String(f.get("relatorioId") ?? ""), s.user.id);
-  if (r.ok || r.code === "semEmail" || r.code === "falhou") revalidatePath("/app/reports");
-  return r.ok ? { ok: true, action: "enviado", n: r.sent.length } : r;
 }
 
 export async function saveReportPassword(_: ReportResult | null, f: FormData): Promise<ReportResult> {

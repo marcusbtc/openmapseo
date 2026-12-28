@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { renderToStaticMarkup } from "react-dom/server";
 
 import { fetchedCount, fetchedDestination } from "./fetch-result";
-import { ButtonBody } from "../pending-button";
 
 const page = readFileSync(new URL("../../../app/app/reviews/page.tsx", import.meta.url), "utf8");
 
@@ -15,14 +13,6 @@ describe("Fetch reviews feedback", () => {
     assert.equal(fetchedCount({ fetched: "66" }), 66);
     assert.equal(fetchedCount({ fetched: "-1" }), null);
     assert.equal(fetchedCount({}), null);
-  });
-
-  it("shows a busy label and aria-busy while the fetch runs", () => {
-    const idle = renderToStaticMarkup(<ButtonBody pending={false} pendingLabel="Fetching reviews">Fetch reviews</ButtonBody>);
-    const busy = renderToStaticMarkup(<ButtonBody pending pendingLabel="Fetching reviews">Fetch reviews</ButtonBody>);
-    assert.equal(idle, "Fetch reviews");
-    assert.match(busy, /Fetching reviews/);
-    assert.doesNotMatch(busy, /Fetch reviews</);
   });
 
   it("the profile reviews screen uses the busy button and shows the result in a status message", () => {

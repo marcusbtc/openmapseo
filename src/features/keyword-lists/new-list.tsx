@@ -2,9 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { withBusiness } from "@/ui/app/business-address";
+import { useWork } from "@/ui/state/use-work";
 
 import { createKeywordListAction, type ListAnswer } from "./actions";
 import { AddWords } from "./add-words";
@@ -16,7 +17,7 @@ export function NewList({ setup, onCancel }: { setup: BoardSetup; onCancel?: () 
   const t = useTranslations("app.keywordLists");
   const errorText = useListErrors();
   const router = useRouter();
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const [problem, setProblem] = useState<string | null>(null);
   const { businessId, lists, place } = setup;
 

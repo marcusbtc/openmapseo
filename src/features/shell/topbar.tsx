@@ -2,11 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Coins, Search } from "lucide-react";
+import { ChevronRight, Coins, Eye, Search } from "lucide-react";
 
 import { useCurrentBusiness } from "@/ui/app/business-context";
 import { AppIcon } from "@/ui/app/icons";
 import Link from "@/ui/app/link";
+import { WriterOnly } from "@/ui/app/writer";
 import { openCommandPalette } from "./command-palette";
 import { routeFor } from "@/ui/app/routes";
 
@@ -35,14 +36,24 @@ export function Topbar({
     <header className="cx-topbar" aria-label={t("nav.brand")}>
       <div className="cx-topbar-left">
         <span className="cx-topbar-icon" aria-hidden="true">
-          <AppIcon name={route.icon} size={15} />
+          <AppIcon name={route.icon} size={16} />
         </span>
         <span className="cx-topbar-root">{rootLabel}</span>
-        <ChevronRight size={13} strokeWidth={2} className="cx-topbar-sep" aria-hidden="true" />
+        <ChevronRight size={16} className="cx-topbar-sep" aria-hidden="true" />
         <span className="cx-topbar-current">{t(route.labelKey)}</span>
       </div>
 
       <div className="cx-topbar-right">
+        <WriterOnly
+          instead={
+            <span className="oml-chip cx-topbar-view-only" title={t("viewOnly.note")}>
+              <Eye size={16} aria-hidden="true" />
+              {t("viewOnly.label")}
+            </span>
+          }
+        >
+          {null}
+        </WriterOnly>
         {current ? (
           <Link href="/app/profile" className="cx-topbar-biz" title={current.name}>
             <span className="cx-topbar-biz-dot" aria-hidden="true">
@@ -56,22 +67,21 @@ export function Topbar({
           type="button"
           className="cx-topbar-search"
           onClick={openCommandPalette}
-          aria-label={t("nav.commandOpen")}
           title={`${t("nav.commandOpen")} (⌘K)`}
         >
-          <Search size={14} strokeWidth={1.9} aria-hidden="true" />
+          <Search size={16} aria-hidden="true" />
           <span className="cx-topbar-search-label">{t("nav.commandOpen")}</span>
           <kbd className="cx-topbar-kbd" aria-hidden="true">⌘K</kbd>
         </button>
 
         {canPurchase ? (
-          <Link href={creditsHref} className="cx-topbar-credits">
-            <Coins size={14} strokeWidth={1.9} aria-hidden="true" />
+          <Link href={creditsHref} className="cx-topbar-credits" aria-current={pathname === creditsHref ? "page" : undefined}>
+            <Coins size={16} aria-hidden="true" />
             <span>{creditsLabel}</span>
           </Link>
         ) : (
           <span className="cx-topbar-credits cx-topbar-credits--static">
-            <Coins size={14} strokeWidth={1.9} aria-hidden="true" />
+            <Coins size={16} aria-hidden="true" />
             <span>{creditsLabel}</span>
           </span>
         )}

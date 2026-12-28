@@ -2,15 +2,14 @@
 
 .in-strong { font-weight: 500; }
 
-.in-steps-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
-.in-step { gap: var(--space-3-5); }
+.in-step { gap: var(--space-3); padding: var(--space-3) 0; }
 .in-step-text { gap: var(--space-0-5); flex: 1 1 240px; }
 .in-step-num {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-pill);
   flex: none;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
@@ -18,7 +17,6 @@
 .in-step-num[data-state="done"] { background: var(--color-success); color: var(--color-ghost); }
 .in-step-num[data-state="current"] { background: var(--oml-accent); color: var(--color-navy); }
 .in-step-num[data-state="later"] { border: 1px solid var(--oml-line-2); color: var(--oml-t3); }
-.in-plan { gap: var(--space-1); }
 .in-plan-head { gap: var(--space-2) var(--space-3); }
-.in-plan-end { margin-left: auto; gap: var(--space-1); }
-.in-plan-actions { gap: var(--space-1); }
+.in-plan-end { margin-left: auto; gap: var(--space-2); }
+.in-plan-actions { gap: var(--space-2); }

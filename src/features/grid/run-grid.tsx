@@ -2,7 +2,7 @@
 
 import Link from "@/ui/app/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { withBusiness } from "@/ui/app/business-address";
@@ -15,6 +15,7 @@ import { readPoints } from "@/features/grid/point-stream";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { KeywordSuggestions, type SuggestConfig } from "@/features/keyword-suggestions/chips";
 import { fill } from "@/platform/i18n/fill";
+import { useWork } from "@/ui/state/use-work";
 
 export type { LevelOption, SpacingOption };
 
@@ -81,7 +82,7 @@ export type RunGridProps = {
 export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSize, spacing: initialSpacing, sizes, spacings, levels, regularText = "", balance, plan, suggest }: RunGridProps) {
   const router = useRouter();
   const [scanning, setScanning] = useState(false);
-  const [opening, open] = useTransition();
+  const [opening, open] = useWork();
   const pending = scanning || opening;
   const [keyword, setKeyword] = useState(initialKeyword);
   const [ownSize, setOwnSize] = useState(initialSize);
@@ -186,7 +187,7 @@ export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSi
       {suggest ? <KeywordSuggestions config={suggest} picked={[keyword]} onPick={setKeyword} disabled={pending} /> : null}
       <SizeMenu label={t.size} sizes={sizes} size={size} sizeText={sizeText} disabled={pending} onPick={pickSize} />
       <SpacingChoice label={t.spacing} spacings={spacings} spacing={spacing} disabled={pending} onPick={pickSpacing} />
-      <div className="oml-row">
+      <div className="oml-row gr-run">
         <button className="oml-btn" type="submit" disabled={pending} data-grid="run" data-pins={count}>
           {pending ? t.running : count === 1 ? t.runPin : fill(t.runPins, { n: count })}
         </button>

@@ -34,7 +34,7 @@
     "empty": "empty",
     "subjectMany": "{n} alerts about your profile: {title}",
     "openApp": "Open in the app",
-    "emailIntro": "We saw this on your Google Business Profile:",
+    "emailIntro": "We saw this on your Google Business Profile",
     "testTitle": "Test: this is how a negative review alert arrives",
     "testBody": "Open Map SEO test message.",
     "postFailed": "Post \"{title}\" was not published on Google: {reason}",

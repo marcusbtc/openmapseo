@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ChevronDown } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -37,7 +37,6 @@ function Keyword({ maps, chosen, onChoose }: { maps: RankMapView[]; chosen: numb
             </option>
           ))}
         </select>
-        <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
       </span>
     </label>
   );
@@ -58,7 +57,7 @@ export function RankMap({ maps }: { maps: RankMapView[] }) {
           <p className="db-percent">{reading.percent}</p>
           <p className="db-percent-text">{t("mapSentence")}</p>
           <p className="db-quiet db-since" data-direction={reading.direction}>
-            {Arrow ? <Arrow size={14} strokeWidth={2} aria-hidden="true" /> : null}
+            {Arrow ? <Arrow size={16} aria-hidden="true" /> : null}
             {reading.note}
           </p>
         </div>

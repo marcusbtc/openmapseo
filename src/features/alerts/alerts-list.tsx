@@ -45,7 +45,7 @@ function AlertRow({ item }: { item: AlertItemView }) {
   return (
     <li className="al-item" data-severity={item.severity} data-read={item.read ? "yes" : "no"}>
       <span className="al-icon" aria-hidden="true">
-        <Icon size={16} strokeWidth={1.8} />
+        <Icon size={16} />
       </span>
       <div className="al-text">
         <p className="al-meta oml-s">
@@ -62,7 +62,7 @@ function AlertRow({ item }: { item: AlertItemView }) {
                 <dt>{change.field}</dt>
                 <dd>
                   <del>{change.before}</del>
-                  <ArrowRight size={13} strokeWidth={1.8} aria-hidden="true" />
+                  <ArrowRight size={16} aria-hidden="true" />
                   <ins>{change.after}</ins>
                 </dd>
               </div>
@@ -102,7 +102,7 @@ export function AlertsList({ items, action }: { items: AlertItemView[]; action?:
       {items.length === 0 ? (
         <div className="al-quiet">
           <span className="al-icon" aria-hidden="true">
-            <Bell size={16} strokeWidth={1.8} />
+            <Bell size={16} />
           </span>
           <p className="oml-p">{t("empty")}</p>
         </div>

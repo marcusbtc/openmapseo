@@ -2,13 +2,14 @@
 
 import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTransition, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { ProtectedEmailText } from "@/features/site/protected-email";
 import { Avatar } from "@/features/shell/account-menu";
 
 import { RoleIcon } from "./role-icon";
 import { asksClients, type TeamRole } from "@/platform/auth/roles";
+import { useWork } from "@/ui/state/use-work";
 import type { ClientView, InviteRow, MemberView } from "./view";
 
 function Row({ avatar, title, detail, role, clients, children }: { avatar: ReactNode; title: ReactNode; detail: ReactNode; role: TeamRole; clients: string; children: ReactNode }) {
@@ -34,7 +35,7 @@ function Row({ avatar, title, detail, role, clients, children }: { avatar: React
 
 export function PeopleList({ me, members, invites, clients, resending, onEdit, onResend, revoke }: { me: string; members: MemberView[]; invites: InviteRow[]; clients: ClientView[]; resending: string | null; onEdit: (id: string) => void; onResend: (id: string) => void; revoke: (id: string) => Promise<void> }) {
   const t = useTranslations("app.equipe");
-  const [cancelling, startCancelling] = useTransition();
+  const [cancelling, startCancelling] = useWork();
   const names = new Map(clients.map((c) => [c.id, c.name]));
   const summary = (role: TeamRole, ids: string[]) => {
     if (!asksClients(role)) return t("clientsAllShort");
@@ -43,7 +44,7 @@ export function PeopleList({ me, members, invites, clients, resending, onEdit, o
     return own.length <= 2 ? own.join(", ") : t("clientsMany", { a: own[0]!, n: own.length - 1 });
   };
   return (
-    <section className="oml-card" aria-labelledby="team-people">
+    <section className="oml-card oml-compact" aria-labelledby="team-people">
       <h2 id="team-people" className="oml-h2">
         {t("membersTitle")}
       </h2>
@@ -74,7 +75,7 @@ export function PeopleList({ me, members, invites, clients, resending, onEdit, o
             key={i.id}
             avatar={
               <span className="team-invited">
-                <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
+                <Mail size={20} aria-hidden="true" />
               </span>
             }
             title={<ProtectedEmailText address={i.email} />}

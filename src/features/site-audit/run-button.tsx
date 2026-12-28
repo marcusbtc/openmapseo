@@ -1,15 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
 
 import { runAuditAction } from "@/features/site-audit/actions";
+import { useAnswer } from "@/ui/state/use-work";
 
 import { runStatus } from "./run-status";
 
 export function RunAuditButton({ profileId, first }: { profileId: string; first: boolean }) {
   const t = useTranslations("app");
-  const [state, action, pending] = useActionState(runAuditAction, null);
+  const [state, action, pending] = useAnswer(runAuditAction, null);
   const status = runStatus(state, pending);
   return (
     <form action={action} className="oml-col site-run">

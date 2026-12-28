@@ -19,7 +19,9 @@ const { PrismaClient } = await import("@/generated/prisma/client");
 const { databaseUrl } = await import("@/platform/db/database-url.mjs");
 const { addReview } = await import("./add-review");
 const { linkToGoogle, locationOf, reviewId, savedReview, saveReviews, waiting } = await import("./business-world");
-const { copyFromAccountReviews, storeReviews } = await import("./inbox/inbox-store");
+const { copyFromAccountReviews, releaseStale, storeReviews } = await import("./inbox/inbox-store");
+const { approveMany } = await import("./bulk-publish");
+type PublishDeps = import("./bulk-publish").PublishDeps;
 
 const root = process.cwd();
 const directory = mkdtempSync(path.join(tmpdir(), "review-writes-"));
@@ -99,5 +101,62 @@ describe("reviews written by two requests at the same time", () => {
     assert.equal(sql.length, 2);
     for (const statement of sql) assert.match(statement, /^INSERT .* ON CONFLICT /s);
     await watched.$disconnect();
+  });
+});
+
+describe("a reply on its way to Google", () => {
+  const START = new Date("2027-02-01T12:00:00Z");
+  const seconds = (n: number) => new Date(START.getTime() + n * 1000);
+
+  async function readyReplies(names: string[]) {
+    const { accountId, main } = await linkedBusinesses();
+    const location = locationOf(main);
+    saveReviews(accountId, names.map((name) => savedReview(reviewId(main, name), name, waiting(`Thanks, ${name}.`))));
+    await copyFromAccountReviews(accountId);
+    const clock = { now: START };
+    const publish = (reply: (name: string) => Promise<void>) => {
+      const google = { list: async () => [], read: async () => Promise.reject(new Error("not used")), reply: async (_location: string, id: string, text: string) => (await reply(id.split("/").at(-1)!), text) };
+      const deps: PublishDeps = { open: (_accountId, run) => run(google), pace: { wait: async () => {} }, now: () => clock.now, perRun: 20 };
+      return approveMany(accountId, [{ id: main, name: "Main", location }], names.map((name) => ({ id: reviewId(main, name) })), deps);
+    };
+    const saved = async (name: string) => {
+      const row = await db.profileReview.findUniqueOrThrow({ where: { accountId_reviewName: { accountId, reviewName: reviewId(main, name) } } });
+      return [row.state, row.googleReply, row.errorCode];
+    };
+    return { accountId, main, location, clock, publish, saved };
+  }
+
+  it("has two minutes of its own, also at the end of a slow batch", async () => {
+    const { accountId, clock, publish, saved } = await readyReplies(["Mia", "Sam"]);
+    await publish(async (name) => {
+      if (name === "Mia") clock.now = seconds(115);
+      else await releaseStale(accountId, seconds(121));
+    });
+    assert.deepEqual(await saved("Sam"), ["published", "Thanks, Sam.", null]);
+  });
+
+  it("is published when Google accepts it after the inbox gave it up", async () => {
+    const { accountId, publish, saved } = await readyReplies(["Mia"]);
+    const between: unknown[] = [];
+    await publish(async () => {
+      await releaseStale(accountId, seconds(121));
+      between.push(await saved("Mia"));
+    });
+    assert.deepEqual(between, [["failed", null, "interrompido"]]);
+    assert.deepEqual(await saved("Mia"), ["published", "Thanks, Mia.", null]);
+  });
+
+  it("keeps its text when a fetch that started earlier saves the review without it", async () => {
+    const { accountId, main, location, publish, saved } = await readyReplies(["Mia"]);
+    afterNextRead(() => publish(async () => {}));
+    await storeReviews(accountId, location, [fetched(main, "Mia")], seconds(5));
+    assert.deepEqual(await saved("Mia"), ["published", "Thanks, Mia.", null]);
+  });
+
+  it("loses the text of a reply that somebody removed on Google when the app did not publish it", async () => {
+    const { accountId, main, location, saved } = await readyReplies(["Mia"]);
+    await storeReviews(accountId, location, [fetched(main, "Mia", { googleReply: "From the phone." })], START);
+    await storeReviews(accountId, location, [fetched(main, "Mia")], seconds(5));
+    assert.equal((await saved("Mia"))[1], null);
   });
 });

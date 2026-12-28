@@ -37,6 +37,7 @@ import { POST_ACTIONS } from "./tools/post-tools";
 import { PROFILE_EDIT_ACTIONS } from "./tools/profile-edit-tools";
 import { PROTECTION_ACTIONS } from "./tools/protection-tools";
 import { PROFILE_ACTIONS } from "./tools/profile-tools";
+import { QUESTION_ACTIONS } from "./tools/question-tools";
 import { REPORT_ACTIONS } from "./tools/report-tools";
 import { REVIEW_AUTO_REPLY_ACTIONS } from "./tools/review-auto-reply-tools";
 import { REVIEW_ACTIONS } from "./tools/review-tools";
@@ -62,9 +63,9 @@ export function canUse(key: AccountKey, action: AccountAction): boolean {
   return action.scope === "any" || scopesOf(key).includes(action.scope);
 }
 
-export async function usableActions(context: AccountContext): Promise<AccountAction[]> {
+export async function usableActions(context: AccountContext, actions: readonly AccountAction[] = ACCOUNT_ACTIONS): Promise<AccountAction[]> {
   const person = await keyPerson(context);
-  return ACCOUNT_ACTIONS.filter((action) => canUse(context.key, action) && !refusal(person, action.permission));
+  return actions.filter((action) => canUse(context.key, action) && !refusal(person, action.permission));
 }
 
 const getAccount = defineAction({
@@ -149,6 +150,7 @@ export const ACCOUNT_ACTIONS: AccountAction[] = [
   ...CAMPAIGN_ACTIONS,
   ...SEARCH_ACTIONS,
   ...DOMAIN_ACTIONS,
+  ...QUESTION_ACTIONS,
   ...AI_SCHEDULE_ACTIONS,
   ...AI_VISIBILITY_ACTIONS,
   ...ANALYSIS_ACTIONS,
@@ -240,10 +242,14 @@ function jsonSchema(schema: z.ZodType, io: "input" | "output"): Record<string, u
   return converted;
 }
 
-export function inputJsonSchema(action: AccountAction): Record<string, unknown> {
-  return jsonSchema(action.input, "input");
+function oncePerAction(schemaOf: (action: AccountAction) => Record<string, unknown>) {
+  const known = new WeakMap<AccountAction, Record<string, unknown>>();
+  return (action: AccountAction): Record<string, unknown> => {
+    const schema = known.get(action) ?? schemaOf(action);
+    known.set(action, schema);
+    return schema;
+  };
 }
 
-export function outputJsonSchema(action: AccountAction): Record<string, unknown> {
-  return jsonSchema(action.output, "output");
-}
+export const inputJsonSchema = oncePerAction((action) => jsonSchema(action.input, "input"));
+export const outputJsonSchema = oncePerAction((action) => jsonSchema(action.output, "output"));

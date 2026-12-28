@@ -28,7 +28,7 @@ export function ListScreen({ setup }: { setup: ListSetup }) {
   const { panel, setPanel, togglePanel, status } = editor;
   return (
     <div className="kl-screen" data-keyword-list={list.id}>
-      <PageHeader className="oml-head-plain" title={t("title")} lede={<Summary setup={setup} />}>
+      <PageHeader title={t("title")} lede={<Summary setup={setup} />}>
         <ListSwitcher lists={lists} openId={list.id} onNew={canWrite ? () => setPanel("new") : null} />
         {canWrite && list.items.length ? (
           <button type="button" className="oml-btn2" aria-expanded={panel === "add"} onClick={() => togglePanel("add")} data-keyword-list-open-add="">

@@ -4,12 +4,13 @@ import { z } from "zod";
 
 import { dirPosts } from "@/features/posts/archive";
 import { googleInputOf } from "@/features/posts/google-post/google-input";
-import { readPublications, recordPublication } from "@/features/posts/published";
+import { otherGoogleNames, readPublications, recordPublication } from "@/features/posts/published";
 import type { Post } from "@/features/posts/model";
 import { businessTarget } from "@/features/posts/post-business";
+import { earlierScheduledAttempt } from "@/features/posts/scheduling/already-on-google";
 import { markPublishedNow } from "@/features/posts/scheduling/scheduler";
 import { PROFILES_PER_POST } from "@/features/posts/scheduling/multi-profile";
-import { CTA_KINDS } from "@/platform/google-business/local-posts";
+import { CTA_KINDS, type GooglePost } from "@/platform/google-business/local-posts";
 import { editState, preparePost, profileLocation, profilePhotos, publishPost } from "@/platform/google-business/posts";
 
 import { defineAction, type AccountAction, type AccountContext } from "@/features/account-api/action";
@@ -65,21 +66,28 @@ async function postLocation(accountId: string, item: Post, args: Record<string, 
   return business.ok ? business.location : fail("sem_perfil");
 }
 
-async function calendarInput(accountId: string, id: string, args: Record<string, unknown>): Promise<{ input: ReturnType<typeof googleInputOf>; target: string; location: string | null }> {
+async function calendarInput(accountId: string, id: string, args: Record<string, unknown>): Promise<{ input: ReturnType<typeof googleInputOf>; target: string; location: string | null; othersPosts?: Set<string>; earlier: GooglePost | null }> {
   if (args.text !== undefined || args.cta !== undefined || args.cta_url !== undefined) {
     throw new AccountApiError(400, "invalid_params", "post_id: send either post_id or text, cta and cta_url. The calendar post already has its text and button.");
   }
   const item = await findPost(accountId, id);
   if (item.fase !== "aprovado") return fail("post_aprovarAntes");
   const publication = (await readPublications(dirPosts(), accountId))[id];
+  const location = await postLocation(accountId, item, args);
   const target = typeof args.post_name === "string" ? args.post_name : (publication?.googleName ?? "novo");
-  return { input: googleInputOf(item, args.image_url), target, location: await postLocation(accountId, item, args) };
+  const earlier = target === "novo" ? await earlierPost(accountId, item, location) : null;
+  return { input: googleInputOf(item, args.image_url), target, location, othersPosts: await otherGoogleNames(dirPosts(), accountId, id), earlier };
+}
+
+async function earlierPost(accountId: string, item: Post, location: string | null): Promise<GooglePost | null> {
+  const attempt = await earlierScheduledAttempt(accountId, item, location);
+  return attempt.known ? attempt.post : fail("g_indisponivel");
 }
 
 const publishGooglePost = defineAction({
   name: "publish_google_post",
   description:
-    "Publish a post on the connected Google Business listing, or replace the text of one that is already there. Send post_id to publish an approved post of the calendar (its text and button go out and the calendar marks it as published), or send text for a post that is not in the calendar. This changes what the public sees on Google, so confirm must be true. Send idempotency_key so a retry does not post twice. Needs Google Business connected.",
+    "Publish a post on the connected Google Business listing, or replace the text of one that is already there. Send post_id to publish an approved post of the calendar (its text and button go out and the calendar marks it as published), or send text for a post that is not in the calendar. This changes what the public sees on Google, so confirm must be true. Send idempotency_key so a retry does not post twice. A new post with the text, button and photo choice of a post that Google created in the last hour is taken as that post, and nothing is sent. Needs Google Business connected.",
   scope: "run",
   path: "/google-posts",
   idempotency: "replay",
@@ -113,12 +121,12 @@ const publishGooglePost = defineAction({
     const calendarId = typeof args.post_id === "string" ? args.post_id : null;
     if (calendarId === null) await checkGoogleProfile(accountId, args);
     if (calendarId === null && typeof args.text !== "string") throw new AccountApiError(400, "invalid_params", "text: send text or post_id.");
-    const { input, target, location } = calendarId
+    const { input, target, location, othersPosts, earlier } = calendarId
       ? await calendarInput(accountId, calendarId, args)
-      : { input: { text: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, image: args.image_url }, target: typeof args.post_name === "string" ? args.post_name : "novo", location: null };
+      : { input: { text: args.text, cta: args.cta ?? "none", ctaUrl: args.cta_url, image: args.image_url }, target: typeof args.post_name === "string" ? args.post_name : "novo", location: null, othersPosts: undefined, earlier: null };
     const preview = preparePost(accountId, target, input, location);
     if (!preview.ok) return fail(preview.error);
-    const done = await publishPost(accountId, String(args.language), { target, input, signature: preview.signature, confirmed: args.confirm }, location);
+    const done = earlier ? { ok: true as const, post: earlier } : await publishPost(accountId, String(args.language), { target, input, signature: preview.signature, confirmed: args.confirm, othersPosts }, location);
     if (!done.ok) return fail(done.error === "confirmar" || isDraftError(done.error) ? done.error : `g_${done.error}`);
     if (calendarId) {
       const at = new Date();

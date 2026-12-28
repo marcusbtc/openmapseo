@@ -18,6 +18,7 @@ import { BusinessSelect } from "@/features/businesses/business-select";
 import { currentScope } from "@/features/team/scope";
 import { dateFormatter } from "@/platform/i18n/dates";
 import { PageHeader } from "@/ui/app/page-header";
+import { ViewOnlyNote, WriterOnly } from "@/ui/app/writer";
 
 import "@/features/grid/grid.css";
 import "@/features/reports/reports.css";
@@ -62,20 +63,22 @@ export default async function AiGridPage({ searchParams }: { searchParams: Promi
         <EmptyCard title={ta("noProfileTitle")} text={ta("noProfileText")} action={{ href: "/app/profile", label: ta("noProfileAction"), principal: true }} />
       ) : (
         <>
-          <AiGridForm
-            key={profile.id}
-            profileId={profile.id}
-            prompts={saved?.prompts ?? []}
-            initialPrompt={initialPrompt}
-            initialEngines={state.current?.engines ?? ["ai_mode"]}
-            initialCountry={initialCountry}
-            enginePrice={enginePrice}
-            discount={discountInForce()}
-            balance={state.balance}
-            configured={state.configured}
-            hasPosition={state.position !== null}
-            schedule={{ exists: schedule !== null, gridPrompt: schedule?.grid?.prompt ?? null }}
-          />
+          <WriterOnly instead={<ViewOnlyNote />}>
+            <AiGridForm
+              key={profile.id}
+              profileId={profile.id}
+              prompts={saved?.prompts ?? []}
+              initialPrompt={initialPrompt}
+              initialEngines={state.current?.engines ?? ["ai_mode"]}
+              initialCountry={initialCountry}
+              enginePrice={enginePrice}
+              discount={discountInForce()}
+              balance={state.balance}
+              configured={state.configured}
+              hasPosition={state.position !== null}
+              schedule={{ exists: schedule !== null, gridPrompt: schedule?.grid?.prompt ?? null }}
+            />
+          </WriterOnly>
           {state.current ? (
             <AiGridResult run={state.current} engine={engine} business={profile.name} day={day} />
           ) : (

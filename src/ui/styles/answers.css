@@ -1,0 +1,10 @@
+.answers-opening { position: fixed; inset: 0 0 auto; z-index: var(--z-modal); height: 4px; overflow: hidden; pointer-events: none; }
+.answers-opening::before { content: ""; position: absolute; inset: 0; background: var(--color-accent); transform: translateX(-100%); opacity: 0; }
+.answers-opening[data-on]::before { opacity: 1; animation: answers-opening 1.4s var(--curve) 120ms infinite; }
+.answers-opening-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@keyframes answers-opening { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .answers-opening[data-on]::before { animation: none; transform: none; }
+}

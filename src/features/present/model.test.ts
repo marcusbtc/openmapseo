@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { createElement, Fragment } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
 import { withoutOpenItems, type Findings } from "./findings";
 import { presentHref } from "./link";
+import { presentTranslator } from "./copy";
 import { buildDeck, gridCells, readPresentSource, reviewTarget } from "./model";
+import { slideNodes } from "./slides";
 
 const findings: Findings = {
   business: { name: "Padaria do Largo", city: "Campinas", category: "Padaria" },
@@ -58,11 +63,17 @@ describe("review goal on the slide", () => {
 
 describe("grid snapshot", () => {
   it("turns ranks into colour bands", () => {
-    assert.deepEqual(gridCells([1, 3, 4, 10, 11, 20, null]), ["top", "top", "mid", "mid", "low", "low", "out"]);
+    assert.deepEqual(gridCells([1, 3, 4, 10, 11, 20, null]).map((cell) => cell.band), ["top", "top", "mid", "mid", "low", "low", "out"]);
   });
 });
 
 describe("the deck", () => {
+  it("writes the rank in every square of the map, so the color never speaks alone", () => {
+    const deck = buildDeck({ findings, grid: { keyword: "padaria campinas", size: 2, ranks: [1, 7, 14, null] } });
+    const html = renderToStaticMarkup(createElement(Fragment, null, slideNodes(deck, { t: presentTranslator("en"), language: "en", brandName: "Agency", date: "December 8, 2026" })));
+    assert.deepEqual([...html.matchAll(/<span data-band="\w+">([^<]+)<\/span>/g)].map(([, rank]) => rank), ["1", "7", "14", "20+"]);
+  });
+
   it("has every slide in order when the data is there", () => {
     const deck = buildDeck({ findings, grid: { keyword: "padaria campinas", size: 3, ranks: [1, 2, 3, 4, 5, null, 12, 1, 1] } });
     assert.deepEqual(

@@ -15,7 +15,7 @@
   .tracking-chart--narrow { display: block; }
 }
 .tracking-chart .tracking-line-grid { stroke: var(--oml-line); stroke-width: 1; stroke-dasharray: 2 4; }
-.tracking-chart .tracking-axis { font-size: 11px; font-weight: 500; fill: var(--oml-t3); font-family: var(--font-number); font-variant-numeric: tabular-nums; }
+.tracking-chart .tracking-axis { font-size: var(--text-xs); font-weight: 500; fill: var(--oml-t3); font-family: var(--font-number); font-variant-numeric: tabular-nums; }
 .tracking-chart .tracking-line { stroke: var(--oml-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .tracking-chart .tracking-dot { fill: var(--oml-accent); stroke: var(--oml-ink); stroke-width: 1.5; cursor: pointer; }
 .tracking-chart .tracking-dot:hover { stroke-width: 2.5; }
@@ -24,3 +24,8 @@
 .tracking-keywords { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tracking-schedules { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .tracking-schedules li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); font-size: var(--text-base); font-variant-numeric: tabular-nums; }
+
+.tracking-also { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .tracking-also { min-height: 44px; }
+}

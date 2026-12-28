@@ -1,4 +1,4 @@
-export const APP_ONLY_LIMIT = 17;
+export const APP_ONLY_LIMIT = 19;
 
 export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = {
   "features/account-api/actions#revokeAccountKeyAction": ["revoke_api_key"],
@@ -43,6 +43,7 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/connections/network-actions#disconnectNetworkAction": ["disconnect_google"],
   "features/data-feed/actions#revokeFeedTokenAction": ["revoke_data_feed_token", "get_data_feed"],
   "features/description-writer/actions#writeDescriptionAction": ["write_business_description"],
+  "features/questions/actions#askQuestionsAction": ["run_question_search", "get_questions"],
   "features/domain/actions#analyzeDomainAction": ["run_domain_analysis", "get_domain"],
   "features/engines/actions#startEngine": ["run_analysis"],
   "features/engines/actions#advanceEngine": ["get_analysis"],
@@ -107,11 +108,10 @@ export const SERVER_ACTION_TOOLS: Readonly<Record<string, readonly string[]>> = 
   "features/profile/google-listing-actions#prepareGoogleServicesSubmit": ["preview_google_services", "send_google_services"],
   "features/profile/google-listing-actions#readGoogleServices": ["import_google_services"],
   "features/recommendations/actions#runRecommendationsAction": ["run_profile_recommendations", "get_profile_recommendations"],
-  "features/reports/actions#saveSchedule": ["get_report_schedule", "save_report_schedule"],
+  "features/reports/actions#saveSchedule": ["get_report_schedule", "save_report_schedule", "send_report"],
   "features/reports/actions#saveClientView": ["get_report_schedule", "save_report_schedule"],
   "features/reports/actions#buildNow": ["build_report"],
   "features/reports/actions#buildAllNow": ["build_all_reports"],
-  "features/reports/actions#sendNow": ["send_report"],
   "features/reports/actions#saveReportPassword": ["set_report_password"],
   "features/reports/actions#clearReportPassword": ["clear_report_password"],
   "features/reports/bug-report/bug-actions#sendBugReport": ["send_bug_report"],
@@ -154,6 +154,9 @@ export const APP_ONLY_SERVER_ACTIONS: Readonly<Record<string, string>> = {
   "features/businesses/actions#chooseBusinessAction": "Remembers the business one person looks at in the browser; every tool names its business with profile_id.",
   "features/data-feed/actions#createFeedTokenAction": "A key must not mint credentials: a signed-in owner or manager creates or rotates the feed token, so a leaked key cannot keep reading after it is revoked.",
   "features/account/actions#deleteAccount": "Deleting the account erases every profile and cannot be undone, so the owner types the confirmation word in the app.",
+  "features/mcp-auth/agents-actions#setAllowanceAction": "The daily limit says what an agent may spend without asking, so an agent must never raise it.",
+  "features/mcp-auth/approval-actions#approveRequests": "The yes to a call of an agent must come from the person in the browser, never from an agent.",
+  "features/mcp-auth/approval-actions#declineRequests": "The answer to a call of an agent must come from the person in the browser, never from an agent.",
   "features/mcp-auth/consent-actions#approveAgent": "OAuth consent must come from the person in the browser, never from an agent.",
   "features/mcp-auth/consent-actions#declineAgent": "OAuth consent must come from the person in the browser, never from an agent.",
   "features/offers/products/actions#markProductAction": "A person confirms that they published the product on Google by hand. Google has no API for products, so an agent cannot know it.",

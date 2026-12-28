@@ -92,15 +92,15 @@ export default async function AlertsPage() {
       </Header>
 
       {notice ? (
-        <div className="oml-notice al-notice" role="status">
-          <span className="oml-h3">{t(notice)}</span>
+        <div className="oml-notice" data-tone={notice === "googleExpired" ? "warn" : undefined} role="status">
+          <span>{t(notice)}</span>
           <Link href="/app/connections" className="oml-btn2 oml-sm">
             {t("goConnections")}
           </Link>
         </div>
       ) : null}
       {outOfCredits ? (
-        <div className="oml-notice al-notice" data-tone="warn" role="status">
+        <div className="oml-notice" data-tone="warn" role="status">
           <span>{t("outOfCredits")}</span>
           <Link href={PURCHASE_PATH} className="oml-btn2 oml-sm">
             {t("addCredits")}

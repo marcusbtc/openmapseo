@@ -4,9 +4,10 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/ui/app/logo";
+import { useWork } from "@/ui/state/use-work";
 
 import { saveStepAction, skipStepAction } from "./actions";
 import { questionText, type QuizTranslate } from "./copy";
@@ -48,7 +49,7 @@ export function QuizScreen({ step, answers, progress }: { step: QuizStep; answer
   const t = useTranslations("onboarding") as unknown as QuizTranslate;
   const [draft, setDraft] = useState(answers);
   const [error, setError] = useState<AnswerError | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useWork();
   const form = useRef<HTMLFormElement>(null);
   const flow = progressFlow(draft, progress);
   const at = Math.max(flow.indexOf(step), 0);

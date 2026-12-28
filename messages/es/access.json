@@ -1,5 +1,13 @@
 {
   "acesso": {
+    "answers": {
+      "lost": "Eso no se envió. Revisa la conexión e inténtalo de nuevo.",
+      "opening": "Abriendo la página",
+      "crashTitle": "Esta página no cargó",
+      "crashBody": "Algo salió mal de nuestro lado. Tus datos están a salvo. Inténtalo de nuevo o vuelve al inicio.",
+      "retry": "Intentar de nuevo",
+      "home": "Ir al inicio"
+    },
     "back": "Volver a la página de inicio",
     "loginTitle": "Entrar",
     "loginSub": "Usa tu correo o tu cuenta de Google",

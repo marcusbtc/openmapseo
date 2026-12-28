@@ -3,6 +3,7 @@ export type Widget = {
   title: string;
   description: string;
   tools: readonly string[];
+  previewTools?: readonly string[];
   sharedTexts: Readonly<Record<string, string>>;
   showsPhoto?: true;
 };
@@ -42,6 +43,7 @@ export const WIDGETS: readonly Widget[] = [
     title: "Reviews and replies",
     description: "One review or a list of reviews, each with its reply and the status of that reply.",
     tools: ["get_review", "list_reviews", "approve_review_reply", "reject_review_reply"],
+    previewTools: ["suggest_review_replies"],
     sharedTexts: {
       outOfFive: "app.reviewsInbox.outOfFive",
       noText: "app.reviewsInbox.noText",
@@ -83,7 +85,7 @@ export const WIDGETS: readonly Widget[] = [
 
 export const widgetUri = (widget: Widget): string => `ui://openmapseo/${widget.name}.html`;
 
-const URI_BY_TOOL = new Map(WIDGETS.flatMap((widget) => widget.tools.map((tool) => [tool, widgetUri(widget)] as const)));
+const URI_BY_TOOL = new Map(WIDGETS.flatMap((widget) => [...widget.tools, ...(widget.previewTools ?? [])].map((tool) => [tool, widgetUri(widget)] as const)));
 
 export function toolUi(tool: string): { _meta: { ui: { resourceUri: string } } } | null {
   const resourceUri = URI_BY_TOOL.get(tool);

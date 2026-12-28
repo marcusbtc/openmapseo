@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { saveProfile } from "@/features/account/actions";
 import {
@@ -13,6 +13,8 @@ import {
 } from "@/features/account/profile-client";
 import { ProtectedEmailText } from "@/features/site/protected-email";
 import { Avatar, type MenuUser } from "@/features/shell/account-menu";
+import { useWork } from "@/ui/state/use-work";
+import { ActionForm } from "@/ui/state/action-form";
 
 type Outcome = { ok: boolean; text: string };
 
@@ -36,7 +38,7 @@ export function Identity({ user, children }: { user: MenuUser; children: ReactNo
   const [photo, setPhoto] = useState(user.photo);
   const [photoBusy, setPhotoBusy] = useState<"sending" | "removing" | null>(null);
   const [editing, setEditing] = useState(false);
-  const [saving, startSaving] = useTransition();
+  const [saving, startSaving] = useWork();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
   useEffect(() => {
@@ -86,10 +88,10 @@ export function Identity({ user, children }: { user: MenuUser; children: ReactNo
   }
 
   return (
-    <section className="ma-identity" aria-label={t("yourData")}>
+    <section className="oml-hero-panel ma-identity" aria-label={t("yourData")}>
       <Avatar u={{ ...user, photo }} size={88} />
       {editing ? (
-        <form
+        <ActionForm
           className="ma-name-form"
           action={saveName}
           onKeyDown={(event) => {
@@ -108,7 +110,7 @@ export function Identity({ user, children }: { user: MenuUser; children: ReactNo
               {ts("cancel")}
             </button>
           </div>
-        </form>
+        </ActionForm>
       ) : (
         <div className="ma-who">
           <h2 className="ma-name">{user.name || <ProtectedEmailText address={user.email} />}</h2>

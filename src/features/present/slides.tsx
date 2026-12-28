@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import type { Translate } from "./copy";
 import type { PresentLanguage } from "./findings";
@@ -105,9 +105,11 @@ function GridSlide({ slide, text }: SlideProps<"grid">) {
         ) : null}
       </div>
       {slide.snapshot ? (
-        <div className="pr-grid" role="img" aria-label={t("gridAria", { keyword: slide.snapshot.keyword, top: slide.snapshot.cells.filter((c) => c === "top").length, total: slide.snapshot.cells.length })} style={{ gridTemplateColumns: `repeat(${slide.snapshot.size}, 1fr)` }}>
-          {slide.snapshot.cells.map((band, i) => (
-            <span key={i} data-band={BAND_ATTR[band]} />
+        <div className="pr-grid" role="img" aria-label={t("gridAria", { keyword: slide.snapshot.keyword, top: slide.snapshot.cells.filter((cell) => cell.band === "top").length, total: slide.snapshot.cells.length })} style={{ "--pr-size": slide.snapshot.size } as CSSProperties}>
+          {slide.snapshot.cells.map(({ rank, band }, i) => (
+            <span key={i} data-band={BAND_ATTR[band]}>
+              {rank ?? "20+"}
+            </span>
           ))}
         </div>
       ) : null}

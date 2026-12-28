@@ -12,6 +12,7 @@ import { ProductsScreen } from "./products/products-screen";
 import { serviceFacts } from "./services/facts";
 import { ServicesScreen } from "./services/services-screen";
 import type { GoogleOffers } from "./use-google-services";
+import "./products/products.css";
 import "./services/services.css";
 
 const ROUTE = { products: "/app/products", services: "/app/services" } as const;

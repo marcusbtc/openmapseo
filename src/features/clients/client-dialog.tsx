@@ -25,16 +25,16 @@ export function ClientDialog({ profiles, client }: { profiles: ProfileOption[]; 
   return (
     <>
       <button type="button" className={client ? "oml-btn3 cl-edit" : "oml-btn"} onClick={show} aria-label={client ? `${t("edit")}: ${client.name}` : undefined}>
-        {client ? null : <Plus size={16} strokeWidth={2} aria-hidden="true" />}
+        {client ? null : <Plus size={16} aria-hidden="true" />}
         {t(client ? "edit" : "newTitle")}
       </button>
       <dialog ref={dialog} className="oml-dialog" aria-labelledby={title} onClose={() => setOpen(false)}>
-        <div className="cl-dialog-head">
+        <div className="oml-dialog-head">
           <h2 className="oml-h2" id={title}>
             {t(client ? "editTitle" : "newTitle")}
           </h2>
           <button type="button" className="oml-btn3" onClick={close} aria-label={t("close")}>
-            <X size={16} strokeWidth={1.8} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         {open ? (

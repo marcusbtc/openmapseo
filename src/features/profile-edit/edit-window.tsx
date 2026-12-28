@@ -91,12 +91,12 @@ export function ChangeReview({ businessName, diffs, reverification, error, pendi
       {diffs.map((d) => (
         <div key={d.field} className="oml-col fg-field" data-field={FIELD_ATTR[d.field]}>
           <h4 className="oml-h3">{t(`field.${d.field}`)}</h4>
-          <div className="oml-g2 fg-compare">
-            <div className="oml-col fg-side">
+          <div className="oml-g2 oml-g-stack fg-compare">
+            <div className="oml-soft">
               <p className="oml-k">{t("before")}</p>
               <Lines lines={d.before} empty={t("empty")} />
             </div>
-            <div className="oml-col fg-side fg-side--new">
+            <div className="oml-soft fg-side--new">
               <p className="oml-k">{t("after")}</p>
               <Lines lines={d.after} empty={t("empty")} />
             </div>

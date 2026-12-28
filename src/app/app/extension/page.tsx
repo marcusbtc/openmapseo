@@ -26,9 +26,8 @@ export default async function ExtensionPage() {
   if (!extensionOpen({ admin, paid })) {
     return (
       <div className="oml-page">
-        <PageHeader title={t("title")} lede={t("lede")}>
-          {tabs}
-        </PageHeader>
+        <PageHeader title={t("title")} lede={t("lede")} />
+        {tabs}
         <LockedExtension />
       </div>
     );
@@ -36,9 +35,8 @@ export default async function ExtensionPage() {
 
   return (
     <div className="oml-page">
-      <PageHeader title={t("title")} lede={t("lede")}>
-        {tabs}
-      </PageHeader>
+      <PageHeader title={t("title")} lede={t("lede")} />
+      {tabs}
 
       <section className="oml-card cx-extension-install" aria-labelledby="extension-install-title">
         <h2 className="oml-h2" id="extension-install-title">

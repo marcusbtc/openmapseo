@@ -45,7 +45,7 @@
   min-width: 200px;
   padding: var(--space-1);
   gap: var(--space-0-5);
-  border: 1px solid var(--oml-line-2);
+  box-shadow: var(--oml-shadow-pop);
   border-radius: var(--radius-tile);
 }
 
@@ -87,14 +87,13 @@
 }
 
 .listCard {
-  scroll-margin-top: var(--space-8);
 }
 
 .item {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4-5);
+  padding: var(--pad-card);
 }
 
 .item + .item {
@@ -114,7 +113,7 @@
 }
 
 .text {
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -144,7 +143,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  padding: var(--space-3) var(--space-4-5);
+  padding: var(--space-3) var(--pad-card);
   border-top: 1px solid var(--oml-line);
 }
 
@@ -154,10 +153,6 @@
 
 .actions:empty {
   display: none;
-}
-
-.actions > form > [class~="oml-btn3"] {
-  margin-left: calc(-1 * var(--space-3));
 }
 
 @media (max-width: 760px) {
@@ -203,10 +198,6 @@
 
   .option {
     min-height: 44px;
-  }
-
-  .item {
-    padding: var(--space-4);
   }
 
   .body {

@@ -84,6 +84,10 @@
   --space-7: 48px;
   --space-8: 64px;
   --space-9: 96px;
+  --gap-surface: var(--space-4);
+  --pad-card: var(--space-4-5);
+  --pad-tile: var(--space-4);
+  --pad-inset: var(--space-3) var(--space-4);
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-control: 10px;
@@ -93,10 +97,10 @@
   --text-xs: 12px;
   --text-sm: 13px;
   --text-base: 14px;
-  --text-md: 15px;
   --text-lg: 16px;
-  --text-xl: 18px;
   --text-2xl: 20px;
+  --text-3xl: 28px;
+  --text-4xl: 48px;
   --text-title: 32px;
   --text-title-small: 26px;
   --text-display: clamp(40px, 3.9vw, 56px);

@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { createClientAction, updateClientAction, type ClientFormResult } from "./actions";
 import type { EditedClient, ProfileOption } from "./client-dialog";
+import { useAnswer } from "@/ui/state/use-work";
 
 const SEARCH_FROM = 8;
 
@@ -14,7 +15,7 @@ export function ClientForm({ profiles, client, onDone }: { profiles: ProfileOpti
   const [search, setSearch] = useState("");
   const [name, setName] = useState(client?.name ?? "");
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set(client?.locations));
-  const [result, send, pending] = useActionState(async (previous: ClientFormResult | null, form: FormData) => {
+  const [result, send, pending] = useAnswer(async (previous: ClientFormResult | null, form: FormData) => {
     const saved = await (client ? updateClientAction : createClientAction)(previous, form);
     if (saved.ok) {
       toast.success(t(client ? "saved" : "createdClient"));

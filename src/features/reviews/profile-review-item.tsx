@@ -10,6 +10,10 @@ import { whenLabel } from "@/features/reviews/ui";
 import { AutoReplyNote, AutoReplyTag } from "@/features/reviews/auto-reply/auto-reply-note";
 import type { AutoProgress } from "@/features/reviews/auto-reply/auto-reply-model";
 import { originalReviewText } from "@/platform/google-business/review-text";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
+import { WriterOnly } from "@/ui/app/writer";
+import Link from "@/ui/app/link";
+import { reviewAnchor } from "@/features/reviews/review-anchor";
 
 const STATUS_TONE: Record<ReviewStatus, "ok" | "warn" | undefined> = { waiting: "warn", draft: undefined, approved: undefined, answered: "ok" };
 
@@ -40,8 +44,9 @@ export function ProfileReviewItem({
 }) {
   const text = originalReviewText(a.texto);
   const status = reviewStatus(a);
+  const anchor = reviewAnchor(a.id);
   return (
-    <li className={styles.item} data-status={status}>
+    <li className={styles.item} id={anchor} data-status={status}>
       <ReviewHead author={a.autor} stars={a.estrelas} starsLabel={starLabel(a.estrelas)} meta={whenLabel(a.criadaEm, now, locale)}>
         {a.sinal === "nova" ? <span className="oml-chip">{t("signalNew")}</span> : null}
         {a.sinal === "mudou" ? <span className="oml-chip">{t("signalChanged")}</span> : null}
@@ -65,49 +70,54 @@ export function ProfileReviewItem({
           </div>
         ) : null}
         {auto ? <AutoReplyNote auto={auto} shown={a.respostaGoogle ?? (a.fase.tipo === "publicada" ? a.fase.texto : null)} t={inboxT} /> : null}
-        <div className={`oml-row ${styles.actions}`}>
-          {a.fase.tipo === "sem_rascunho" ? (
-            <form action={requestDraftAction}>
-              <input type="hidden" name="id" value={a.id} />
-              <input type="hidden" name="volta" value={back} />
-              <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-              <button className={`${status === "answered" ? "oml-btn3" : "oml-btn2"} oml-sm`} type="submit">
-                {t("draftButton", { credits: ctx.price })}
-              </button>
-            </form>
-          ) : null}
-          {a.fase.tipo === "aguardando" ? (
-            <>
-              <form action={approveAction}>
+        <WriterOnly>
+          <div className={`oml-row ${styles.actions}`}>
+            {a.fase.tipo === "sem_rascunho" ? (
+              <ActionForm action={requestDraftAction}>
                 <input type="hidden" name="id" value={a.id} />
                 <input type="hidden" name="volta" value={back} />
                 <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-                <button className="oml-btn2 oml-sm" type="submit">
-                  {t("approve")}
-                </button>
-              </form>
-              <form action={rejectAction}>
+                <PendingButton className={`${status === "answered" ? "oml-btn3" : "oml-btn2"} oml-sm`}>
+                  {t("draftButton", { credits: ctx.price })}
+                </PendingButton>
+              </ActionForm>
+            ) : null}
+            {a.fase.tipo === "aguardando" ? (
+              <>
+                <ActionForm action={approveAction}>
+                  <input type="hidden" name="id" value={a.id} />
+                  <input type="hidden" name="volta" value={back} />
+                  <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
+                  <PendingButton className="oml-btn2 oml-sm">
+                    {t("approve")}
+                  </PendingButton>
+                </ActionForm>
+                <ActionForm action={rejectAction}>
+                  <input type="hidden" name="id" value={a.id} />
+                  <input type="hidden" name="volta" value={back} />
+                  <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
+                  <PendingButton className="oml-btn3 oml-sm">
+                    {t("decline")}
+                  </PendingButton>
+                </ActionForm>
+                <Link className="oml-btn3 oml-sm" href={`/app/reviews/queue#${anchor}`}>
+                  {t("editDraft")}
+                </Link>
+              </>
+            ) : null}
+            {canPublish && a.fase.tipo === "aprovada" ? (
+              <ActionForm action={publishGoogleAction} said={t("published")}>
                 <input type="hidden" name="id" value={a.id} />
+                <input type="hidden" name="texto" value={a.fase.texto} />
                 <input type="hidden" name="volta" value={back} />
                 <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-                <button className="oml-btn3 oml-sm" type="submit">
-                  {t("decline")}
-                </button>
-              </form>
-            </>
-          ) : null}
-          {canPublish && a.fase.tipo === "aprovada" ? (
-            <form action={publishGoogleAction}>
-              <input type="hidden" name="id" value={a.id} />
-              <input type="hidden" name="texto" value={a.fase.texto} />
-              <input type="hidden" name="volta" value={back} />
-              <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-              <button className="oml-btn2 oml-sm" type="submit">
-                {t("publishGoogle")}
-              </button>
-            </form>
-          ) : null}
-        </div>
+                <PendingButton className="oml-btn2 oml-sm">
+                  {t("publishGoogle")}
+                </PendingButton>
+              </ActionForm>
+            ) : null}
+          </div>
+        </WriterOnly>
       </div>
     </li>
   );

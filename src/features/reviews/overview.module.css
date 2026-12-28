@@ -1,13 +1,7 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: var(--space-4);
-}
-
-.rating,
-.pace,
-.replies {
-  gap: var(--space-4);
+  gap: var(--gap-surface);
 }
 
 .score {
@@ -17,7 +11,7 @@
 }
 
 .big {
-  font-size: 44px;
+  font-size: var(--text-4xl);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -286,10 +280,6 @@
 .reply {
   align-self: flex-start;
   margin-top: auto;
-}
-
-.themes {
-  gap: var(--space-3);
 }
 
 .themesHead {

@@ -32,15 +32,19 @@ import { queuedCount } from "@/features/reviews/inbox/inbox-store";
 import { currentScope } from "@/features/team/scope";
 import { autoProgressOf } from "@/features/reviews/auto-reply/auto-reply";
 import type { AutoProgress } from "@/features/reviews/auto-reply/auto-reply-model";
-import { PendingButton } from "@/features/reviews/pending-button";
 import { fetchedCount } from "@/features/reviews/sync/fetch-result";
 import { ReviewGoalSection } from "@/features/review-goal/section";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
+import { WriterOnly } from "@/ui/app/writer";
 import "@/features/review-goal/review-goal.css";
+import { CleanAddress } from "@/ui/state/clean-address";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
   return { title: { absolute: screenTitle(t("reviews")) } };
 }
+
+const SAID_ONCE = ["erro", "fetched"];
 
 export default async function ReviewsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
@@ -90,15 +94,19 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       {t("openConnections")}
     </Link>
   ) : google.type === "conectado" ? (
-    <form action={searchGoogleAction}>
-      <input type="hidden" name="volta" value={back} />
-      <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
-      <PendingButton className={fetchLook} pendingLabel={t("fetching")}>
-        {t("fetchGoogle")}
-      </PendingButton>
-    </form>
+    <WriterOnly>
+      <ActionForm action={searchGoogleAction}>
+        <input type="hidden" name="volta" value={back} />
+        <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
+        <PendingButton className={fetchLook} pendingLabel={t("fetching")}>
+          {t("fetchGoogle")}
+        </PendingButton>
+      </ActionForm>
+    </WriterOnly>
   ) : (
-    <ConnectGoogle google={google} t={t} />
+    <WriterOnly>
+      <ConnectGoogle google={google} t={t} />
+    </WriterOnly>
   );
 
   return (
@@ -108,7 +116,8 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         {none ? null : source}
       </PageHeader>
       <ReviewTabs current="profile" queued={queued} />
-      {google.type === "caiu" ? <p className="oml-notice">{t("googleDropped")}</p> : null}
+      <CleanAddress params={SAID_ONCE} />
+      {google.type === "caiu" ? <p className="oml-notice" data-tone="warn">{t("googleDropped")}</p> : null}
       {notLinked && !none ? <p className="oml-notice">{t("notLinked", { name: business.name })}</p> : null}
       {fetched !== null ? (
         <p className="oml-notice" data-tone="ok" role="status">
@@ -133,13 +142,15 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       {summary.created + summary.changed > 0 ? (
         <div className={styles.changes} role="status">
           <span className="oml-s">{changeNotice(t, summary.created, summary.changed)}</span>
-          <form action={markSeenAction}>
-            <input type="hidden" name="volta" value={back} />
-            <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
-            <button className="oml-btn3 oml-sm" type="submit">
-              {t("markSeen")}
-            </button>
-          </form>
+          <WriterOnly>
+            <ActionForm action={markSeenAction}>
+              <input type="hidden" name="volta" value={back} />
+              <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
+              <PendingButton className="oml-btn3 oml-sm">
+                {t("markSeen")}
+              </PendingButton>
+            </ActionForm>
+          </WriterOnly>
         </div>
       ) : null}
       {!none && list.length === 0 ? (

@@ -101,7 +101,7 @@ function CommandGroup({
               <span className="cx-cmd-item-label">{entry.label}</span>
               {entry.kind === "business" || entry.subtitle ? <span className="cx-cmd-item-sub">{entry.subtitle}</span> : null}
             </span>
-            {selected ? <CornerDownLeft size={14} aria-hidden="true" className="cx-cmd-enter" /> : null}
+            {selected ? <CornerDownLeft size={16} aria-hidden="true" className="cx-cmd-enter" /> : null}
           </button>
         );
       })}
@@ -121,12 +121,14 @@ export function CommandPalette({ items }: { items: CommandNavItem[] }) {
 
   useEffect(() => {
     if (!open) return;
+    const before = document.activeElement;
     const id = requestAnimationFrame(() => inputRef.current?.focus());
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       cancelAnimationFrame(id);
       document.body.style.overflow = prevOverflow;
+      if (before instanceof HTMLElement) before.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -170,7 +172,7 @@ export function CommandPalette({ items }: { items: CommandNavItem[] }) {
           {t("commandOpen")}
         </h2>
         <div className="cx-cmd-head">
-          <Search size={18} strokeWidth={1.8} aria-hidden="true" className="cx-cmd-search-icon" />
+          <Search size={20} aria-hidden="true" className="cx-cmd-search-icon" />
           <input
             ref={inputRef}
             type="search"

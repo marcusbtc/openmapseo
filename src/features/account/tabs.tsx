@@ -13,7 +13,7 @@ export function AccountTabs({ current, account, settings, extension, aria, admin
   const tabs = roleLinks(TABS, admin);
   if (tabs.length < 2) return null;
   return (
-    <nav className="oml-seg" aria-label={aria}>
+    <nav className="oml-seg cx-account-tabs" aria-label={aria}>
       {tabs.map((a) => (
         <Link key={a.href} href={a.href} aria-current={a.href === current ? "page" : undefined}>
           {label[a.key]}

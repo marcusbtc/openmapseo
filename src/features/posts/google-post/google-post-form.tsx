@@ -13,7 +13,7 @@ export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase,
   const changes = (p: Partial<Fields>) => setPhase((current) => withFields(current, p));
   return (
     <form
-      className="cx-post-board cx-post-editor"
+      className="oml-form cx-post-editor"
       data-editor-post={phase.target === "novo" ? "new" : "edit"}
       onSubmit={(e) => {
         e.preventDefault();
@@ -22,8 +22,8 @@ export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase,
     >
       <div className="cx-post-dialog-head">
         <h3 id="postagem-editar-titulo" className="oml-h2">{phase.target === "novo" ? texts.new : texts.editTitle}</h3>
-        <button type="button" className="oml-btn3 cx-post-close" aria-label={texts.cancel} disabled={pending} onClick={close}>
-          <X size={18} strokeWidth={1.5} aria-hidden="true" />
+        <button type="button" className="oml-btn3" aria-label={texts.cancel} disabled={pending} onClick={close}>
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
       <label className="oml-lb">

@@ -1,6 +1,5 @@
 "use client";
 
-import { Tags } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
@@ -9,6 +8,7 @@ import { SavedAt } from "@/features/engines/saved-at";
 import { CategoriesWindow, useCategoriesEdit } from "@/features/profile-edit/categories-editor";
 import { EditNotice } from "@/features/profile-edit/edit-window";
 import Link from "@/ui/app/link";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import type { AnalysisRow, Comparison, OwnCategory, RowState } from "./compare";
 
@@ -85,14 +85,9 @@ export function CategoriesFrame({ own, complete = true, action, busy = false, ch
   const primary = own.find((c) => c.role === "primary");
   const additional = own.filter((c) => c.role === "additional");
   return (
-    <section className="oml-card pc" id="categories" aria-labelledby="categories-title" aria-busy={busy || undefined} data-profile="categories">
+    <section className="oml-card" id="categories" aria-labelledby="categories-title" aria-busy={busy || undefined} data-profile="categories">
       <div className="oml-row oml-sp">
-        <h2 className="oml-h2 oml-section-title" id="categories-title">
-          <span className="oml-section-icon" aria-hidden="true">
-            <Tags size={15} strokeWidth={1.8} />
-          </span>
-          {nav("categories")}
-        </h2>
+        <h2 className="oml-h2" id="categories-title">{nav("categories")}</h2>
         {action}
       </div>
       <dl className="pc-own">
@@ -140,7 +135,7 @@ function KeywordComparison({ reading, adds }: { reading: KeywordReading; adds: A
         <Sentence comparison={comparison} />
       </p>
       {rows.length ? (
-        <div className="oml-t-scroll">
+        <TableScroll label={t("colCategory")}>
           <table className="oml-t pc-table">
             <thead>
               <tr>
@@ -167,12 +162,12 @@ function KeywordComparison({ reading, adds }: { reading: KeywordReading; adds: A
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       ) : null}
       {businesses.length ? (
         <details className="oml-fold oml-fold-line">
           <summary>{t("seeBusinesses", { n: businesses.length })}</summary>
-          <div className="oml-t-scroll">
+          <TableScroll label={t("seeBusinesses", { n: businesses.length })}>
             <table className="oml-t pc-table">
               <thead>
                 <tr>
@@ -193,7 +188,7 @@ function KeywordComparison({ reading, adds }: { reading: KeywordReading; adds: A
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </details>
       ) : null}
       <div className="pc-foot">
@@ -257,7 +252,7 @@ function WithAdditional({ others, adds }: { others: Extract<Others, { kind: "rea
       {others.rows.length ? (
         <>
           <p className="oml-s">{t("othersLede", { total: others.total })}</p>
-          <div className="oml-t-scroll">
+          <TableScroll label={t("othersTitle")}>
             <table className="oml-t pc-table">
               <thead>
                 <tr>
@@ -280,7 +275,7 @@ function WithAdditional({ others, adds }: { others: Extract<Others, { kind: "rea
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </>
       ) : (
         <p className="oml-s">{t("othersEmpty")}</p>

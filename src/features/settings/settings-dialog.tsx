@@ -26,12 +26,12 @@ export function SettingsDialog({ id, title, children }: { id: string; title: str
   return (
     <dialog id={id} className="oml-dialog" aria-labelledby={`${id}-title`}>
       <div className="set-dialog">
-        <div className="set-dialog-head">
+        <div className="oml-dialog-head">
           <h2 className="oml-h2" id={`${id}-title`}>
             {title}
           </h2>
           <button type="button" className="oml-btn3" onClick={() => dialogById(id)?.close()} aria-label={t("close")}>
-            <X size={16} strokeWidth={1.8} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         {children}

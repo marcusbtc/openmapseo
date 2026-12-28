@@ -1,23 +1,34 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { buildAllNow } from "../actions";
 import { STATE_ORDER, type NextAction, type SentState } from "./report-list-model";
 import type { ReportLanguage } from "../monthly/report-period";
+import { useAnswer } from "@/ui/state/use-work";
+import { useCanWrite } from "@/ui/app/writer";
+import Link from "@/ui/app/link";
 
 type HeroProps = { month: string; monthFull: string; counts: Record<SentState, number>; next: NextAction | null; language: ReportLanguage; children: ReactNode };
 
 function NextButton({ next, language }: { next: NextAction; language: ReportLanguage }) {
   const t = useTranslations("app.clientReports");
-  const [result, build, building] = useActionState(buildAllNow, null);
+  const canWrite = useCanWrite();
+  const [result, build, building] = useAnswer(buildAllNow, null);
+  if (next.kind === "empty")
+    return (
+      <Link className="oml-btn" href={next.page}>
+        {t("nextEmptyAction")}
+      </Link>
+    );
   if (next.kind !== "build")
     return (
       <a className="oml-btn" href={next.page} target="_blank" rel="noopener">
         {t("nextCheckAction")}
       </a>
     );
+  if (!canWrite) return null;
   return (
     <form action={build} className="rl-hero-form">
       <input type="hidden" name="idioma" value={language} />
@@ -37,11 +48,11 @@ function NextButton({ next, language }: { next: NextAction; language: ReportLang
 export function ReportHero({ month, monthFull, counts, next, language, children }: HeroProps) {
   const t = useTranslations("app.clientReports");
   const total = STATE_ORDER.reduce((sum, state) => sum + counts[state], 0);
-  const ready = total - counts.missing;
-  const nextText = !next ? null : next.kind === "build" ? t("nextBuild", { n: next.count, month }) : next.kind === "check" ? t("nextCheck", { client: next.client }) : next.kind === "wait" ? t("nextWait", { n: next.count }) : t("nextDone", { month });
+  const ready = total - counts.missing - counts.empty;
+  const nextText = !next ? null : next.kind === "build" ? t("nextBuild", { n: next.count, month }) : next.kind === "empty" ? t("nextEmpty", { client: next.client, month }) : next.kind === "check" ? t("nextCheck", { client: next.client }) : next.kind === "wait" ? t("nextWait", { n: next.count }) : t("nextDone", { month });
   return (
-    <section className="rl-hero" aria-labelledby="rl-month">
-      <div className="rl-hero-text">
+    <section className="oml-hero oml-hero-wide rl-hero" aria-labelledby="rl-month">
+      <div className="oml-hero-panel">
         <h2 id="rl-month" className="rl-hero-month">
           {monthFull}
         </h2>
@@ -55,7 +66,7 @@ export function ReportHero({ month, monthFull, counts, next, language, children 
           ))}
         </div>
         <dl className="rl-legend">
-          {STATE_ORDER.map((state) => (
+          {STATE_ORDER.filter((state) => state !== "empty" || counts.empty).map((state) => (
             <div key={state} data-state={state}>
               <dt>{t(`state.${state}`)}</dt>
               <dd>{counts[state]}</dd>

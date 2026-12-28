@@ -299,6 +299,37 @@ model Proposal {
   @@map("proposals")
 }
 
+model AgentApproval {
+  id          String    @id @default(cuid())
+  accountId   String    @map("account_id")
+  account     Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  agentId     String    @map("agent_id")
+  agentName   String    @map("agent_name")
+  callHash    String    @map("call_hash")
+  requestJson String    @map("request_json") @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at")
+  approved    Boolean?
+  decidedAt   DateTime? @map("decided_at")
+  decidedById String?   @map("decided_by_id")
+  usedAt      DateTime? @map("used_at")
+
+  @@index([accountId, agentId, callHash])
+  @@index([createdAt])
+  @@map("agent_approvals")
+}
+
+model AgentAllowance {
+  accountId     String   @id @map("account_id")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  creditsPerDay Int      @map("credits_per_day")
+  left          Int
+  startedAt     DateTime @default(now()) @map("started_at")
+  changedById   String?  @map("changed_by_id")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("agent_allowances")
+}
+
 model DataFeedToken {
   id         String    @id @default(cuid())
   accountId  String    @map("account_id")

@@ -18,6 +18,7 @@ const ITEMS = [
   { type: "maps_search", title: "Rival Bakery", place_id: RIVAL, url: "https://rival.example", category: "Bakery", rating: { value: 4.6, votes_count: 90 } },
   { type: "organic", rank_group: 1, title: "Bella Bakery", domain: "bella.example", url: "https://bella.example/" },
   { type: "ai_overview", markdown: "Bella Bakery is a good bakery in Austin." },
+  { type: "related_searches", items: ["sourdough starter"] },
   { review_text: "Kind staff", rating: { value: 5 } },
   { keyword_data: { keyword: "bakery near me", keyword_info: { search_volume: 900 } }, first_domain_serp_element: { rank_group: 3 } },
 ];

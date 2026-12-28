@@ -58,14 +58,14 @@ function plan(size: number, source: "exact" | "address" | "city", locale: Locale
 }
 
 describe("business choice on the grid screen", () => {
-  it("sits under the title on the empty screen and on the screen with a reading, with one h1 each", () => {
-    const row = <p data-grid="business">Solo Shop</p>;
-    const empty = renderToStaticMarkup(<GridEmpty notice={<p>none</p>} business={row} />);
-    const reading = renderToStaticMarkup(<GridScreen view={gridView({})} business={row} />);
+  it("sits in the header, after the title, on the empty screen and on the screen with a reading, with one h1 each", () => {
+    const picker = <p data-grid="business">Solo Shop</p>;
+    const empty = renderToStaticMarkup(<GridEmpty notice={<p>none</p>} business={picker} />);
+    const reading = renderToStaticMarkup(<GridScreen view={gridView({})} business={picker} />);
     for (const html of [empty, reading]) {
       assert.equal(count(html, /<h1/g), 1);
       assert.equal(count(html, /data-grid="business"/g), 1);
-      assert.ok(html.indexOf("</header>") < html.indexOf('data-grid="business"'));
+      assert.match(html, /<\/h1>.*data-grid="business".*<\/header>/s);
     }
     assert.doesNotMatch(renderToStaticMarkup(<GridScreen view={gridView({})} />), /data-grid="business"/);
   });

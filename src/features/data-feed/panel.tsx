@@ -3,10 +3,11 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { docsHref } from "@/platform/public-site/links";
 import { CopyButton } from "@/ui/app/copy-button";
+import { useWork } from "@/ui/state/use-work";
 
 import { createFeedTokenAction, revokeFeedTokenAction } from "./actions";
 
@@ -23,7 +24,7 @@ export function DataFeedPanel({ canEdit, base, tables, active, dates }: FeedPane
   const router = useRouter();
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
 
   const create = () =>
     begin(async () => {
@@ -48,8 +49,8 @@ export function DataFeedPanel({ canEdit, base, tables, active, dates }: FeedPane
   const url = (table: string) => `${base}/api/feed/${table}.csv?token=${token ?? t("tokenPlaceholder")}`;
 
   return (
-    <section className="oml-card df-card" aria-labelledby="data-feed-title" data-data-feed="">
-      <div className="oml-row oml-sp df-head">
+    <section className="oml-card" aria-labelledby="data-feed-title" data-data-feed="">
+      <div className="oml-row oml-sp">
         <h2 className="oml-h2" id="data-feed-title">
           {t("title")}
         </h2>
@@ -57,7 +58,7 @@ export function DataFeedPanel({ canEdit, base, tables, active, dates }: FeedPane
           {t("docs")}
         </Link>
       </div>
-      <p className="oml-s">{t("lede")}</p>
+      <p className="oml-s df-lede">{t("lede")}</p>
       <p className="oml-p" data-feed-status="">
         {active ? t("active", { prefix: active.prefix, created: dates.created ?? "", used: dates.lastUsed ?? t("never") }) : t("none")}
       </p>

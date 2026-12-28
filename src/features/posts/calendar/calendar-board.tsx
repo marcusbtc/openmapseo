@@ -3,6 +3,7 @@
 import { useEffect, useRef, type DragEvent, type KeyboardEvent } from "react";
 
 import Link from "@/ui/app/link";
+import { useCanWrite } from "@/ui/app/writer";
 
 import { POST_KIND_ATTR, type Post } from "../model";
 import { calendarHref, dropPlan, hourOf, HOURS, nudgeTarget, weekOf, type DropPlan, type DropTarget } from "./calendar-views";
@@ -42,6 +43,7 @@ export function CalendarBoard({ view, focusDay, today, locale, posts, schedules,
     return schedule && schedule.localDay === post.dia ? hourOf(schedule.localTime) : null;
   };
   const byId = new Map(posts.map((post) => [post.id, post]));
+  const canWrite = useCanWrite();
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const board = root.current;
@@ -76,7 +78,7 @@ export function CalendarBoard({ view, focusDay, today, locale, posts, schedules,
 
   function piece(post: Post) {
     const schedule = scheduleOf(post);
-    const movable = post.fase === "rascunho" || schedule?.state === "scheduled";
+    const movable = canWrite && (post.fase === "rascunho" || schedule?.state === "scheduled");
     return (
       <button
         key={post.id}

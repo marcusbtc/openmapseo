@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 
 import type { Translate } from "@/features/health/types";
 import { LocalTime } from "@/ui/app/local-time";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
 
 import type { AutoReplyOverview, AutoReplySetting } from "./auto-reply";
 import type { AutoReplyReason, AutoReplyStatus } from "./auto-reply-model";
 import { turnOffAutoReplyAction, turnOnAutoReplyAction } from "../inbox/inbox-actions";
-import { PendingButton } from "../inbox/inbox-client";
 import styles from "../inbox/inbox.module.css";
 
 type Active = AutoReplySetting & { state: Exclude<AutoReplyStatus, { status: "off" }> };
@@ -53,24 +53,24 @@ function ActiveProfile({ setting, price, canEdit, back, t }: { setting: Active; 
         {blocked ? <Reason reason={state.reason} price={price} t={t} /> : null}
       </div>
       {canEdit ? (
-        <div className="oml-row">
+        <div className={`oml-row ${styles.buttons}`}>
           {blocked && state.reason === "price_changed" ? (
-            <form action={turnOnAutoReplyAction}>
+            <ActionForm action={turnOnAutoReplyAction}>
               <TurnOnFields price={price} back={back}>
                 <input type="hidden" name="profile" value={setting.profileId} />
                 <input type="hidden" name="confirm" value="yes" />
               </TurnOnFields>
               <PendingButton className="oml-btn2 oml-sm">{t("acceptPrice", { credits: price })}</PendingButton>
-            </form>
+            </ActionForm>
           ) : null}
-          <form action={turnOffAutoReplyAction}>
+          <ActionForm action={turnOffAutoReplyAction}>
             <input type="hidden" name="back" value={back} />
             <input type="hidden" name="profile" value={setting.profileId} />
             <PendingButton className="oml-btn3 oml-sm">
               {t("turnOff")}
               <span className={styles.sr}> {setting.name}</span>
             </PendingButton>
-          </form>
+          </ActionForm>
         </div>
       ) : null}
     </li>
@@ -79,7 +79,7 @@ function ActiveProfile({ setting, price, canEdit, back, t }: { setting: Active; 
 
 function TurnOnForm({ offered, selected, price, back, t }: { offered: readonly AutoReplySetting[]; selected: string | null; price: number; back: string; t: Translate }) {
   return (
-    <form action={turnOnAutoReplyAction} className={`oml-row ${styles.replyForm}`} data-auto-reply-turn-on="">
+    <ActionForm action={turnOnAutoReplyAction} className={`oml-row ${styles.replyForm}`} data-auto-reply-turn-on="">
       <TurnOnFields price={price} back={back}>
         <label className="oml-lb">
           {t("profile")}
@@ -97,7 +97,7 @@ function TurnOnForm({ offered, selected, price, back, t }: { offered: readonly A
         </label>
       </TurnOnFields>
       <PendingButton className="oml-btn2">{t("turnOn", { credits: price })}</PendingButton>
-    </form>
+    </ActionForm>
   );
 }
 

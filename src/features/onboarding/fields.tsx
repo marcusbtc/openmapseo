@@ -20,7 +20,7 @@ function Choice({ name, value, checked, onPick, title, sub, Icon }: { name: stri
       <input type="radio" className="qz-radio" name={name} value={value} checked={checked} onChange={onPick} />
       {Icon ? (
         <span className="qz-icon" aria-hidden="true">
-          <Icon size={18} strokeWidth={1.75} />
+          <Icon size={20} />
         </span>
       ) : null}
       <span className="qz-option-text">

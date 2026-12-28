@@ -81,7 +81,7 @@ function MapTiles({ facts }: { facts: Array<Fact | null> }) {
 
 function Card({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
   return (
-    <section className={`oml-card cx-reviews-card${wide ? " cx-reviews-card--wide" : ""}`}>
+    <section className={wide ? "oml-card cx-reviews-card--wide" : "oml-card"}>
       <h3 className="oml-h3">{title}</h3>
       {children}
     </section>
@@ -94,7 +94,7 @@ export async function ReviewsResultView({ r }: { r: ReviewsResult }) {
   const rating = await ratingFormat();
   const n = r.coletadas;
   return (
-    <div className="cx-result cx-reviews" data-result-kind="reviews">
+    <div className="cx-result" data-result-kind="reviews">
       <NumberHeader
         title={r.nome}
         summary={t("rSummary", { collected: n, total: r.total })}
@@ -140,7 +140,7 @@ export async function HotelResultView({ r }: { r: HotelResult }) {
   const integer = await integerFormat();
   const summary = r.estrelas ? t("hStars", { n: r.estrelas }) : t("hSummary", { n: integer(r.avaliacoes ?? 0) });
   return (
-    <div className="cx-result cx-reviews" data-result-kind="hotel">
+    <div className="cx-result" data-result-kind="hotel">
       <NumberHeader
         title={r.nome}
         summary={r.nota === null || !r.estrelas ? summary : `${summary} · ${t("hSummary", { n: integer(r.avaliacoes ?? 0) })}`}

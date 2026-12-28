@@ -9,6 +9,7 @@ import { monthGrid, POST_KIND_ATTR, type Post } from "../model";
 import { PostThumb } from "../images/post-thumb";
 import { StatusChip, StatusIcon } from "../status-chip";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
+import { useCanWrite } from "@/ui/app/writer";
 
 type Props = { setup: CalendarSetup; calendar: PostCalendarState; postsInMonth: Post[] };
 
@@ -17,6 +18,7 @@ export function MonthGrid({ setup, calendar, postsInMonth }: Props) {
   const { statusFor, pieceName, goTo, applyCommand, dropDay, setDropDay } = calendar;
   const t = useTranslations("app.calendario");
   const locale = useLocale();
+  const canWrite = useCanWrite();
   const grid = monthGrid(month);
   const trailing = grid ? (7 - ((grid.empty + grid.days.length) % 7)) % 7 : 0;
 
@@ -60,9 +62,9 @@ export function MonthGrid({ setup, calendar, postsInMonth }: Props) {
             {...release(day)}
           >
             <span className="oml-mono ap-cal-num">{Number(day.slice(8))}</span>
-            {day >= today ? (
+            {canWrite && day >= today ? (
               <button type="button" className="ap-day-add" aria-label={t("dash.writeForDay", { day: shortDay(day, locale) })} onClick={() => goTo("escrever", null, { day })}>
-                <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
+                <Plus size={16} aria-hidden="true" />
               </button>
             ) : null}
             {posts.map((item) => (
@@ -73,7 +75,7 @@ export function MonthGrid({ setup, calendar, postsInMonth }: Props) {
                 data-type={POST_KIND_ATTR[item.tipo]}
                 data-phase={item.fase}
                 data-status={statusFor(item)}
-                draggable={item.fase === "rascunho"}
+                draggable={canWrite && item.fase === "rascunho"}
                 aria-label={pieceName(item)}
                 onDragStart={(event) => {
                   event.dataTransfer.setData("text/plain", item.id);

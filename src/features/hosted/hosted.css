@@ -4,6 +4,5 @@
 .hs-services legend { margin-bottom: var(--space-3); padding: 0; }
 .hs-services input { flex: none; width: 18px; height: 18px; margin: var(--space-0-5) 0 0; accent-color: var(--color-navy); }
 .hs-service { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; font-size: var(--text-base); }
-.hs-offer { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
-.hs-key { display: flex; flex-direction: column; gap: var(--space-3); }
+.hs-offer { align-items: flex-start; gap: var(--space-2); }
 .hs-disconnect { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--oml-line); }

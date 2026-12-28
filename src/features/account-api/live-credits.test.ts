@@ -88,6 +88,7 @@ describe("paid runs on a server with no data source", () => {
       run_rankings: { keywords: ["bakery"], country: "BR" },
       run_ai_overview: { searches: ["best bakery"], country: "BR" },
       run_domain_analysis: { domain: "example.com", country: "BR" },
+      run_question_search: { subject: "how to clean a couch", country: "BR" },
       run_analysis: { kind: "posts", maps_link: "https://www.google.com/maps/place/Example/@30.26,-97.74,17z/data=!4m6!3m5!1s0x0:0x1234!8m2!3d30.26!4d-97.74" },
       run_pre_analysis: { place_id: "ChIJN1t_tDeuEmsRUsoyG83frY4" },
       find_business: { name: "Bella", city: "Austin", country: "US" },

@@ -69,7 +69,7 @@ export function LogoInput({ logo, name, onPick, onRemove }: { logo: LogoState; n
           <img className="br-logo-image" src={logo.url} alt={t("logoAlt", { name })} />
         ) : (
           <span className="br-logo-blank" aria-hidden="true">
-            <ImageUp size={22} strokeWidth={1.6} />
+            <ImageUp size={20} />
           </span>
         )}
         <span className="br-logo-actions">
@@ -78,7 +78,7 @@ export function LogoInput({ logo, name, onPick, onRemove }: { logo: LogoState; n
           </button>
           {logo.url ? (
             <button type="button" className="oml-btn3 oml-sm" onClick={onRemove} aria-label={t("removeLogo")} title={t("removeLogo")}>
-              <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
+              <Trash2 size={16} aria-hidden="true" />
             </button>
           ) : null}
         </span>

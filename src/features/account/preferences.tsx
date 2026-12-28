@@ -3,13 +3,14 @@
 import { Languages, Mail } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { savePreferences } from "@/features/account/actions";
 import type { AlertEmailRoute } from "@/features/account/overview";
 import { LOCALES } from "@/platform/i18n/locale";
 import { LANGUAGE_NAMES } from "@/ui/app/language-items";
 import { useLanguageChoice } from "@/ui/app/language-switch";
+import { useWork } from "@/ui/state/use-work";
 
 export function Preferences({ emailNotifications, alertEmails, emailPrice }: { emailNotifications: boolean; alertEmails: AlertEmailRoute; emailPrice: number }) {
   const t = useTranslations("app.telas.account");
@@ -17,7 +18,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
   const language = useLanguageChoice(useLocale());
   const [emailOn, setEmailOn] = useState(emailNotifications);
   const [problem, setProblem] = useState<string | null>(null);
-  const [saving, startSaving] = useTransition();
+  const [saving, startSaving] = useWork();
 
   function switchEmail() {
     const next = !emailOn;
@@ -34,13 +35,13 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
   }
 
   return (
-    <section className="oml-card ma-list" aria-labelledby="ma-preferences">
+    <section className="oml-card oml-compact ma-list" aria-labelledby="ma-preferences">
       <h2 id="ma-preferences" className="oml-h2">
         {t("preferences")}
       </h2>
       <div className="ma-row">
         <span className="ma-icon">
-          <Languages size={18} strokeWidth={1.75} aria-hidden="true" />
+          <Languages size={20} aria-hidden="true" />
         </span>
         <span className="ma-row-text">
           <strong>{t("language")}</strong>
@@ -56,7 +57,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
       </div>
       <div className="ma-row">
         <span className="ma-icon">
-          <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
+          <Mail size={20} aria-hidden="true" />
         </span>
         <span className="ma-row-text">
           <strong id="ma-email">{t("email")}</strong>
@@ -70,7 +71,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
             </span>
           ) : null}
         </span>
-        <button type="button" role="switch" className="ma-switch" aria-checked={emailOn} aria-labelledby="ma-email" aria-describedby="ma-email-hint" aria-busy={saving} disabled={saving} onClick={switchEmail} />
+        <button type="button" role="switch" className="oml-switch" aria-checked={emailOn} aria-labelledby="ma-email" aria-describedby="ma-email-hint" aria-busy={saving} disabled={saving} onClick={switchEmail} />
       </div>
     </section>
   );

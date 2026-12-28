@@ -1,4 +1,3 @@
-import { TrendingUp } from "lucide-react";
 import type { ReactNode } from "react";
 
 import Link from "@/ui/app/link";
@@ -25,13 +24,8 @@ function Progress({ points, origin, locale, t }: { points: readonly ChartPoint[]
   const delta = last.score - first.score;
   return (
     <section className="oml-card" aria-labelledby="saude-evolucao-titulo" data-health="history">
-      <div className="oml-sp health-head">
-        <h2 className="oml-h2 oml-section-title" id="saude-evolucao-titulo">
-          <span className="oml-section-icon" aria-hidden="true">
-            <TrendingUp size={15} strokeWidth={1.8} />
-          </span>
-          {t("historyTitle")}
-        </h2>
+      <div className="oml-row oml-sp">
+        <h2 className="oml-h2" id="saude-evolucao-titulo">{t("historyTitle")}</h2>
         {origin !== "exemplo" ? (
           <p className="health-delta" data-tone={toneOf(delta)}>
             {delta === 0 ? t("historyChangeNone", { date: first.label }) : t("historyChange", { delta: signed(delta), date: first.label })}
@@ -55,7 +49,7 @@ function HealthRow({ state, label, detail, ts, item }: { state: VisualState | "m
       <span className="health-state">
         {state === "manual" ? null : (
           <>
-            <StateIcon state={state} size={14} />
+            <StateIcon state={state} size={16} />
             <span className="state-word">{ts(KEYWORD[state])}</span>
           </>
         )}
@@ -125,11 +119,9 @@ export function HealthScreenContent({
       ) : null}
       {notice}
 
-      <section className="health-hero" aria-labelledby="saude-nota-titulo" data-health="summary">
-        <div className="health-hero-text">
-          <h2 className="health-hero-label" id="saude-nota-titulo">
-            {t("scoreLabel")}
-          </h2>
+      <section className="oml-hero oml-hero-wide health-hero" aria-labelledby="saude-nota-titulo" data-health="summary">
+        <div className="oml-hero-panel health-hero-text">
+          <h2 className="health-hero-label" id="saude-nota-titulo">{t("scoreLabel")}</h2>
           <p className="health-hero-score">
             <strong>{screen.score}</strong> <span>{t("outOf")}</span>
           </p>
@@ -158,9 +150,7 @@ export function HealthScreenContent({
       </section>
 
       <section className="oml-card" aria-labelledby="saude-itens-titulo" data-health="fixes">
-        <h2 className="oml-h2" id="saude-itens-titulo">
-          {fixes.length > 0 ? t(past ? "fixTitlePast" : "fixTitle") : ts("nothingToFix")}
-        </h2>
+        <h2 className="oml-h2" id="saude-itens-titulo">{fixes.length > 0 ? t(past ? "fixTitlePast" : "fixTitle") : ts("nothingToFix")}</h2>
         {fixes.length > 0 ? <FixList fixes={fixes} actions={!past} t={t} ts={ts} /> : null}
         {closedItems > 0 ? (
           <More summary={screen.unknown.length > 0 ? ts("showDoneUnknown", { n: closedItems }) : ts("showDone", { n: closedItems })}>
@@ -221,11 +211,9 @@ export function NoProfile({ t }: { t: Translate }) {
 
 export function NoReading({ name, t, reading }: { name: string; t: Translate; reading: ReactNode }) {
   return (
-    <section className="health-hero" aria-labelledby="saude-primeira-titulo" data-health="no-reading">
-      <div className="health-hero-text">
-        <h2 className="health-hero-pitch" id="saude-primeira-titulo">
-          {t("firstTitle")}
-        </h2>
+    <section className="oml-hero oml-hero-wide health-hero" aria-labelledby="saude-primeira-titulo" data-health="no-reading">
+      <div className="oml-hero-panel health-hero-text">
+        <h2 className="health-hero-pitch" id="saude-primeira-titulo">{t("firstTitle")}</h2>
         <p className="health-hero-verdict">{t("noReading", { name })}</p>
         <div className="health-hero-foot">{reading}</div>
       </div>

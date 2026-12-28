@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { PageHeader } from "@/ui/app/page-header";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import { CheckNowButton } from "./controls";
 import type { ProtectionOverview, ProtectionSummary } from "./overview";
@@ -20,7 +21,7 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
   const number = new Intl.NumberFormat(locale);
   const header = (
     <PageHeader title={t("title")} lede={t("lede")}>
-      {canEdit && protectedOnes.length ? <CheckNowButton /> : null}
+      {canEdit && overview.connected && protectedOnes.length ? <CheckNowButton /> : null}
     </PageHeader>
   );
 
@@ -63,15 +64,15 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
           </div>
         </WhenBilling>
       </section>
-      <section className="oml-card pp-card" aria-labelledby="pp-table">
+      <section className="oml-card" aria-labelledby="pp-table">
         <h2 id="pp-table" className="oml-h3">
           {t("tableTitle")}
         </h2>
         <WhenBilling>
           <p className="oml-s">{t("priceNote", { credits: prices.base, autoCredits: prices.auto })}</p>
         </WhenBilling>
-        <div className="oml-t-scroll" tabIndex={0} role="region" aria-labelledby="pp-table">
-          <table className="oml-t pp-table">
+        <TableScroll labelledBy="pp-table">
+          <table className="oml-t">
             <thead>
               <tr>
                 <th scope="col">{t("colBusiness")}</th>
@@ -118,7 +119,7 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
               })}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </section>
     </div>
   );

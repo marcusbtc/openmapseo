@@ -140,6 +140,7 @@ describe("returning after sign-in", () => {
   it("only goes back to the consent screen or the Google connect start on this site", () => {
     assert.equal(safeReturnPath("/oauth/authorize?client_id=a&state=b"), "/oauth/authorize?client_id=a&state=b");
     assert.equal(safeReturnPath("/oauth/google?t=abc"), "/oauth/google?t=abc");
+    assert.equal(safeReturnPath("/oauth/approval?id=abc"), "/oauth/approval?id=abc");
     assert.equal(safeReturnPath("/oauth/consent?client_id=a"), null);
     for (const bad of ["//evil.example/oauth/authorize", "https://evil.example/oauth/authorize", "/app", "/oauth/authorize/../../app", "/\\evil.example", null, ""]) assert.equal(safeReturnPath(bad), null, String(bad));
   });
@@ -165,7 +166,7 @@ describe("texts", () => {
   it("the MCP instructions tell a new person's agent the order of the first steps", () => {
     const order = ["Sign in", "Connect Google", "Choose businesses", "use the tools"].map((step) => NEW_PERSON_STEPS.indexOf(step));
     assert.ok(order.every((position, index) => position >= 0 && (index === 0 || position > order[index - 1]!)), String(order));
-    assert.match(readFileSync(new URL("../account-api/mcp.ts", import.meta.url), "utf8"), /instructions: MCP_INSTRUCTIONS/);
+    assert.match(readFileSync(new URL("../account-api/agent-set/sets.ts", import.meta.url), "utf8"), /instructions: \(\) => MCP_INSTRUCTIONS/);
     assert.ok(MCP_INSTRUCTIONS.startsWith(NEW_PERSON_STEPS));
   });
 });

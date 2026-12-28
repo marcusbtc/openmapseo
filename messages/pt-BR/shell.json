@@ -21,6 +21,7 @@
   },
   "app": {
     "nav": {
+      "skip": "Pular para o conteúdo",
       "tabs": "Principal",
       "tabHome": "Início",
       "tabGrid": "Grade",
@@ -56,6 +57,7 @@
       "services": "Serviços",
       "siteAudit": "Auditoria do site",
       "citations": "Citações",
+      "questions": "Perguntas",
       "domain": "Domínio e backlinks",
       "searchConsole": "Search Console",
       "clientReports": "Relatórios de clientes",
@@ -119,6 +121,7 @@
       "businesses": "Empresas do Google",
       "siteAudit": "Auditoria do site",
       "citations": "Citações",
+      "questions": "Perguntas",
       "domain": "Domínio e backlinks",
       "searchConsole": "Search Console",
       "aiOverview": "Visão geral de IA",
@@ -156,6 +159,10 @@
     "semAcesso": {
       "title": "Sem acesso",
       "body": "O Open Map SEO ainda está em teste e não está aberto para este usuário"
+    },
+    "viewOnly": {
+      "label": "Só leitura",
+      "note": "Você pode ver tudo aqui. Para mudar alguma coisa, peça permissão ao dono da conta."
     }
   }
 }

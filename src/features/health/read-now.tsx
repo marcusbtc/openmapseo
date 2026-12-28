@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "@/ui/app/link";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { readHealthAction } from "@/features/health/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { fill } from "@/platform/i18n/fill";
+import { useWork } from "@/ui/state/use-work";
+import { useCanWrite } from "@/ui/app/writer";
 
 export type ReadTexts = {
   button: string;
@@ -30,7 +32,8 @@ function newKey(): string {
 }
 
 export function ReadNow({ profileId, t, highlight }: { profileId: string; t: ReadTexts; highlight: boolean }) {
-  const [pending, begin] = useTransition();
+  const canWrite = useCanWrite();
+  const [pending, begin] = useWork();
   const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string; balance?: boolean } | null>(null);
   const key = useRef<string | null>(null);
 
@@ -76,6 +79,7 @@ export function ReadNow({ profileId, t, highlight }: { profileId: string; t: Rea
     });
   }
 
+  if (!canWrite) return null;
   return (
     <div className="health-read" data-health="read">
       <div className="health-read-line">

@@ -103,7 +103,8 @@
         "competitorReviewThemes": "Temas de las reseñas de competidores",
         "aiAnswerClaude": "Revisión del Resumen de IA en Claude",
         "aiAnswerPerplexity": "Revisión del Resumen de IA en Perplexity",
-        "alertEmail": "Alertas del perfil, correo"
+        "alertEmail": "Alertas del perfil, correo",
+        "questionSearch": "Preguntas"
       }
     }
   }

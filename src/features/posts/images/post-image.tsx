@@ -8,7 +8,7 @@ export function PostImage({ src, alt, notice }: { src: string | null; alt: strin
   if (!src || broken) {
     return (
       <div className="cx-post-img cx-post-img--none" role="img" aria-label={notice} data-post-no-image="">
-        <ImageOff aria-hidden="true" size={22} />
+        <ImageOff aria-hidden="true" size={20} />
         <span>{notice}</span>
       </div>
     );

@@ -181,7 +181,7 @@ describe("grid share view", () => {
     assert.match(html, /Padaria do Largo/);
     assert.match(html, /“padaria” on a 3×3 grid/);
     assert.match(html, /December 10, 2026/);
-    assert.match(html, /data-share="top3">33<span class="rp-kpi-suffix">%<\/span>/);
+    assert.match(html, /data-share="top3">33%</);
     assert.match(html, /Share of local voice: in the top 3 at 3 of 9 pins/);
     assert.match(html, /data-share="average">8\.4</);
     assert.match(html, /Padaria Central/);
@@ -219,7 +219,7 @@ describe("grid share view", () => {
   it("says so when no business is ahead", () => {
     const html = renderToStaticMarkup(<GridSharePage grid={reading([1, 1, 1, 1, 1, 1, 1, 1, 1])} brand={AGENCY} texts={TEXTS} lang="en" pdfHref="/p" />);
     assert.match(html, /No business ranks ahead of Padaria do Largo at these pins\./);
-    assert.match(html, /data-share="top3">100</);
+    assert.match(html, /data-share="top3">100%</);
   });
 
   it("white label: the product line shows by default and is gone when hidden", () => {

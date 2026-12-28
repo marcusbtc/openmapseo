@@ -28,11 +28,15 @@ export function htmlLanguage(locale: string): string {
   return locale === "pt-BR" ? "pt" : locale;
 }
 
-export function cookieLanguage(cookieHeader: string): string {
+export function cookieLocale(cookieHeader: string): Locale {
   const prefix = `${LOCALE_COOKIE}=`;
   const saved = cookieHeader
     .split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith(prefix));
-  return htmlLanguage(parseLocale(saved?.slice(prefix.length)));
+  return parseLocale(saved?.slice(prefix.length));
+}
+
+export function cookieLanguage(cookieHeader: string): string {
+  return htmlLanguage(cookieLocale(cookieHeader));
 }

@@ -31,12 +31,12 @@ export function GoogleListingPreview({ listing, edit: e, businessName, error, pe
       {e.servicos ? (
         <ServiceChanges before={listing.services} after={e.servicos} />
       ) : (
-        <div className="oml-g2 fg-compare">
-          <div className="oml-col fg-side">
+        <div className="oml-g2 oml-g-stack fg-compare">
+          <div className="oml-soft">
             <p className="oml-k">{t("before")}</p>
             {before}
           </div>
-          <div className="oml-col fg-side fg-side--new">
+          <div className="oml-soft fg-side--new">
             <p className="oml-k">{t("after")}</p>
             {after}
           </div>

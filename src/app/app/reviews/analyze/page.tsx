@@ -43,15 +43,15 @@ export default async function ReviewAnalysis({ searchParams }: { searchParams: P
         lede={hotel ? t("hotelLede") : t("reviewsLede")}
       >
         <BusinessSelect />
-        <nav className="oml-seg ap-tabs" aria-label={t("analysisKind")}>
-          <Link href={kindHref(sp, false)} aria-current={hotel ? undefined : "true"}>
-            {t("reviewsTab")}
-          </Link>
-          <Link href={kindHref(sp, true)} aria-current={hotel ? "true" : undefined}>
-            {t("hotelTab")}
-          </Link>
-        </nav>
       </PageHeader>
+      <nav className="oml-seg ap-tabs" aria-label={t("analysisKind")}>
+        <Link href={kindHref(sp, false)} aria-current={hotel ? undefined : "true"}>
+          {t("reviewsTab")}
+        </Link>
+        <Link href={kindHref(sp, true)} aria-current={hotel ? "true" : undefined}>
+          {t("hotelTab")}
+        </Link>
+      </nav>
       <EngineScreen engine={hotel ? "hotel" : "avaliacoes"} target={target} own={own} businessId={businessId} doLink={cameFromLink(sp)} />
     </div>
   );

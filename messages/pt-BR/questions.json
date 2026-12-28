@@ -1,0 +1,102 @@
+{
+  "app": {
+    "questions": {
+      "title": "Perguntas",
+      "lede": "O que as pessoas perguntam ao Google sobre qualquer assunto, e o que elas querem quando pesquisam",
+      "formLabel": "Pesquisar um assunto",
+      "subjectLabel": "Assunto",
+      "subjectPlaceholder": "bolo de aniversário vegano",
+      "countryLabel": "País",
+      "ask": "Pesquisar",
+      "askAgain": "Pesquisar de novo",
+      "asking": "Pesquisando no Google…",
+      "cost": "{credits} créditos por pesquisa",
+      "balance": "Saldo: {balance, plural, one {# crédito} other {# créditos}}",
+      "topUp": "Adicionar créditos",
+      "done": "{n, plural, =0 {Pronto. O Google não mostra perguntas sobre este assunto, então veja as pesquisas parecidas.} one {Pronto: # pergunta encontrada} other {Pronto: # perguntas encontradas}}",
+      "repeated": "Esta pesquisa já foi feita. Nada foi cobrado de novo.",
+      "errorBalance": "Saldo insuficiente: você tem {balance} e esta pesquisa custa {cost}",
+      "errorNoAccess": "A pesquisa de perguntas ainda não está configurada neste servidor. Nada foi cobrado.",
+      "errorSubject": "Digite um assunto com pelo menos duas letras",
+      "errorInvalid": "Algo neste pedido não está certo. Recarregue a página e tente de novo.",
+      "errorRunning": "Esta pesquisa ainda está em andamento. Espere alguns segundos e recarregue a página.",
+      "errorEmpty": "O Google não mostra perguntas nem pesquisas parecidas para isso. Nada foi cobrado. Tente com menos palavras.",
+      "errorApi": "Os resultados do Google não chegaram. Nada foi cobrado; tente de novo em instantes.",
+      "notConfigured": "A pesquisa de perguntas ainda não está configurada neste servidor",
+      "startTitle": "Sobre o que você quer saber?",
+      "startText": "Digite qualquer assunto. Não precisa ser sobre a sua empresa.",
+      "readyTitle": "Pesquisar este assunto?",
+      "readyText": "Você ainda não pesquisou este. Aperte Pesquisar para ver as perguntas.",
+      "examples": "Por exemplo:",
+      "example1": "como limpar sofá",
+      "example2": "melhor tênis para começar a correr",
+      "example3": "plano de saúde para autônomo",
+      "intentLabel": "O que as pessoas querem",
+      "readAt": "Lido em {when}, {country}",
+      "whyTitle": "Como sabemos",
+      "intents": {
+        "learn": {
+          "title": "Aprender",
+          "text": "Quem pesquisa “{subject}” quer entender o assunto. Responda à dúvida primeiro e venda depois."
+        },
+        "compare": {
+          "title": "Comparar",
+          "text": "Quem pesquisa “{subject}” está escolhendo entre opções. Mostre as diferenças e os preços."
+        },
+        "buy": {
+          "title": "Comprar",
+          "text": "Quem pesquisa “{subject}” está pronto para pagar. Mostre o preço e como pedir."
+        },
+        "visit": {
+          "title": "Ir a um lugar perto",
+          "text": "Quem pesquisa “{subject}” quer um lugar próximo. Aqui o seu perfil no Google pesa mais que o seu site."
+        },
+        "mixed": {
+          "title": "Um pouco de tudo",
+          "text": "As pessoas pesquisam “{subject}” por motivos diferentes. Escolha uma das perguntas abaixo e responda só a ela."
+        }
+      },
+      "reasons": {
+        "words": {
+          "learn": "As palavras da pesquisa pedem uma explicação",
+          "compare": "As palavras da pesquisa pedem uma comparação",
+          "buy": "As palavras da pesquisa falam em comprar"
+        },
+        "titles": {
+          "learn": "{count} das primeiras páginas explicam o assunto",
+          "compare": "{count} das primeiras páginas comparam opções",
+          "buy": "{count} das primeiras páginas vendem"
+        },
+        "products": "O Google mostra produtos com preço",
+        "ads": "{count, plural, one {# empresa paga} other {# empresas pagam}} para anunciar aqui",
+        "places": "O Google mostra um mapa com empresas",
+        "direct": "O Google já responde no topo",
+        "questions": "O Google lista {count, plural, one {# pergunta} other {# perguntas}} na página",
+        "answer": "O Google escreve a própria resposta com IA"
+      },
+      "questionsTitle": "{n, plural, one {# pergunta que as pessoas fazem} other {# perguntas que as pessoas fazem}}",
+      "questionsNoneTitle": "Nenhuma pergunta desta vez",
+      "questionsNone": "O Google não mostra a caixa de perguntas para este assunto. As pesquisas parecidas são um bom próximo passo.",
+      "groupsLabel": "Mostrar perguntas",
+      "groups": {
+        "all": "Todas",
+        "learn": "Para aprender",
+        "compare": "Para comparar",
+        "buy": "Para comprar",
+        "broad": "Outras"
+      },
+      "copy": "Copiar perguntas",
+      "noAnswer": "O Google mostra a pergunta sem resposta",
+      "goDeeper": "Pesquisar esta pergunta",
+      "searchesTitle": "Também pesquisam por",
+      "searchesText": "Abra uma para pesquisar em seguida",
+      "searchesNone": "O Google não mostra pesquisas parecidas para este assunto",
+      "answerTitle": "A resposta que o Google escreve",
+      "answerSources": "Páginas que ele lê",
+      "answerNone": "O Google não escreve uma resposta com IA para este assunto",
+      "pagesTitle": "Quem aparece primeiro",
+      "pagesText": "As páginas que você teria que superar",
+      "recentTitle": "Pesquisas anteriores"
+    }
+  }
+}

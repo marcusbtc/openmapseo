@@ -7,6 +7,7 @@ import Link from "@/ui/app/link";
 import { SearchGap, type GapSearchTexts } from "./gap-search";
 import { BAND_KEY, BAND_CLASS, GapPanel } from "./gap-charts";
 import { dateFormatter } from "@/platform/i18n/dates";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 function texts(t: Translate, price: number, balance: number): GapSearchTexts {
   return {
@@ -96,23 +97,23 @@ function Table({ reading, readAt, t, locale }: { reading: GapReading; readAt: Da
       </div>
       <GapPanel reading={reading} t={t} locale={locale} />
       <h4 className="cc-gap-subtitle">{t("gapTableTitle")}</h4>
-      <div className="oml-t-scroll">
+      <TableScroll labelledBy="cc-lacuna-vs">
         <table className="oml-t oml-t-tabular oml-t-open oml-t-stack oml-t-stack-3 cc-table cc-gap-table" aria-labelledby="cc-lacuna-vs">
           {header}
           <tbody>
             {reading.keywords.slice(0, VISIBLE).map(row)}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       {rest > 0 ? (
-        <details className="cc-gap-more">
+        <details className="oml-fold oml-fold-line">
           <summary>{t("gapShowMore", { n: rest })}</summary>
-          <div className="oml-t-scroll">
+          <TableScroll label={t("gapTableRest")}>
             <table className="oml-t oml-t-tabular oml-t-open oml-t-stack oml-t-stack-3 cc-table cc-gap-table" aria-label={t("gapTableRest")}>
               {header}
               <tbody>{reading.keywords.slice(VISIBLE).map(row)}</tbody>
             </table>
-          </div>
+          </TableScroll>
         </details>
       ) : null}
       <p className="oml-s cc-gap-note">{t("gapRead")}</p>

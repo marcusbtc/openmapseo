@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 
 import { ALLOWED_COMMENT } from "./scripts/allowed-comments.mjs";
+import { answersRule } from "./scripts/answers-rule.mjs";
 import { layersRule } from "./scripts/layers-rule.mjs";
 import { mainBusinessRule, MAY_USE_THE_MAIN_BUSINESS } from "./scripts/main-business-rule.mjs";
 import { noSellingRule } from "./scripts/no-selling-rule.mjs";
@@ -35,7 +36,7 @@ const eslintConfig = defineConfig([
   {
     files: ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     ignores: ["src/generated/**"],
-    plugins: { local: { rules: { "no-comments": noComments, layers: layersRule, "main-business": mainBusinessRule, "no-selling": noSellingRule } } },
+    plugins: { local: { rules: { "no-comments": noComments, layers: layersRule, answers: answersRule, "main-business": mainBusinessRule, "no-selling": noSellingRule } } },
     rules: { "local/no-comments": "error", "no-restricted-syntax": ["error", EMPTY_UPSERT] },
   },
   {
@@ -46,6 +47,11 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: { "local/layers": "error" },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}"],
+    rules: { "local/answers": "error" },
   },
   {
     files: ["src/**/*.{ts,tsx}", "scripts/**/*.{mjs,mts}"],

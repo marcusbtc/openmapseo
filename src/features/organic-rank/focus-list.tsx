@@ -30,7 +30,7 @@ export function FocusList({ rows, t }: { rows: RankRow[]; t: RankTexts }) {
             return (
               <li key={item.row.keyword}>
                 <span className="rk-focus-icon" data-kind={item.kind}>
-                  <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon size={20} aria-hidden="true" />
                 </span>
                 <div className="rk-focus-text">
                   <h3 className="oml-h3">{item.row.keyword}</h3>
@@ -40,7 +40,7 @@ export function FocusList({ rows, t }: { rows: RankRow[]; t: RankTexts }) {
                   {url ? (
                     <a className="rk-focus-link" href={url} target="_blank" rel="noopener noreferrer nofollow">
                       <span>{t("openPage", { page: urlPath(url) ?? url })}</span>
-                      <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+                      <ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   ) : null}
                 </div>

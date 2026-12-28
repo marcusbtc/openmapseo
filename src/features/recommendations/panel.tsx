@@ -25,15 +25,15 @@ export async function RecommendationsPanel({ accountId, profileId, canRun }: { a
   const status = !view.hasReadings ? t("noReadings") : view.actions.length ? (!view.sameLanguage ? t("otherLanguage") : view.upToDate ? t("upToDate") : t("newReadings")) : ai ? t("empty") : t("off");
   const actions = view.sameLanguage ? view.actions : [];
   return (
-    <section className="oml-card rc-card" aria-labelledby="recommendations-title" data-recommendations="">
-      <div className="oml-col">
+    <section className="oml-card" aria-labelledby="recommendations-title" data-recommendations="">
+      <div className="rc-title">
         <h2 className="oml-h2" id="recommendations-title">
           {t("title")}
         </h2>
         <p className="oml-s">{t("lede")}</p>
       </div>
       {actions.length ? (
-        <ol className="oml-col rc-list">
+        <ol className="rc-list">
           {actions.map((action, index) => (
             <li key={`${index}-${action.title}`} className="oml-row rc-item">
               <span className="oml-num rc-n" aria-hidden="true">

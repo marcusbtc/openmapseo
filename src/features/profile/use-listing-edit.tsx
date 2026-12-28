@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { prepareGoogleListing, saveGoogleListing, type PreviewBusiness } from "@/features/profile/google-listing-actions";
 import type { Edit, EditPart, GoogleListing } from "@/platform/google-business/listing";
+import { useWork } from "@/ui/state/use-work";
 
 import { daysOf, inputOf, type Fields } from "./google-listing-fields";
 import { GoogleListingForm } from "./google-listing-form";
@@ -23,7 +24,7 @@ export function useListingEdit(listing: GoogleListing | null, businessId: string
   const t = useTranslations("app.fichaGoogle");
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ type: "parado" });
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const errorOf = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.indisponivel"));
 
   const open = (part: EditPart) => {

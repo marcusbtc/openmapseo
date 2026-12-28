@@ -19,6 +19,7 @@ const GUARD_HOMES: Record<string, string> = {
   canViewProfile: "features/team/scope.ts",
   requirePermission: "features/team/scope.ts",
   businessForAction: "features/businesses/scoped-business.ts",
+  businessOrNoneForAction: "features/businesses/scoped-business.ts",
   userIsAdmin: "features/admin/admin-access.ts",
   blockUnlessAdmin: "features/admin/admin-access.ts",
   requireAccountOwner: "features/connections/owner-guard.ts",
@@ -103,7 +104,7 @@ describe("the guard of a locked account sits where every signed-in read passes",
     assert.deepEqual(everyFile.filter((file) => /\bsignedInUser\b/.test(read(file))).sort(), MAY_READ_ANY_ACCOUNT);
   });
 
-  it("every server action checks the lock, except sign-in, the account settings, the checkout, the report password form, the agent consent and the activation key", () => {
+  it("every server action checks the lock, except sign-in, the account settings, the checkout, the report password form, the agent consent and approvals, and the activation key", () => {
     const actionFiles = everyFile.filter((file) => read(file).startsWith('"use server"'));
     assert.ok(actionFiles.length > 20);
     const open = actionFiles.filter((file) => unguardedExports(file).length > 0).sort();

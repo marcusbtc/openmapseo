@@ -46,7 +46,7 @@
       "errorGeneric": "Could not save right now. Try again shortly.",
       "backToConnections": "Back to Connections",
       "openConnections": "Open Connections",
-      "seeProfile": "Open Business profile",
+      "nextMap": "See where you show up",
       "failureWithCode": "{reason} (code {code})",
       "failure": {
         "forbidden": "Google refused access to this account",
@@ -85,6 +85,7 @@
       "accountFailed": "Could not read {name}",
       "accountKept": "Its businesses were left as they were.",
       "invitationTitle": "Invitation to {name}",
+      "firstDone": "Google connected. Your businesses are ready",
       "firstTitle": "Google connected. Which businesses do you want to use?"
     },
     "locais": {
@@ -167,7 +168,6 @@
       "openPage": "Open the page without it",
       "noneTitle": "No business is open to you yet",
       "makeMain": "Make main",
-      "makeMainOf": "Make {name} the main business",
       "makeMainFailed": "Couldn't change the main business. Try again."
     }
   }

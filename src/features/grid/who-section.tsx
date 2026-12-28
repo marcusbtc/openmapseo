@@ -1,8 +1,7 @@
-import { Users } from "lucide-react";
-
 import { fill, pointLabel, type GridTexts } from "@/features/grid/grid-texts";
 import type { GridView, WhoRow } from "@/features/grid/grid-view";
 import { LEVEL_DEPTH, RANK_BAND_ATTR } from "@/features/grid/model";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 const VISIBLE_ROWS = 10;
 
@@ -26,8 +25,8 @@ function WhoTable({
   const dense = view.size >= 11;
   const depth = LEVEL_DEPTH[view.level];
   return (
-    <div className="oml-t-scroll">
-      <table className="oml-t oml-t-fixed oml-t-min-m oml-t-rowhead oml-t-open gr-table" aria-label={label} aria-labelledby={label ? undefined : "gr-quem-titulo"}>
+    <TableScroll {...(label ? { label } : { labelledBy: "gr-quem-titulo" })}>
+      <table className="oml-t oml-t-fixed oml-t-min-xl oml-t-rowhead oml-t-open gr-table" aria-label={label} aria-labelledby={label ? undefined : "gr-quem-titulo"}>
         <thead>
           <tr>
             <th scope="col" className="gr-c-pos">
@@ -96,7 +95,7 @@ function WhoTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 
@@ -113,12 +112,7 @@ export function WhoSection({ view, texts, lang }: { view: GridView; texts: GridT
   return (
     <section className="oml-card" aria-labelledby="gr-quem-titulo">
       <div className="gr-who-head">
-        <h2 id="gr-quem-titulo" className="oml-h2 oml-section-title">
-          <span className="oml-section-icon" aria-hidden="true">
-            <Users size={15} strokeWidth={1.85} />
-          </span>
-          <span>{texts.whoTitle}</span>
-        </h2>
+        <h2 id="gr-quem-titulo" className="oml-h2">{texts.whoTitle}</h2>
         <p className="oml-s">{fill(texts.whoLede, { n: total })}</p>
       </div>
       <WhoTable rows={first} offset={order} view={view} texts={texts} lang={lang} />

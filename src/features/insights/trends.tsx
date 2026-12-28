@@ -36,7 +36,7 @@ export function Trends({ i, t, n, language, formatMonth }: { i: StoredInsights; 
   const tr = i.trends;
   return (
     <section className="oml-card" aria-labelledby="ins-trends" data-insights="trends">
-      <div className="oml-sp ins-head">
+      <div className="oml-row oml-sp">
         <h2 id="ins-trends" className="oml-h2">
           {t("trendsTitle")}
         </h2>

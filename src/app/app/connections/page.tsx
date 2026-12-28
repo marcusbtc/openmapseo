@@ -15,11 +15,12 @@ import { context } from "@/platform/app-context";
 
 import "@/ui/styles/settings.css";
 import "@/features/businesses/google-accounts.css";
+import "@/features/connections/connections.css";
 import { routeGuard } from "@/features/team/guard";
 
 function ConnectionTabs({ api, aria, google, mcp }: { api: boolean; aria: string; google: string; mcp: string }) {
   return (
-    <nav className="oml-seg" aria-label={aria}>
+    <nav className="oml-seg cn-tabs" aria-label={aria}>
       <Link href="/app/connections" aria-current={!api ? "page" : undefined} scroll={false}>
         {google}
       </Link>
@@ -48,9 +49,8 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
   if (api) {
     return (
       <div className="oml-page oml-settings">
-        <PageHeader title={t("title")} lede={t("ledeApi")}>
-          <ConnectionTabs api {...tabs} />
-        </PageHeader>
+        <PageHeader title={t("title")} lede={t("ledeApi")} />
+        <ConnectionTabs api {...tabs} />
         <AccountApiContent accountId={c.accountId}>
           <ConnectedAgents accountId={c.accountId} />
         </AccountApiContent>
@@ -60,9 +60,8 @@ export default async function ConnectionsPage({ searchParams }: { searchParams: 
   }
   return (
     <div className="oml-page oml-settings">
-      <PageHeader title={t("title")} lede={t("lede")}>
-        <ConnectionTabs api={false} {...tabs} />
-      </PageHeader>
+      <PageHeader title={t("title")} lede={t("lede")} />
+      <ConnectionTabs api={false} {...tabs} />
       <ConnectionsContent accountId={c.accountId} notice={notice} />
     </div>
   );

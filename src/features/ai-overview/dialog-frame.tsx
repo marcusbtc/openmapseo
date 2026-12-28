@@ -8,13 +8,13 @@ export function DialogFrame({ dialog, title, children }: { dialog: RefObject<HTM
   const t = useTranslations("app.aiOverview");
   const id = useId();
   return (
-    <dialog ref={dialog} className="oml-dialog ai-dialog" aria-labelledby={id}>
-      <div className="ai-dialog-head">
+    <dialog ref={dialog} className="oml-dialog" aria-labelledby={id}>
+      <div className="oml-dialog-head">
         <h2 className="oml-h2" id={id}>
           {title}
         </h2>
         <button type="button" className="oml-btn3" onClick={() => dialog.current?.close()} aria-label={t("close")}>
-          <X size={16} strokeWidth={1.8} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
       {children}

@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { useStart } from "@/features/businesses/use-start";
 import type { LeadSource, OpenedList, SearchSummary } from "@/features/leads/run";
 import type { SearchResponse } from "@/features/leads/flow";
 import type { LeadDefaults } from "@/features/leads/defaults";
 import { LIMIT_MAX, type LeadBusiness } from "@/features/leads/types";
+import { useWork } from "@/ui/state/use-work";
 
 import { openSearchAction, searchLeadsAction } from "./actions";
 import type { LeadFilter } from "./lead-filters";
@@ -41,7 +42,7 @@ export function useLeadsSearch({ initialBalance, defaults, initialList }: LeadsS
   const [label, setLabel] = useState<ListLabel>(initialList ? { term: initialList.term, city: initialList.city, source: initialList.source } : { term: "", city: "", source: "search" });
   const [charged, setCharged] = useState<number | null>(null);
   const [error, setError] = useState<AppError | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
 
   function show(list: LeadBusiness[], nextLabel: ListLabel) {
     setItems(list);

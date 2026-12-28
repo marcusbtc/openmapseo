@@ -348,7 +348,7 @@ export async function sendTest(accountId: string): Promise<TestResult> {
   const emails = await emailRecipients(accountId, p);
   const r: SendResult = { channels: [], errors: [], charged: 0 };
   const t = translator(p.language, "alertas");
-  const sample: Alert[] = [{ kind: "avaliacao_negativa", severity: "alto", title: t("testTitle"), detail: { texto: t("testBody") }, key: "teste" }];
+  const sample: Alert[] = [{ kind: "avaliacao_negativa", severity: "alto", title: t("testTitle"), detail: { text: t("testBody") }, key: "teste" }];
   const base = await publicUrl().catch(() => "");
   const link = base ? `${base}${ALERTS_ROUTE}` : null;
   const email = await sendPaidEmails(accountId, emails.slice(0, 1), { subject: emailSubject(sample, t), html: htmlEmail(sample, link, t), reference: `test-${randomUUID()}` });

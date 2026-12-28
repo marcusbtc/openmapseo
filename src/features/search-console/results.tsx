@@ -18,7 +18,7 @@ function ClicksChange({ now, before, t }: { now: number; before: number; t: Sear
   const Arrow = percent > 0 ? ArrowUp : ArrowDown;
   return (
     <p className="rk-gained" data-direction={percent > 0 ? "up" : "down"}>
-      <Arrow size={15} strokeWidth={2.2} aria-hidden="true" />
+      <Arrow size={16} aria-hidden="true" />
       {t(percent > 0 ? "moreThanBefore" : "lessThanBefore", { percent: Math.abs(percent) })}
     </p>
   );
@@ -50,8 +50,8 @@ export function Results({ data, t, locale }: { data: ScData; t: SearchConsoleTex
 
   return (
     <>
-      <div className="rk-hero">
-        <section className="rk-panel" aria-labelledby="sc-clicks">
+      <div className="oml-hero">
+        <section className="oml-hero-panel" aria-labelledby="sc-clicks">
           <p className="rk-score">{number.format(totals.clicks)}</p>
           <h2 className="rk-score-text" id="sc-clicks">
             {t("clicksText", { n: totals.clicks })}
@@ -88,7 +88,7 @@ export function Results({ data, t, locale }: { data: ScData; t: SearchConsoleTex
           <div className="rk-panel-end">
             <a className="sc-google" href={searchConsoleLink(data.property)} target="_blank" rel="noopener noreferrer">
               {t("openInGoogle")}
-              <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+              <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </div>
         </section>

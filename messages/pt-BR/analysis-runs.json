@@ -24,6 +24,8 @@
       "analysisKind": "Tipo de análise",
       "postsTitle": "Análise de posts",
       "postsLede": "Com que frequência esta empresa posta no Google e o que fazer agora",
+      "postsNoProfile": "Conecte seu perfil do Google para ver com que frequência ele publica",
+      "postsConnect": "Conectar um perfil",
       "cardTitle": "Card de avaliação",
       "cardLede": "Um QR que abre o formulário de avaliação do Google deste negócio. Imprima ou salve.",
       "cardNeedsPlace": "Abra este card pela extensão, em um perfil do Google Maps",

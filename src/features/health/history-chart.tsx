@@ -1,4 +1,5 @@
 import type { Translate } from "./types";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 export type ChartPoint = { key: string; at: number; score: number; label: string; title: string; href?: string; current?: boolean };
 
@@ -72,9 +73,9 @@ export function ScoreLine({ points, t, width, className }: { points: readonly Ch
 
 export function ScoreTable({ points, t }: { points: readonly ChartPoint[]; t: Translate }) {
   return (
-    <details className="oml-fold health-points-fold" data-health="chart-table">
+    <details className="oml-fold" data-health="chart-table">
       <summary>{t("history.tableSummary")}</summary>
-      <div className="oml-t-scroll" role="region" aria-label={t("historyAria")} tabIndex={0}>
+      <TableScroll label={t("historyAria")}>
         <table className="oml-t health-points">
           <thead>
             <tr>
@@ -91,7 +92,7 @@ export function ScoreTable({ points, t }: { points: readonly ChartPoint[]; t: Tr
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </details>
   );
 }

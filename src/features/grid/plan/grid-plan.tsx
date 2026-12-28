@@ -77,7 +77,7 @@ export function GridPlan({
       >
         <CenterControl texts={texts} business={center} center={moved} onChange={setMoved} disabled={scan.running} lang={lang} />
       </PlanMap>
-      <div className="oml-empty gr-plan-run">
+      <div className={lede ? "oml-empty gr-plan-run" : "oml-col gr-plan-run"}>
         {lede ? <p className="oml-p">{lede}</p> : null}
         <RunGrid
           {...run}

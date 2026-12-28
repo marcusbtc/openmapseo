@@ -38,6 +38,7 @@ describe("email layout", () => {
   it("keeps the app out of a report that an agency sends to its client", () => {
     const html = clientLayout("<p>Report</p>", "Pin & Agency");
     assert.match(html, /<p>Report<\/p>.*Pin &amp; Agency/);
+    assert.match(html, /name="viewport"/);
     assert.doesNotMatch(html, /Open Map SEO|<img/);
   });
 });

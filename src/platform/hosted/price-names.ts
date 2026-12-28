@@ -38,4 +38,5 @@ export const PRICE_NAMES = {
   aiAnswerPerplexity: "aiAnswerPerplexity",
   moreKeywords: "moreKeywords",
   alertEmail: "alertEmail",
+  questionSearch: "questionSearch",
 } as const;

@@ -14,7 +14,7 @@ import { accountProfiles } from "../profile";
 import { readData, type ReportData } from "../report-data";
 import { byAttention, reportState, type ReportRow } from "./report-list-model";
 import { isLanguage, monthName, monthWord, periodOf, previousPeriod, type ReportLanguage } from "../monthly/report-period";
-import { missingParts, reportStory, type ReportStory } from "../shared-report/report-story";
+import { missingParts, REPORT_PARTS, reportStory, type ReportStory } from "../shared-report/report-story";
 
 const REPORTS_READ = 600;
 
@@ -57,11 +57,13 @@ export async function reportList(accountId: string, language: ReportLanguage, no
     const content = report ? contentOf.get(report.id) : undefined;
     const data = content ? readData(content.dataJson) : null;
     const story = data ? reportStory(data, copy, language) : null;
-    const state = reportState(report);
+    const missing = data ? missingParts(data) : [];
+    const state = reportState(report, missing.length < REPORT_PARTS.length);
     const notes = {
       opened: () => t("openedTimes", { n: report?.opens ?? 0 }),
       sent: () => t("sentShort", { date: report?.sentAt ? day(report.sentAt) : "" }),
       ready: () => t("state.ready"),
+      empty: () => t("state.empty"),
       missing: () => t("state.missing"),
       failed: () => t("state.failed"),
     };
@@ -80,7 +82,7 @@ export async function reportList(accountId: string, language: ReportLanguage, no
       hideNext: schedule?.hideNext ?? false,
       contacts: contacts ? { value: contacts.value, change: contacts.change } : null,
       place: place ? { value: `${place.percent}%`, change: place.before === null ? null : place.change } : null,
-      missing: data ? missingParts(data) : [],
+      missing,
       months: reports
         .filter((item) => item.period !== period)
         .map((item) => {

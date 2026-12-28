@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { OfferItem } from "@/features/offers/model";
+import { WriterOnly } from "@/ui/app/writer";
 
 import { GooglePreview } from "./google-preview";
 import { gapsOf, stepFor, type ProductsOverview } from "./overview";
@@ -35,8 +36,8 @@ export function ProductsHero({ overview, products, businessName, locked }: Props
   }
 
   return (
-    <section className="shelf-hero" data-queue={queue.length > 1 ? "" : undefined} aria-labelledby="shelf-standing">
-      <div className="shelf-panel">
+    <section className="oml-hero shelf-hero" data-queue={queue.length > 1 ? "" : undefined} aria-labelledby="shelf-standing">
+      <div className="oml-hero-panel">
         <p className="shelf-score">
           {published}
           {total ? <span>{t("scoreOf", { total })}</span> : null}
@@ -54,12 +55,14 @@ export function ProductsHero({ overview, products, businessName, locked }: Props
             ))}
           </dl>
         ) : null}
-        <div className="shelf-panel-end">
-          <p className="shelf-why">{t(`why.${step}`, { name: shown?.name ?? "" })}</p>
-          <button type="button" className="oml-btn" onClick={act} disabled={locked}>
-            {t(`step.${step}`)}
-          </button>
-        </div>
+        <WriterOnly>
+          <div className="shelf-panel-end">
+            <p className="shelf-why">{t(`why.${step}`, { name: shown?.name ?? "" })}</p>
+            <button type="button" className="oml-btn" onClick={act} disabled={locked}>
+              {t(`step.${step}`)}
+            </button>
+          </div>
+        </WriterOnly>
       </div>
       <div className="shelf-stage">
         <p className="shelf-stage-title">{t("stage")}</p>
@@ -82,7 +85,7 @@ function Queue({ queue, shown, choose }: { queue: OfferItem[]; shown: OfferItem 
             <li key={item.id}>
               <button type="button" className="shelf-queue-item" aria-pressed={item.id === shown?.id} onClick={() => choose(item.id)}>
                 <span className="shelf-thumb">
-                  <ProductPhoto photo={item.photo} icon={18} />
+                  <ProductPhoto photo={item.photo} icon={20} />
                 </span>
                 <span className="shelf-queue-text">
                   <strong>{item.name}</strong>

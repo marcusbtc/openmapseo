@@ -7,10 +7,11 @@ import type { ScopedBusiness } from "@/features/businesses/scoped-business";
 import { PageHeader } from "@/ui/app/page-header";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import type { Translate } from "@/features/health/types";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
+import { reviewAnchor } from "@/features/reviews/review-anchor";
 
 import { approveSelectedAction, discardSelectedAction } from "./inbox/inbox-actions";
 import { APPROVE_MAX, PUBLISH_PER_RUN } from "./bulk-publish";
-import { PendingButton } from "./inbox/inbox-client";
 import { profileInInbox, QUEUE_STATES, one, type InboxRow, type InboxSearch } from "./inbox/inbox";
 import type { InboxAccess } from "./inbox/inbox-access";
 import { queueRows, recentlyPublished } from "./inbox/inbox-store";
@@ -27,7 +28,7 @@ function QueueItem({ row, t, now, locale, editable }: { row: InboxRow; t: Transl
   const text = originalReviewText(row.text);
   const busy = row.state === "publishing";
   return (
-    <li className={styles.row} data-queue-row={row.state}>
+    <li className={styles.row} id={reviewAnchor(row.id)} data-queue-row={row.state}>
       <ReviewHead
         author={row.author}
         stars={row.stars}
@@ -110,7 +111,7 @@ export async function QueueScreen({ sp, access, business }: { sp: InboxSearch; a
           </Link>
         </section>
       ) : (
-        <form action={approveSelectedAction} className="oml-col">
+        <ActionForm action={approveSelectedAction} className="oml-form">
           <input type="hidden" name="back" value={withBusiness("/app/reviews/queue", business?.id ?? null)} />
           <input type="hidden" name={BUSINESS_PARAM} value={business?.id} />
           <ul className={`oml-card oml-flush ${styles.list}`} aria-label={t("queue.listLabel")}>
@@ -127,14 +128,14 @@ export async function QueueScreen({ sp, access, business }: { sp: InboxSearch; a
               <span className="oml-hint">{t("queue.capNote", { n: PUBLISH_PER_RUN, max: APPROVE_MAX })}</span>
             </div>
           ) : null}
-        </form>
+        </ActionForm>
       )}
-      <section className="oml-card oml-col" aria-labelledby="queue-recent">
+      <section className="oml-card" aria-labelledby="queue-recent">
         <h2 id="queue-recent" className="oml-h2">
           {t("queue.recent")}
         </h2>
         {recent.length ? (
-          <ul className={styles.syncList}>
+          <ul className={styles.list}>
             {recent.map((row) => (
               <li key={row.id} className={styles.publishedRow} data-published-row="">
                 <span className="oml-s">

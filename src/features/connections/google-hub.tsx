@@ -45,7 +45,7 @@ function UnlockBranches() {
   return UNLOCKS.map(({ key, Icon }) => (
     <li key={key} className="cn-branch">
       <div className="cn-node cn-node-row">
-        <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+        <Icon size={20} aria-hidden="true" />
         <span>
           <strong>{t(`${key}.title`)}</strong>
           <span>{t(`${key}.body`)}</span>
@@ -97,8 +97,8 @@ export function GoogleHub({ state, status, tone, email, read, totals, accounts, 
   const t = useTranslations("app.telas.connectionsPanel");
   const linked = accounts.shown.length > 0;
   return (
-    <section className="cn-hero" data-state={state} aria-label={t("hubLabel")}>
-      <div className="cn-panel">
+    <section className="oml-hero oml-hero-wide cn-hero" data-state={state} aria-label={t("hubLabel")}>
+      <div className="oml-hero-panel cn-panel">
         <p className="cn-status" data-tone={tone}>
           {status}
         </p>

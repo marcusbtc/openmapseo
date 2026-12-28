@@ -14,6 +14,8 @@ export class FakeElement {
   children: Child[] = [];
   lang = "";
   height = 120;
+  value = "";
+  private readonly listeners = new Map<string, () => void>();
 
   constructor(
     readonly tag: string,
@@ -30,6 +32,7 @@ export class FakeElement {
 
   setAttribute(name: string, value: unknown) {
     this.attributes.set(name, String(value));
+    if (name === "data-key") this.dataset.key = String(value);
   }
 
   append(...children: Child[]) {
@@ -40,7 +43,28 @@ export class FakeElement {
     this.children = children;
   }
 
-  addEventListener() {}
+  addEventListener(type: string, listener: () => void) {
+    this.listeners.set(type, listener);
+  }
+
+  press() {
+    this.listeners.get("click")?.();
+  }
+
+  type(text: string) {
+    this.value = text;
+    this.listeners.get("input")?.();
+  }
+
+  querySelectorAll() {
+    return this.all((element) => element.attributes.has("data-key"));
+  }
+
+  byKey(key: string): FakeElement {
+    const found = this.all((element) => element.attributes.get("data-key") === key)[0];
+    if (!found) throw new Error(`Nothing in the card has the key ${key}`);
+    return found;
+  }
 
   getBoundingClientRect() {
     return { height: this.height };
@@ -63,7 +87,9 @@ export class FakeElement {
 const scriptsOf = (html: string) => [...html.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map((match) => match[1]!);
 const configOf = (html: string) => /<script type="application\/json" id="config">([\s\S]*?)<\/script>/.exec(html)![1]!;
 
-export function openCard(name: string, hostContext: Record<string, unknown> = { theme: "light", locale: "en-US", timeZone: "UTC" }) {
+const ENGLISH = { theme: "light", locale: "en-US", timeZone: "UTC" };
+
+export function openCard(name: string, hostContext: Record<string, unknown> = ENGLISH, hostCapabilities: Record<string, unknown> = {}) {
   const html = widgetHtml(WIDGETS.find((widget) => widget.name === name)!);
   const card = new FakeElement("main");
   const page = new FakeElement("html");
@@ -88,9 +114,21 @@ export function openCard(name: string, hostContext: Record<string, unknown> = { 
 
   const post = (data: object, source: unknown = parent) => receive({ source, data: { jsonrpc: "2.0", ...data } });
   const notify = (method: string, params: object) => post({ method: `ui/notifications/${method}`, params });
-  const handshake = () => post({ id: sent[0]!.id, result: { protocolVersion: "2026-01-26", hostInfo: { name: "test", version: "1" }, hostCapabilities: {}, hostContext } });
+  const handshake = () => post({ id: sent[0]!.id, result: { protocolVersion: "2026-01-26", hostInfo: { name: "test", version: "1" }, hostCapabilities, hostContext } });
 
   return { card, page, sent, post, notify, handshake };
+}
+
+export function acting(name: string, structuredContent: object, capabilities: Record<string, unknown> = { serverTools: {}, updateModelContext: {} }) {
+  const opened = openCard(name, ENGLISH, capabilities);
+  opened.handshake();
+  opened.notify("tool-result", { structuredContent });
+  const lastRequest = (method: string) => opened.sent.findLast((message) => message.method === method);
+  const settle = async (result: object) => {
+    opened.post({ id: lastRequest("tools/call")!.id, result });
+    await new Promise((resolve) => setImmediate(resolve));
+  };
+  return { ...opened, lastRequest, settle };
 }
 
 export function answered(name: string, structuredContent: object, input: object = {}, hostContext?: Record<string, unknown>): FakeElement {
