@@ -44,7 +44,7 @@ Reviews of every connected profile live in one list: `sync_reviews` and `list_re
 
 ## Paying once
 
-Every action that spends credits or creates something accepts `idempotency_key` (8 to 64 letters, digits, `_` or `-`). Send the same value again to retry a call without paying or creating twice. Each action says which of the two forms it uses: actions that charge answer a repeated key with `creditsCharged: 0` and `repeated: true`; the others return the first answer again. A key that is still running answers `409 in_progress`, a call that failed leaves its key free for the retry, and a key is remembered for at least 30 days. Prices are in credits; `get_credits` has the balance and the full price list. When a read fails, its credits come back.
+Every action that spends credits or creates something accepts `idempotency_key` (8 to 64 letters, digits, `_` or `-`). Send the same value again to retry a call without paying or creating twice. Each action says which of the two forms it uses: actions that charge answer a repeated key with `creditsCharged: 0` and `repeated: true`; the others return the first answer again. A key that is still running answers `409 in_progress`, a call that failed leaves its key free for the retry, a call that stopped more than 10 minutes ago without a result answers `409 outcome_unknown`, and a key is remembered for at least 30 days. Prices are in credits; `get_credits` has the balance and the full price list. When a read fails, its credits come back.
 
 ## Prices
 
@@ -106,7 +106,7 @@ Every REST answer to a valid key, a success or an error, carries the rate-limit 
 | 403 | `missing_scope`, `owner_only`, `manager_only`, `no_person`, `forbidden`, `google_forbidden` | The key lacks the scope of the action, the person who created the key lacks the role or is not on record, or the account or the connected Google account may not do this. |
 | 404 | `not_found`, `no_profile`, `route_not_found`, `unknown_competitor` | The item, the profile or the route does not exist in this account. |
 | 405 | `method_not_allowed` | The route exists with another method. The `Allow` header names it. |
-| 409 | `wrong_phase`, `duplicate`, `in_progress`, `confirmation_failed`, `already_charged`, `list_full`, `unreadable`, `nothing_changed`, `other_business`, `no_google_link`, `no_recipients`, `already_member`, `email_in_use`, `last_owner`, `own_user` | The step does not fit the current state. |
+| 409 | `wrong_phase`, `duplicate`, `in_progress`, `outcome_unknown`, `confirmation_failed`, `already_charged`, `list_full`, `unreadable`, `nothing_changed`, `other_business`, `no_google_link`, `no_recipients`, `already_member`, `email_in_use`, `last_owner`, `own_user` | The step does not fit the current state. |
 | 422 | `no_website`, `no_city`, `no_location`, `no_category`, `no_place_id`, `no_name`, `no_results`, `site_not_allowed`, `profile_mismatch`, `not_editable`, `google_rejected`, `unreadable_image`, `failed` | The profile lacks what the read needs, the read found nothing, or Google refused the content. |
 | 429 | `rate_limited`, `daily_limit`, `too_soon`, `google_rate_limited` | 60 calls per minute per key (on MCP only `tools/call` counts); some actions have their own limit. Wait for `Retry-After`. |
 | 500 | `internal` | Something failed on the server. |
