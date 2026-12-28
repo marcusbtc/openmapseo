@@ -66,14 +66,14 @@ function PostTile({ post, edit }: { post: TilePost; edit?: TileEdit }) {
         <div className="pa-tile-actions">
           {edit?.canEdit(post.id) ? (
             <button type="button" className="oml-btn2 oml-sm" onClick={() => edit.open(post.id)} data-post-edit="">
-              <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
+              <Pencil size={16} aria-hidden="true" />
               {edit.label}
             </button>
           ) : null}
           {post.link ? (
             <a className="pa-link" href={post.link} target="_blank" rel="noopener noreferrer nofollow">
               {t("pOpen")}
-              <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
+              <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           ) : null}
         </div>

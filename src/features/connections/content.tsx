@@ -14,8 +14,6 @@ import { auth } from "@/platform/auth/auth";
 import { readAccountStatus } from "@/platform/google-business/account-status-store";
 import { readList } from "@/features/businesses/locations-store";
 
-import "./connections.css";
-
 const ACTIONS = {
   connectNetwork: connectNetworkAction,
   disconnectNetwork: disconnectNetworkAction,

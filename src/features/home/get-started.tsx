@@ -21,7 +21,7 @@ export async function GetStarted({ greeting, googleConnected, hasKeyword, connec
   const current = steps.findIndex((step) => !step.done);
   return (
     <div className="oml-page in-home">
-      <PageHeader className="oml-head-plain" title={greeting} lede={t("ledeStart")} />
+      <PageHeader title={greeting} lede={t("ledeStart")} />
       <section className="db-hero" data-short="" aria-labelledby="db-start-title">
         <MapStage stage={OPEN_STAGE} pins={null} label={t("mapOpenAria", { n: points })} />
         <div className="db-panel">
@@ -48,7 +48,7 @@ export async function GetStarted({ greeting, googleConnected, hasKeyword, connec
           {steps.map(({ title, body, done }, index) => (
             <li key={title} aria-current={index === current ? "step" : undefined}>
               <span className="db-start-number" data-state={done ? "done" : index === current ? "current" : "later"} aria-hidden="true">
-                {done ? <Check size={16} strokeWidth={2} /> : index + 1}
+                {done ? <Check size={16} /> : index + 1}
               </span>
               <span className="db-step-text">
                 <strong>{title}</strong>

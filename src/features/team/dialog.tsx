@@ -15,15 +15,15 @@ export function TeamDialog({ title, lede, onClose, children }: { title: string; 
   }, []);
   return (
     <dialog ref={dialog} className="oml-dialog" aria-labelledby={id} onClose={(e) => (e.currentTarget.open ? undefined : onClose())}>
-      <div className="team-dialog-head">
-        <div className="oml-col team-dialog-title">
+      <div className="oml-dialog-head">
+        <div>
           <h2 className="oml-h2" id={id}>
             {title}
           </h2>
           <div className="oml-s">{lede}</div>
         </div>
         <button type="button" className="oml-btn3" onClick={() => dialog.current?.close()} aria-label={t("close")}>
-          <X size={16} strokeWidth={1.8} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
       {children}

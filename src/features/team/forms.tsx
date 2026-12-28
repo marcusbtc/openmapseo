@@ -1,13 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
 import { RemoveButton } from "@/features/settings/settings-form";
 import type { TeamResult } from "@/features/team/actions";
 import { asksClients, ROLES, type TeamRole } from "@/platform/auth/roles";
 import { ProtectedEmailText } from "@/features/site/protected-email";
 import Link from "@/ui/app/link";
+import { useWork } from "@/ui/state/use-work";
 
 import { TeamDialog } from "./dialog";
 import { RoleIcon } from "./role-icon";
@@ -96,7 +97,7 @@ function RoleAndClients({ clients, initialRole, initialClients }: { clients: Cli
 function TeamForm({ action, submitLabel, onDone, children }: { action: FormAction; submitLabel: string; onDone: (result: TeamResult) => void; children: ReactNode }) {
   const t = useTranslations("app.equipe");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useWork();
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);

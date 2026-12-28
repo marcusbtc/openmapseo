@@ -132,7 +132,7 @@ Site audit | How Google reads your website, and what to fix first
 <details data-severity="low">
 <span data-severity="low"> | Low | Title longer than 65 characters | 1 page | Keep the title under 65 characters, or Google cuts it.
 <a href="https://corner.example/about">/about | About the bakery | Google showed 12 pages of this site in the last 28 days. | Every page read
-<div role="region" aria-label="Every page read" tabindex="0">
+<div role="group" aria-label="Every page read">
 <th scope="col">Page
 <th scope="col">Status
 <th scope="col">Title
@@ -219,7 +219,7 @@ Site audit | How Google reads your website, and what to fix first
 <a href="https://corner.example/menu">/menu
 <details data-severity="medium">
 <span data-severity="medium"> | Medium | No click-to-call link on any page | Turn the phone into a link, so a tap on a phone starts the call. | Google showed 12 pages of this site in the last 28 days. | Every page read
-<div role="region" aria-label="Every page read" tabindex="0">
+<div role="group" aria-label="Every page read">
 <th scope="col">Page
 <th scope="col">Status
 <th scope="col">Title
@@ -372,7 +372,7 @@ Site audit | How Google reads your website, and what to fix first
 <section aria-labelledby="site-pages-title" data-site-crawl="">
 <h2 id="site-pages-title">Pages of the site | Read on Dec 1 | All 1 pages are in order
 <li data-tone="clear"> | 1 | in order | No issues found on the pages read. | Google showed 12 pages of this site in the last 28 days. | Every page read
-<div role="region" aria-label="Every page read" tabindex="0">
+<div role="group" aria-label="Every page read">
 <th scope="col">Page
 <th scope="col">Status
 <th scope="col">Title
@@ -435,7 +435,7 @@ Site audit | How Google reads your website, and what to fix first
 <a href="https://corner.example/menu">/menu
 <details data-severity="medium">
 <span data-severity="medium"> | Medium | No click-to-call link on any page | Turn the phone into a link, so a tap on a phone starts the call. | Google showed 12 pages of this site in the last 28 days. | Every page read
-<div role="region" aria-label="Every page read" tabindex="0">
+<div role="group" aria-label="Every page read">
 <th scope="col">Page
 <th scope="col">Status
 <th scope="col">Title
@@ -539,7 +539,7 @@ Site audit | How Google reads your website, and what to fix first
 <a href="https://corner.example/menu">/menu
 <details data-severity="medium">
 <span data-severity="medium"> | Medium | No click-to-call link on any page | Turn the phone into a link, so a tap on a phone starts the call. | Every page read
-<div role="region" aria-label="Every page read" tabindex="0">
+<div role="group" aria-label="Every page read">
 <th scope="col">Page
 <th scope="col">Status
 <th scope="col">Title
@@ -637,7 +637,7 @@ Site audit | How Google reads your website, and what to fix first
 <details data-severity="high">
 <span data-severity="high"> | High | Missing title | 1 page | Write a title that says what the page offers. It is the blue line on Google.
 <a href="https://corner.example/menu">/menu | Google showed 12 pages of this site in the last 28 days. | Every page read
-<div role="region" aria-label="Every page read" tabindex="0">
+<div role="group" aria-label="Every page read">
 <th scope="col">Page
 <th scope="col">Status
 <th scope="col">Title
@@ -691,7 +691,7 @@ Site audit | How Google reads your website, and what to fix first
 <details data-severity="medium">
 <span data-severity="medium"> | Medium | Incomplete Product schema | 1 page | Add what is missing from the Product schema of each page.
 <a href="https://corner.example/menu">/menu | photo, price | Google showed 12 pages of this site in the last 28 days. | Every page read
-<div role="region" aria-label="Every page read" tabindex="0">
+<div role="group" aria-label="Every page read">
 <th scope="col">Page
 <th scope="col">Status
 <th scope="col">Title

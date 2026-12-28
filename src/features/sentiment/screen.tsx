@@ -3,9 +3,11 @@
 import { WhenBilling } from "@/features/credits/when-billing";
 import { dateFormatter } from "@/platform/i18n/dates";
 import Link from "@/ui/app/link";
+import { useWork } from "@/ui/state/use-work";
+import { TableScroll } from "@/ui/app/table-scroll";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 
 import { advanceThemesAction, runCompetitorThemesAction, runOwnThemesAction, type SentimentActionResult } from "./actions";
 import type { SentimentView } from "./run";
@@ -47,7 +49,7 @@ type Competitor = { placeId: string; name: string; rating: number | null; review
 function ShareTable({ themes, texts }: { themes: ThemeShare[]; texts: ThemesTexts }) {
   if (!themes.length) return <p className="oml-s">{texts.noThemes}</p>;
   return (
-    <div className="oml-t-scroll" tabIndex={0}>
+    <TableScroll label={texts.theme}>
       <table className="oml-t oml-t-min-s">
         <thead>
           <tr>
@@ -79,7 +81,7 @@ function ShareTable({ themes, texts }: { themes: ThemeShare[]; texts: ThemesText
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 
@@ -88,7 +90,7 @@ function ComparisonTable({ own, analyses, texts }: { own: SentimentView | null; 
   const comparison = own?.status === "ready" && ready.length ? compareThemes(own.themes, ready.map((analysis) => ({ id: analysis.id, name: analysis.name, themes: analysis.themes }))) : [];
   if (!comparison.length) return null;
   return (
-    <div className="oml-t-scroll" tabIndex={0}>
+    <TableScroll label={texts.tableLabel}>
       <table className="oml-t oml-t-min-s" aria-label={texts.tableLabel}>
         <thead>
           <tr>
@@ -117,7 +119,7 @@ function ComparisonTable({ own, analyses, texts }: { own: SentimentView | null; 
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 
@@ -180,7 +182,7 @@ export function ThemesScreen({
 }) {
   const texts = useThemesTexts(profileName);
   const router = useRouter();
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const [result, setResult] = useState<SentimentActionResult | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const when = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });
@@ -212,11 +214,13 @@ export function ThemesScreen({
           {result.message}
         </p>
       ) : null}
-      <section className="oml-card rt-card" aria-labelledby="rt-own">
-        <h2 id="rt-own" className="oml-h2">
-          {texts.ownTitle}
-        </h2>
-        <p className="oml-p">{texts.ownLede}</p>
+      <section className="oml-card" aria-labelledby="rt-own">
+        <div className="oml-col rt-head">
+          <h2 id="rt-own" className="oml-h2">
+            {texts.ownTitle}
+          </h2>
+          <p className="oml-p">{texts.ownLede}</p>
+        </div>
         {!aiOn ? (
           <p className="oml-notice">{texts.aiOff}</p>
         ) : ownQuote.reviews === 0 ? (
@@ -242,11 +246,13 @@ export function ThemesScreen({
           ) : null
         ) : null}
       </section>
-      <section className="oml-card rt-card" aria-labelledby="rt-compare">
-        <h2 id="rt-compare" className="oml-h2">
-          {texts.compareTitle}
-        </h2>
-        <p className="oml-p">{texts.compareLede}</p>
+      <section className="oml-card" aria-labelledby="rt-compare">
+        <div className="oml-col rt-head">
+          <h2 id="rt-compare" className="oml-h2">
+            {texts.compareTitle}
+          </h2>
+          <p className="oml-p">{texts.compareLede}</p>
+        </div>
         {!competitors.length ? (
           <p className="oml-s">
             {texts.noCompetitors}{" "}

@@ -26,24 +26,24 @@ export function GapPanel({ reading, t, locale }: { reading: GapReading; t: Trans
   return (
     <div className="cc-panel">
       <div className="oml-g4 cc-panel-numbers">
-        <div className="oml-tile oml-phone-compact cc-number">
+        <div className="oml-tile">
           <p className="oml-s">{t("gapKpiMissing")}</p>
           <p className="oml-num cc-value">{integer.format(reading.total)}</p>
           <p className="oml-s">{t("gapKpiMissingNote", { n })}</p>
         </div>
-        <div className="oml-tile oml-phone-compact cc-number">
+        <div className="oml-tile">
           <p className="oml-s">{t("gapKpiSearches")}</p>
           <p className="oml-num cc-value" title={integer.format(r.searches)}>
             {compact.format(r.searches)}
           </p>
           <p className="oml-s">{t("gapKpiSearchesNote")}</p>
         </div>
-        <div className="oml-tile oml-phone-compact cc-number">
+        <div className="oml-tile">
           <p className="oml-s">{t("gapKpiEasy")}</p>
           <p className="oml-num cc-value">{integer.format(r.easy)}</p>
           <p className="oml-s oml-ok">{t("gapKpiEasyNote", { searches: compact.format(r.easySearches) })}</p>
         </div>
-        <div className="oml-tile oml-phone-compact cc-number">
+        <div className="oml-tile">
           <p className="oml-s">{t("gapKpiTop3")}</p>
           <p className="oml-num cc-value">{integer.format(r.ranks.top3)}</p>
           <p className="oml-s">{t("gapKpiTop3Note")}</p>

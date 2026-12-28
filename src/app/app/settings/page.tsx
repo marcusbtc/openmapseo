@@ -73,9 +73,8 @@ export default async function Settings({ searchParams }: { searchParams: Promise
 
   return (
     <div className="oml-page oml-settings">
-      <PageHeader title={t("title")} lede={t("lede")}>
-        <AccountTabs current="/app/settings" account={ta("title")} settings={ta("settings")} extension={ta("extension")} aria={ta("aria")} admin />
-      </PageHeader>
+      <PageHeader title={t("title")} lede={t("lede")} />
+      <AccountTabs current="/app/settings" account={ta("title")} settings={ta("settings")} extension={ta("extension")} aria={ta("aria")} admin />
 
       {appSecretIgnored() ? (
         <p className="oml-notice" data-tone="warn" role="status">

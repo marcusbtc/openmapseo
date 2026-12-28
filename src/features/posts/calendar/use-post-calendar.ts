@@ -2,9 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { withBusiness } from "@/ui/app/business-address";
+import { useWork } from "@/ui/state/use-work";
+import { useCanWrite } from "@/ui/app/writer";
+import { say } from "@/ui/state/signals";
 
 import { changePostAction } from "../actions";
 import type { WritingLanguage } from "../ai-writer";
@@ -65,7 +68,8 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
   const [notice, setNotice] = useState<string | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
-  const [pending, start] = useTransition();
+  const canWrite = useCanWrite();
+  const [pending, start] = useWork();
   if (base !== initialSchedule) {
     setBase(initialSchedule);
     setSchedule(initialSchedule);
@@ -90,7 +94,7 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
   }, [defaultDay]);
 
   const post = schedule.posts.find((item) => item.id === chosen) ?? null;
-  const locked = post?.fase === "aprovado";
+  const locked = !canWrite || post?.fase === "aprovado";
   const statusFor = (item: Post): PostStatus => statusOf(item, schedules[item.id] ?? null, publications[item.id] ?? null);
   const statusLabel = (status: PostStatus) => t(`status.${status}`);
   const pieceName = (item: Post) => `${item.titulo}. ${texts.type[item.tipo]}, ${statusLabel(statusFor(item))}, ${shortDay(item.dia, locale)}`;
@@ -111,16 +115,20 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
     window.scrollTo({ top: 0 });
   }
 
-  function persist(command: Command) {
-    if (!canStore) return;
+  function persist(command: Command, before: PostSchedule) {
     start(async () => {
       const stored = await changePostAction(command);
       if (stored.error) setError(stored.error);
+      else if (command.tipo === "criar" || command.tipo === "editar") say(t("draftSaved"));
       router.refresh();
-    });
+    }, () => setSchedule(before));
   }
 
   function applyCommand(command: Command): PostSchedule | null {
+    if (!canStore) {
+      setError(t("unreadable"));
+      return null;
+    }
     const result = apply(schedule, command);
     if (!result.ok) {
       setError(messageOf(result.error));
@@ -128,7 +136,7 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
     }
     setSchedule(result.schedule);
     setError(null);
-    persist(command);
+    persist(command, schedule);
     return result.schedule;
   }
 

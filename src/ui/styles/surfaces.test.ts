@@ -23,10 +23,11 @@ function mobileBlock(css: string, width: number): string {
 }
 
 describe("focus ring follows the surface", () => {
-  it("is navy on the page and on every surface inside it", () => {
+  it("is navy on the page and in a dialog, and pear only on the navy card", () => {
     assert.match(oml, /\.oml-page,\n\.app:has\(\.oml-page\) \{[^}]*--focus-ring: var\(--color-navy\);/);
-    assert.doesNotMatch(oml, /--focus-ring: var\(--color-accent\)/);
-    assert.equal(oml.split("--focus-ring: var(--color-navy)").length, 2);
+    assert.match(oml, /^\.oml-dialog \{[^}]*--focus-ring: var\(--color-navy\);/m);
+    assert.match(oml, /^\.oml-hero \{[^}]*--focus-ring: var\(--color-accent\);/m);
+    assert.equal(oml.split("--focus-ring: var(--color-accent)").length, 2);
   });
 
   it("legacy controls on a light panel take the ring of that panel", () => {

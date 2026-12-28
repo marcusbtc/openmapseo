@@ -82,7 +82,7 @@ export function SchedulePanel({
   const setTarget = (id: string, change: Partial<TargetDraft>) => setTargets((current) => ({ ...current, [id]: { ...(current[id] ?? { on: false, title: "", text: "" }), ...change } }));
 
   return (
-    <section className="oml-card ap-schedule" aria-labelledby="ap-schedule-title" data-schedule-panel={status}>
+    <section className="oml-card" aria-labelledby="ap-schedule-title" data-schedule-panel={status}>
       <div className="oml-row oml-sp">
         <h2 id="ap-schedule-title" className="oml-h3">
           {t("schedule.title")}
@@ -112,7 +112,7 @@ export function SchedulePanel({
         </p>
       ) : null}
       {showForm ? (
-        <div className="oml-col ap-schedule-form">
+        <div className="oml-form">
           <div className="ap-two">
             <label className="oml-lb">
               {t("schedule.timeLabel")}
@@ -159,8 +159,8 @@ export function SchedulePanel({
               <p className="oml-hint">{t("schedule.publishToHint")}</p>
             </fieldset>
           ) : null}
-          <div className="oml-row">
-            <button type="button" className="oml-btn2" disabled={pending || !time || (chooser && chosen.length === 0)} onClick={() => onSchedule(time, zone, chooser ? chosen : undefined)}>
+          <div className="oml-row ap-actions">
+            <button type="button" className="oml-btn" aria-busy={pending} disabled={pending || !time || (chooser && chosen.length === 0)} onClick={() => onSchedule(time, zone, chooser ? chosen : undefined)}>
               {retry ? t("schedule.againButton") : t("schedule.submitButton")}
             </button>
             {retry ? (

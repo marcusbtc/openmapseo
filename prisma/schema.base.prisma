@@ -32,6 +32,7 @@ model Account {
   healthReadings     HealthReading[]
   citationChecks     CitationCheck[]
   domainAnalyses     DomainAnalysis[]
+  questionSearches   QuestionSearch[]
   competitorReadings CompetitorReading[]
   keywordGapReadings KeywordGapReading[]
   scheduledRuns      ScheduledRun[]

@@ -1,5 +1,13 @@
 {
   "acesso": {
+    "answers": {
+      "lost": "That did not go through. Check your connection and try again.",
+      "opening": "Opening the page",
+      "crashTitle": "This page did not load",
+      "crashBody": "Something went wrong on our side. Your data is safe. Try again, or go back to the start.",
+      "retry": "Try again",
+      "home": "Go to the home page"
+    },
     "back": "Back to the home page",
     "loginTitle": "Sign in",
     "loginSub": "Use your email or your Google account",

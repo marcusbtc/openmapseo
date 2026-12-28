@@ -6,19 +6,20 @@ import type { Discount } from "@/platform/selling/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { verifyAiOverviewAction, type VerifyActionResult } from "@/features/ai-overview/actions";
 import { clearSearches, MAX_SEARCHES, MAX_SEARCH_LENGTH, AI_ENGINES, AI_COUNTRIES, type MotorIa, type AiCountry } from "@/features/ai-overview/read";
 import { BoardPreview } from "@/features/ai-overview/board-preview";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { useWork } from "@/ui/state/use-work";
 
 function newKey(): string {
   return `v${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
 function EngineIcon({ engine }: { engine: MotorIa }) {
-  const props = { size: 15, strokeWidth: 1.85, "aria-hidden": true as const };
+  const props = { size: 16, "aria-hidden": true as const };
   if (engine === "google") return <Search {...props} />;
   if (engine === "chatgpt") return <Bot {...props} />;
   return <Sparkles {...props} />;
@@ -92,7 +93,7 @@ export function VerifyAi({
   const [text, setText] = useState(initialSearches.join("\n"));
   const [engines, setEngines] = useState<MotorIa[]>(initialEngines.length ? initialEngines : [...AI_ENGINES]);
   const [country, setCountry] = useState<AiCountry>(initialCountry);
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [notice, setNotice] = useState<Notice | null>(null);
   const key = useRef<string | null>(null);
 
@@ -181,7 +182,7 @@ export function VerifyAi({
       />
       <div className="cx-tool-run">
         <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
-          {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
+          {pending ? null : <Play size={16} aria-hidden="true" />}
           <span>{pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}</span>
         </button>
         <WhenBilling uses="data">

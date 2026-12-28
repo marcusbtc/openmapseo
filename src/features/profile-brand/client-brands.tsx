@@ -32,7 +32,7 @@ function ClientCard({ profile }: { profile: BrandedProfile }) {
           ) : started ? (
             <span aria-hidden="true">{initials(profile.name)}</span>
           ) : (
-            <Plus size={20} strokeWidth={1.6} aria-hidden="true" />
+            <Plus size={20} aria-hidden="true" />
           )}
         </span>
         <span className="br-client-name">
@@ -71,9 +71,11 @@ export function ClientBrands({ profiles }: { profiles: BrandedProfile[] }) {
         <p className="oml-p">{wanted ? t("noMatch") : t("none")}</p>
       )}
       {shown.length < matching.length ? (
-        <button type="button" className="oml-btn3" onClick={() => setAll(true)}>
-          {t("showAll", { count: matching.length })}
-        </button>
+        <div className="oml-row">
+          <button type="button" className="oml-btn3" onClick={() => setAll(true)}>
+            {t("showAll", { count: matching.length })}
+          </button>
+        </div>
       ) : null}
     </section>
   );

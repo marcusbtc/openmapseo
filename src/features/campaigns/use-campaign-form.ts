@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { withBusiness } from "@/ui/app/business-address";
 import { useCurrentBusiness } from "@/ui/app/business-context";
@@ -9,6 +9,7 @@ import type { Center } from "@/features/grid/lattice";
 import type { GridLevel } from "@/features/grid/model";
 import { planFrom, planRequest, type PlanState } from "@/features/grid/plan/plan";
 import { foldKey } from "@/features/keywords/types";
+import { useWork } from "@/ui/state/use-work";
 
 import { campaignPreviewAction, saveCampaignAction, type PreviewResult } from "./actions";
 import type { CampaignSetup } from "./campaign-form-setup";
@@ -19,7 +20,7 @@ export type CampaignFormState = ReturnType<typeof useCampaignForm>;
 export function useCampaignForm({ t, initial, profiles, place }: CampaignSetup) {
   const router = useRouter();
   const { current } = useCurrentBusiness();
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [profileId, setProfileId] = useState(initial.profileId);
   const [where, setWhere] = useState<PreviewResult>(place);
   const [loadingMap, setLoadingMap] = useState(false);

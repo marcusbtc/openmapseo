@@ -3,7 +3,7 @@
 import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState, useTransition, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { IssueList, issueCount, MissingBusiness, RefreshStatus, type AccountsCardData } from "@/features/businesses/google-accounts";
 import { BUSINESS_LIST_HREF } from "@/features/businesses/not-in-use";
@@ -15,6 +15,7 @@ import { hubState, type HubAccounts } from "@/features/connections/hub";
 import { TARGET_FOR_NETWORK } from "@/platform/google-connection/oauth-targets";
 import { TokenGuide, tokenStatus, type TokenHealth } from "@/features/connections/token-guide";
 import type { Translate } from "@/platform/i18n/translator";
+import { useWork } from "@/ui/state/use-work";
 
 const NETWORK: ConnectableNetwork = "GOOGLE_BUSINESS";
 const CONNECT_HREF = `/api/app/connect/${TARGET_FOR_NETWORK[NETWORK]}`;
@@ -43,7 +44,7 @@ function ResultNotice({ result }: { result: ConnectionResult }) {
   const Icon = result.ok ? Check : X;
   return (
     <p role="status" className="oml-notice" data-tone={result.ok ? "ok" : "bad"}>
-      <Icon size={15} strokeWidth={2.4} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" />
       {result.message}
     </p>
   );
@@ -71,7 +72,7 @@ export function ConnectionsPanel({ connection, google, accounts, list, canEdit, 
   const [guideOpen, setGuideOpen] = useState(false);
   const [result, setResult] = useState<ConnectionResult | null>(notice);
   const [confirming, setConfirming] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useWork();
   const refresh = useListRefresh(list);
   const totals = google?.totals ?? { listed: 0, inUse: 0 };
   const { health, text } = tokenStatus(connection, now, guideT as unknown as Translate, locale);
@@ -155,9 +156,9 @@ export function ConnectionsPanel({ connection, google, accounts, list, canEdit, 
       {children}
 
       {canEdit && (connection || oauth) ? (
-        <details className="oml-card oml-fold" data-google-options="">
+        <details className="oml-fold oml-fold-box" data-google-options="">
           <summary>
-            <span className="oml-h2">{t("optionsTitle")}</span>
+            {t("optionsTitle")}
           </summary>
           <ul className="cn-options">
             {connection && oauth ? (

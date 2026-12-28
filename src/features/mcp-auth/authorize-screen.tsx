@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { INSTALL_SCOPE } from "@/platform/auth/agents/account-scopes";
@@ -9,6 +10,7 @@ import { shownScopes } from "@/platform/auth/agents/oauth-scopes";
 import { SIGN_IN_HANDOFF_PATH } from "@/platform/auth/agents/paths";
 import { signedInPerson, type Person } from "./person";
 import { isLocalRedirect, redirectHost } from "@/platform/auth/agents/redirect-uri";
+import { PendingButton } from "@/ui/state/action-form";
 import { agentClient } from "./store";
 import { oauthTexts, type Translate } from "./texts";
 
@@ -19,13 +21,13 @@ function Decision({ signed, t, approve }: { signed: string; t: Translate; approv
     <form className="ma-actions">
       <input type="hidden" name="oauth_query" value={signed} />
       {approve ? (
-        <button type="submit" className="oml-btn" formAction={approveAgent}>
+        <PendingButton className="oml-btn" formAction={approveAgent}>
           {t("consent.approve")}
-        </button>
+        </PendingButton>
       ) : null}
-      <button type="submit" className="oml-btn2" formAction={declineAgent}>
+      <PendingButton className="oml-btn2" formAction={declineAgent}>
         {approve ? t("consent.cancel") : t("role.back")}
-      </button>
+      </PendingButton>
     </form>
   );
 }
@@ -35,14 +37,14 @@ function Consent({ t, request, person }: { t: Translate; request: ConsentRequest
   const host = redirectHost(request.redirectUri);
   const words = request.scopes.includes(INSTALL_SCOPE) ? "consent.install" : "consent";
   return (
-    <section className="oml-card ma-card" aria-labelledby="ma-title">
+    <section className="oml-card" aria-labelledby="ma-title">
       <div className="oml-col ma-head">
         <h1 className="oml-h1 ma-title" id="ma-title">
           {t("consent.title", { client: request.clientName })}
         </h1>
         <p className="oml-p">{t(`${words}.lede`, { client: request.clientName })}</p>
       </div>
-      <dl className="ma-facts">
+      <dl className="oml-soft ma-facts">
         <div>
           <dt className="oml-s">{t("consent.returnsTo")}</dt>
           <dd>
@@ -91,7 +93,13 @@ export async function AuthorizeScreen({ search }: { search: Search }) {
   if (!request) {
     return (
       <OAuthFrame texts={frame}>
-        <OAuthMessage title={t(busy ? "busy.title" : "invalid.title")} lede={t(busy ? "busy.lede" : "invalid.lede")} />
+        <OAuthMessage title={t(busy ? "busy.title" : "invalid.title")} lede={t(busy ? "busy.lede" : "invalid.lede")}>
+          {busy ? null : (
+            <Link className="oml-btn" href="/app/connections">
+              {t("invalid.next")}
+            </Link>
+          )}
+        </OAuthMessage>
       </OAuthFrame>
     );
   }

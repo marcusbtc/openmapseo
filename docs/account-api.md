@@ -140,7 +140,7 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 
 ## Actions
 
-212 actions.
+214 actions.
 
 | Action | Scope | Method | Path |
 | --- | --- | --- | --- |
@@ -192,6 +192,8 @@ curl -X POST https://openmapseo.com/api/account/mcp \
 | [`run_domain_analysis`](#run_domain_analysis) | `run` | POST | `/domain` |
 | [`get_keyword_gap`](#get_keyword_gap) | `read` | GET | `/keyword-gap` |
 | [`run_keyword_gap`](#run_keyword_gap) | `run` | POST | `/keyword-gap` |
+| [`get_questions`](#get_questions) | `read` | GET | `/questions` |
+| [`run_question_search`](#run_question_search) | `run` | POST | `/questions` |
 | [`list_ai_visibility_schedules`](#list_ai_visibility_schedules) | `read` | GET | `/ai-overview/schedules` |
 | [`save_ai_visibility_schedule`](#save_ai_visibility_schedule) | `run` | POST | `/ai-overview/schedules` |
 | [`pause_ai_visibility_schedule`](#pause_ai_visibility_schedule) | `write` | POST | `/ai-overview/schedules/pause` |
@@ -996,6 +998,7 @@ Returns:
 | `prices.aiAnswerPerplexity` | number |  |
 | `prices.moreKeywords` | number |  |
 | `prices.alertEmail` | number |  |
+| `prices.questionSearch` | number |  |
 | `regularPrices` | object | Credits per unit of every priced item without a discount. Equal to prices when no discount is running. |
 | `regularPrices.connectProfile` | number |  |
 | `regularPrices.health` | number |  |
@@ -1036,6 +1039,7 @@ Returns:
 | `regularPrices.aiAnswerPerplexity` | number |  |
 | `regularPrices.moreKeywords` | number |  |
 | `regularPrices.alertEmail` | number |  |
+| `regularPrices.questionSearch` | number |  |
 | `discount` | object \| null | null when no discount is running. |
 | `discount.percent` | number | Percent taken off the credits of every paid read. |
 | `discount.until` | string | Last day of the discount as YYYY-MM-DD. |
@@ -1079,6 +1083,7 @@ Returns:
 | `priceUnits.aiAnswerPerplexity` | number |  |
 | `priceUnits.moreKeywords` | number |  |
 | `priceUnits.alertEmail` | number |  |
+| `priceUnits.questionSearch` | number |  |
 
 ```bash
 curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/credits"
@@ -2573,6 +2578,91 @@ Returns:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"competitor_place_id":"ChIJN1t_tDeuEmsRUsoyG83frY4"}' "https://openmapseo.com/api/account/v1/keyword-gap"
+```
+
+### `get_questions`
+
+What people ask Google about a subject, from a search done before: questions with answers, related searches, what people want, the AI answer and the first pages. Omit subject for the latest search. Any subject, not only local business.
+
+- Scope: `read`
+- REST: `GET /api/account/v1/questions`
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `subject` | string | no | A subject searched before. |
+| `country` | string | no | Two-letter country code, for example BR or US. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `configured` | boolean | false when this server cannot run new searches. |
+| `credits` | number | What run_question_search costs. |
+| `current` | object \| null | null when this subject was not searched yet. |
+| `current.subject` | string |  |
+| `current.country` | string |  |
+| `current.readAt` | string | ISO 8601 date and time, UTC. |
+| `current.intent` | buy \| visit \| compare \| learn \| mixed | What most people want: buy, visit (a place near them), compare, learn, or mixed when no signal wins. The app works it out from what Google shows for the subject. |
+| `current.questions` | object[] | People also ask on Google. |
+| `current.questions[].text` | string |  |
+| `current.questions[].intent` | buy \| compare \| learn \| broad |  |
+| `current.questions[].answer` | string \| null |  |
+| `current.questions[].source` | object \| null | The page the answer comes from. |
+| `current.questions[].source.domain` | string |  |
+| `current.questions[].source.url` | string \| null |  |
+| `current.questions[].source.title` | string \| null |  |
+| `current.relatedSearches` | string[] |  |
+| `current.aiAnswer` | object \| null | null when Google writes no AI answer. |
+| `current.aiAnswer.text` | string |  |
+| `current.aiAnswer.sources` | object[] |  |
+| `current.aiAnswer.sources[].domain` | string |  |
+| `current.aiAnswer.sources[].url` | string \| null |  |
+| `current.aiAnswer.sources[].title` | string \| null |  |
+| `current.pages` | object[] | The first organic results, in order. |
+| `current.pages[].domain` | string |  |
+| `current.pages[].url` | string \| null |  |
+| `current.pages[].title` | string \| null |  |
+| `recent` | object[] |  |
+| `recent[].subject` | string |  |
+| `recent[].country` | string |  |
+| `recent[].readAt` | string | ISO 8601 date and time, UTC. |
+
+```bash
+curl -H "Authorization: Bearer $OMS_KEY" "https://openmapseo.com/api/account/v1/questions"
+```
+
+### `run_question_search`
+
+Search Google for any subject and store the questions people ask, related searches, the AI answer and the first pages. Costs 3 credits. These are regular prices; get_credits has the price in force. Nothing is charged when Google shows no questions and no related searches. Read the result with get_questions. Countries: BR, PT, PY, AR, UY, CL, MX, CO, ES, US.
+
+- Scope: `run`
+- REST: `POST /api/account/v1/questions`
+- Retry: a repeated `idempotency_key` charges nothing and answers with `repeated: true`.
+
+Input:
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `subject` | string | yes | The words people type, for example how to clean a couch. |
+| `country` | string | yes | Two-letter country code, for example BR or US. |
+| `profile_id` | string | no | Profile id from list_profiles. Omit for the account's main profile. |
+| `idempotency_key` | string | no | Send the same value to retry a call without paying twice. 8 to 64 letters, digits, _ or -. |
+
+Returns:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `subject` | string |  |
+| `country` | string |  |
+| `questions` | number | How many questions were found. |
+| `creditsCharged` | number | Credits taken by this call. 0 when the idempotency_key was already used. |
+| `repeated` | boolean | true when this idempotency_key was used before and nothing was charged. |
+
+```bash
+curl -X POST -H "Authorization: Bearer $OMS_KEY" -H "Content-Type: application/json" -d '{"subject":"example","country":"US"}' "https://openmapseo.com/api/account/v1/questions"
 ```
 
 ### `list_ai_visibility_schedules`
@@ -6107,7 +6197,7 @@ Input:
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `what_happened` | string | yes |  |
-| `where` | dashboard \| locations \| profile \| products \| services \| categories \| insights \| preAnalysis \| leads \| grid \| competitors \| reviews \| health \| alerts \| keywords \| keywordLists \| rankings \| siteAudit \| citations \| domain \| searchConsole \| reports \| clients \| posts \| aiOverview \| connections \| team \| brand \| account \| credits \| other | yes | Screen where it happened. |
+| `where` | dashboard \| locations \| profile \| products \| services \| categories \| insights \| preAnalysis \| leads \| grid \| competitors \| reviews \| health \| alerts \| keywords \| questions \| keywordLists \| rankings \| siteAudit \| citations \| domain \| searchConsole \| reports \| clients \| posts \| aiOverview \| connections \| team \| brand \| account \| credits \| other | yes | Screen where it happened. |
 | `how_often` | always \| sometimes \| once | yes |  |
 | `expected` | string | no |  Default "". |
 | `steps` | string | no |  Default "". |

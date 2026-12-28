@@ -2,11 +2,13 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useId, useRef } from "react";
+import { useId, useRef } from "react";
 
 import Link from "@/ui/app/link";
+import { useAnswer } from "@/ui/state/use-work";
+import { useCanWrite } from "@/ui/app/writer";
 
-import { buildNow, clearReportPassword, saveClientView, saveReportPassword, saveSchedule, sendNow } from "../actions";
+import { buildNow, clearReportPassword, saveClientView, saveReportPassword, saveSchedule } from "../actions";
 import { PASSWORD_MAX, PASSWORD_MIN } from "../shared-report/password-length";
 import { ReportCallback } from "../report-callback";
 import type { ReportRow } from "./report-list-model";
@@ -30,7 +32,7 @@ function Profile({ row, report = false }: { row: ReportRow; report?: boolean }) 
 
 function ClientViewChoice({ row }: { row: ReportRow }) {
   const t = useTranslations("app.clientReports");
-  const [result, save, saving] = useActionState(saveClientView, null);
+  const [result, save, saving] = useAnswer(saveClientView, null);
   return (
     <section className="rl-option">
       <h3 className="oml-h3">{t("view.title")}</h3>
@@ -56,8 +58,7 @@ function ClientViewChoice({ row }: { row: ReportRow }) {
 
 function MonthlySending({ row, emailOn }: SectionProps) {
   const t = useTranslations("app.clientReports");
-  const [sent, send, sending] = useActionState(sendNow, null);
-  const [saved, save, saving] = useActionState(saveSchedule, null);
+  const [saved, save, saving, keepSchedule] = useAnswer(saveSchedule, null);
   const emails = row.schedule?.emails.split(",").filter(Boolean).join(", ") ?? "";
   return (
     <section className="rl-option">
@@ -67,7 +68,7 @@ function MonthlySending({ row, emailOn }: SectionProps) {
           {t("emailOff")}
         </p>
       )}
-      <form action={save} className="oml-form" data-report="schedule">
+      <form action={save} onReset={keepSchedule} className="oml-form" data-report="schedule">
         <Profile row={row} />
         <label className="oml-lb">
           {t("emailsLabel")}
@@ -101,22 +102,18 @@ function MonthlySending({ row, emailOn }: SectionProps) {
           <span>{t("activeLabel")}</span>
         </label>
         <div className="oml-row">
+          {row.report && emailOn ? (
+            <button type="submit" name="send" value={row.report.id} className="oml-btn oml-sm" disabled={saving}>
+              {saving ? t("sending") : t("sendNow")}
+            </button>
+          ) : null}
           <button type="submit" className="oml-btn2 oml-sm" disabled={saving || !emailOn}>
             {t("save")}
           </button>
+          {row.report && emailOn ? <span className="oml-s">{t("sendOnce")}</span> : null}
           <ReportCallback result={saved} />
         </div>
       </form>
-      {row.report && emailOn && emails ? (
-        <form action={send} className="oml-row" data-report="send">
-          <Profile row={row} report />
-          <button type="submit" className="oml-btn2 oml-sm" disabled={sending}>
-            {sending ? t("sending") : t("sendNow")}
-          </button>
-          <span className="oml-s">{t("sendNote", { emails })}</span>
-          <ReportCallback result={sent} />
-        </form>
-      ) : null}
       {row.report?.error ? <p className="oml-s oml-bad">{row.report.error === "semEmail" ? t("errors.semEmail") : t("lastError", { error: row.report.error })}</p> : null}
     </section>
   );
@@ -124,15 +121,15 @@ function MonthlySending({ row, emailOn }: SectionProps) {
 
 function LinkPassword({ row }: { row: ReportRow }) {
   const t = useTranslations("app.clientReports");
-  const [locked, lock, locking] = useActionState(saveReportPassword, null);
-  const [unlocked, unlock, unlocking] = useActionState(clearReportPassword, null);
+  const [locked, lock, locking, keepPassword] = useAnswer(saveReportPassword, null);
+  const [unlocked, unlock, unlocking] = useAnswer(clearReportPassword, null);
   if (!row.report) return null;
   return (
     <details className="oml-fold oml-fold-line" data-report="password">
       <summary>
         {t("passwordTitle")} <span className="oml-tag">{row.report.locked ? t("passwordOn") : t("passwordOff")}</span>
       </summary>
-      <form action={lock} className="oml-form">
+      <form action={lock} onReset={keepPassword} className="oml-form">
         <Profile row={row} report />
         <label className="oml-lb">
           {row.report.locked ? t("passwordChange") : t("passwordLabel")}
@@ -161,7 +158,7 @@ function LinkPassword({ row }: { row: ReportRow }) {
 
 function OtherMonths({ row }: { row: ReportRow }) {
   const t = useTranslations("app.clientReports");
-  const [built, build, building] = useActionState(buildNow, null);
+  const [built, build, building] = useAnswer(buildNow, null);
   return (
     <details className="oml-fold oml-fold-line" data-report="months">
       <summary>{t("months")}</summary>
@@ -218,21 +215,32 @@ export function ReportOptionsBody({ row, month, emailOn }: SectionProps & { mont
 }
 
 export function ReportOptions({ row, month, emailOn }: SectionProps & { month: string }) {
+  const canWrite = useCanWrite();
   const t = useTranslations("app.clientReports");
   const title = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  if (!canWrite) return null;
+  function openSending() {
+    dialog.current?.showModal();
+    dialog.current?.querySelector<HTMLElement>("[name=emails]")?.focus();
+  }
   return (
     <>
-      <button type="button" className="oml-btn3 oml-sm" aria-label={t("optionsOf", { client: row.name })} onClick={() => dialog.current?.showModal()}>
+      {row.report && emailOn ? (
+        <button type="button" className="oml-btn2 oml-sm" aria-label={`${t("send")}: ${row.name}`} onClick={openSending}>
+          {t("send")}
+        </button>
+      ) : null}
+      <button type="button" className="oml-btn3 oml-sm" aria-label={`${t("options")}: ${row.name}`} onClick={() => dialog.current?.showModal()}>
         {t("options")}
       </button>
       <dialog ref={dialog} className="oml-dialog rl-dialog" aria-labelledby={title}>
-        <div className="rl-dialog-head">
+        <div className="oml-dialog-head">
           <h2 className="oml-h2" id={title}>
             {row.name}
           </h2>
           <button type="button" className="oml-btn3" onClick={() => dialog.current?.close()} aria-label={t("close")}>
-            <X size={16} strokeWidth={1.8} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <ReportOptionsBody row={row} month={month} emailOn={emailOn} />

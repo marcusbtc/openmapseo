@@ -14,7 +14,7 @@ export function LocationsStats({ t, locale, num, filter: f, summary: r }: { t: T
         <div className="oml-tile-head">
           <p className="oml-s">{t("kpiLocations")}</p>
           <span className="oml-tile-icon" aria-hidden="true">
-            <MapPin size={15} strokeWidth={1.8} />
+            <MapPin size={16} />
           </span>
         </div>
         <p className="oml-num">{r.total.toLocaleString(locale)}</p>
@@ -25,7 +25,7 @@ export function LocationsStats({ t, locale, num, filter: f, summary: r }: { t: T
           <div className="oml-tile-head">
             <p className="oml-s">{t("kpiHealth")}</p>
             <span className="oml-tile-icon" aria-hidden="true">
-              <Activity size={15} strokeWidth={1.8} />
+              <Activity size={16} />
             </span>
           </div>
           <p className="oml-num">{r.averageHealth}</p>
@@ -37,7 +37,7 @@ export function LocationsStats({ t, locale, num, filter: f, summary: r }: { t: T
           <div className="oml-tile-head">
             <p className="oml-s">{t("kpiRating")}</p>
             <span className="oml-tile-icon" aria-hidden="true">
-              <Star size={15} strokeWidth={1.8} />
+              <Star size={16} />
             </span>
           </div>
           <p className="oml-num">{num.format(r.averageRating)}</p>
@@ -48,7 +48,7 @@ export function LocationsStats({ t, locale, num, filter: f, summary: r }: { t: T
         <div className="oml-tile-head">
           <p className="oml-s">{t("kpiAttention")}</p>
           <span className="oml-tile-icon" aria-hidden="true">
-            <AlertTriangle size={15} strokeWidth={1.8} />
+            <AlertTriangle size={16} />
           </span>
         </div>
         <p className="oml-num">{attention.toLocaleString(locale)}</p>

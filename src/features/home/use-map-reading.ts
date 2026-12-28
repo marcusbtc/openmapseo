@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { runGridAction, type GridActionResult } from "@/features/grid/actions";
 import { CENTER_REACH_KM } from "@/features/grid/grid-center";
+import { useWork } from "@/ui/state/use-work";
 
 type Refusal = Exclude<Extract<GridActionResult, { ok: false }>["codigo"], "saldo">;
 
@@ -25,7 +26,7 @@ export function useMapReading({ businessId, size, spacingKm }: { businessId: str
   const grid = useTranslations("app.grid");
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
-  const [reading, begin] = useTransition();
+  const [reading, begin] = useWork();
   const attempt = useRef<{ keyword: string; key: string } | null>(null);
 
   function read(keyword: string) {

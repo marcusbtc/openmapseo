@@ -1,6 +1,5 @@
 .cx-guide {
   container-type: inline-size;
-  margin-top: var(--space-5);
   scroll-margin-top: var(--space-8);
   outline: none;
 }
@@ -11,11 +10,11 @@
 .cx-guide-header { display: flex; align-items: flex-start; gap: var(--space-4); padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--color-line); }
 .cx-guide-header .cx-network-logo { flex: none; }
 .cx-guide-header-text { flex: 1; min-width: 0; }
-.cx-guide-title { font-family: var(--font-text); font-weight: 500; font-size: 25px; line-height: 1.15; letter-spacing: -0.02em; }
+.cx-guide-title { font-family: var(--font-text); font-weight: 500; font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.02em; }
 
 .cx-guide-body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); padding: var(--space-6); align-items: start; }
 .cx-guide-steps { grid-column: span 7; display: flex; flex-direction: column; counter-reset: passo; }
-.cx-guide-form { grid-column: span 5; position: sticky; top: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); border-radius: 14px; background: var(--cx-soft); }
+.cx-guide-form { grid-column: span 5; position: sticky; top: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-card); background: var(--cx-soft); }
 @container (max-width: 860px) {
   .cx-guide-steps, .cx-guide-form { grid-column: 1 / -1; position: static; }
 }
@@ -25,11 +24,11 @@
 .cx-guide-num {
   position: relative; z-index: 1;
   display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-  background: var(--color-ink); color: var(--color-ghost); font-weight: 500; font-size: var(--text-md);
+  background: var(--color-ink); color: var(--color-ghost); font-weight: 500; font-size: var(--text-base);
 }
 .cx-guide-step-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding-top: var(--space-1); }
 .cx-guide-step-title { font-weight: 500; font-size: var(--text-lg); color: var(--color-ink); }
-.cx-guide-step-desc { color: var(--cx-ink-2); font-size: var(--text-md); overflow-wrap: anywhere; }
+.cx-guide-step-desc { color: var(--cx-ink-2); font-size: var(--text-base); overflow-wrap: anywhere; }
 .cx-guide-link { align-self: flex-start; margin-top: var(--space-0-5); }
 .cx-guide-figure { grid-column: 2; max-width: 560px; margin: var(--space-1) 0 0; display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0; }
 .cx-guide-media-link { display: block; border-radius: var(--radius-control); }
@@ -46,7 +45,7 @@
   .cx-guide-form { padding: var(--space-4); }
 }
 
-.cx-guide-status { display: flex; align-items: center; gap: var(--space-2); font-weight: 500; font-size: var(--text-md); color: var(--cx-ink-2); overflow-wrap: anywhere; }
+.cx-guide-status { display: flex; align-items: center; gap: var(--space-2); font-weight: 500; font-size: var(--text-base); color: var(--cx-ink-2); overflow-wrap: anywhere; }
 .cx-guide-status-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--cx-ink-3); }
 .cx-guide-status[data-state="ok"] { color: var(--color-success); }
 .cx-guide-status[data-state="ok"] .cx-guide-status-dot { background: var(--color-success); }
@@ -54,7 +53,7 @@
 .cx-guide-status[data-state="expiring"] .cx-guide-status-dot { background: var(--amber-500); }
 .cx-guide-status[data-state="broken"] { color: var(--cx-red); }
 .cx-guide-status[data-state="broken"] .cx-guide-status-dot { background: var(--cx-red); }
-.cx-guide-token { font-family: var(--font-geist-mono, ui-monospace), monospace; font-size: var(--text-md); }
+.cx-guide-token { font-family: var(--font-geist-mono, ui-monospace), monospace; font-size: var(--text-base); }
 .cx-guide-buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .cx-guide-buttons > button { flex: 1; }
 .cx-guide-renew { display: flex; gap: var(--space-2); align-items: flex-start; padding-top: var(--space-4); border-top: 1px solid var(--color-line); color: var(--cx-ink-2); font-size: var(--text-base); }

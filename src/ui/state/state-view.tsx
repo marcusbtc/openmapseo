@@ -4,7 +4,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { Translate } from "@/platform/i18n/translator";
 import { STATE_ATTR, sum, type Count, type VisualState } from "@/ui/state/state";
 
-const ICON: Record<VisualState, ComponentType<{ size?: number; strokeWidth?: number; "aria-hidden"?: boolean | "true" | "false" }>> = {
+const ICON: Record<VisualState, ComponentType<{ size?: number; "aria-hidden"?: boolean | "true" | "false" }>> = {
   ok: Check,
   parcial: Minus,
   falta: X,
@@ -19,7 +19,7 @@ export function StateIcon({ state, size = 16 }: { state: VisualState; size?: num
   const Icon = ICON[state];
   return (
     <span className="state-icon" data-state={STATE_ATTR[state]} aria-hidden="true">
-      <Icon size={size} strokeWidth={2.5} aria-hidden="true" />
+      <Icon size={size} aria-hidden="true" />
     </span>
   );
 }
@@ -34,7 +34,7 @@ export function Summary({ count, ts }: { count: Count; ts: Translate }) {
       <ul className="state-counts">
         {presentItems.map((e) => (
           <li key={e} data-state={STATE_ATTR[e]}>
-            <StateIcon state={e} size={14} />
+            <StateIcon state={e} size={16} />
             <strong>{count[e]}</strong>
             <span>{ts(KEY[e])}</span>
           </li>
@@ -51,7 +51,7 @@ export function Summary({ count, ts }: { count: Count; ts: Translate }) {
 
 export function More({ summary, children }: { summary: ReactNode; children: ReactNode }) {
   return (
-    <details className="state-more">
+    <details className="oml-fold oml-fold-line">
       <summary>{summary}</summary>
       {children}
     </details>

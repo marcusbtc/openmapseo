@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import Link from "@/ui/app/link";
 import { STATE_ATTR } from "@/ui/state/state";
+import { WriterOnly } from "@/ui/app/writer";
 
 import { FIX_PLACE, fixId, ITEM_ATTR } from "./fixes";
 import type { HealthItem, IdItem } from "./health";
@@ -16,7 +17,7 @@ function FixButton({ id, title, main, t }: { id: IdItem; title: string; main: bo
     return (
       <a className={className} href={place.href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${title}`}>
         {label}
-        <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
+        <ArrowUpRight size={16} aria-hidden="true" />
       </a>
     );
   }
@@ -24,7 +25,7 @@ function FixButton({ id, title, main, t }: { id: IdItem; title: string; main: bo
   return (
     <Link className={className} href={place.href} aria-label={`${label}: ${title}`}>
       {label}
-      <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
+      <ArrowRight size={16} aria-hidden="true" />
     </Link>
   );
 }
@@ -37,7 +38,7 @@ export function FixList({ fixes, actions, t, ts }: { fixes: readonly HealthItem[
         return (
           <li key={item.id} id={fixId(item.id)} className="health-fix" data-state={STATE_ATTR[item.state]} data-item={ITEM_ATTR[item.id]}>
             <span className="health-fix-icon">
-              <ItemIcon id={item.id} size={18} />
+              <ItemIcon id={item.id} size={20} />
             </span>
             <span className="health-fix-text">
               <strong>{title}</strong>
@@ -47,7 +48,11 @@ export function FixList({ fixes, actions, t, ts }: { fixes: readonly HealthItem[
             </span>
             <span className="health-fix-why">{t(`why.${item.id}`)}</span>
             <span className="health-gain">+{t("points", { n: item.pointsLost })}</span>
-            {actions ? <FixButton id={item.id} title={title} main={index === 0} t={t} /> : null}
+            {actions ? (
+              <WriterOnly>
+                <FixButton id={item.id} title={title} main={index === 0} t={t} />
+              </WriterOnly>
+            ) : null}
           </li>
         );
       })}

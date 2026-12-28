@@ -9,7 +9,7 @@ import type { Translate } from "@/features/health/types";
 
 import { bulkDraftAction, syncAllAction } from "./inbox-actions";
 import { bulkDraftCost, bulkDraftPrice, BULK_DRAFT_MAX } from "../bulk-drafts";
-import { BulkDraftForm, PendingButton } from "./inbox-client";
+import { BulkDraftForm } from "./inbox-client";
 import { canDraft, filterFromSearch, INBOX_PAGE, INBOX_STATES, pageOf, one, type InboxFilter, type InboxProfile, type InboxRow, type InboxSearch } from "./inbox";
 import type { InboxAccess } from "./inbox-access";
 import { countDraftable, inboxProfiles, listInbox, queueRows, syncMarks } from "./inbox-store";
@@ -26,6 +26,7 @@ import { whenLabel } from "../ui";
 import { SYNC_FRESH_MS, SYNC_LOCATIONS_PER_RUN, waitUntil } from "../sync/throttle";
 import styles from "./inbox.module.css";
 import { dateFormatter } from "@/platform/i18n/dates";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
 
 function Row({ row, t, now, locale, selectable }: { row: InboxRow; t: Translate; now: Date; locale: string; selectable: boolean }) {
   const text = originalReviewText(row.text);
@@ -119,7 +120,7 @@ function InboxFilters({ sp, filter, anyFilter, profiles, t }: { sp: InboxSearch;
         {t("filters.to")}
         <input className="oml-in" type="date" name="to" defaultValue={one(sp.to) ?? ""} />
       </label>
-      <div className={`oml-row ${styles.filterActions}`}>
+      <div className={`oml-row ${styles.buttons}`}>
         <button className="oml-btn2" type="submit">
           {t("filters.apply")}
         </button>
@@ -192,12 +193,12 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
   const neverFetched = inbox.total === 0 && !anyFilter && profiles.every((profile) => !marks.get(profile.location)?.lastSyncAt);
 
   const fetchButton = access.canReply && profiles.length ? (
-    <form action={syncAllAction}>
+    <ActionForm action={syncAllAction}>
       <input type="hidden" name="back" value={back} />
       <PendingButton className="oml-btn" pendingLabel={t("fetching")}>
         {t("fetch")}
       </PendingButton>
-    </form>
+    </ActionForm>
   ) : null;
 
   return (
@@ -248,7 +249,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
           </div>
           <InboxFilters sp={sp} filter={filter} anyFilter={anyFilter} profiles={profiles} t={t} />
           {access.canReply && goodBatch > 0 ? (
-            <form action={bulkDraftAction} className={`oml-row ${styles.bar}`}>
+            <ActionForm action={bulkDraftAction} className={`oml-row ${styles.bar}`}>
               <input type="hidden" name="back" value={back} />
               <input type="hidden" name="mode" value="unreplied45" />
               <input type="hidden" name="profile" value={filter.profileId ?? ""} />
@@ -256,7 +257,7 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
               <input type="hidden" name="expected" value={bulkDraftCost(goodBatch, aiOn)} />
               <PendingButton className="oml-btn2 oml-sm">{t("draftGood", { count: goodBatch, credits: bulkDraftCost(goodBatch, aiOn) })}</PendingButton>
               {aiOn && price > 0 ? <span className="oml-hint">{t("costNote", { price })}</span> : null}
-            </form>
+            </ActionForm>
           ) : null}
           {inbox.total === 0 ? (
             <section className="oml-empty" data-empty={anyFilter ? "filter" : neverFetched ? "never-fetched" : "none"}>

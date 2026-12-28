@@ -9,6 +9,7 @@ import type { PostWeek } from "../overview";
 import { PostThumb } from "../images/post-thumb";
 import { StatusIcon } from "../status-chip";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
+import { useCanWrite } from "@/ui/app/writer";
 
 const SHOWN = 2;
 
@@ -18,8 +19,9 @@ function weekRange({ start, end }: PostWeek, locale: string): string {
 }
 
 export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup: CalendarSetup; calendar: PostCalendarState }) {
+  const canWrite = useCanWrite();
   const { today, schedules } = setup;
-  const { statusFor, statusLabel, pieceName, goTo } = calendar;
+  const { statusFor, statusLabel, goTo } = calendar;
   const t = useTranslations("app.calendario.dash");
   const locale = useLocale();
 
@@ -40,7 +42,7 @@ export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup
           <li key={week.start} className="pd-week" data-covered={week.covered ? "true" : undefined}>
             <h3 className="pd-week-name">
               <span className="pd-week-mark" aria-hidden="true">
-                {week.covered ? <Check size={12} strokeWidth={3} /> : null}
+                {week.covered ? <Check size={16} /> : null}
               </span>
               <span>
                 {name}
@@ -50,8 +52,8 @@ export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup
             {shown.map((post) => {
               const status = statusFor(post);
               return (
-                <button key={post.id} type="button" className="pd-post" data-status={status} aria-label={pieceName(post)} onClick={() => goTo("escrever", post.id)}>
-                  <PostThumb post={post} size={26} />
+                <button key={post.id} type="button" className="pd-post" data-status={status} onClick={() => goTo("escrever", post.id)}>
+                  <PostThumb post={post} size={24} />
                   <span className="pd-post-text">
                     <strong>{post.titulo}</strong>
                     <span>{when(post)}</span>
@@ -64,9 +66,9 @@ export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup
               );
             })}
             {more > 0 ? <p className="pd-more">{t("more", { n: more })}</p> : null}
-            {!week.posts.length ? (
-              <button type="button" className="pd-gap" aria-label={t("writeForWeek", { week: range })} onClick={() => goTo("escrever", null, { day: week.start < today ? today : week.start })}>
-                <Plus size={20} strokeWidth={1.5} aria-hidden="true" />
+            {canWrite && !week.posts.length ? (
+              <button type="button" className="pd-gap" aria-label={`${t("gap")}: ${range}`} onClick={() => goTo("escrever", null, { day: week.start < today ? today : week.start })}>
+                <Plus size={20} aria-hidden="true" />
                 {t("gap")}
               </button>
             ) : null}

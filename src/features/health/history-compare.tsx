@@ -1,5 +1,5 @@
-import { GitCompare } from "lucide-react";
 import Link from "@/ui/app/link";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import type { Comparison } from "./history-model";
 import { CheckWord, checkNames } from "./history-view";
@@ -9,7 +9,7 @@ import type { Translate } from "./types";
 
 function ChangeTable({ comparison, t, ts, locale, rows, label }: { comparison: Comparison; t: Translate; ts: Translate; locale: string; rows: Comparison["changed"]; label: string }) {
   return (
-    <div className="oml-t-scroll" role="region" aria-label={label} tabIndex={0}>
+    <TableScroll label={label}>
       <table className="oml-t health-points">
         <thead>
           <tr>
@@ -32,7 +32,7 @@ function ChangeTable({ comparison, t, ts, locale, rows, label }: { comparison: C
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 
@@ -41,12 +41,7 @@ export function ComparisonCard({ comparison, t, ts, locale, latestHref }: { comp
   const unchanged = comparison.unchanged.map((id) => ({ id, before: from.checks[id]!, after: to.checks[id]! }));
   return (
     <section className="oml-card health-compare" aria-labelledby="saude-comparar-titulo" data-health="comparison">
-      <h2 className="oml-h2 oml-section-title" id="saude-comparar-titulo">
-        <span className="oml-section-icon" aria-hidden="true">
-          <GitCompare size={15} strokeWidth={1.8} />
-        </span>
-        {t("history.compareHeading", { from: dateTime(from.readAt, locale), to: dateTime(to.readAt, locale) })}
-      </h2>
+      <h2 className="oml-h2" id="saude-comparar-titulo">{t("history.compareHeading", { from: dateTime(from.readAt, locale), to: dateTime(to.readAt, locale) })}</h2>
       <p className="health-compare-score">
         <strong>{t("history.scoreChange", { from: from.score, to: to.score })}</strong>
         <span className="health-delta" data-tone={toneOf(delta)}>

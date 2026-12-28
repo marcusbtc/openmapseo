@@ -6,6 +6,7 @@ import { Stars } from "@/features/home/charts";
 import { reviewGoal } from "@/features/review-goal/goal";
 import type { ThemeShare } from "@/features/sentiment/themes";
 import Link from "@/ui/app/link";
+import { WriterOnly } from "@/ui/app/writer";
 
 import { MonthsChart } from "./months-chart";
 import styles from "./overview.module.css";
@@ -29,7 +30,7 @@ function RatingCard({ summary, own, sp, t, locale }: Shared & { own: OwnRating; 
   const partial = own.reviewCount !== null && own.reviewCount > summary.total;
   const chosen = firstValue(sp.e);
   return (
-    <section className={`oml-card ${styles.rating}`} aria-labelledby="reviews-rating-title">
+    <section className="oml-card" aria-labelledby="reviews-rating-title">
       <h2 id="reviews-rating-title" className="oml-h2">
         {t("overview.ratingTitle")}
       </h2>
@@ -47,15 +48,16 @@ function RatingCard({ summary, own, sp, t, locale }: Shared & { own: OwnRating; 
           const current = chosen === String(stars);
           return (
             <li key={stars}>
-              <Link className={styles.ratingRow} href={`${hrefOf(sp, { e: current ? null : String(stars) })}${LIST_ANCHOR}`} aria-current={current ? "true" : undefined} aria-label={t("overview.ratingRow", { stars, n: count, percent })}>
-                <span className={styles.ratingName}>
+              <Link className={styles.ratingRow} href={`${hrefOf(sp, { e: current ? null : String(stars) })}${LIST_ANCHOR}`} aria-current={current ? "true" : undefined}>
+                <span className="cx-only-reader">{t("overview.ratingRow", { stars, n: count, percent })}</span>
+                <span className={styles.ratingName} aria-hidden="true">
                   {stars}
-                  <Star size={12} strokeWidth={1.5} fill="var(--color-star)" color="var(--color-star)" aria-hidden="true" />
+                  <Star size={16} fill="var(--color-star)" color="var(--color-star)" aria-hidden="true" />
                 </span>
                 <span className="oml-bar">
                   <i style={{ width: `${percent}%` }} />
                 </span>
-                <span className={styles.ratingCount}>{count.toLocaleString(locale)}</span>
+                <span className={styles.ratingCount} aria-hidden="true">{count.toLocaleString(locale)}</span>
               </Link>
             </li>
           );
@@ -110,16 +112,18 @@ function RepliesCard({ summary, main, t, locale }: Shared & { main: boolean }) {
             <li key={line.key}>
               <Link className={styles.line} href={`${line.href}${LIST_ANCHOR}`}>
                 {t(`overview.lines.${line.key}`, { n: line.n })}
-                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </li>
           ))}
         </ul>
       ) : null}
       {waiting ? (
-        <Link className={`${main ? "oml-btn" : "oml-btn2"} ${styles.reply}`} href={`${hrefOf({}, { s: "1" })}${LIST_ANCHOR}`}>
-          {t("overview.reply")}
-        </Link>
+        <WriterOnly>
+          <Link className={`${main ? "oml-btn" : "oml-btn2"} ${styles.reply}`} href={`${hrefOf({}, { s: "1" })}${LIST_ANCHOR}`}>
+            {t("overview.reply")}
+          </Link>
+        </WriterOnly>
       ) : null}
     </section>
   );
@@ -147,7 +151,7 @@ function ThemesCard({ themes, t, themeT }: { themes: readonly ThemeShare[]; t: T
       </div>
     ) : null;
   return (
-    <section className={`oml-card ${styles.themes}`} aria-labelledby="reviews-themes-title">
+    <section className="oml-card" aria-labelledby="reviews-themes-title">
       <div className={styles.themesHead}>
         <h2 id="reviews-themes-title" className="oml-h2">
           {t("overview.themesTitle")}

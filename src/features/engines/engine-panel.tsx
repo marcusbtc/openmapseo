@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { advanceEngine, startEngine } from "@/features/engines/actions";
+import { useWork } from "@/ui/state/use-work";
+import { useCanWrite, ViewOnlyNote } from "@/ui/app/writer";
 
 export type PanelTexts = {
   run: string;
@@ -29,10 +31,16 @@ function newKey() {
 }
 
 export function EnginePanel({ engine, params, cost, balance, running, texts, quiet = false }: { engine: string; params: Record<string, string>; cost: number; balance: number; running: string | null; texts: PanelTexts; quiet?: boolean }) {
+  const canWrite = useCanWrite();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>(running ? { type: "rodando", id: running } : { type: "parado" });
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const keyRef = useRef<string | null>(null);
+  const cancelled = useRef(false);
+  const cancel = () => {
+    cancelled.current = true;
+    setPhase({ type: "parado" });
+  };
   const swap = (t: string) => t.replace("{n}", String(cost)).replace("{balance}", String(balance));
 
   useEffect(() => {
@@ -83,22 +91,23 @@ export function EnginePanel({ engine, params, cost, balance, running, texts, qui
   }
   if (phase.type === "confirmar") {
     return (
-      <div className="cx-engine-confirm" role="alertdialog" aria-labelledby="motor-confirmar-titulo">
+      <div className="cx-engine-confirm" role="alertdialog" aria-labelledby="motor-confirmar-titulo" onKeyDown={(event) => (event.key === "Escape" && !pending ? cancel() : undefined)}>
         <p id="motor-confirmar-titulo" className="cx-engine-confirm-title">
           {swap(texts.confirmTitle)}
         </p>
         <p>{swap(texts.confirmText)}</p>
         <div className="cx-engine-buttons">
-          <button type="button" className="oml-btn" disabled={pending} aria-busy={pending} onClick={() => confirm(phase.key)} data-engine-confirm="">
+          <button type="button" className="oml-btn" autoFocus disabled={pending} aria-busy={pending} onClick={() => confirm(phase.key)} data-engine-confirm="">
             {swap(texts.confirm)}
           </button>
-          <button type="button" className="oml-btn3" disabled={pending} onClick={() => setPhase({ type: "parado" })}>
+          <button type="button" className="oml-btn3" disabled={pending} onClick={cancel}>
             {texts.cancel}
           </button>
         </div>
       </div>
     );
   }
+  if (!canWrite) return quiet ? null : <ViewOnlyNote />;
   return (
     <>
       {phase.type === "erro" ? (
@@ -111,6 +120,10 @@ export function EnginePanel({ engine, params, cost, balance, running, texts, qui
           type="button"
           className={quiet ? "cx-engine-quiet" : "oml-btn"}
           data-engine-run=""
+          ref={(button) => {
+            if (button && cancelled.current) button.focus();
+            cancelled.current = false;
+          }}
           onClick={() => {
             keyRef.current = keyRef.current ?? newKey();
             setPhase({ type: "confirmar", key: keyRef.current });

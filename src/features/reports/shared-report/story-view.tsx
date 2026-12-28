@@ -17,7 +17,7 @@ function ChangeLine({ change, t }: { change: Change; t: Translate }) {
   const Arrow = change.direction === "up" ? ArrowUp : change.direction === "down" ? ArrowDown : null;
   return (
     <span className="cr-change" data-direction={change.direction}>
-      {Arrow ? <Arrow size={14} strokeWidth={2} aria-hidden="true" /> : null}
+      {Arrow ? <Arrow size={16} aria-hidden="true" /> : null}
       {change.direction === "same" ? null : <span className="rp-reader-only">{t(change.direction === "up" ? "ui.up" : "ui.down")} </span>}
       {change.text}
     </span>
@@ -33,7 +33,7 @@ function StoryFigures({ story, t }: { story: ReportStory; t: Translate }) {
         return (
           <div key={id} className="cr-card cr-figure">
             <dt>
-              <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+              <Icon size={16} aria-hidden="true" />
               {label}
             </dt>
             <dd className="cr-figure-value">{value}</dd>
@@ -166,7 +166,7 @@ function StoryDone({ title, items }: { title: string; items: readonly string[] }
         {items.map((item) => (
           <li key={item}>
             <span className="cr-tick" aria-hidden="true">
-              <Check size={14} strokeWidth={2.25} />
+              <Check size={16} />
             </span>
             <span>{item}</span>
           </li>

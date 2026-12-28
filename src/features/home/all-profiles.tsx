@@ -18,8 +18,8 @@ import { FIXES } from "./next-steps";
 import { OpenProfile } from "./open-profile";
 
 async function cardTexts() {
-  const [home, dashboard, clients, locale] = await Promise.all([getTranslations("app.home"), getTranslations("app.dashboard"), getTranslations("app.clients"), getLocale()]);
-  return { home, dashboard, clients, locale };
+  const [home, dashboard, clients, locale, canWrite] = await Promise.all([getTranslations("app.home"), getTranslations("app.dashboard"), getTranslations("app.clients"), getLocale(), hasPermission("escrever")]);
+  return { home, dashboard, clients, locale, canWrite };
 }
 
 type Texts = Awaited<ReturnType<typeof cardTexts>>;
@@ -34,9 +34,10 @@ function stepText(step: CardStep | null, { home, dashboard }: Texts): { title: s
 }
 
 function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { card: ProfileCardData; main: boolean; texts: Texts }) {
-  const { home, clients, locale } = texts;
+  const { home, dashboard, clients, locale, canWrite } = texts;
   const rating = profile.rating ? profile.rating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
-  const { title, action, href } = stepText(step, texts);
+  const { title, action: write, href } = stepText(step, texts);
+  const action = canWrite || !step ? write : dashboard("stepSee");
   return (
     <li className="oml-card oml-flush cl-card" data-home="profile">
       <OpenProfile profileId={profile.id} href="/app" className="ap-open">
@@ -56,7 +57,7 @@ function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { 
           <span className="cl-name">
             <strong className="ap-name">{profile.name}</strong>
             {needsYou ? (
-              <span className="oml-chip ap-chip" data-tone="warn">
+              <span className="oml-chip cl-chip" data-tone="warn">
                 {home("needsYou")}
               </span>
             ) : null}
@@ -67,11 +68,11 @@ function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { 
       <div className="cl-body ap-body">
         <ul className="cl-scores">
           <li>
-            <Star size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Star size={16} aria-hidden="true" />
             {rating ? clients("ratingOf", { rating, n: profile.reviewCount ?? 0 }) : clients("noRating")}
           </li>
           <li>
-            <Activity size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Activity size={16} aria-hidden="true" />
             {profile.health ? clients("healthOf", { n: profile.health.score }) : clients("noHealth")}
           </li>
         </ul>
@@ -94,7 +95,7 @@ function AccountNotice({ connected, balance, home }: { connected: boolean; balan
       : null;
   if (!missing) return null;
   return (
-    <section className="oml-card ap-account" data-home="account">
+    <section className="oml-tile oml-action-bar" data-home="account">
       <p className="ap-account-text">
         <strong>{missing.title}</strong>
         <span className="oml-s">{missing.body}</span>
@@ -113,11 +114,11 @@ export async function AllProfiles({ accountId, greeting, viewSwitch }: { account
   const lede = needing ? home("ledeNeeds", { n: needing, total, name: first ?? "" }) : unread ? home("ledeUnread", { n: unread }) : home("ledeClear");
   return (
     <div className="oml-page in-home">
-      <PageHeader className="oml-head-plain" title={greeting} lede={lede}>
+      <PageHeader title={greeting} lede={lede}>
         {viewSwitch}
         {managesAccount ? (
           <Link className="oml-btn2" href="/app/connections/businesses">
-            <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             {home("connect")}
           </Link>
         ) : null}

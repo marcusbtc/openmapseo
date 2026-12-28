@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { useStart } from "@/features/businesses/use-start";
 import type { BusinessMatch } from "@/features/pre-analysis/business-search";
+import { useWork } from "@/ui/state/use-work";
 
 import { searchPreAnalysisBusinesses } from "./actions";
 import type { CountryOption } from "./countries";
@@ -22,7 +23,7 @@ export function useBusinessLookup(searchDefaults: SearchDefaults, setError: (mes
   const [matches, setMatches] = useState<BusinessMatch[] | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [searching, startSearch] = useTransition();
+  const [searching, startSearch] = useWork();
 
   function changeCountry(next: string) {
     if (next === country) return;

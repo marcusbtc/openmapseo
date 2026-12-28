@@ -95,8 +95,7 @@ export function GridSharePage({ grid, brand, texts, lang, pdfHref }: { grid: Gri
           <div className="rp-kpi">
             <dt className="rp-kpi-label">{texts.solv}</dt>
             <dd className="rp-kpi-value" data-share="top3">
-              {view.solv}
-              <span className="rp-kpi-suffix">%</span>
+              {view.solv}%
             </dd>
             <dd className="rp-kpi-note">{fillText(texts.solvNote, { top3: view.inTop3, total: view.total })}</dd>
           </div>
@@ -125,7 +124,7 @@ export function GridSharePage({ grid, brand, texts, lang, pdfHref }: { grid: Gri
       </header>
 
       <div className="rp-body">
-        <section className="gs-block" aria-labelledby="gs-map-title">
+        <section aria-labelledby="gs-map-title">
           <h2 id="gs-map-title" className="rp-section-title">
             {texts.mapTitle}
           </h2>
@@ -147,7 +146,7 @@ export function GridSharePage({ grid, brand, texts, lang, pdfHref }: { grid: Gri
           </p>
         </section>
 
-        <section className="gs-block" aria-labelledby="gs-ahead-title">
+        <section aria-labelledby="gs-ahead-title">
           <h2 id="gs-ahead-title" className="rp-section-title">
             {texts.aheadTitle}
           </h2>

@@ -17,13 +17,13 @@ function Menu({ label, value, options }: { label: string; value: string; options
       <summary className={`oml-btn2 oml-sm ${styles.trigger}`}>
         <span className={styles.triggerLabel}>{label}</span>
         {value}
-        <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" />
+        <ChevronDown size={16} aria-hidden="true" />
       </summary>
       <nav className={`oml-card ${styles.options}`} aria-label={label}>
         {options.map((option) => (
           <Link key={option.key} className={styles.option} href={option.href} scroll={false} aria-current={option.current ? "true" : undefined}>
             {option.label}
-            {option.current ? <Check size={16} strokeWidth={1.5} aria-hidden="true" /> : null}
+            {option.current ? <Check size={16} aria-hidden="true" /> : null}
           </Link>
         ))}
       </nav>

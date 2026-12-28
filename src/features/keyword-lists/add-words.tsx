@@ -37,7 +37,7 @@ export function AddWords({ setup, kind, known, pending, problem, onSave, onCance
     if (!added.has(foldKey(keyword))) setPaste((text) => withLine(text, keyword));
   };
   return (
-    <section className="oml-card kl-add" aria-labelledby={title}>
+    <section className="oml-card" aria-labelledby={title}>
       <h2 id={title} className="oml-h2">
         {t(`addTitle.${kind}`)}
       </h2>

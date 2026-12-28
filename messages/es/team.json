@@ -13,9 +13,9 @@
       "errAlreadyMember": "Ese correo ya está en tu equipo",
       "errPickClients": "Elige al menos un cliente para ese rol",
       "mailSubject": "Invitación al equipo de {agency}",
-      "mailBody": "{inviter} te invitó al equipo de {agency} en Open Map SEO, como {role}. Abre el enlace y continúa con la cuenta de Google de este correo (vale 7 días):",
+      "mailBody": "{inviter} te invitó al equipo de {agency} en Open Map SEO, como {role}. Usa la cuenta de Google de este correo. La invitación vale 7 días.",
       "mailButton": "Aceptar la invitación",
-      "mailFoot": "Si no esperabas esta invitación, ignora este correo",
+      "mailFoot": "Si no esperabas esta invitación, ignora este correo.",
       "role": {
         "dono": "Dueño",
         "gerente": "Gerente",

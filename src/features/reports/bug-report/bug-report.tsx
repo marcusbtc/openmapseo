@@ -2,7 +2,7 @@
 
 import { Check, ImagePlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
 
 import { sendBugReport, type BugResult } from "@/features/reports/bug-report/bug-actions";
 import { BUG_FREQUENCIES, BUG_SCREENS, MAX_BUG_REPORTS_PER_HOUR, MAX_EXTRA, MAX_TEXT, MIN_TEXT, pathOfScreen, type BugFrequency, type BugScreen } from "@/features/reports/bug-report/bug-options";
@@ -10,6 +10,7 @@ import { BugTicket, type TechnicalDetails } from "@/features/reports/bug-report/
 import { firstImage, useScreenshot } from "@/features/reports/bug-report/use-screenshot";
 import { protectedAddress } from "@/features/site/protected-email";
 import Link from "@/ui/app/link";
+import { useAnswer } from "@/ui/state/use-work";
 
 type Lockout = "semEmail" | "semDestino" | null;
 
@@ -28,7 +29,7 @@ function Sent({ email, origin, again }: { email: string; origin: BugScreen | nul
   return (
     <section className="bug-sent" role="status">
       <span className="bug-sent-mark" aria-hidden="true">
-        <Check size={26} strokeWidth={2.5} />
+        <Check size={24} />
       </span>
       <h2 className="bug-sent-title">{t("doneTitle")}</h2>
       <p className="bug-sent-text">{t.rich("doneText", { email, address: protectedAddress })}</p>
@@ -46,7 +47,7 @@ function Sent({ email, origin, again }: { email: string; origin: BugScreen | nul
 
 function Form({ email, details, origin, lockout, again }: BugReportProps & { again: () => void }) {
   const t = useTranslations("app.reportBug");
-  const [r, send, sending] = useActionState<BugResult | null, FormData>(sendOrFail, null);
+  const [r, send, sending] = useAnswer<BugResult | null, FormData>(sendOrFail, null);
   const [what, setWhat] = useState("");
   const [where, setWhere] = useState<BugScreen | "">(origin ?? "");
   const [frequency, setFrequency] = useState<BugFrequency>("always");
@@ -81,14 +82,14 @@ function Form({ email, details, origin, lockout, again }: BugReportProps & { aga
         choose(firstImage(e.dataTransfer.files));
       }}
     >
-      <div className="oml-card bug-fields">
+      <div className="oml-card">
         <label className="oml-lb">
           {t("whatLabel")}
           <textarea className="oml-in" name="oQue" rows={5} required minLength={MIN_TEXT} maxLength={MAX_TEXT} placeholder={t("whatPlaceholder")} value={what} onChange={(e) => setWhat(e.target.value)} />
         </label>
         <div className="bug-attach">
           <label className="oml-btn2 bug-attach-button">
-            <ImagePlus size={16} strokeWidth={1.75} aria-hidden="true" />
+            <ImagePlus size={16} aria-hidden="true" />
             {t(shot ? "screenshotChange" : "screenshotAdd")}
             <input
               type="file"
@@ -101,7 +102,7 @@ function Form({ email, details, origin, lockout, again }: BugReportProps & { aga
           </label>
           {shot ? (
             <button type="button" className="oml-btn3" onClick={remove}>
-              <X size={16} strokeWidth={1.75} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
               {t("screenshotRemove")}
             </button>
           ) : (

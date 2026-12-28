@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { foldKey } from "@/features/keywords/types";
 import { fill } from "@/platform/i18n/fill";
+import { useWork } from "@/ui/state/use-work";
 
 import { keywordIdeasAction, keywordSuggestionsAction, keywordVolumeAction } from "./actions";
 import type { Suggestion, SuggestionSource } from "./model";
@@ -49,8 +50,8 @@ export function KeywordSuggestions({ config, picked, onPick, disabled = false }:
   const [volumes, setVolumes] = useState<Map<string, number | null>>(new Map());
   const [status, setStatus] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [ideasPending, startIdeas] = useTransition();
-  const [volumePending, startVolume] = useTransition();
+  const [ideasPending, startIdeas] = useWork();
+  const [volumePending, startVolume] = useWork();
   const shown = useRef(profileId);
   const nf = new Intl.NumberFormat(locale);
   const chosen = new Set(picked.map(foldKey));

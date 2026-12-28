@@ -29,7 +29,7 @@ export function FirstReading({ businessId, keyword: suggested, size, spacingKm, 
         <span className="db-quiet">{t("searchLabel")}</span>
         <span className="db-box">
           <input className="oml-in oml-in-navy" value={keyword} onChange={(event) => setKeyword(event.target.value)} maxLength={80} autoComplete="off" required disabled={reading} />
-          <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
+          <Pencil size={16} aria-hidden="true" />
         </span>
       </label>
       <div className="db-panel-end">
@@ -43,13 +43,19 @@ export function FirstReading({ businessId, keyword: suggested, size, spacingKm, 
             {grid("addCredits")}
           </Link>
         ) : (
-          <button className="oml-btn" type="submit" disabled={reading}>
+          <button className="oml-btn" type="submit" disabled={reading} aria-busy={reading}>
             {reading ? t("firstReading") : t("firstAction")}
           </button>
         )}
-        <WhenBilling uses="data">
-          <p className="db-quiet db-price">{t("firstPrice", { credits, balance })}</p>
-        </WhenBilling>
+        {reading ? (
+          <p className="db-quiet db-price" role="status">
+            {t("firstWait", { n: size * size })}
+          </p>
+        ) : (
+          <WhenBilling uses="data">
+            <p className="db-quiet db-price">{t("firstPrice", { credits, balance })}</p>
+          </WhenBilling>
+        )}
       </div>
     </form>
   );

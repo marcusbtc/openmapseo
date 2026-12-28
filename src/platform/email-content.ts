@@ -13,6 +13,10 @@ export function emailButton(link: string, label: string): string {
   return `<p style="margin:24px 0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:13px 24px;border-radius:999px;background:#092742;color:#FEFFFA;font-weight:600;text-decoration:none">${escapeHtml(label)}</a></p>`;
 }
 
+export function emailTitle(title: string): string {
+  return `<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;letter-spacing:-0.02em">${escapeHtml(title)}</h1>`;
+}
+
 function blockHtml(block: EmailBlock): string {
   if (typeof block === "string") return `<p style="margin:0 0 16px">${escapeHtml(block)}</p>`;
   if ("code" in block) return `<p style="margin:24px 0;padding:20px 12px 20px 20px;border-radius:16px;background:#F1F3EE;text-align:center;font:600 34px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:8px">${escapeHtml(block.code)}</p>`;
@@ -27,8 +31,7 @@ function blockText(block: EmailBlock): string {
 }
 
 export function composeEmail(subject: string, blocks: EmailBlock[]): EmailContent {
-  const title = `<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;letter-spacing:-0.02em">${escapeHtml(subject)}</h1>`;
-  return { subject, html: title + blocks.map(blockHtml).join(""), text: blocks.map(blockText).join("\n\n") };
+  return { subject, html: emailTitle(subject) + blocks.map(blockHtml).join(""), text: blocks.map(blockText).join("\n\n") };
 }
 
 export function htmlToText(html: string): string {

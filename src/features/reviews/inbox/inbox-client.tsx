@@ -3,10 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
-import { PendingButton } from "../pending-button";
 import styles from "./inbox.module.css";
-
-export { PendingButton };
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
 
 export function BulkDraftForm({
   action,
@@ -29,7 +27,7 @@ export function BulkDraftForm({
   const [count, setCount] = useState(0);
   const cost = aiOn ? count * price : 0;
   return (
-    <form
+    <ActionForm
       action={action}
       className="oml-col"
       onChange={(event) => {
@@ -41,7 +39,7 @@ export function BulkDraftForm({
       <input type="hidden" name="key" value={draftKey} />
       <input type="hidden" name="expected" value={cost} />
       {canDraft ? (
-        <div className={`oml-soft oml-row ${styles.bar}`}>
+        <div className={`oml-soft oml-row ${styles.bar} ${styles.barEnds}`}>
           <span className={`oml-s ${styles.cost}`} aria-live="polite">
             {count ? t("selectedCost", { count, credits: cost }) : t("selectHint")}
           </span>
@@ -49,6 +47,6 @@ export function BulkDraftForm({
         </div>
       ) : null}
       {children}
-    </form>
+    </ActionForm>
   );
 }

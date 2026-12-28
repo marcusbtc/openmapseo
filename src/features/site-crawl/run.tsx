@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 
 import { crawlStatusAction, startCrawlAction } from "./actions";
 import { CRAWL_DEFAULT_PAGES } from "./crawl";
+import { useWork } from "@/ui/state/use-work";
 
 const PAGE_CHOICES = [10, 25, 50, 100, 200] as const;
 const POLL_MS = 3000;
@@ -42,7 +43,7 @@ export function CrawlStart({ profileId }: { profileId: string }) {
   const router = useRouter();
   const [pages, setPages] = useState<number>(CRAWL_DEFAULT_PAGES);
   const [error, setError] = useState<string | null>(null);
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
 
   const start = () =>
     begin(async () => {

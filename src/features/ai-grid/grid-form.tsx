@@ -2,7 +2,7 @@
 
 import Link from "@/ui/app/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import type { Discount } from "@/platform/selling/discount";
@@ -10,6 +10,7 @@ import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { AI_COUNTRIES, GRID_ENGINES, type AiCountry, type GridEngine } from "@/features/ai-overview/read";
 import { SPACING_METERS, type SpacingMeters } from "@/features/grid/lattice";
+import { useWork } from "@/ui/state/use-work";
 
 import { runAiGridAction, scheduleAiGridAction } from "./actions";
 import { AI_GRID_SIZES, MAX_PROMPT_LENGTH, type AiGridSize } from "./model";
@@ -68,7 +69,7 @@ export function AiGridForm(props: GridFormProps) {
   const [size, setSize] = useState<AiGridSize>(3);
   const [spacing, setSpacing] = useState<SpacingMeters>(1_000);
   const [country, setCountry] = useState<AiCountry>(props.initialCountry);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const [notice, setNotice] = useState<Notice | null>(null);
   const key = useRef<string | null>(null);
 

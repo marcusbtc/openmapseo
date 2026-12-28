@@ -39,7 +39,7 @@ export function issueCount(data: AccountsCardData): number {
 function FailureIcon() {
   return (
     <span className="biz-issue-icon" data-tone="bad" aria-hidden="true">
-      <TriangleAlert size={16} strokeWidth={1.75} />
+      <TriangleAlert size={16} />
     </span>
   );
 }
@@ -74,7 +74,7 @@ export function IssueList({ data }: { data: AccountsCardData }) {
       {data.invitations.map((invitation) => (
         <li key={invitation.name} className="biz-issue" data-invitation={invitation.name}>
           <span className="biz-issue-icon" data-tone="warn" aria-hidden="true">
-            <Mail size={16} strokeWidth={1.75} />
+            <Mail size={16} />
           </span>
           <span className="biz-issue-text">
             <strong>{t("invitationTitle", { name: invitation.targetName })}</strong>
@@ -160,7 +160,7 @@ export function GoogleAccountsCard({ data, canEdit, expired, reconnectHref, list
   const t = useTranslations("app.empresas") as unknown as Translate;
   const { notice, auto, busy, run } = useListRefresh(list);
   return (
-    <section className="oml-card biz-acc" aria-labelledby="biz-acc-title" data-businesses="google-accounts">
+    <section className="oml-card" aria-labelledby="biz-acc-title" data-businesses="google-accounts">
       <div className="oml-row oml-sp">
         <div className="oml-col biz-acc-head">
           <h2 className="oml-h3" id="biz-acc-title" data-businesses="login-email">

@@ -32,7 +32,7 @@ export function StoryMap({ places, texts }: { places: StoryPlaceView[]; texts: S
           <p className="db-percent cr-percent">{reading.percent}</p>
           <p className="db-percent-text">{texts.sentence}</p>
           <p className="db-quiet db-since" data-direction={reading.direction}>
-            {Arrow ? <Arrow size={14} strokeWidth={2} aria-hidden="true" /> : null}
+            {Arrow ? <Arrow size={16} aria-hidden="true" /> : null}
             {reading.note}
           </p>
         </div>

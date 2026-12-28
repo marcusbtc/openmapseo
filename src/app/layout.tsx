@@ -5,10 +5,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { publicOrigin } from "@/features/site/public";
 import { htmlLanguage } from "@/platform/i18n/locale";
 import { Toaster } from "sonner";
+import { answerTexts } from "@/ui/state/answer-texts";
+import { Answers } from "@/ui/state/answers";
 
 import "@/ui/styles/tokens.css";
 
 import "@/ui/styles/globals.css";
+import "@/ui/styles/answers.css";
 
 const bricolage = localFont({
   src: "../../public/fonts/bricolage-grotesque/800-normal.woff2",
@@ -64,12 +67,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("acesso.answers")]);
   const lang = htmlLanguage(locale);
   return (
     <html lang={lang} className={`${bricolage.variable} ${sourceSans.variable} ${geistMono.variable} ${inter.variable} ${geist.variable}`}>
       <body>
-        {children}
+        <Answers texts={answerTexts(t)}>{children}</Answers>
         <Toaster position="top-center" richColors closeButton />
       </body>
     </html>

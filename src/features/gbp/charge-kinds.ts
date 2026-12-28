@@ -14,6 +14,7 @@ export const RECOVERY = {
   lacuna: "stored-result",
   motor: "stored-result",
   sentiment: "stored-result",
+  questions: "stored-result",
   keywords: "open-run",
   "keywords-more": "open-run",
   "keyword-volume": "open-run",
@@ -84,6 +85,7 @@ export const CHARGED_AS = {
   aiAnswerPerplexity: ["visao-ia", "ai-grid"],
   moreKeywords: ["keywords-more"],
   alertEmail: ["alert-email"],
+  questionSearch: ["questions"],
 } as const satisfies Record<PriceItem, readonly ChargeKind[]>;
 
 type KindsOf<I extends PriceItem> = (typeof CHARGED_AS)[I][number];

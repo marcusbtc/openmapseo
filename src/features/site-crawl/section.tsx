@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import type { AuditView, CheckId } from "@/features/site-audit/analyze";
 import { dateFormatter } from "@/platform/i18n/dates";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import type { Issue, Severity } from "./checks";
 import { CRAWL_MAX_PAGES } from "./crawl";
@@ -48,7 +49,7 @@ function SeverityIcon({ severity, t }: { severity: Severity; t: CrawlTranslator 
   const Icon = SEVERITY_ICON[severity];
   return (
     <span className="sc-severity" data-severity={severity}>
-      <Icon size={16} strokeWidth={2} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" />
       <span className="cx-only-reader">{t(`severity.${severity}`)}</span>
     </span>
   );
@@ -147,7 +148,7 @@ export async function SitePages({ state, groups, view, indexed, quickPages }: { 
   const diff = done?.diff ?? null;
   return (
     <section className="oml-card" aria-labelledby="site-pages-title" data-site-crawl="">
-      <div className="oml-sp site-card-head">
+      <div className="oml-row oml-sp site-card-head">
         <h2 className="oml-h2" id="site-pages-title">
           {t("title")}
         </h2>
@@ -177,7 +178,7 @@ function PageTable({ crawl, t }: { crawl: CrawlDetail; t: CrawlTranslator }) {
   return (
     <details className="oml-fold oml-fold-box">
       <summary>{t("pagesTitle")}</summary>
-      <div className="oml-t-scroll" role="region" aria-label={t("pagesTitle")} tabIndex={0}>
+      <TableScroll label={t("pagesTitle")}>
         <table className="oml-t oml-t-rowhead oml-t-stack">
           <thead>
             <tr>
@@ -204,7 +205,7 @@ function PageTable({ crawl, t }: { crawl: CrawlDetail; t: CrawlTranslator }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       <a className="oml-btn2 oml-sm sc-csv" href={`/app/site-audit/crawl-csv?id=${encodeURIComponent(crawl.id)}`} download data-crawl-csv="">
         {t("csv")}
       </a>

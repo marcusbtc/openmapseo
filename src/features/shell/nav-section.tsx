@@ -34,7 +34,7 @@ export function NavSection({ group, current, openHref, iconsOnly }: NavSectionPr
       {group.label ? (
         <button type="button" className="cx-nav-label" aria-expanded={!closed} aria-controls={listId} onClick={toggleInView}>
           {group.label}
-          <ChevronDown size={14} aria-hidden="true" />
+          <ChevronDown size={16} aria-hidden="true" />
         </button>
       ) : null}
       <ul id={listId}>
@@ -48,7 +48,7 @@ export function NavSection({ group, current, openHref, iconsOnly }: NavSectionPr
               aria-current={item.href === current ? "page" : undefined}
             >
               <span className="cx-nav-icon">
-                <AppIcon name={item.icon} size={18} />
+                <AppIcon name={item.icon} size={20} />
               </span>
               <span>{item.label}</span>
               {adminRoute(item.href) ? <BetaBadge /> : null}

@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { readGoogleServices, prepareGoogleServicesSubmit, saveGoogleListing, type PreviewBusiness } from "@/features/profile/google-listing-actions";
 import type { OfferKind } from "@/features/offers/model";
 import type { GoogleService } from "@/platform/google-business/listing";
+import { useWork } from "@/ui/state/use-work";
 
 export type GoogleOffers = { type: "desconectado" | "caiu" | "conectado" | "sem_vinculo"; business: { id: string; name: string } | null } | null;
 
@@ -19,7 +20,7 @@ export function useGoogleServices({ type, sample, google, canStore }: { type: Of
   const router = useRouter();
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [googleNotice, setGoogleNotice] = useState<{ ok: boolean; text: string } | null>(null);
-  const [googleBusy, startGoogle] = useTransition();
+  const [googleBusy, startGoogle] = useWork();
   const business = google?.business ?? null;
   const withGoogle = type === "services" && !sample && google?.type === "conectado" && business !== null && canStore;
   const showGoogle = type === "services" || sample;

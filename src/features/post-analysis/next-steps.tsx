@@ -13,14 +13,14 @@ function Step({ kind, values, t }: { kind: StepKind; values: Record<string, numb
   return (
     <li>
       <span className="pa-step-icon" data-kind={kind}>
-        <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+        <Icon size={20} aria-hidden="true" />
       </span>
       <div className="pa-step-text">
         <h3 className="oml-h3">{t(`steps.${kind}.title`, values)}</h3>
         <p className="oml-p">{t(`steps.${kind}.text`, values)}</p>
         <Link className="pa-link" href={PLACES[kind]}>
           {t(`steps.${kind}.action`)}
-          <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
+          <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
     </li>
@@ -47,7 +47,7 @@ export function NextSteps({ steps, pulse, rejected, t }: { steps: StepKind[]; pu
         </ul>
       ) : (
         <p className="oml-p pa-calm">
-          <CircleCheck size={18} strokeWidth={1.75} aria-hidden="true" />
+          <CircleCheck size={20} aria-hidden="true" />
           {t("stepsNone")}
         </p>
       )}

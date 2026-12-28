@@ -4,6 +4,7 @@ import { RANK_OUTSIDE, top3Percent } from "@/features/grid/model";
 import type { Translate } from "./copy";
 import { dateFormatter } from "@/platform/i18n/dates";
 import Link from "@/ui/app/link";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 function shortDay(data: Date, locale: string): string {
   return dateFormatter(locale, { day: "numeric", month: "short" }).format(data);
@@ -82,7 +83,7 @@ export function GridHistory({
         <>
           <Chart points={points} locale={locale} aria={t("historyAria", { keyword })} width={560} className="tracking-chart--wide" />
           <Chart points={points} locale={locale} aria={t("historyAria", { keyword })} width={330} className="tracking-chart--narrow" />
-          <div className="oml-t-scroll" role="region" aria-label={t("historyTitle")} tabIndex={0}>
+          <TableScroll label={t("historyTitle")}>
             <table className="oml-t tracking-table">
               <thead>
                 <tr>
@@ -107,14 +108,14 @@ export function GridHistory({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </>
       )}
       {others.length ? (
         <nav className="tracking-keywords" aria-label={t("otherKeywords")}>
           <span className="oml-s">{t("otherKeywords")}</span>
           {others.map((o) => (
-            <Link key={o.keyword} className="oml-chip" href={`/app/grid?n=${o.size}&q=${encodeURIComponent(o.keyword)}`}>
+            <Link key={o.keyword} className="oml-chip tracking-also" href={`/app/grid?n=${o.size}&q=${encodeURIComponent(o.keyword)}`}>
               {o.keyword}
             </Link>
           ))}

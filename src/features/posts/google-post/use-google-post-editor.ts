@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { prepareGooglePost, publishGooglePost } from "@/features/posts/google-post/google-actions";
 import type { CtaKind } from "@/platform/google-business/local-posts";
+import { useWork } from "@/ui/state/use-work";
 
 import type { Fields, Phase } from "./google-post-fields";
 
@@ -19,7 +20,7 @@ export type GooglePostEditor = ReturnType<typeof useGooglePostEditor>;
 export function useGooglePostEditor(texts: EditorTexts, profileId: string) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ type: "lista" });
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const errorOf = (code: string) => texts.errors[code] ?? texts.errors.indisponivel;
 

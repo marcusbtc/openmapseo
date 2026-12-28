@@ -2,13 +2,14 @@
 
 import { Hammer, Package, Sparkles, Store, Tag, Wand2, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 
 import { generatePostImageAction } from "../actions";
 import type { WritingLanguage } from "../ai-writer";
 import { FollowedPhotos } from "./followed-photos";
 import { IMAGE_RECIPES, IMAGE_REFERENCES_MAX, IMAGE_SUBJECT_MAX, isRealPhoto, PHOTO_RECIPE, type ImageRecipe } from "./image-recipes";
 import type { ImageStudioSetup } from "../calendar/use-post-calendar";
+import { useWork } from "@/ui/state/use-work";
 
 export type AiImageSetup = ImageStudioSetup & { subject: string; language: WritingLanguage; startOpen: boolean };
 
@@ -30,7 +31,7 @@ export function AiImagePanel({ profileId, setup, current, disabled, errorText, o
   const [made, setMade] = useState<string[]>([]);
   const [shown, setShown] = useState<string | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
 
   const improving = recipe === PHOTO_RECIPE;
   const photos = [...new Set([...(current && isRealPhoto(current) ? [current] : []), ...added, ...references])];
@@ -82,7 +83,7 @@ export function AiImagePanel({ profileId, setup, current, disabled, errorText, o
           const Icon = ICONS[key];
           return (
             <button key={key} type="button" className="pi-recipe" aria-pressed={recipe === key} disabled={blocked} onClick={() => setRecipe(key)} data-recipe={key}>
-              <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+              <Icon size={20} aria-hidden="true" />
               {t(`recipe.${key}`)}
             </button>
           );
@@ -101,7 +102,7 @@ export function AiImagePanel({ profileId, setup, current, disabled, errorText, o
           <span>{t("logo")}</span>
         </label>
       ) : null}
-      <div className="oml-row ap-ai-actions">
+      <div className="oml-row ap-actions">
         <button type="button" className="oml-btn2" disabled={blocked || !ready} aria-busy={pending} onClick={generate} data-ai-image-generate="">
           {pending ? t("generating") : t(made.length ? "retry" : "generate", { credits: price })}
         </button>

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { filter, type OfferItem } from "@/features/offers/model";
+import { useCanWrite } from "@/ui/app/writer";
 
 import { gapsOf, stateOf, type ProductFilter, type ProductsOverview } from "./overview";
 import { ProductPhoto } from "./product-photo";
@@ -16,6 +17,7 @@ const TONE = { published: "ok", ready: undefined, incomplete: "warn" } as const;
 
 export function ProductCards({ overview, products, locked }: { overview: ProductsOverview; products: ProductsState; locked: boolean }) {
   const t = useTranslations("app.ofertas.products");
+  const canWrite = useCanWrite();
   const [search, setSearch] = useState("");
   const [view, setView] = useState<ProductFilter>("all");
   const [everything, setEverything] = useState(false);
@@ -46,10 +48,10 @@ export function ProductCards({ overview, products, locked }: { overview: Product
           {visible.map((item) => (
             <ProductCard key={item.id} item={item} products={products} locked={locked} />
           ))}
-          {current === "all" && !search && visible.length === found.length ? (
+          {canWrite && current === "all" && !search && visible.length === found.length ? (
             <li>
               <button type="button" className="shelf-add" onClick={() => products.edit(null)} disabled={locked}>
-                <Plus size={22} strokeWidth={1.6} aria-hidden="true" />
+                <Plus size={20} aria-hidden="true" />
                 {t("add")}
               </button>
             </li>
@@ -70,19 +72,20 @@ export function ProductCards({ overview, products, locked }: { overview: Product
 function ProductCard({ item, products, locked }: { item: OfferItem; products: ProductsState; locked: boolean }) {
   const t = useTranslations("app.ofertas.products");
   const common = useTranslations("app.ofertas");
+  const canWrite = useCanWrite();
   const state = stateOf(item);
   const gap = gapsOf(item)[0];
   const label = state === "incomplete" && gap ? t(`gap.${gap}`) : t(`state.${state}`);
   return (
     <li className="shelf-card" data-state={state}>
       <div className="shelf-card-photo">
-        <ProductPhoto photo={item.photo} icon={26} />
-        {item.photo ? null : <span>{t("photoAdd")}</span>}
+        <ProductPhoto photo={item.photo} icon={24} />
+        {item.photo || !canWrite ? null : <span>{t("photoAdd")}</span>}
       </div>
       <div className="shelf-card-body">
         <div className="shelf-card-line">
           <h3 className="shelf-card-name">
-            <button type="button" className="shelf-card-open" aria-haspopup="dialog" aria-label={common("editLabel", { name: item.name })} onClick={() => products.edit(item)} disabled={locked}>
+            <button type="button" className="shelf-card-open" aria-haspopup="dialog" aria-label={common("editLabel", { name: item.name })} onClick={() => products.edit(item)} disabled={locked || !canWrite}>
               {item.name}
             </button>
           </h3>
@@ -95,8 +98,8 @@ function ProductCard({ item, products, locked }: { item: OfferItem; products: Pr
           <span className="oml-chip" data-tone={TONE[state]}>
             {label}
           </span>
-          {state === "incomplete" ? null : (
-            <button type="button" className="oml-btn3 oml-sm shelf-card-act" aria-haspopup="dialog" aria-label={t("guideLabel", { name: item.name })} onClick={() => products.openGuide(item.id)} disabled={locked}>
+          {state === "incomplete" || !canWrite ? null : (
+            <button type="button" className="oml-btn3 oml-sm shelf-card-act" aria-haspopup="dialog" aria-label={`${t(state === "published" ? "openCopy" : "openGuide")}: ${item.name}`} onClick={() => products.openGuide(item.id)} disabled={locked}>
               {t(state === "published" ? "openCopy" : "openGuide")}
             </button>
           )}

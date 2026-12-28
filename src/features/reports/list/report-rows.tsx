@@ -2,14 +2,16 @@
 
 import { ArrowDown, ArrowUp, Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { buildNow } from "../actions";
 import { ReportCallback } from "../report-callback";
 import type { ReportRow, ReportState, RowNumber } from "./report-list-model";
 import { ReportOptions } from "./report-options";
+import { useAnswer } from "@/ui/state/use-work";
+import { useCanWrite } from "@/ui/app/writer";
 
-const TONE: Record<ReportState, "ok" | "warn" | "bad" | undefined> = { opened: "ok", sent: undefined, ready: "warn", missing: undefined, failed: "bad" };
+const TONE: Record<ReportState, "ok" | "warn" | "bad" | undefined> = { opened: "ok", sent: undefined, ready: "warn", empty: "warn", missing: undefined, failed: "bad" };
 const ARROWS = { up: ArrowUp, down: ArrowDown, same: null } as const;
 
 const initials = (name: string) =>
@@ -30,7 +32,7 @@ function NumberCell({ label, number }: { label: string; number: RowNumber | null
           <strong>{number.value}</strong>
           {number.change ? (
             <span className="rl-cell-change" data-direction={number.change.direction}>
-              {Arrow ? <Arrow size={13} strokeWidth={2} aria-hidden="true" /> : null}
+              {Arrow ? <Arrow size={16} aria-hidden="true" /> : null}
               {number.change.text}
             </span>
           ) : null}
@@ -56,7 +58,7 @@ function CopyLink({ url, client }: { url: string; client: string }) {
   return (
     <>
       <button type="button" className="oml-btn2 oml-sm" onClick={copy} aria-label={`${t("copyLink")}: ${client}`}>
-        <Link2 size={15} strokeWidth={1.8} aria-hidden="true" />
+        <Link2 size={16} aria-hidden="true" />
         <span role="status">{state === "copied" ? t("copied") : t("copyLink")}</span>
       </button>
       {state === "failed" ? (
@@ -69,8 +71,10 @@ function CopyLink({ url, client }: { url: string; client: string }) {
 }
 
 function BuildButton({ row }: { row: ReportRow }) {
+  const canWrite = useCanWrite();
   const t = useTranslations("app.clientReports");
-  const [result, build, building] = useActionState(buildNow, null);
+  const [result, build, building] = useAnswer(buildNow, null);
+  if (!canWrite) return null;
   return (
     <form action={build}>
       <input type="hidden" name="perfilId" value={row.id} />

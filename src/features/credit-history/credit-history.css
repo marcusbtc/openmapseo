@@ -11,6 +11,6 @@
 }
 
 .ch-actions {
-  flex-wrap: wrap;
   gap: var(--space-2);
+  min-height: var(--control-height);
 }

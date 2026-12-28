@@ -1,4 +1,4 @@
-import { emailButton } from "@/platform/email-content";
+import { emailButton, emailTitle } from "@/platform/email-content";
 import { englishTranslator, type Translate } from "@/platform/i18n/translator";
 import { shortHash } from "@/platform/crypto/short-hash";
 
@@ -307,5 +307,5 @@ export function htmlEmail(alerts: Alert[], link: string | null, t: Translate = e
     })
     .join("");
   const button = link ? emailButton(link, t("openApp")) : "";
-  return `<p>${esc(t("emailIntro"))}</p><ul style="padding-left:18px">${items}</ul>${button}`;
+  return `${emailTitle(t("emailIntro"))}<ul style="margin:0;padding:0;list-style:none">${items}</ul>${button}`;
 }

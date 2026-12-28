@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useState, useTransition, type KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 
 import { findGridCenterAction } from "@/features/grid/actions";
 import { CENTER_REACH_KM, centerDistanceKm, parseCoordinates, withinReach } from "@/features/grid/grid-center";
 import type { Center } from "@/features/grid/lattice";
 import type { PlanTexts } from "@/features/grid/plan/plan";
 import { fill } from "@/platform/i18n/fill";
+import { useWork } from "@/ui/state/use-work";
 
 export function CenterControl({
   texts,
@@ -27,7 +28,7 @@ export function CenterControl({
   const hint = useId();
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [finding, find] = useTransition();
+  const [finding, find] = useWork();
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const reach = number.format(CENTER_REACH_KM);
   const state = center ? fill(texts.centerMoved, { km: number.format(centerDistanceKm(business, center)) }) : texts.centerOnBusiness;

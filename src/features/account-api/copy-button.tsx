@@ -28,7 +28,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
 
   return (
     <button type="button" className="oml-btn2 oml-sm cx-api-copy" aria-live="polite" onClick={copy}>
-      {copied ? <Check size={16} strokeWidth={2} aria-hidden="true" /> : <Copy size={16} strokeWidth={1.8} aria-hidden="true" />}
+      {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
       {copied ? t("copied") : label}
     </button>
   );

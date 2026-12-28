@@ -24,7 +24,7 @@ export function AccountSection({
   const all = usedInGroup === ids.length;
   const titleId = `emp-g-${g.id.replace(/\W/g, "")}`;
   return (
-    <section className="oml-card biz-oml-group" aria-labelledby={titleId} data-account={g.id}>
+    <section className="oml-card" aria-labelledby={titleId} data-account={g.id}>
       <div className="oml-row oml-sp">
         <div className="oml-col biz-oml-group-text">
           <h2 className="oml-h3 biz-oml-group-name" id={titleId}>

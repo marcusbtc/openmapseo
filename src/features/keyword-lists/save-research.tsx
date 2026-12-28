@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import Link from "@/ui/app/link";
 import { fill } from "@/platform/i18n/fill";
+import { useWork } from "@/ui/state/use-work";
 
 import { createKeywordListAction, updateKeywordListAction, type ListAnswer } from "./actions";
 
@@ -36,7 +37,7 @@ export function SaveToList({ config, items }: { config: SaveConfig; items: Reado
   const t = config.texts;
   const lists = openBusinessFirst(config);
   const [target, setTarget] = useState(() => firstTarget(config));
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const [done, setDone] = useState<{ id: string; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   return (

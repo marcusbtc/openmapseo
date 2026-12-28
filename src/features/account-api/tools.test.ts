@@ -113,7 +113,7 @@ const inputFields = (action: Action) => Object.keys((inputJsonSchema(action) as 
 describe("account action prices in descriptions", () => {
   it("every fixed price written in a description is the regular price of what the action charges", async () => {
     const { regularPrice } = await import("@/features/gbp/prices");
-    const charged = { run_health: "saude", run_competitors: "concorrentes", run_citations: "citacoes", run_lead_search: "leads", run_rankings: "posicaoOrganica", run_keyword_gap: "lacunaPalavras", write_post_draft: "rascunhoIaNossa", fill_post_month: "rascunhoIaNossa", draft_review_reply: "rascunhoIaNossa", draft_review_replies_bulk: "rascunhoIaNossa", run_ai_overview: "visaoIaBusca", run_review_themes: "rascunhoIaNossa", run_competitor_review_themes: "competitorReviewThemes", generate_post_image: "postImage", run_profile_recommendations: "rascunhoIaNossa", run_ai_grid: "visaoIaBusca", research_ai_prompts: "rascunhoIaNossa" } as const;
+    const charged = { run_health: "saude", run_competitors: "concorrentes", run_citations: "citacoes", run_lead_search: "leads", run_rankings: "posicaoOrganica", run_keyword_gap: "lacunaPalavras", write_post_draft: "rascunhoIaNossa", fill_post_month: "rascunhoIaNossa", draft_review_reply: "rascunhoIaNossa", draft_review_replies_bulk: "rascunhoIaNossa", run_ai_overview: "visaoIaBusca", run_review_themes: "rascunhoIaNossa", run_competitor_review_themes: "competitorReviewThemes", generate_post_image: "postImage", run_profile_recommendations: "rascunhoIaNossa", run_ai_grid: "visaoIaBusca", research_ai_prompts: "rascunhoIaNossa", run_question_search: "questionSearch" } as const;
     for (const [name, item] of Object.entries(charged)) {
       const description = actionByName(name)!.description;
       const written = [...description.matchAll(/Costs (\d+) credit/g)].map((match) => Number(match[1]));
@@ -193,7 +193,7 @@ describe("account action input rules", () => {
   it("every action that works on a profile takes profile_id", () => {
     const perProfile = [
       "list_grids", "run_grid", "get_health", "run_health", "get_competitors", "run_competitors", "get_keyword_gap", "run_keyword_gap", "get_citations", "run_citations",
-      "list_keywords", "research_keywords", "get_rankings", "run_rankings", "get_ai_overview", "run_ai_overview", "get_domain", "run_domain_analysis", "get_site_audit", "run_site_audit",
+      "list_keywords", "research_keywords", "get_rankings", "run_rankings", "get_ai_overview", "run_ai_overview", "get_domain", "run_domain_analysis", "get_questions", "run_question_search", "get_site_audit", "run_site_audit",
       "list_tracking_schedules", "set_tracking_schedule", "get_search_console", "get_review_card", "list_reports", "build_report",
       "get_google_listing", "get_profile_insights", "list_google_posts", "publish_google_post", "sync_reviews", "publish_review_reply", "get_review_auto_reply", "set_review_auto_reply",
       "preview_google_listing", "save_google_listing", "import_google_services", "preview_google_services", "send_google_services", "get_report_schedule", "save_report_schedule",

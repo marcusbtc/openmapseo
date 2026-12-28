@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { removeOffer, saveOffer, type OfferError } from "@/features/offers/actions";
 import { readInput, removeItem, saveItem, type OfferItem, type OfferKind } from "@/features/offers/model";
+import { useWork } from "@/ui/state/use-work";
 
 type Editing = { id: string | null; name: string; description: string; price: string; onGoogle: boolean };
 
@@ -20,7 +21,7 @@ export function useOffers({ businessId, type, items: initialItems, sample, unrea
   const [confirmRemoval, setConfirmRemoval] = useState(false);
   const [error, setError] = useState<OfferError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [busy, start] = useTransition();
+  const [busy, start] = useWork();
   const canStore = !unreadable;
 
   function open(item: OfferItem | null) {

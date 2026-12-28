@@ -28,7 +28,7 @@ export function WordList({ setup, editor, shown, open, choice, onChoice, onOpen 
   const { items, topics, positions } = list;
   const counts = filterCounts(items, positions);
   return (
-    <section className="oml-card kl-words" aria-label={t("wordsTitle")}>
+    <section className="oml-card oml-flush kl-words" aria-label={t("wordsTitle")}>
       {businessId ? (
         <div className="kl-filters" role="group" aria-label={t("filterLabel")}>
           {WORD_FILTERS.filter((filter) => filter === "all" || counts[filter]).map((filter) => (

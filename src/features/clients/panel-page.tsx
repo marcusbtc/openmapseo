@@ -38,7 +38,7 @@ function ledeOf(locations: readonly PanelLocation[], t: T, lang: string): string
 function More({ report, ai, t, lang }: Pick<PanelDetail, "report" | "ai"> & { t: T; lang: string }) {
   if (!report && !ai) return null;
   return (
-    <section className="oml-card db-steps" aria-labelledby="pn-more">
+    <section className="oml-card oml-compact" aria-labelledby="pn-more">
       <h2 id="pn-more" className="oml-h2">
         {t("more")}
       </h2>
@@ -46,7 +46,7 @@ function More({ report, ai, t, lang }: Pick<PanelDetail, "report" | "ai"> & { t:
         {report ? (
           <li className="db-step">
             <span className="db-step-icon" aria-hidden="true">
-              <FileText size={16} strokeWidth={1.75} />
+              <FileText size={16} />
             </span>
             <span className="db-step-text">
               <strong>{t("reportTitle", { month: monthOf(report.period, lang) })}</strong>
@@ -60,7 +60,7 @@ function More({ report, ai, t, lang }: Pick<PanelDetail, "report" | "ai"> & { t:
         {ai ? (
           <li className="db-step" data-panel="ai">
             <span className="db-step-icon" aria-hidden="true">
-              <Sparkles size={16} strokeWidth={1.75} />
+              <Sparkles size={16} />
             </span>
             <span className="db-step-text">
               <strong>{t("aiTitle", { percent: ai.percent })}</strong>

@@ -35,6 +35,7 @@
       "back": "Go back to the agent"
     },
     "invalid": {
+      "next": "See how to connect an agent",
       "title": "This link does not work",
       "lede": "It is incomplete, or the agent is not registered here. Start the connection again from your agent."
     },

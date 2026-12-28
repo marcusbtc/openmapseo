@@ -6,6 +6,7 @@ import { startGridHref, trackRankHref } from "@/features/keywords/grid";
 import type { SearchIntent } from "@/features/keywords/intent";
 import { termKey, type AdCompetition, type SearchMarket, type TrendDirection, type YearTrend, type SearchTerm } from "@/features/keywords/types";
 import Link from "@/ui/app/link";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import { fill, type KeywordTexts } from "./copy";
 
@@ -249,7 +250,7 @@ export function KeywordList({
         <p className="oml-p">{fill(t.noMatch, { total: terms.length })}</p>
       ) : (
         <section className="oml-card">
-          <div className="oml-t-scroll">
+          <TableScroll label={fill(t.caption, { city: place })}>
             <table className="oml-t oml-t-tabular oml-t-rowhead oml-t-open oml-t-stack keywords-table">
               <caption className="keywords-sr">{fill(t.caption, { city: place })}</caption>
               <thead>
@@ -268,7 +269,7 @@ export function KeywordList({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           {left > 0 ? (
             <button type="button" className="oml-btn2 keywords-show-more" onClick={() => setRows(rows + PAGE_ROWS)} data-keywords-show-more="">
               {fill(t.showMore, { n: Math.min(left, PAGE_ROWS), left })}

@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { dateFormatter } from "@/platform/i18n/dates";
 import { docsHref } from "@/platform/public-site/links";
+import { useAnswer, useWork } from "@/ui/state/use-work";
+import { TableScroll } from "@/ui/app/table-scroll";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useActionState, useState, useTransition } from "react";
+import { useState } from "react";
 
 import { addWebhookAction, deleteWebhookAction, rotateWebhookSecretAction, saveWebhookAction, testWebhookAction, type WebhookActionResult } from "./actions";
 import { EVENT_ATTR, WEBHOOK_EVENTS, WEBHOOK_KINDS, type WebhookEvent, type WebhookKind } from "./events";
@@ -123,7 +125,7 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
   const router = useRouter();
   const [events, setEvents] = useState<WebhookEvent[]>(row.events);
   const [result, setResult] = useState<WebhookActionResult | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const when = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });
   const run = (action: () => Promise<WebhookActionResult>) =>
     start(async () => {
@@ -136,7 +138,7 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
     <article id={`wh-${row.id}`} className="oml-card wh-endpoint" data-kind={row.kind} data-active={row.active ? "yes" : "no"} aria-label={row.name || row.urlHint}>
       <div className="wh-head">
         <span className="al-icon" aria-hidden="true">
-          <Icon size={16} strokeWidth={1.8} />
+          <Icon size={16} />
         </span>
         <span className="oml-col wh-title">
           <span className="oml-row wh-badges">
@@ -196,7 +198,7 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
       <details className="oml-fold oml-fold-line">
         <summary>{texts.logTitle}</summary>
         {row.log.length ? (
-          <div className="oml-t-scroll" tabIndex={0}>
+          <TableScroll label={texts.logTitle}>
             <table className="oml-t oml-t-min-s">
               <thead>
                 <tr>
@@ -224,7 +226,7 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         ) : (
           <p className="oml-s">{texts.logEmpty}</p>
         )}
@@ -235,13 +237,13 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
 
 function AddDestination({ texts, canAdd, startKind }: { texts: WebhookTexts; canAdd: boolean; startKind: WebhookKind }) {
   const [kind, setKind] = useState<WebhookKind>(startKind);
-  const [result, submit, pending] = useActionState(addWebhookAction, null);
+  const [result, submit, pending, keepTyped] = useAnswer(addWebhookAction, null);
   return (
     <section className="oml-card" aria-labelledby="wh-add">
       <h2 id="wh-add" className="oml-h2">
         {texts.addTitle}
       </h2>
-      <form action={submit} className="oml-col wh-form">
+      <form action={submit} onReset={keepTyped} className="oml-col wh-form">
         <fieldset className="wh-kinds">
           <legend className="oml-s">{texts.kind}</legend>
           {KIND_ORDER.map((option) => {
@@ -249,7 +251,7 @@ function AddDestination({ texts, canAdd, startKind }: { texts: WebhookTexts; can
             return (
               <label key={option} className="oml-tile oml-choice oml-choice-row wh-kind">
                 <input type="radio" name="kind" value={option} checked={kind === option} onChange={() => setKind(option)} />
-                <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                <Icon size={20} aria-hidden="true" />
                 <span className="oml-col wh-title">
                   <span className="oml-h3">{texts.kinds[option]}</span>
                   <span className="oml-s">{texts.kindHint[option]}</span>
@@ -319,11 +321,11 @@ export function WebhooksScreen({ rows, locale, canAdd, startKind }: { rows: Row[
   return (
     <div className="wh-layout">
       <AddDestination key={startKind} texts={texts} canAdd={canAdd} startKind={startKind} />
-      <section className="oml-col wh-list" aria-labelledby="wh-list">
+      <section className={rows.length ? "oml-col wh-list" : "oml-card"} aria-labelledby="wh-list">
         <h2 id="wh-list" className="oml-h2">
           {texts.listTitle}
         </h2>
-        {rows.length ? rows.map((row) => <Endpoint key={row.id} row={row} texts={texts} locale={locale} />) : <p className="oml-empty oml-inline">{texts.empty}</p>}
+        {rows.length ? rows.map((row) => <Endpoint key={row.id} row={row} texts={texts} locale={locale} />) : <p className="oml-s">{texts.empty}</p>}
       </section>
     </div>
   );

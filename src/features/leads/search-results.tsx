@@ -5,6 +5,7 @@ import Link from "@/ui/app/link";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { LeadBusiness } from "@/features/leads/types";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import { downloadCsv, fileName } from "./csv-download";
 import { FILTERS, matchesFilter } from "./lead-filters";
@@ -31,7 +32,7 @@ export function LeadsResults({ items, leads, titleId: resultTitle }: { items: Le
         </div>
         {items.length > 0 ? (
           <button type="button" className="oml-btn2" onClick={() => downloadCsv(items, fileName(label.term, label.city))}>
-            <Download size={14} strokeWidth={2} aria-hidden="true" />
+            <Download size={16} aria-hidden="true" />
             <span>{t("csv")}</span>
           </button>
         ) : null}
@@ -54,7 +55,7 @@ export function LeadsResults({ items, leads, titleId: resultTitle }: { items: Le
               );
             })}
           </div>
-          <div className="oml-t-scroll" role="region" aria-label={t("tableCaption")} tabIndex={0}>
+          <TableScroll label={t("tableCaption")}>
             <table className="oml-t oml-t-min-l cx-leads-table">
               <caption className="cx-only-reader">{t("tableCaption")}</caption>
               <thead>
@@ -118,7 +119,7 @@ export function LeadsResults({ items, leads, titleId: resultTitle }: { items: Le
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           {filteredItems.length === 0 ? <p className="oml-s">{t("count", { n: 0 })}</p> : null}
         </>
       ) : null}

@@ -10,13 +10,13 @@ function AccountLink({ href, icon, name, warn = false, children }: { href: strin
   return (
     <Link href={href} className="ma-row ma-link">
       <span className="ma-icon" data-tone={warn ? "warn" : undefined}>
-        <AppIcon name={icon} size={18} />
+        <AppIcon name={icon} size={20} />
       </span>
       <span className="ma-row-text">
         <strong>{name}</strong>
         <span className={warn ? "oml-s oml-warn" : "oml-s"}>{children}</span>
       </span>
-      <AppIcon name="chevron" size={18} />
+      <AppIcon name="chevron" size={20} />
     </Link>
   );
 }
@@ -25,7 +25,7 @@ export async function AccountLinks({ overview: { profiles, team, google } }: { o
   const t = await getTranslations("app.telas.account");
   const googleText = (link: GoogleLink) => (link.state === "connected" ? link.email ? <ProtectedEmailText address={link.email} /> : link.name : t(`google.${link.state}`));
   return (
-    <section className="oml-card ma-list" aria-labelledby="ma-here">
+    <section className="oml-card oml-compact ma-list" aria-labelledby="ma-here">
       <h2 id="ma-here" className="oml-h2">
         {t("here")}
       </h2>

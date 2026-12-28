@@ -5,9 +5,10 @@
   border: solid var(--oml-t3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none;
 }
 .biz-select select {
-  appearance: none; width: 100%; min-height: 36px; padding: 0 var(--space-6) 0 var(--space-3); border: 1px solid var(--oml-line-2); border-radius: var(--radius-sm);
+  appearance: none; width: 100%; min-height: 36px; padding: 0 var(--space-6) 0 var(--space-3-5); border: 1px solid var(--oml-line-2); border-radius: var(--radius-control);
   background: var(--oml-card); color: var(--oml-ink); font: inherit; font-size: var(--text-sm); font-weight: 500; text-overflow: ellipsis; cursor: pointer;
 }
+.biz-select select:hover:not(:focus-visible) { border-color: var(--oml-line-3); background: var(--mist-100); }
 .biz-select select:focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; }
 .biz-select select[aria-busy="true"] { cursor: progress; }
 .biz-select-only { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: 500; color: var(--oml-ink); }

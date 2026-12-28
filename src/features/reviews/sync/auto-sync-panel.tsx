@@ -2,11 +2,11 @@ import { getTranslations } from "next-intl/server";
 
 import type { Translate } from "@/features/health/types";
 import { LocalTime } from "@/ui/app/local-time";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
 
 import { AUTO_SYNC_FREQUENCIES } from "./auto-sync-model";
 import type { AutoSyncSetting } from "./auto-sync";
 import { saveAutoSyncAction } from "../inbox/inbox-actions";
-import { PendingButton } from "../inbox/inbox-client";
 import styles from "../inbox/inbox.module.css";
 
 export async function AutoSyncPanel({ setting, canEdit, back, saved }: { setting: AutoSyncSetting; canEdit: boolean; back: string; saved: boolean }) {
@@ -38,7 +38,7 @@ export async function AutoSyncPanel({ setting, canEdit, back, saved }: { setting
         <p className="oml-hint">{t("note")}</p>
       </div>
       {canEdit ? (
-        <form action={saveAutoSyncAction} className={`oml-row ${styles.autoForm}`}>
+        <ActionForm action={saveAutoSyncAction} className={`oml-row ${styles.autoForm}`}>
           <input type="hidden" name="back" value={back} />
           <label className="oml-lb">
             {t("label")}
@@ -56,7 +56,7 @@ export async function AutoSyncPanel({ setting, canEdit, back, saved }: { setting
               {t("saved")}
             </span>
           ) : null}
-        </form>
+        </ActionForm>
       ) : (
         <p className="oml-s">{t(`options.${setting.frequency}`)}</p>
       )}

@@ -26,7 +26,7 @@ export async function AccessPanel({ role, unlimited }: { role: TeamRole; unlimit
           const allowed = can(role, permission);
           return (
             <li key={key} data-allowed={allowed}>
-              {allowed ? <Check size={16} strokeWidth={2.4} aria-hidden="true" /> : <Minus size={16} strokeWidth={2.4} aria-hidden="true" />}
+              {allowed ? <Check size={16} aria-hidden="true" /> : <Minus size={16} aria-hidden="true" />}
               <span>
                 {allowed ? null : <span className="cx-only-reader">{t("notAllowed")} </span>}
                 {t(key)}

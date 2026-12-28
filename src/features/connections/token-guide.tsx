@@ -2,7 +2,7 @@
 
 import { Check, LoaderCircle, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { BrandLogo, NETWORK_BRANDS } from "@/features/connections/brands";
 import { networkCatalog, type CredentialField } from "@/features/connections/catalog";
@@ -11,6 +11,7 @@ import { GuideSteps } from "@/features/connections/guide-steps";
 import type { Translate } from "@/platform/i18n/translator";
 import type { ConnectionResult, ConnectionSummary, ConnectionTestResult } from "@/features/connections/accounts";
 import { dateFormatter } from "@/platform/i18n/dates";
+import { useWork } from "@/ui/state/use-work";
 
 const DAY_MS = 86_400_000;
 const EXPIRY_WARNING_DAYS = 7;
@@ -40,7 +41,7 @@ function GuideFeedback({ testResult, saveError }: { testResult: ConnectionTestRe
     <div aria-live="polite">
       {testResult ? (
         <p className="oml-notice" data-tone={testResult.ok ? "ok" : "bad"}>
-          {testResult.ok ? <Check size={17} strokeWidth={2.4} aria-hidden="true" /> : null}
+          {testResult.ok ? <Check size={16} aria-hidden="true" /> : null}
           <span>
             {testResult.message}
             {testResult.ok && testResult.expiresAt ? ` ${t("expiresOn", { date: formatDate(locale, testResult.expiresAt) })}` : ""}
@@ -78,8 +79,8 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
   const form = useRef<HTMLFormElement>(null);
   const [testResult, setTestResult] = useState<ConnectionTestResult | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [testing, startTest] = useTransition();
-  const [saving, startSave] = useTransition();
+  const [testing, startTest] = useWork();
+  const [saving, startSave] = useWork();
   const status = tokenStatus(connection, now, t as unknown as Translate, locale);
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
           <p className="oml-hint">{info.purpose}</p>
         </div>
         <button type="button" className="oml-btn2 oml-sm" aria-label={t("close")} onClick={close}>
-          <X size={16} strokeWidth={2} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
       </header>
 
@@ -180,7 +181,7 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
           {canEdit ? (
             <div className="cx-guide-buttons">
               <button type="button" className="oml-btn2" onClick={runTest} disabled={testing || saving}>
-                {testing ? <LoaderCircle size={17} className="cx-spinning" aria-hidden="true" /> : <RefreshCw size={16} strokeWidth={2.2} aria-hidden="true" />}
+                {testing ? <LoaderCircle size={16} className="cx-spinning" aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />}
                 {testing ? t("testing") : t("test")}
               </button>
               <button type="button" className="oml-btn" onClick={save} disabled={!testResult?.ok || saving || testing}>
@@ -194,7 +195,7 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
           <GuideFeedback testResult={testResult} saveError={saveError} />
 
           <div className="cx-guide-renew">
-            <ShieldCheck size={18} strokeWidth={2} aria-hidden="true" />
+            <ShieldCheck size={20} aria-hidden="true" />
             <p>
               <strong>{t("renewal")}</strong> {info.renewal}
             </p>

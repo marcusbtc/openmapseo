@@ -32,9 +32,12 @@ export async function GridRepeat({ tracking: { keyword, edit, mine }, size }: { 
   const when = (date: Date, timeZone: string) => dateFormatter(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone }).format(date);
   return (
     <section className="oml-card gr-repeat" aria-labelledby="gr-repeat-title" data-tracking="grid">
-      <h2 id="gr-repeat-title" className="oml-h3">
-        {t("repeatTitle")}
-      </h2>
+      <div className="gr-who-head">
+        <h2 id="gr-repeat-title" className="oml-h3">
+          {t("repeatTitle")}
+        </h2>
+        {mine.length ? null : <p className="oml-s">{t("scheduleNone", { keyword })}</p>}
+      </div>
       {mine.length ? (
         <ul className="tracking-schedules">
           {mine.map((s) => (
@@ -48,9 +51,7 @@ export async function GridRepeat({ tracking: { keyword, edit, mine }, size }: { 
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="oml-s">{t("scheduleNone", { keyword })}</p>
-      )}
+      ) : null}
       {edit && !mine.length ? (
         <div className="oml-row">
           <Link className="oml-btn2 oml-sm" href={`/app/grid/scheduled/new?q=${encodeURIComponent(keyword)}&n=${gridSize(size) ?? DEFAULT_SIZE}`} data-tracking="new-campaign">
@@ -67,7 +68,7 @@ export async function GridOverTime({ tracking: { keyword, points, others } }: { 
   const [tt, locale] = await Promise.all([getTranslations("app.tracking"), getLocale()]);
   const t = tt as unknown as Translate;
   return (
-    <section className="oml-card gr-over-time" aria-labelledby="gr-over-time-title">
+    <section className="oml-card" aria-labelledby="gr-over-time-title">
       <h2 id="gr-over-time-title" className="oml-h2">
         {t("historyTitle")}
       </h2>

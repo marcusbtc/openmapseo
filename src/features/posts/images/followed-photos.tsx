@@ -2,9 +2,10 @@
 
 import { Check, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import Link from "@/ui/app/link";
+import { useWork } from "@/ui/state/use-work";
 
 import { PHOTO_TYPES } from "./photo-shrink";
 import { uploadPhoto } from "./upload-photo";
@@ -12,7 +13,7 @@ import { uploadPhoto } from "./upload-photo";
 export function FollowedPhotos({ photos, chosen, max, single, disabled, errorText, onToggle, onAdd }: { photos: string[]; chosen: string[]; max: number; single: boolean; disabled: boolean; errorText: (code: string) => string; onToggle: (url: string) => void; onAdd: (url: string) => void }) {
   const t = useTranslations("app.calendario.aiImage");
   const [problem, setProblem] = useState<string | null>(null);
-  const [adding, start] = useTransition();
+  const [adding, start] = useWork();
   const full = !single && chosen.length >= max;
 
   const add = (file: File) =>
@@ -36,7 +37,7 @@ export function FollowedPhotos({ photos, chosen, max, single, disabled, errorTex
                 <img src={url} alt="" referrerPolicy="no-referrer" />
                 {on ? (
                   <span className="pi-photo-mark">
-                    <Check size={12} strokeWidth={3} aria-hidden="true" />
+                    <Check size={16} aria-hidden="true" />
                   </span>
                 ) : null}
               </button>
@@ -56,7 +57,7 @@ export function FollowedPhotos({ photos, chosen, max, single, disabled, errorTex
                 if (file) add(file);
               }}
             />
-            <Plus size={18} strokeWidth={1.6} aria-hidden="true" />
+            <Plus size={20} aria-hidden="true" />
             {t(adding ? "addingPhoto" : "addPhoto")}
           </label>
         </li>

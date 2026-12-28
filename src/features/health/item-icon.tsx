@@ -3,7 +3,7 @@ import type { ComponentType } from "react";
 
 import type { IdItem } from "./health";
 
-const ICON: Record<IdItem, ComponentType<{ size?: number; strokeWidth?: number; "aria-hidden"?: "true" }>> = {
+const ICON: Record<IdItem, ComponentType<{ size?: number; "aria-hidden"?: "true" }>> = {
   reivindicado: BadgeCheck,
   categoria: Tag,
   descricao: AlignLeft,
@@ -19,5 +19,5 @@ const ICON: Record<IdItem, ComponentType<{ size?: number; strokeWidth?: number; 
 
 export function ItemIcon({ id, size = 16 }: { id: IdItem; size?: number }) {
   const Icon = ICON[id];
-  return <Icon size={size} strokeWidth={1.8} aria-hidden="true" />;
+  return <Icon size={size} aria-hidden="true" />;
 }

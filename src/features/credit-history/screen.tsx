@@ -7,6 +7,7 @@ import type { Translate } from "@/features/health/types";
 import { HostedMovementsNote } from "@/features/hosted/credits";
 import { LocalTime } from "@/ui/app/local-time";
 import { PageHeader } from "@/ui/app/page-header";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import { CREDIT_PAGE_SIZE, MOVEMENT_TYPES, type CreditFilter } from "./model";
 import { listCreditMovements } from "./store";
@@ -57,7 +58,7 @@ export async function CreditHistoryScreen({ accountId, filter }: { accountId: st
         ) : null}
       </PageHeader>
       {billing ? (
-        <section className="oml-tile ch-balance" aria-label={t("balance")}>
+        <section className="oml-card oml-compact ch-balance" aria-label={t("balance")}>
           <p className="oml-s">{t("balance")}</p>
           <p className="oml-num" data-credit-balance="">
             {t("balanceValue", { n: data.balance })}
@@ -121,7 +122,7 @@ export async function CreditHistoryScreen({ accountId, filter }: { accountId: st
             </h2>
             <span className="oml-s">{t("total", { n: data.total })}</span>
           </div>
-          <div className="oml-t-scroll" tabIndex={0} role="region" aria-labelledby="ch-table">
+          <TableScroll labelledBy="ch-table">
             <table className="oml-t oml-t-stack oml-t-open">
               <thead>
                 <tr>
@@ -156,7 +157,7 @@ export async function CreditHistoryScreen({ accountId, filter }: { accountId: st
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           {pages > 1 ? (
             <nav className="oml-row oml-sp" aria-label={t("pagesLabel")}>
               {page > 1 ? (

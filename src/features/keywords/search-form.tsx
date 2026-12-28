@@ -1,13 +1,13 @@
 "use client";
 
 import { MapPin, ShoppingBag } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import Link from "@/ui/app/link";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
 
 import { fill, type KeywordTexts } from "./copy";
-import { SearchButton } from "./submit";
 import { foldKey, SEARCH_MARKETS, type SearchMarket } from "./types";
 
 const PROFILE = "/app/profile";
@@ -16,6 +16,23 @@ const CHOICES: Record<SearchMarket, { icon: typeof MapPin; name: string; hint: s
   local: { icon: MapPin, name: "marketLocal", hint: "marketLocalHint" },
   online: { icon: ShoppingBag, name: "marketOnline", hint: "marketOnlineHint" },
 };
+
+type SearchAction = (form: FormData) => Promise<void>;
+
+function SearchFrame({ action, label, children }: { action: SearchAction | undefined; label: string; children: ReactNode }) {
+  if (action) {
+    return (
+      <ActionForm keepTyped action={action} className="oml-card pk-form" aria-label={label}>
+        {children}
+      </ActionForm>
+    );
+  }
+  return (
+    <form method="get" action="/app/keywords" className="oml-card pk-form" aria-label={label}>
+      {children}
+    </form>
+  );
+}
 
 export type SearchFormValues = { market: SearchMarket; city: string | null; country: string; service: string; synonyms: string; neighborhoods: string };
 
@@ -32,7 +49,7 @@ function MarketChoice({ market, onChange, t }: { market: SearchMarket; onChange:
             <label key={option} className="pk-market-option">
               <input type="radio" name="market" value={option} checked={market === option} onChange={() => onChange(option)} />
               <span className="oml-tile oml-choice oml-choice-row pk-market-card">
-                <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                <Icon size={20} aria-hidden="true" />
                 <span className="pk-market-text">
                   <span className="pk-market-name">{t[name]}</span>
                   <span className="oml-hint">{t[hint]}</span>
@@ -56,7 +73,7 @@ function Starters({ words, picked, onPick, t }: { words: readonly string[]; pick
       <ul className="ks-list">
         {words.map((word) => (
           <li key={word}>
-            <button type="button" className="ks-chip pk-starter" aria-pressed={foldKey(word) === foldKey(picked)} onClick={() => onPick(word)} data-keywords-starter={word}>
+            <button type="button" className="ks-chip" aria-pressed={foldKey(word) === foldKey(picked)} onClick={() => onPick(word)} data-keywords-starter={word}>
               <span className="ks-word">{word}</span>
             </button>
           </li>
@@ -116,7 +133,7 @@ export function SearchForm({
   const blocked = !online && !values.city;
 
   return (
-    <form className="oml-card pk-form" {...(action ? { action } : { method: "get", action: "/app/keywords" })} aria-label={t.search}>
+    <SearchFrame action={action} label={t.search}>
       {businessId ? <input type="hidden" name={BUSINESS_PARAM} value={businessId} /> : null}
       <MarketChoice market={market} onChange={setMarket} t={t} />
       {blocked ? (
@@ -145,7 +162,9 @@ export function SearchForm({
                 </select>
               </label>
             ) : null}
-            <SearchButton label={t.search} busy={t.searching} />
+            <PendingButton className="oml-btn pk-submit" pendingLabel={t.searching}>
+              {t.search}
+            </PendingButton>
           </div>
           {online ? null : (
             <p className="oml-s pk-city">
@@ -164,6 +183,6 @@ export function SearchForm({
           ) : null}
         </>
       )}
-    </form>
+    </SearchFrame>
   );
 }

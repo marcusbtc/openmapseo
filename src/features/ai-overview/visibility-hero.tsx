@@ -10,7 +10,7 @@ function Gained({ gained, t }: { gained: number; t: AiTexts }) {
   const Arrow = gained > 0 ? ArrowUp : ArrowDown;
   return (
     <p className="ai-gained" data-direction={gained > 0 ? "up" : "down"}>
-      <Arrow size={15} strokeWidth={2.2} aria-hidden="true" />
+      <Arrow size={16} aria-hidden="true" />
       {gained > 0 ? t("gained", { n: gained }) : t("lost", { n: -gained })}
     </p>
   );
@@ -24,8 +24,8 @@ export function VisibilityHero({ answers, business, day, t, children }: { answer
   ];
   if (visibility.silent) facts.push([t("factSilent"), visibility.silent]);
   return (
-    <section className="ai-hero" aria-labelledby="ai-score">
-      <div className="ai-panel">
+    <section className="oml-hero" aria-labelledby="ai-score">
+      <div className="oml-hero-panel">
         <p className="ai-score">
           {visibility.named}
           <span>{t("scoreOf", { total: visibility.answered })}</span>

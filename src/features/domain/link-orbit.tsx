@@ -22,7 +22,7 @@ function Stage({ name, spokes = [], children }: { name?: string; spokes?: readon
       </svg>
       <span className="dom-center">
         <span className="dom-center-mark">
-          <Globe size={22} strokeWidth={1.8} aria-hidden="true" />
+          <Globe size={20} aria-hidden="true" />
         </span>
         {name ? <span className="dom-center-name">{name}</span> : null}
       </span>
@@ -55,7 +55,7 @@ export function LinkOrbit({ domain, links, total, t }: { domain: string; links: 
 
 export function OrbitGuide({ domain, t }: { domain: string; t: DomainTexts }) {
   return (
-    <section className="dom-hero dom-guide" aria-labelledby="dom-guide-title">
+    <section className="oml-hero oml-hero-solo dom-hero dom-guide" aria-labelledby="dom-guide-title">
       <h2 className="dom-guide-title" id="dom-guide-title">
         {t("guideTitle")}
       </h2>

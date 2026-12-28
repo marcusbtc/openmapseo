@@ -35,6 +35,7 @@
       "back": "Volver al agente"
     },
     "invalid": {
+      "next": "Ver cómo conectar un agente",
       "title": "Este enlace no funciona",
       "lede": "Está incompleto o el agente no está registrado aquí. Empieza la conexión de nuevo desde tu agente."
     },

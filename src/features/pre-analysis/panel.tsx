@@ -3,7 +3,7 @@
 import { FileText, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useId, useRef, useState, useTransition, type RefObject } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 
 import { BUSINESS_PARAM, withBusiness } from "@/ui/app/business-address";
@@ -16,6 +16,8 @@ import type { HistoryEntry, OpenedPreAnalysis } from "@/features/pre-analysis/hi
 import type { PreAnalysisView } from "@/features/pre-analysis/view";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { WhenBilling } from "@/features/credits/when-billing";
+import { useWork } from "@/ui/state/use-work";
+import { ViewOnlyNote, WriterOnly } from "@/ui/app/writer";
 
 import { generatePreAnalysis } from "./actions";
 import { BusinessLookupFields, useBusinessLookup, type SearchDefaults } from "./business-lookup";
@@ -72,9 +74,9 @@ function DepthChoice({ depth, setDepth, prices }: { depth: Depth; setDepth: (dep
               <span className="cx-pre-analysis-option-top">
                 <span className="cx-pre-analysis-option-title">
                   {option.id === "completa" ? (
-                    <Sparkles size={15} strokeWidth={1.8} className="cx-pre-analysis-option-icon" aria-hidden="true" />
+                    <Sparkles size={16} className="cx-pre-analysis-option-icon" aria-hidden="true" />
                   ) : (
-                    <FileText size={15} strokeWidth={1.8} className="cx-pre-analysis-option-icon" aria-hidden="true" />
+                    <FileText size={16} className="cx-pre-analysis-option-icon" aria-hidden="true" />
                   )}
                   <span className="cx-pre-analysis-option-name">{t(option.title)}</span>
                 </span>
@@ -157,7 +159,7 @@ function FormActions({
         disabled={pending || !ready}
         aria-busy={pending}
       >
-        {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
+        {pending ? null : <Play size={16} aria-hidden="true" />}
         <span>{pending ? t("generating") : t("generate")}</span>
       </button>
       {typeof balance === "number" ? (
@@ -240,7 +242,7 @@ export function PreAnalysisPanel({
   const [depth, setDepth] = useStart<Depth>(saved?.depth ?? (parameters.get("depth") === "full" ? "completa" : "rapida"));
   const [fresh, setFresh] = useState<Fresh | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const lookup = useBusinessLookup(searchDefaults, setError);
 
   const shown = shownReading(fresh, saved);
@@ -280,33 +282,35 @@ export function PreAnalysisPanel({
   return (
     <div className="cx-pre-analysis" data-result={hasResult ? "" : undefined} data-history={history.length ? "" : undefined}>
       <div className="cx-pre-analysis-column">
-        <form
-          className="oml-card cx-pre-analysis-form"
-          aria-label={t("generate")}
-          onSubmit={(event) => {
-            event.preventDefault();
-            generate();
-          }}
-        >
-          <div className="oml-seg" role="group" aria-label={t("from")} data-pre-analysis-mode={mode}>
-            <button type="button" aria-pressed={mode === "link"} onClick={() => setMode("link")}>
-              {t("fromLink")}
-            </button>
-            <button type="button" aria-pressed={mode === "name"} onClick={() => setMode("name")}>
-              {t("fromName")}
-            </button>
-          </div>
-
-          {mode === "link" ? (
-            <PlaceField place={place} setPlace={setPlace} error={error} tipId={tipId} errorId={errorId} />
-          ) : (
-            <BusinessLookupFields lookup={lookup} countries={searchDefaults.countries} searchPrice={searchPrice} searchTipId={searchTipId} />
-          )}
-
-          <DepthChoice depth={depth} setDepth={setDepth} prices={prices} />
-
-          <FormActions price={prices[depth]} balance={balance} pending={pending} ready={target !== ""} secondary={hasResult} error={error} errorId={errorId} />
-        </form>
+        <WriterOnly instead={<ViewOnlyNote />}>
+          <form
+            className="oml-card cx-pre-analysis-form"
+            aria-label={t("generate")}
+            onSubmit={(event) => {
+              event.preventDefault();
+              generate();
+            }}
+          >
+            <div className="oml-seg" role="group" aria-label={t("from")} data-pre-analysis-mode={mode}>
+              <button type="button" aria-pressed={mode === "link"} onClick={() => setMode("link")}>
+                {t("fromLink")}
+              </button>
+              <button type="button" aria-pressed={mode === "name"} onClick={() => setMode("name")}>
+                {t("fromName")}
+              </button>
+            </div>
+  
+            {mode === "link" ? (
+              <PlaceField place={place} setPlace={setPlace} error={error} tipId={tipId} errorId={errorId} />
+            ) : (
+              <BusinessLookupFields lookup={lookup} countries={searchDefaults.countries} searchPrice={searchPrice} searchTipId={searchTipId} />
+            )}
+  
+            <DepthChoice depth={depth} setDepth={setDepth} prices={prices} />
+  
+            <FormActions price={prices[depth]} balance={balance} pending={pending} ready={target !== ""} secondary={hasResult} error={error} errorId={errorId} />
+          </form>
+        </WriterOnly>
         {hasResult ? historyList : null}
       </div>
 

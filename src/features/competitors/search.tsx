@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { searchCompetitorsAction } from "@/features/competitors/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { fill } from "@/platform/i18n/fill";
+import { useWork } from "@/ui/state/use-work";
 
 export type SearchTexts = {
   button: string;
@@ -31,7 +32,7 @@ function newKey(): string {
 
 export function SearchCompetitors({ profileId, t, disabled = false, lowBalance = false }: { profileId: string; t: SearchTexts; disabled?: boolean; lowBalance?: boolean }) {
   const router = useRouter();
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string; balance?: boolean } | null>(null);
   const key = useRef<string | null>(null);
 

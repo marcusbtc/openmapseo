@@ -2,7 +2,7 @@
 
 One set of tokens. Public pages and the signed-in shell read them from `src/ui/styles/tokens.css`. The scales were read from the ten palette photos (Paper through Crimson). Do not add a second palette.
 
-The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a light work area. The page sits on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a soft navy shadow instead of a border, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the current menu item, the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links use navy, never the pear. Focus uses navy on light and the pear on navy. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist: body at 400, controls at 500, headings and numbers at 600. Only short labels over a value, a list or a column (menu group names, table heads, fact names) are 11px uppercase; everything else is in sentence case. Numbers (`oml-num`, `oml-pin`, `oml-mono`) stay in Geist Mono.
+The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a light work area. The page sits on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a soft navy shadow instead of a border, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the current menu item, the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links use navy, never the pear. Focus uses navy on light and the pear on navy. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist: body at 400, controls at 500, headings and numbers at 600. Every label is in sentence case, also over a value, a list or a column: 12px at 500. Big numbers (`oml-num`, a score, a balance) are in Geist. Geist Mono is for code and for small figures that line up in a table, a chart or a map pin (`oml-mono`, `oml-pin`).
 
 A top bar (`cx-topbar`, `src/features/shell/topbar.tsx`) sits over every screen. It names the section and the screen, shows the business in use, opens the command palette (⌘K or Ctrl K) and shows the credit balance.
 
@@ -65,15 +65,27 @@ The app has one theme, so these values are fixed.
 | `--text-xs` | `12px` |
 | `--text-sm` | `13px` |
 | `--text-base` | `14px` |
-| `--text-md` | `15px` |
 | `--text-lg` | `16px` |
-| `--text-xl` | `18px` |
 | `--text-2xl` | `20px` |
+| `--text-3xl` | `28px`: a number on a card, and the short sentence of a navy card |
+| `--text-4xl` | `48px`: the one number that a screen is about |
 | `--text-title` | `32px` |
 | `--text-title-small` | `26px`: the `h1` of a signed-in screen |
 | `--text-display` | `clamp(40px, 3.9vw, 56px)`: the sign-in title |
 
-Text under 12px is at least weight 500. Code, `pre` and `kbd` use Geist Mono, which has a slashed zero. A paragraph that opens with a quote mark takes `hang-quote`, so the mark hangs outside the text edge. Selected text is pear with navy ink. Buttons stay on one line.
+These are all the sizes of the app. The only text under 12px is "20+" in the small pins of a dense grid. Code, `pre` and `kbd` use Geist Mono, which has a slashed zero. A paragraph that opens with a quote mark takes `hang-quote`, so the mark hangs outside the text edge. Selected text is pear with navy ink. Buttons stay on one line.
+
+## Icons
+
+Icons come from Lucide in three sizes. The stylesheet sets the line from the size, so the line looks equally thick in all of them, and a screen never passes `strokeWidth`. `src/ui/styles/icons.test.ts` checks both.
+
+| Size | Line | Where |
+|---|---|---|
+| 16px | 2 | Beside text: buttons, links, labels, chips |
+| 20px | 1.75 | In the menu, and alone in a square of a row |
+| 24px | 1.5 | In an empty space, such as a missing photo |
+
+The title of a section has no icon. The words already say what the section is.
 
 ## Space
 
@@ -94,18 +106,104 @@ Text under 12px is at least weight 500. Code, `pre` and `kbd` use Geist Mono, wh
 | `--space-8` | `64px` |
 | `--space-9` | `96px` |
 
+"One value for each role" below says which one to use.
+
 ## Radius
 
 | Token | Value | Use |
 |---|---|---|
 | `--radius-xs` | `6px` | Badges, small marks |
-| `--radius-sm` | `8px` | Menu items, focus outlines |
+| `--radius-sm` | `8px` | Menu items, icon squares, focus outlines |
 | `--radius-control` | `10px` | Buttons and fields |
 | `--radius-tile` | `12px` | Tiles and inset blocks |
 | `--radius-card` | `16px` | Cards and dialogs |
 | `--radius-pill` | `999px` | Tags |
 
-Signed-in cards, tiles and empty states use a 14px radius. Fields are `--control-height` (`44px`) tall. Buttons are 36px tall with 13px text, and grow to 44px on phones.
+A corner is rounder on the outside: a card is 16px, a tile or an inset inside it 12px, and a button inside that 10px. Fields are `--control-height` (`44px`) tall. Buttons are `--control-height-small` (`36px`) tall with 13px text, and grow to 44px on phones. The only corners outside this scale are the 2, 3 and 4px ends of a bar or a mark.
+
+## One value for each role
+
+Pick a value by its role, never by eye. The same role looks the same on every screen, so a person learns it once.
+
+| Role | Token | Value |
+|---|---|---|
+| Between two cards, and between the blocks of a page | `--gap-surface` | `16px` |
+| Between two parts inside a card | `--space-4` | `16px` |
+| Inside a card, a dialog block, a panel or a fold | `--pad-card` | `20px` |
+| Inside a tile | `--pad-tile` | `16px` |
+| Inside an inset or a notice | `--pad-inset` | `12px 16px` |
+| Between the edge of `oml-hero` and the panel in it | `--space-3` | `12px` |
+| Between two fields of a form, beside or below each other | `--space-3` | `12px` |
+| Above and below a row of a list | `--space-3` | `12px` |
+| Between buttons that belong together, and between a group of folds | `--space-2` | `8px` |
+| Between an icon and its text (6px inside a button) | `--space-2` | `8px` |
+| Between a heading and the line under it | `--space-1` | `4px` |
+
+Things that belong together sit closer than things that do not. When a gap looks wrong, check which role it has before you pick another number.
+
+## Lines
+
+A line says one of three things.
+
+| Line | What it says | How to write it |
+|---|---|---|
+| Solid, 1px | Two things are apart | `1px solid var(--oml-line)`. A control uses `--oml-line-2`, and `--oml-line-3` under the pointer |
+| Solid ring, 2px, navy | This one is selected | `inset 0 0 0 2px var(--oml-ink)`, which moves nothing |
+| Dashed, 1.5px | This place is empty and you can fill it, or a draft is not out yet | `1.5px dashed var(--oml-line-3)` |
+
+A card has a shadow and no border. An inset has a border and no shadow. Nothing has both.
+
+`src/ui/styles/roles.test.ts` reads every stylesheet and fails on a padding, gap, corner, line or shadow outside these tables. The message names the token to use.
+
+## What a person can tell without reading
+
+- **What can be pressed looks pressable.** A button has a fill or an outline in all three levels. A link in text has an underline. A row or a card that opens something shows an arrow or changes under the pointer.
+- **A list to choose from has one arrow.** Every `select.oml-in` gets its arrow from the shared piece. Do not draw another.
+- **What folds has one arrow.** Use `oml-fold`. The arrow comes after the name, or at the right end of a boxed row, and turns when it opens.
+- **One setting that is on or off is a switch.** Use `oml-switch` on a checkbox or on a `role="switch"` button. It is green when it is on. Several items to pick from are checkboxes.
+- **The header says what the screen is about.** The title is on the left. The business, the period and the actions are on the right.
+- **Tabs between screens sit in their own row under the header line.** They never sit in the header.
+- **One problem has one look.** A broken Google connection is an amber `oml-notice` with the button that fixes it. A screen that opens on a navy card says it in the panel of that card instead, as its next step.
+- **The main button of a form comes first.** Cancel sits beside it, and a button that removes something sits alone at the right end.
+- **The text of a table lines up with the title of its card.** `oml-t-scroll` takes care of it.
+- **Every screen has the same width**, so the right edge never moves between two screens.
+
+## Every action answers
+
+A person who presses something must see at once that it was heard, and then what came of it. `src/ui/state/` holds the pieces, and the lint rule `local/answers` fails when a screen goes around them.
+
+- **It is running.** `useWork` replaces `useTransition`, `useAnswer` replaces `useActionState`, and `ActionForm` with `PendingButton` replaces a form that calls an action. A busy button is disabled, has `aria-busy` and turns a ring.
+- **A page is on its way.** Every link of `@/ui/app/link` moves a pear line along the top of the window until the page arrives. It covers a change of screen, of filter and of business.
+- **No answer came.** When the connection drops or the server fails, the screen stays as it was, with what the person typed, and one message says to try again. Pass a second function to the `start` of `useWork` to undo what the screen already showed as done.
+- **A page crashed.** `error.tsx` keeps the menu, says it in one sentence, and offers another try and the way home.
+- **It worked, but out of sight.** Pass `said` to `ActionForm`, or call `say()` from `src/ui/state/signals.ts`, when the result is not on the part of the screen the person sees. An action that worked leaves the person where they were.
+
+### The green button finishes the task
+
+A person who presses only the green button must get to the end of the task. Walk it once that way before you hand over a screen.
+
+- When a step is done, the green button becomes the next step. After the businesses are saved, "Save" becomes "See where you show up".
+- A step that can be skipped is a white button. A post that can be scheduled has a green "Schedule" and a white "Approve".
+- A report without a single number is "No numbers", never "Ready to share", and its green button reads the map.
+- A button that sends is in the same form as the address it sends to, and does nothing more than it says. "Send now" does not start the monthly sending.
+- `src/ui/state/next-step.test.ts` holds these rules.
+
+## A person who can only look
+
+A member of the team with the role of reader opens every screen and changes nothing. A button that the server would refuse is a trap, so it is not on their screen.
+
+- Wrap a button or a form that writes in `WriterOnly` from `src/ui/app/writer.tsx`, or read `useCanWrite()` inside a component.
+- When the whole tool is a form, pass `instead={<ViewOnlyNote />}`. The note says why the tool is missing and whom to ask.
+- Keep what they can read: results, history, downloads and links to other screens. A link that says "Reply" says "See it" for them.
+- The top bar says "View only" on every screen. `src/features/shell/view-only.test.tsx` renders the screens as a reader. Add yours there.
+
+## With a keyboard, a screen reader or a big zoom
+
+- The first press of Tab on every screen shows "Skip to the content". Without it, 47 presses stand between a person and the page.
+- `scroll-padding` on `html` keeps the thing that has the focus out from under the top bar and the bottom tabs, and an anchor link stops below the bar. Do not add `scroll-margin-top` in a feature.
+- What opens takes the focus, closes with Escape and gives the focus back. A `<dialog>` with `showModal()` does it alone.
+- The name of a button starts with the words on it. Write `aria-label={`${t("edit")}: ${name}`}`, never a different sentence, so a person who speaks to the screen can say what they see.
+- A table goes in `TableScroll`. The arrow keys reach it only when it scrolls.
 
 ## Shared pieces
 
@@ -114,18 +212,21 @@ Every signed-in screen is built from these classes. `src/ui/styles/oml.css` impo
 | Piece | Class |
 |---|---|
 | Page header | `PageHeader` (`oml-head`: title `oml-h1`, lede `oml-p`, actions; no eyebrow). `oml-head-top` keeps the title at the top when the actions are taller than the text |
-| Card | `oml-card`; compact `oml-tile`; inset `oml-soft`. `oml-compact` tightens a card or an inset, `oml-phone-compact` a tile on phones; `oml-flush` drops the card or tile padding when its sections bring their own; `oml-roomy` with `data-align="center"` is a centred card with wide padding (the printable review card); `oml-tile oml-action-bar` is a row of actions, `oml-sticky` pins it to the bottom; `oml-tile oml-choice` is a selectable option (radio or checkbox before it or inside it), `oml-choice-row` puts the box beside the text |
+| Card | `oml-card`; compact `oml-tile`; inset `oml-soft`. `oml-compact` tightens a card or an inset; `oml-flush` drops the card or tile padding when its sections bring their own; `oml-roomy` with `data-align="center"` is a centred card with wide padding (the printable review card); `oml-tile oml-action-bar` is a row of actions, `oml-sticky` pins it to the bottom; `oml-tile oml-choice` is a selectable option (radio or checkbox before it or inside it), `oml-choice-row` puts the box beside the text |
 | Main button | `oml-btn` (small: `oml-sm`); a destructive confirm is `oml-btn oml-danger` |
-| Secondary button | `oml-btn2` outlined, `oml-btn3` text; `oml-btn3 oml-wrap` is a text button that wraps, left aligned, in ink |
-| Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px) |
+| Secondary button | `oml-btn2` outlined for an action of its own, `oml-btn3` with a quiet fill for a minor one beside it; `oml-btn3 oml-wrap` wraps, left aligned |
+| Switch | `oml-switch` on a checkbox or on a `role="switch"` button |
+| Number | `oml-num` (28px); sizes `oml-num-s` (20px), `oml-num-xl` (48px) |
 | Heading | `oml-h1`, `oml-h2` (`oml-h2-lg` is 20px), `oml-h3` |
 | Tag and chip | `oml-tag`, `oml-chip`; tone with `data-tone` (`"ok"` and `"warn"` on tags, `"ok"`, `"warn"` and `"bad"` on chips); `oml-chip-m` sets 13px text |
-| Table | `table.oml-t` inside `oml-t-scroll`. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/m/l/xl` (560, 640, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
+| Table | `table.oml-t` inside `TableScroll` from `src/ui/app/table-scroll.tsx`, with a label. A table that does not fit scrolls in its own box, and the arrow keys reach it. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/l/xl` (560, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
+| Navy card | `oml-hero` with an `oml-hero-panel`: one number and the next step in the panel, and what explains it beside the panel. `oml-hero-wide` gives the panel more room, and `oml-hero-solo` has no panel. A white block inside it sets `--focus-ring` back to navy |
+| Dialog head | `oml-dialog-head`: the title and the close button |
 | Empty state | `oml-empty`: one sentence (`oml-p`) and the main action of the screen. A form inside it goes in `oml-form` |
 | Disclosure | `details.oml-fold`; with a hairline above `oml-fold-line`; as a boxed row `oml-fold-box`; a stack of them in `oml-folds` |
 | Rank pin | `oml-pin`, round and numbered; band color `oml-r1` to `oml-r4`; your own business `oml-you`; `oml-pin-label` holds a word instead of a number; `oml-pin-phone-s` shrinks a pin on a map on phones |
 | Form field | `oml-lb`, `oml-in`, `oml-hint`. `oml-in` also sizes selects and the brand colour swatch; `oml-in-s` sets 13px text; a `fieldset.oml-lb` has no frame; `code.oml-in.oml-code` is a read-only value to copy (`oml-code-key` for a secret shown once) |
-| Notice | `oml-notice`; tone with `data-tone="ok"`, `"warn"` or `"bad"`; `oml-inline` drops the fill. `oml-ok`, `oml-warn` and `oml-bad` only colour text |
+| Notice | `oml-notice`; tone with `data-tone="ok"`, `"warn"` or `"bad"`; a button in it moves to the right; `oml-inline` drops the fill. `oml-ok`, `oml-warn` and `oml-bad` only colour text |
 | Dialog | `dialog.oml-dialog` |
 
 ## Shadow
@@ -134,14 +235,15 @@ Every signed-in screen is built from these classes. `src/ui/styles/oml.css` impo
 |---|---|
 | `--shadow` | `none` |
 
-The signed-in pieces use four levels, declared at the top of `oml/page.css`. Each one starts with a 1px navy ring that takes the place of a border.
+The signed-in pieces use five levels, declared at the top of `oml/page.css`. Each one starts with a 1px navy ring that takes the place of a border.
 
 | Variable | Use |
 |---|---|
 | `--oml-shadow-sm` | Tiles and empty states |
 | `--oml-shadow-card` | Cards |
 | `--oml-shadow-hover` | A card or tile that is a link, under the pointer |
-| `--oml-shadow-pop` | Dialogs |
+| `--oml-shadow-pop` | What opens over the page: dialogs, menus and the command palette |
+| `--oml-shadow-pin` | A pin on a map, with a ring |
 
 ## Motion
 
@@ -255,7 +357,7 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 
 `/app/settings` answers one question: which services this install runs on, and which one is missing. `src/features/settings/settings-screen.css` holds its layout.
 
-- The navy card (`set-hero`) counts the services that are on. A service that is on is a light card; one that is off is a dashed outline on the navy.
+- The navy card (`oml-hero`) counts the services that are on. A service that is on is a light card; one that is off is a dashed outline on the navy.
 - The pear button turns on the first missing service: Google, ranking data, AI, then email. With everything on there is no pear button.
 - Every form opens in a dialog. AI and email take their key there. Google and ranking data live in the server setup, so their dialog lists the steps and the lines to copy.
 - An openmapseo.com account can run the ranking data and the AI instead of own keys. Its card, above "This install", shows the account, its credits, where to buy more and what runs on it. A service on it counts as on, and says `openmapseo.com` where an own key shows its provider.
@@ -292,7 +394,7 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 
 ## Site audit
 
-`/app/site-audit` opens on a navy card (`site-hero`) with one score on the left and the website as Google reads it on the right (`src/features/site-audit/site-preview.tsx`). Each of the six checks is a part of that drawing: the address bar, the loading line, the services, the map, the contact line and the hidden data. A gap is tinted, shows the points it gives back and links to its row in the list of fixes.
+`/app/site-audit` opens on a navy card (`oml-hero`) with one score on the left and the website as Google reads it on the right (`src/features/site-audit/site-preview.tsx`). Each of the six checks is a part of that drawing: the address bar, the loading line, the services, the map, the contact line and the hidden data. A gap is tinted, shows the points it gives back and links to its row in the list of fixes.
 
 - The only pear button runs the six checks and then reads the pages of the site. Both are free.
 - The points of the fixes add up to what is missing from 100 (`pointsBack` in `src/features/site-audit/analyze.ts`).
@@ -304,7 +406,7 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 
 ## Profile health
 
-`/app/health` opens on a navy card (`health-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
+`/app/health` opens on a navy card (`oml-hero`) with the score on the left and the profile as the reading found it on the right (`src/features/health/listing.tsx`). A gap in the profile is tinted, shows the points it gives back and links to its row in the list of fixes below.
 
 - The pear button is the first fix. With nothing to fix, or before the first reading, it is the read button.
 - Each fix goes to the screen that edits it, or to Google when the app cannot edit it. `FIX_PLACE` in `src/features/health/fixes.ts` holds that choice.
@@ -315,7 +417,7 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 The app screen is `/app/reports`, one row per client for the month that just ended. Its styles are in `src/features/reports/list/report-list.css` (`rl-*`).
 
 - The navy card says how many reports are ready, how many the clients opened and the one next step, with the only pear button of the screen. Beside it is a small preview of the report the next step is about.
-- A row has two numbers, contacts and the share of the map in the top 3, then the state of the report and its link. Everything else is in **Options**: what the client sees, the monthly sending, the password and the other months.
+- A row has two numbers, contacts and the share of the map in the top 3, then the state of the report, its link and **Send**. Everything else is in **Options**: what the client sees, the monthly sending, the password and the other months.
 - Rows start with what needs the agency: a failed sending, a report not built, a report not shared.
 
 The report is what the client opens at `/report/[token]`, as a PDF and in the email. `reportStory` in `src/features/reports/shared-report/report-story.ts` writes all three, so they never disagree. Its styles are in `src/features/reports/shared-report/story.css` (`cr-*`).
@@ -338,7 +440,7 @@ The report is what the client opens at `/report/[token]`, as a PDF and in the em
 
 ## My account
 
-`/app/account` opens on a navy card (`ma-hero`, `src/features/account/my-account.css`): who is signed in on the left, and what the account uses on the right.
+`/app/account` opens on a navy card (`oml-hero`): who is signed in on the left, and what the account uses on the right.
 
 - With billing on, owners and managers see the credit balance, the credits spent per day in the last 30 days and the three reads that spent the most. A refund comes off the day of its charge. Everyone else, and every install without billing, sees what their role can do.
 - The name turns into a field in place. Save is the only pear button, and it shows only while the name is being edited. Without a photo, the initials sit on the pear.
@@ -362,10 +464,10 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml/`.
 - Wrap the screen in `<div className="oml-page">`. It sets the ink, line and status variables for the light page.
 - Cards: `oml-card`, `oml-tile`, `oml-soft`.
 - The menu lists every screen, with none folded: Home and Locations on top without a label, then the named groups Information, Analysis, Research, Reports, Content, AI visibility and Settings.
-- Buttons: `oml-btn` (lime, primary action), `oml-btn2` (light), `oml-btn3` (text). `oml-sm` makes them smaller.
+- Buttons: `oml-btn` (lime, primary action), `oml-btn2` (light), `oml-btn3` (quiet fill). `oml-sm` makes them smaller.
 - Fields: `oml-lb` (label), `oml-in` (input, select, textarea), `oml-hint`.
 - Text: `oml-k`, `oml-h1`, `oml-h2`, `oml-h3`, `oml-p`, `oml-s`, `oml-num`, `oml-mono`.
-- Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
+- Other: `oml-chip`, `oml-tag`, `oml-seg` (44px tall, the height of a field, so both line up in a form), `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.
 - Add the screen to `APP_ROUTES` in `src/ui/app/routes.ts`, so the top bar can name it. `src/ui/app/routes.test.ts` fails on a screen without a name.
 - New menu routes: `/app/products`, `/app/services`, `/app/site-audit`, `/app/search-console`, `/app/reports`, `/app/ai-overview`, `/app/rankings`, `/app/report-bug`.
 
@@ -382,7 +484,7 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml/`.
 
 ## Search Console
 
-`/app/search-console` answers three questions in order: how many clicks Google Search brought, what to improve first, and which searches and pages they came through. `src/features/search-console/search-console.css` holds its layout, and the navy card, the panel and the icons come from `rankings.css`.
+`/app/search-console` answers three questions in order: how many clicks Google Search brought, what to improve first, and which searches and pages they came through. `src/features/search-console/search-console.css` holds its layout, the navy card is `oml-hero`, and the figures and icons in it come from `rankings.css`.
 
 - The navy card holds one number, the clicks of the last 28 days, and 12 weekly bars in three groups of 28 days. The pear group is the number in the panel and the sky group is what it is compared with.
 - A website with no clicks yet shows how often it appeared in the same chart and lists.
