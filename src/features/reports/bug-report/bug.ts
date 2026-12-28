@@ -89,7 +89,7 @@ export function buildBugReportEmail(r: BugReport, c: BugReportContext): { subjec
   const summary = r.oQue.replace(/\s+/g, " ").slice(0, 70);
   const subject = `Bug report: ${summary}${r.oQue.length > 70 ? "…" : ""}`;
   const rows = [
-    `<p><strong>From:</strong> ${escapeHtml(senderName(c))}</p>`,
+    `<p style="margin:0 0 16px"><strong>From:</strong> ${escapeHtml(senderName(c))}</p>`,
     `<p><strong>Where:</strong> ${escapeHtml(c.where)} · <strong>How often:</strong> ${escapeHtml(c.frequency)}</p>`,
     `<p><strong>What happened</strong><br>${paragraph(r.oQue)}</p>`,
   ];

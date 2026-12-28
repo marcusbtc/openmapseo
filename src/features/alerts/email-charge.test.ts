@@ -159,6 +159,17 @@ describe("alerts that go out by email", () => {
     assert.deepEqual([alert.sentVia, alert.sendError], [[], NO_CREDITS]);
   });
 
+  it("shows the message of the test, as a review would show its text", async () => {
+    const accountId = await account(5, ["a@example.com"]);
+    let html = "";
+    globalThis.fetch = async (_input, init) => {
+      html = (JSON.parse(String(init?.body)) as { html: string }).html;
+      return Response.json({ id: "sent" });
+    };
+    await sendTest(accountId);
+    assert.match(html, /&quot;[^<]*Open Map SEO[^<]*&quot;<\/span>/);
+  });
+
   it("charges the test for the one address it goes to", async () => {
     const accountId = await account(5, ["a@example.com", "b@example.com"]);
     const delivered = resend();

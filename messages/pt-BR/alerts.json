@@ -34,7 +34,7 @@
     "empty": "vazio",
     "subjectMany": "{n} avisos sobre o seu perfil: {title}",
     "openApp": "Abrir no app",
-    "emailIntro": "Vimos isto no seu Perfil da Empresa no Google:",
+    "emailIntro": "Vimos isto no seu Perfil da Empresa no Google",
     "testTitle": "Teste: assim chega um alerta de avaliação negativa",
     "testBody": "Mensagem de teste do Open Map SEO.",
     "postFailed": "O post \"{title}\" não foi publicado no Google: {reason}",
