@@ -4,7 +4,7 @@ import { failure } from "./failures";
 
 export type ReplayScope = { accountId: string; action: string; key: string };
 
-export type Reservation = { state: "reserved" } | { state: "running" } | { state: "done"; result: unknown };
+export type Reservation = { state: "reserved" } | { state: "running" } | { state: "unknown" } | { state: "done"; result: unknown };
 
 export type ReplayStore = {
   reserve: (scope: ReplayScope) => Promise<Reservation>;
@@ -16,6 +16,7 @@ export async function replayOnce<T>(store: ReplayStore, scope: ReplayScope, run:
   const reservation = await store.reserve(scope);
   if (reservation.state === "done") return reservation.result as T;
   if (reservation.state === "running") throw failure({ ok: false, codigo: "em_andamento" });
+  if (reservation.state === "unknown") throw failure({ ok: false, codigo: "outcome_unknown" });
   try {
     const result = await run();
     await store.complete(scope, result);

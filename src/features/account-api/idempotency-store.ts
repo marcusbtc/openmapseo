@@ -4,7 +4,7 @@ import { prisma } from "@/platform/db/prisma";
 
 import type { ReplayScope, ReplayStore, Reservation } from "./idempotency";
 
-const STALE_RESERVATION_MS = 10 * 60_000;
+const STILL_RUNNING_MS = 10 * 60_000;
 const KEPT_MS = 30 * 24 * 3600_000;
 
 function isUniqueViolation(error: unknown): boolean {
@@ -23,9 +23,7 @@ async function reserve(scope: ReplayScope, retried = false): Promise<Reservation
   const row = await prisma.apiIdempotency.findUnique({ where: where(scope) });
   if (!row) return retried ? { state: "running" } : reserve(scope, true);
   if (row.resultJson !== null) return { state: "done", result: JSON.parse(row.resultJson) as unknown };
-  if (retried || Date.now() - row.createdAt.getTime() < STALE_RESERVATION_MS) return { state: "running" };
-  await prisma.apiIdempotency.deleteMany({ where: { id: row.id, resultJson: null } });
-  return reserve(scope, true);
+  return { state: Date.now() - row.createdAt.getTime() < STILL_RUNNING_MS ? "running" : "unknown" };
 }
 
 export const databaseReplayStore: ReplayStore = {
