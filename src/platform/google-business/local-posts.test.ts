@@ -212,7 +212,7 @@ describe("preview and confirmation before publishing", () => {
         const wanted = { ...input, ...change };
         const preview = preparePreview(SECRET, "conta-1", "novo", wanted);
         assert.ok(preview.ok);
-        return publishConfirmed({ secret: SECRET, accountId: "conta-1", target: "novo", input: wanted, signature: preview.signature, confirmed: true, othersPosts, use: use(f) });
+        return publishConfirmed({ secret: SECRET, accountId: "conta-1", target: "novo", input: wanted, signature: preview.signature, confirmed: true, othersPosts, use: (fn) => fn(client(f)) });
       };
       return { live, publish };
     }
