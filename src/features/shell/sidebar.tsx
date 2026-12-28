@@ -194,7 +194,7 @@ export function Sidebar({
         aria-label={collapsed ? t("expandMenu") : t("collapseMenu")}
         title={`${collapsed ? t("expandMenu") : t("collapseMenu")} (⌘B)`}
       >
-        <ChevronLeft size={14} strokeWidth={2.5} aria-hidden="true" />
+        <ChevronLeft size={16} aria-hidden="true" />
       </button>
       <div className="cx-side-top">
         <Link href="/app" className="cx-logo" aria-label={t("homeLabel")}>
@@ -208,7 +208,7 @@ export function Sidebar({
             aria-controls="cx-navigation"
             onClick={() => setOpenAt(open ? null : pathname)}
           >
-            <AppIcon name={open ? "close" : "menu"} size={22} />
+            <AppIcon name={open ? "close" : "menu"} size={20} />
             <span className="cx-only-reader">{open ? t("closeMenu") : t("openMenu")}</span>
           </button>
         </div>

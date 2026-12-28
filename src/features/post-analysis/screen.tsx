@@ -130,7 +130,7 @@ export async function PostAnalysisScreen({ query, business }: { query: PageQuery
     return (
       <>
         <Link className="pa-link pa-back" href="/app/posts/analyze">
-          <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />
+          <ArrowLeft size={16} aria-hidden="true" />
           {t("backTo", { name: business.name })}
         </Link>
         {reading ? (

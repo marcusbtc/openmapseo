@@ -50,7 +50,7 @@ function RatingCard({ summary, own, sp, t, locale }: Shared & { own: OwnRating; 
               <Link className={styles.ratingRow} href={`${hrefOf(sp, { e: current ? null : String(stars) })}${LIST_ANCHOR}`} aria-current={current ? "true" : undefined} aria-label={t("overview.ratingRow", { stars, n: count, percent })}>
                 <span className={styles.ratingName}>
                   {stars}
-                  <Star size={12} strokeWidth={1.5} fill="var(--color-star)" color="var(--color-star)" aria-hidden="true" />
+                  <Star size={16} fill="var(--color-star)" color="var(--color-star)" aria-hidden="true" />
                 </span>
                 <span className="oml-bar">
                   <i style={{ width: `${percent}%` }} />
@@ -110,7 +110,7 @@ function RepliesCard({ summary, main, t, locale }: Shared & { main: boolean }) {
             <li key={line.key}>
               <Link className={styles.line} href={`${line.href}${LIST_ANCHOR}`}>
                 {t(`overview.lines.${line.key}`, { n: line.n })}
-                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </li>
           ))}

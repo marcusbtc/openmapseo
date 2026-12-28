@@ -34,11 +34,11 @@ export function PlacesList({ locations, open, t, lang }: { locations: readonly P
                 <span className="oml-s">{t("placeNoMap")}</span>
               )}
               <span className="pn-score">
-                <Star size={14} strokeWidth={1.75} aria-hidden="true" />
+                <Star size={16} aria-hidden="true" />
                 <span className="cx-only-reader">{t("rating")}</span> {rating === null ? "–" : one.format(rating)}
               </span>
               <span className="pn-score">
-                <Activity size={14} strokeWidth={1.75} aria-hidden="true" />
+                <Activity size={16} aria-hidden="true" />
                 {t("health", { n: health ?? "–" })}
               </span>
             </NextLink>

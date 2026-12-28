@@ -78,7 +78,7 @@ function MeasuredWord({ item, position, setup }: { item: KeywordItem; position: 
         <p className="db-percent">{top3Percent}%</p>
         <p className="db-percent-text">{dashboard("mapSentence")}</p>
         <p className="db-quiet db-since" data-direction={direction}>
-          {direction === "up" ? <ArrowUp size={14} strokeWidth={2} aria-hidden="true" /> : direction === "down" ? <ArrowDown size={14} strokeWidth={2} aria-hidden="true" /> : null}
+          {direction === "up" ? <ArrowUp size={16} aria-hidden="true" /> : direction === "down" ? <ArrowDown size={16} aria-hidden="true" /> : null}
           {note}
         </p>
       </div>

@@ -10,7 +10,7 @@
   background: var(--mist-100);
   color: var(--navy-700);
   font-family: var(--font-number);
-  font-size: 11px;
+  font-size: var(--text-xs);
   line-height: 1;
 }
 .cx-cmd-backdrop {
@@ -59,7 +59,7 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-navy);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   outline: none;
 }
 .cx-cmd-query::placeholder {
@@ -102,10 +102,8 @@
 .cx-cmd-group-label {
   margin: 0;
   padding: var(--space-1-5) var(--space-2) var(--space-1);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--navy-600);
 }
 .cx-cmd-item {

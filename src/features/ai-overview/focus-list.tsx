@@ -33,7 +33,7 @@ export function FocusList({ answers, business, locale, t }: { answers: Answer[];
           return (
             <li key={step.title}>
               <span className="ai-focus-icon" data-kind={focus.kind}>
-                <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                <Icon size={20} aria-hidden="true" />
               </span>
               <div className="ai-focus-text">
                 <h3 className="oml-h3">{step.title}</h3>

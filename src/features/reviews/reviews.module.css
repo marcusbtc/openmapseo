@@ -114,7 +114,7 @@
 }
 
 .text {
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }

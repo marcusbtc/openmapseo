@@ -81,7 +81,7 @@ export function BusinessSwitcher({
         }}
       >
         <span className="cx-business-badge" aria-hidden="true">
-          {current ? businessInitials(current.name) : total > 0 ? total : <MapPin size={14} />}
+          {current ? businessInitials(current.name) : total > 0 ? total : <MapPin size={16} />}
         </span>
         <span className="cx-business-text">
           <span className="cx-business-name">{current?.name ?? (total ? t("pickBusiness") : t("noBusiness"))}</span>
@@ -131,7 +131,7 @@ export function BusinessSwitcher({
             ) : null}
             {canAdd ? (
               <Link href="/app/connections/businesses" className="cx-business-link" onClick={() => setOpen(false)}>
-                <Plus size={14} aria-hidden="true" /> {t("addBusiness")}
+                <Plus size={16} aria-hidden="true" /> {t("addBusiness")}
               </Link>
             ) : null}
             <Link href={planHref} className="cx-business-plan" onClick={() => setOpen(false)}>

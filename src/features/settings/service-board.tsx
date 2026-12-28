@@ -18,10 +18,10 @@ async function ServiceCard({ service }: { service: Service }) {
     <li className="set-service" data-on={service.on || undefined}>
       <div className="set-service-top">
         <span className="set-service-icon">
-          <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+          <Icon size={20} aria-hidden="true" />
         </span>
         <span className="set-service-state">
-          {service.on ? <Check size={14} strokeWidth={2.4} aria-hidden="true" /> : null}
+          {service.on ? <Check size={16} aria-hidden="true" /> : null}
           {service.on ? t("on") : t("off")}
         </span>
       </div>

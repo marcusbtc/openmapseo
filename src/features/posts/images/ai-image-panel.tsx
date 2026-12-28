@@ -82,7 +82,7 @@ export function AiImagePanel({ profileId, setup, current, disabled, errorText, o
           const Icon = ICONS[key];
           return (
             <button key={key} type="button" className="pi-recipe" aria-pressed={recipe === key} disabled={blocked} onClick={() => setRecipe(key)} data-recipe={key}>
-              <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+              <Icon size={20} aria-hidden="true" />
               {t(`recipe.${key}`)}
             </button>
           );

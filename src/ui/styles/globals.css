@@ -56,6 +56,7 @@ button, input, select, textarea { font: inherit; }
 .cx { transition: grid-template-columns 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .cx-side { overflow-x: visible; z-index: 30; }
 .cx-handle {
+  padding: 0;
   position: fixed; top: 50svh; left: calc(240px - 13px); z-index: var(--z-modal);
   width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
   border: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent); background: var(--cx-card); color: var(--cx-ink-2);

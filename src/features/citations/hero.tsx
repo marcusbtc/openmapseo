@@ -27,7 +27,7 @@ function SourceCard({ nap, t }: { nap: NapBase; t: CitationTexts }) {
         {facts.map(([Icon, label, value, missing]) => (
           <div key={label}>
             <dt>
-              <Icon size={15} strokeWidth={1.8} aria-hidden="true" />
+              <Icon size={16} aria-hidden="true" />
               <span className="cx-only-reader">{label}</span>
             </dt>
             <dd>{value ?? <span className="oml-bad">{missing}</span>}</dd>

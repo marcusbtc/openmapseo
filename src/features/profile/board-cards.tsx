@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { ITEM_ATTR } from "@/features/health/fixes";
 import type { IdItem } from "@/features/health/health";
 import { MIN_PHOTOS } from "@/features/health/minimums";
-import { ItemIcon } from "@/features/health/item-icon";
 import { DAYS, DESCRIPTION_MAX } from "@/platform/google-business/listing";
 import type { ProfilePhoto } from "@/platform/google-business/media";
 import { STATE_ATTR, type VisualState } from "@/ui/state/state";
@@ -44,9 +43,6 @@ export function BoardCard({ id, state, edits, action, children }: { id: IdItem; 
     <section className="oml-card bp-card" id={ITEM_ATTR[id]} aria-labelledby={`bp-${ITEM_ATTR[id]}`} data-state={STATE_ATTR[state]}>
       <div className="oml-row oml-sp">
         <h2 className="oml-h2 oml-section-title" id={`bp-${ITEM_ATTR[id]}`}>
-          <span className="oml-section-icon" aria-hidden="true">
-            <ItemIcon id={id} size={15} />
-          </span>
           {title}
           {word ? (
             <span className="oml-chip" data-tone={state === "falta" ? "bad" : "warn"}>
@@ -129,7 +125,7 @@ export function Chips({ names: { value: values, state }, checked = false }: { na
     <ul className="profile-chips">
       {shown.map((value, index) => (
         <li key={`${index}-${value}`} className="oml-chip oml-chip-m profile-chip">
-          {checked ? <Check size={14} strokeWidth={2} aria-hidden="true" /> : null}
+          {checked ? <Check size={16} aria-hidden="true" /> : null}
           {value}
         </li>
       ))}
@@ -172,7 +168,7 @@ export function GooglePhotosLink() {
   return (
     <a className="oml-btn2 oml-sm" href={GOOGLE} target="_blank" rel="noopener noreferrer">
       {t("openGoogle")}
-      <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+      <ArrowUpRight size={16} aria-hidden="true" />
     </a>
   );
 }

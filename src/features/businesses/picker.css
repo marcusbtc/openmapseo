@@ -16,7 +16,7 @@
 .biz-oml-first { display: flex; align-items: center; gap: var(--space-3); padding: var(--pad-card); border-radius: var(--radius-card); background: var(--color-navy); color: var(--color-ghost); }
 .biz-oml-first-logo { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: var(--radius-pill); background: var(--color-ghost); }
 .biz-oml-first-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; font-size: var(--text-base); line-height: 1.5; color: var(--navy-100); }
-.biz-oml-first h2 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; color: var(--color-ghost); text-wrap: balance; }
+.biz-oml-first h2 { margin: 0; font-size: var(--text-2xl); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; color: var(--color-ghost); text-wrap: balance; }
 
 .biz-oml-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
 .biz-oml-list > li { display: grid; min-width: 0; }

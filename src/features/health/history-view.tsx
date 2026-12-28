@@ -1,4 +1,3 @@
-import { History } from "lucide-react";
 import Link from "@/ui/app/link";
 
 import type { IdItem } from "./health";
@@ -51,9 +50,7 @@ export function OlderReading({ reading, t, ts, locale, latestHref }: { reading: 
       <PastReadingNotice readAt={reading.readAt} latestHref={latestHref} locale={locale} t={t} />
       <StoredShapeNotice reading={reading} t={t} />
       <section className="oml-card" aria-labelledby="saude-antiga-titulo">
-        <h2 className="oml-section-title health-section" id="saude-antiga-titulo">
-          {t("scoreLabel")}
-        </h2>
+        <h2 className="oml-section-title health-section" id="saude-antiga-titulo">{t("scoreLabel")}</h2>
         <p className="health-score-line">
           <strong>{reading.score}</strong> <span>{t("outOf")}</span>
         </p>
@@ -178,12 +175,7 @@ export function ReadingHistory({
   return (
     <section className="oml-card health-history" aria-labelledby="saude-historico-titulo" data-health="past-readings">
       <div className="oml-row oml-sp">
-        <h2 className="oml-h2 oml-section-title" id="saude-historico-titulo">
-          <span className="oml-section-icon" aria-hidden="true">
-            <History size={15} strokeWidth={1.8} />
-          </span>
-          {t("history.title")}
-        </h2>
+        <h2 className="oml-h2" id="saude-historico-titulo">{t("history.title")}</h2>
         <p className="oml-s health-support">{t("history.lede", { n: history.total })}</p>
       </div>
       {history.total < 2 ? (

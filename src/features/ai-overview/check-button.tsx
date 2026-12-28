@@ -18,7 +18,7 @@ function newKey(): string {
 }
 
 function EngineIcon({ engine }: { engine: MotorIa }) {
-  const props = { size: 15, strokeWidth: 1.85, "aria-hidden": true as const };
+  const props = { size: 16, "aria-hidden": true as const };
   if (engine === "google") return <Search {...props} />;
   if (engine === "chatgpt") return <Bot {...props} />;
   return <Sparkles {...props} />;
@@ -181,7 +181,7 @@ export function VerifyAi({
       />
       <div className="cx-tool-run">
         <button type="button" className="oml-btn" onClick={run} disabled={!can} aria-busy={pending}>
-          {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
+          {pending ? null : <Play size={16} aria-hidden="true" />}
           <span>{pending ? t("running") : cost > 0 ? t("runPriced", { credits: cost }) : t("run")}</span>
         </button>
         <WhenBilling uses="data">

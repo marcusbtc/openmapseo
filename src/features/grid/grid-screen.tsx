@@ -54,7 +54,7 @@ function GridNumbers({ view, texts, lang }: { view: GridView; texts: GridTexts; 
         <div className="oml-tile-head">
           <span className="oml-s gr-hero-label">{texts.metricSolv}</span>
           <span className="oml-tile-icon gr-hero-icon" aria-hidden="true">
-            <Target size={15} strokeWidth={1.85} />
+            <Target size={16} />
           </span>
         </div>
         <span className="oml-num gr-hero-value">{metrics.solv}%</span>

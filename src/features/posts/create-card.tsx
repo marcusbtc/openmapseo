@@ -26,7 +26,7 @@ export function CreateCard({ setup, calendar, onFill }: { setup: CalendarSetup; 
             <li key={key}>
               <button type="button" className="pd-way" data-way={key} onClick={run}>
                 <span className="pd-way-icon">
-                  <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+                  <Icon size={20} aria-hidden="true" />
                 </span>
                 <span className="pd-way-text">
                   <strong>{t(`create.${key}.title`)}</strong>

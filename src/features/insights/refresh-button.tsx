@@ -19,7 +19,7 @@ export function RefreshButton({ business, first = false }: { business: string; f
     <form action={refresh}>
       <input type="hidden" name="business" value={business} />
       <button type="submit" className="oml-btn ins-refresh" disabled={pending} aria-busy={pending || undefined}>
-        <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" />
+        <RefreshCw size={16} aria-hidden="true" />
         {pending ? t("refreshing") : t(first ? "refreshFirst" : "refresh")}
       </button>
     </form>

@@ -68,7 +68,7 @@ export function SitePreview({ business, ...preview }: PreviewProps & { business:
           ? seen("nap")
           : CONTACT.filter(({ field }) => business[field]).map(({ field, icon: Icon }) => (
               <Fact key={field} lost={missing.includes(field)}>
-                <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 <span className="site-fact-value">{missing.includes(field) ? t(`fieldMissing.${field}`) : business[field]}</span>
                 {contactKnown ? <Mark lost={missing.includes(field)} /> : null}
               </Fact>
@@ -76,7 +76,7 @@ export function SitePreview({ business, ...preview }: PreviewProps & { business:
         {gain("nap")}
       </Slot>
       <Slot id="schema" className="site-code" parts={parts}>
-        <Code2 size={15} strokeWidth={1.9} aria-hidden="true" />
+        <Code2 size={16} aria-hidden="true" />
         <span className="site-code-name">{t("short.schema")}</span>
         {empty ? null : seen("schema")}
         {gain("schema")}

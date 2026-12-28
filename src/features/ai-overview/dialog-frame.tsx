@@ -14,7 +14,7 @@ export function DialogFrame({ dialog, title, children }: { dialog: RefObject<HTM
           {title}
         </h2>
         <button type="button" className="oml-btn3" onClick={() => dialog.current?.close()} aria-label={t("close")}>
-          <X size={16} strokeWidth={1.8} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
       {children}

@@ -65,7 +65,7 @@ function RoleCards({ onPick }: { onPick: (role: TeamRole) => void }) {
             <span className="oml-s">{t(`roleHint.${role}`)}</span>
             <span className="team-invite-go">
               {t("inviteShort")}
-              <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </span>
           </button>
         </li>
@@ -127,7 +127,7 @@ export function TeamScreen({ me, members, invites, clients, actions }: { me: str
   };
   const inviteButton = (
     <button type="button" className="oml-btn" onClick={() => openInvite("analista")}>
-      <UserPlus size={16} strokeWidth={1.75} aria-hidden="true" />
+      <UserPlus size={16} aria-hidden="true" />
       {t("inviteTitle")}
     </button>
   );

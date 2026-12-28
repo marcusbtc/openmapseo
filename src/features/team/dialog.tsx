@@ -23,7 +23,7 @@ export function TeamDialog({ title, lede, onClose, children }: { title: string; 
           <div className="oml-s">{lede}</div>
         </div>
         <button type="button" className="oml-btn3" onClick={() => dialog.current?.close()} aria-label={t("close")}>
-          <X size={16} strokeWidth={1.8} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
       {children}

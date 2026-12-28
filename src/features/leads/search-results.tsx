@@ -31,7 +31,7 @@ export function LeadsResults({ items, leads, titleId: resultTitle }: { items: Le
         </div>
         {items.length > 0 ? (
           <button type="button" className="oml-btn2" onClick={() => downloadCsv(items, fileName(label.term, label.city))}>
-            <Download size={14} strokeWidth={2} aria-hidden="true" />
+            <Download size={16} aria-hidden="true" />
             <span>{t("csv")}</span>
           </button>
         ) : null}

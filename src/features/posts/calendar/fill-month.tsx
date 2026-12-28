@@ -60,7 +60,7 @@ export function FillMonth({ dialog, onDone, profileId, price, imagePrice, defaul
           {t("fill.title")}
         </h2>
         <button type="button" className="oml-btn3" aria-label={t("aiImage.close")} onClick={() => dialog.current?.close()}>
-          <X size={16} strokeWidth={1.8} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
       <div className="oml-form ap-fill-body">

@@ -34,10 +34,10 @@ export async function HostedCredits({ state, admin }: { state: HostedState; admi
             {state.account ? <p className="oml-s">{[state.account.name, state.account.email].filter(Boolean).join(" · ")}</p> : null}
             <div className="oml-row">
               <a className="oml-btn" href={state.account?.buyUrl ?? `${base}/app/purchase`} target="_blank" rel="noreferrer">
-                {t("buy")} <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
+                {t("buy")} <ExternalLink size={16} aria-hidden="true" />
               </a>
               <a className="oml-btn3" href={`${base}/app/credits`} target="_blank" rel="noreferrer">
-                {t("history")} <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
+                {t("history")} <ExternalLink size={16} aria-hidden="true" />
               </a>
             </div>
           </>

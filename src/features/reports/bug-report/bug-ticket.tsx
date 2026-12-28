@@ -13,7 +13,7 @@ function ScreenIcon({ screen }: { screen: BugScreen | "" }) {
   const name = screen && screen !== "other" ? routeFor(SCREEN_PATHS[screen]).icon : "bug";
   return (
     <span className="bug-ticket-icon">
-      <AppIcon name={name} size={18} />
+      <AppIcon name={name} size={20} />
     </span>
   );
 }

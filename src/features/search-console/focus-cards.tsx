@@ -26,7 +26,7 @@ export function FocusCards({ focus, property, t, locale }: { focus: SearchFocus[
             return (
               <li key={search.query}>
                 <span className="rk-focus-icon sc-focus-icon" data-kind={tone}>
-                  <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon size={20} aria-hidden="true" />
                 </span>
                 <div className="rk-focus-text">
                   <h3 className="oml-h3">{search.query}</h3>
@@ -37,7 +37,7 @@ export function FocusCards({ focus, property, t, locale }: { focus: SearchFocus[
                   {page ? (
                     <a className="rk-focus-link" href={page} target="_blank" rel="noopener noreferrer nofollow">
                       <span>{name ? t("openPage", { page: name }) : t("openHome")}</span>
-                      <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+                      <ArrowUpRight size={16} aria-hidden="true" />
                     </a>
                   ) : null}
                 </div>

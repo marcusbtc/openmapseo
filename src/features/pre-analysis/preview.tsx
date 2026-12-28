@@ -7,7 +7,7 @@ export function PreAnalysisPreview() {
     <aside className="oml-card" aria-label={t("previewTitle")}>
       <div className="cx-pre-analysis-preview-head">
         <span className="cx-pre-analysis-preview-icon" aria-hidden="true">
-          <FileText size={20} strokeWidth={1.75} />
+          <FileText size={20} />
         </span>
         <h2 className="oml-h2">{t("previewTitle")}</h2>
         <p className="oml-s">{t("previewBody")}</p>
@@ -64,7 +64,7 @@ export function PreAnalysisPreview() {
       <ul className="cx-pre-analysis-preview-list">
         {(["previewItem1", "previewItem2", "previewItem3"] as const).map((key) => (
           <li key={key}>
-            <CheckCircle2 size={18} strokeWidth={1.8} aria-hidden="true" />
+            <CheckCircle2 size={20} aria-hidden="true" />
             <span>{t(key)}</span>
           </li>
         ))}

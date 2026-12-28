@@ -1,4 +1,3 @@
-import { GitCompare } from "lucide-react";
 import Link from "@/ui/app/link";
 
 import type { Comparison } from "./history-model";
@@ -41,12 +40,7 @@ export function ComparisonCard({ comparison, t, ts, locale, latestHref }: { comp
   const unchanged = comparison.unchanged.map((id) => ({ id, before: from.checks[id]!, after: to.checks[id]! }));
   return (
     <section className="oml-card health-compare" aria-labelledby="saude-comparar-titulo" data-health="comparison">
-      <h2 className="oml-h2 oml-section-title" id="saude-comparar-titulo">
-        <span className="oml-section-icon" aria-hidden="true">
-          <GitCompare size={15} strokeWidth={1.8} />
-        </span>
-        {t("history.compareHeading", { from: dateTime(from.readAt, locale), to: dateTime(to.readAt, locale) })}
-      </h2>
+      <h2 className="oml-h2" id="saude-comparar-titulo">{t("history.compareHeading", { from: dateTime(from.readAt, locale), to: dateTime(to.readAt, locale) })}</h2>
       <p className="health-compare-score">
         <strong>{t("history.scoreChange", { from: from.score, to: to.score })}</strong>
         <span className="health-delta" data-tone={toneOf(delta)}>

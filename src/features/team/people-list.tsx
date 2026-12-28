@@ -74,7 +74,7 @@ export function PeopleList({ me, members, invites, clients, resending, onEdit, o
             key={i.id}
             avatar={
               <span className="team-invited">
-                <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
+                <Mail size={20} aria-hidden="true" />
               </span>
             }
             title={<ProtectedEmailText address={i.email} />}

@@ -43,7 +43,7 @@ export function GooglePostPreview({ phase, editor, posts, data, texts, card }: {
         <div className="cx-post-dialog-head">
           <h3 id="postagem-confirmar-titulo" className="oml-h2">{texts.confirmTitle}</h3>
           <button type="button" className="oml-btn3" aria-label={texts.cancel} disabled={pending} onClick={close}>
-            <X size={18} strokeWidth={1.5} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
         <p id="postagem-confirmar-texto" className="cx-post-hint">

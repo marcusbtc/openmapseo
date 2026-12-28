@@ -62,7 +62,7 @@ export function MonthGrid({ setup, calendar, postsInMonth }: Props) {
             <span className="oml-mono ap-cal-num">{Number(day.slice(8))}</span>
             {day >= today ? (
               <button type="button" className="ap-day-add" aria-label={t("dash.writeForDay", { day: shortDay(day, locale) })} onClick={() => goTo("escrever", null, { day })}>
-                <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
+                <Plus size={16} aria-hidden="true" />
               </button>
             ) : null}
             {posts.map((item) => (

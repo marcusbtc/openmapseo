@@ -136,7 +136,7 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
     <article id={`wh-${row.id}`} className="oml-card wh-endpoint" data-kind={row.kind} data-active={row.active ? "yes" : "no"} aria-label={row.name || row.urlHint}>
       <div className="wh-head">
         <span className="al-icon" aria-hidden="true">
-          <Icon size={16} strokeWidth={1.8} />
+          <Icon size={16} />
         </span>
         <span className="oml-col wh-title">
           <span className="oml-row wh-badges">
@@ -249,7 +249,7 @@ function AddDestination({ texts, canAdd, startKind }: { texts: WebhookTexts; can
             return (
               <label key={option} className="oml-tile oml-choice oml-choice-row wh-kind">
                 <input type="radio" name="kind" value={option} checked={kind === option} onChange={() => setKind(option)} />
-                <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                <Icon size={20} aria-hidden="true" />
                 <span className="oml-col wh-title">
                   <span className="oml-h3">{texts.kinds[option]}</span>
                   <span className="oml-s">{texts.kindHint[option]}</span>

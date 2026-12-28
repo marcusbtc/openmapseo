@@ -14,7 +14,7 @@ function PaceLine({ pace, t }: { pace: Pace; t: PostTexts }) {
   const Icon = PACE_ICONS[pace];
   return (
     <p className="pa-pace" data-pace={pace}>
-      <Icon size={16} strokeWidth={2} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" />
       {t(`pace.${pace}`)}
     </p>
   );

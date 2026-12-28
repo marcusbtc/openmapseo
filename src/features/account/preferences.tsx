@@ -40,7 +40,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
       </h2>
       <div className="ma-row">
         <span className="ma-icon">
-          <Languages size={18} strokeWidth={1.75} aria-hidden="true" />
+          <Languages size={20} aria-hidden="true" />
         </span>
         <span className="ma-row-text">
           <strong>{t("language")}</strong>
@@ -56,7 +56,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
       </div>
       <div className="ma-row">
         <span className="ma-icon">
-          <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
+          <Mail size={20} aria-hidden="true" />
         </span>
         <span className="ma-row-text">
           <strong id="ma-email">{t("email")}</strong>

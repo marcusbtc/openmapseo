@@ -11,7 +11,7 @@ function Gained({ gained, t }: { gained: number; t: RankTexts }) {
   const Arrow = gained > 0 ? ArrowUp : ArrowDown;
   return (
     <p className="rk-gained" data-direction={gained > 0 ? "up" : "down"}>
-      <Arrow size={15} strokeWidth={2.2} aria-hidden="true" />
+      <Arrow size={16} aria-hidden="true" />
       {gained > 0 ? t("gained", { n: gained }) : t("lost", { n: -gained })}
     </p>
   );

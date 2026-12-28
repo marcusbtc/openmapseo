@@ -74,7 +74,7 @@ function PostPreview({ business, calendar }: { business: string; calendar: PostC
             <span className="oml-s">{[texts.type[fields.type], fields.day ? shortDay(fields.day, locale) : null].filter(Boolean).join(" · ")}</span>
           </span>
         </span>
-        <PostThumb post={{ tipo: fields.type, imageUrl: fields.imageUrl ?? undefined }} size={40} />
+        <PostThumb post={{ tipo: fields.type, imageUrl: fields.imageUrl ?? undefined }} />
         <span className="oml-h3">{fields.title || t("previewTitle")}</span>
         <p className="oml-p ap-preview-text">{fields.text || t("previewText")}</p>
         {fields.ctaType !== "nenhum" ? <span className="ap-preview-cta">{texts.cta[fields.ctaType]}</span> : null}

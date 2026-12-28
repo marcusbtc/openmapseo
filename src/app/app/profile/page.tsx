@@ -86,7 +86,7 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
         <BusinessSelect />
         {card.mapsLink ? (
           <a className="oml-btn2" href={card.mapsLink} target="_blank" rel="noopener noreferrer" aria-label={t("openMaps", { name: card.name })}>
-            <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
+            <ExternalLink size={16} aria-hidden="true" />
             {t("openMapsShort")}
           </a>
         ) : null}

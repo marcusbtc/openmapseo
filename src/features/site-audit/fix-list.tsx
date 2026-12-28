@@ -29,7 +29,7 @@ export function AuditFixes({ view, reading, copy, t, ts, language }: { view: Aud
             return (
               <li key={check.id} id={fixId(check.id)} className="site-fix" data-state={CHECK_STATE_ATTR[check.state]}>
                 <span className="site-fix-icon">
-                  <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                  <Icon size={20} aria-hidden="true" />
                 </span>
                 <span className="site-fix-text">
                   <strong>{fixTitleOf(check, t, language)}</strong>
@@ -46,7 +46,7 @@ export function AuditFixes({ view, reading, copy, t, ts, language }: { view: Aud
           <ul className="site-closed">
             {closed.map((check) => (
               <li key={check.id} data-state={CHECK_STATE_ATTR[check.state]}>
-                <StateIcon state={visualState(check)} size={14} />
+                <StateIcon state={visualState(check)} size={16} />
                 <span>{detailOf(check, t, language)}</span>
               </li>
             ))}

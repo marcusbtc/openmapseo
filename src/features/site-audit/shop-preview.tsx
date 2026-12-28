@@ -51,8 +51,8 @@ export function ShopPreview({ sample, ...preview }: PreviewProps & { sample: Pro
   return (
     <SiteWindow site={site} label={t("shopPreviewLabel")} parts={parts}>
       <Slot id="breadcrumb" className="site-crumbs" parts={parts}>
-        <House size={14} strokeWidth={1.8} aria-hidden="true" />
-        <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
+        <House size={16} aria-hidden="true" />
+        <ChevronRight size={16} aria-hidden="true" />
         <span className="site-crumb">{name}</span>
         {seen("breadcrumb")}
         {gain("breadcrumb")}
@@ -74,7 +74,7 @@ export function ShopPreview({ sample, ...preview }: PreviewProps & { sample: Pro
           <p className="site-name">{name}</p>
           <Price sample={sample} t={t} language={language} />
           <span className="site-buy" aria-hidden="true">
-            <ShoppingBag size={15} strokeWidth={1.9} />
+            <ShoppingBag size={16} />
             <i />
           </span>
           <Slot id="copy" className="site-copy" parts={parts}>
@@ -92,7 +92,7 @@ export function ShopPreview({ sample, ...preview }: PreviewProps & { sample: Pro
           ? seen("policies")
           : POLICIES.map(({ field, icon: Icon }) => (
               <Fact key={field} lost={lostPolicies.includes(field)}>
-                <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 {t(lostPolicies.includes(field) ? `policyMissing.${field}` : `policyLabel.${field}`)}
                 <Mark lost={lostPolicies.includes(field)} />
               </Fact>

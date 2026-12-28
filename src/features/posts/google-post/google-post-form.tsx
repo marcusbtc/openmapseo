@@ -23,7 +23,7 @@ export function GooglePostForm({ phase, editor, texts }: { phase: Extract<Phase,
       <div className="cx-post-dialog-head">
         <h3 id="postagem-editar-titulo" className="oml-h2">{phase.target === "novo" ? texts.new : texts.editTitle}</h3>
         <button type="button" className="oml-btn3" aria-label={texts.cancel} disabled={pending} onClick={close}>
-          <X size={18} strokeWidth={1.5} aria-hidden="true" />
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
       <label className="oml-lb">

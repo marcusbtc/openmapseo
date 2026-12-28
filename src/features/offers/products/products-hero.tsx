@@ -82,7 +82,7 @@ function Queue({ queue, shown, choose }: { queue: OfferItem[]; shown: OfferItem 
             <li key={item.id}>
               <button type="button" className="shelf-queue-item" aria-pressed={item.id === shown?.id} onClick={() => choose(item.id)}>
                 <span className="shelf-thumb">
-                  <ProductPhoto photo={item.photo} icon={18} />
+                  <ProductPhoto photo={item.photo} icon={20} />
                 </span>
                 <span className="shelf-queue-text">
                   <strong>{item.name}</strong>

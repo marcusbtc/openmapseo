@@ -22,13 +22,13 @@ export async function ElsewhereCard({ people }: { people: number }) {
           <li key={href}>
             <Link href={href} className="set-link">
               <span className="set-link-icon">
-                <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                <Icon size={20} aria-hidden="true" />
               </span>
               <span className="set-link-text">
                 <strong>{name}</strong>
                 <span>{about}</span>
               </span>
-              <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" />
+              <ChevronRight size={16} aria-hidden="true" />
             </Link>
           </li>
         ))}

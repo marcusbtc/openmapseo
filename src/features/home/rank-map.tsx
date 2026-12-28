@@ -57,7 +57,7 @@ export function RankMap({ maps }: { maps: RankMapView[] }) {
           <p className="db-percent">{reading.percent}</p>
           <p className="db-percent-text">{t("mapSentence")}</p>
           <p className="db-quiet db-since" data-direction={reading.direction}>
-            {Arrow ? <Arrow size={14} strokeWidth={2} aria-hidden="true" /> : null}
+            {Arrow ? <Arrow size={16} aria-hidden="true" /> : null}
             {reading.note}
           </p>
         </div>

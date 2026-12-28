@@ -20,10 +20,10 @@ export function StatusChip({ status, label }: { status: PostStatus; label: strin
 }
 
 export function StatusIcon({ status }: { status: PostStatus }) {
-  if (status === "approved") return <Check size={16} strokeWidth={1.5} aria-hidden="true" />;
-  if (status === "scheduled") return <Clock size={16} strokeWidth={1.5} aria-hidden="true" />;
-  if (status === "published") return <CheckCheck size={16} strokeWidth={1.5} aria-hidden="true" />;
-  if (status === "failed") return <TriangleAlert size={16} strokeWidth={1.5} aria-hidden="true" />;
-  if (status === "paused") return <CirclePause size={16} strokeWidth={1.5} aria-hidden="true" />;
+  if (status === "approved") return <Check size={16} aria-hidden="true" />;
+  if (status === "scheduled") return <Clock size={16} aria-hidden="true" />;
+  if (status === "published") return <CheckCheck size={16} aria-hidden="true" />;
+  if (status === "failed") return <TriangleAlert size={16} aria-hidden="true" />;
+  if (status === "paused") return <CirclePause size={16} aria-hidden="true" />;
   return null;
 }

@@ -55,7 +55,7 @@ function EmailRow({ email }: { email: EmailView }) {
   const detail = !email.ready ? t("emailOff") : email.recipients.length ? email.recipients.join(", ") : t("noRecipients");
   return (
     <Row
-      icon={<Mail size={16} strokeWidth={1.8} />}
+      icon={<Mail size={16} />}
       name={t("channel.email")}
       state={state}
       detail={detail}
@@ -104,7 +104,7 @@ function HookRow({ hook }: { hook: HookView }) {
   const last = !hook.last ? t("neverSent") : hook.last.status === "delivered" ? t("lastDelivered", { when: hook.last.when }) : t("lastFailed", { when: hook.last.when, code: hook.last.code ?? 0 });
   return (
     <Row
-      icon={<Icon size={16} strokeWidth={1.8} />}
+      icon={<Icon size={16} />}
       name={hook.name || kinds(hook.kind)}
       state={hook.active ? { tone: "ok", text: t("on") } : { tone: undefined, text: t("paused") }}
       detail={hook.urlHint}
@@ -146,7 +146,7 @@ export function Destinations({ email, hooks, canAdd }: { email: EmailView; hooks
               const Icon = KIND_ICONS[kind];
               return (
                 <Link key={kind} href={`${WEBHOOKS_ROUTE}?kind=${kind}`} className="oml-btn2 oml-sm">
-                  <Icon size={14} strokeWidth={1.8} aria-hidden="true" />
+                  <Icon size={16} aria-hidden="true" />
                   {kinds(kind)}
                 </Link>
               );

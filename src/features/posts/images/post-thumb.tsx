@@ -12,7 +12,7 @@ export function PostThumb({ post, size = 20 }: { post: Pick<Post, "tipo" | "imag
         // eslint-disable-next-line @next/next/no-img-element
         <img src={post.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
       ) : (
-        <Icon size={size} strokeWidth={1.5} aria-hidden="true" />
+        <Icon size={size} aria-hidden="true" />
       )}
     </span>
   );

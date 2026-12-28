@@ -49,7 +49,7 @@ export function ProductCards({ overview, products, locked }: { overview: Product
           {current === "all" && !search && visible.length === found.length ? (
             <li>
               <button type="button" className="shelf-add" onClick={() => products.edit(null)} disabled={locked}>
-                <Plus size={22} strokeWidth={1.6} aria-hidden="true" />
+                <Plus size={20} aria-hidden="true" />
                 {t("add")}
               </button>
             </li>
@@ -76,7 +76,7 @@ function ProductCard({ item, products, locked }: { item: OfferItem; products: Pr
   return (
     <li className="shelf-card" data-state={state}>
       <div className="shelf-card-photo">
-        <ProductPhoto photo={item.photo} icon={26} />
+        <ProductPhoto photo={item.photo} icon={24} />
         {item.photo ? null : <span>{t("photoAdd")}</span>}
       </div>
       <div className="shelf-card-body">

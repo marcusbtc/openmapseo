@@ -28,7 +28,7 @@ function Sent({ email, origin, again }: { email: string; origin: BugScreen | nul
   return (
     <section className="bug-sent" role="status">
       <span className="bug-sent-mark" aria-hidden="true">
-        <Check size={26} strokeWidth={2.5} />
+        <Check size={24} />
       </span>
       <h2 className="bug-sent-title">{t("doneTitle")}</h2>
       <p className="bug-sent-text">{t.rich("doneText", { email, address: protectedAddress })}</p>
@@ -88,7 +88,7 @@ function Form({ email, details, origin, lockout, again }: BugReportProps & { aga
         </label>
         <div className="bug-attach">
           <label className="oml-btn2 bug-attach-button">
-            <ImagePlus size={16} strokeWidth={1.75} aria-hidden="true" />
+            <ImagePlus size={16} aria-hidden="true" />
             {t(shot ? "screenshotChange" : "screenshotAdd")}
             <input
               type="file"
@@ -101,7 +101,7 @@ function Form({ email, details, origin, lockout, again }: BugReportProps & { aga
           </label>
           {shot ? (
             <button type="button" className="oml-btn3" onClick={remove}>
-              <X size={16} strokeWidth={1.75} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
               {t("screenshotRemove")}
             </button>
           ) : (

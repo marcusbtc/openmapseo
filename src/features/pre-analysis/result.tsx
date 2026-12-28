@@ -25,11 +25,11 @@ function ViewChoice({ clientView, setClientView, t }: { clientView: boolean; set
     <div className="cx-pre-view">
       <div className="oml-seg" role="group" aria-label={t("view.label")} aria-describedby={hintId}>
         <button type="button" aria-pressed={!clientView} onClick={() => setClientView(false)}>
-          <Eye size={15} strokeWidth={1.8} aria-hidden="true" />
+          <Eye size={16} aria-hidden="true" />
           {t("view.all")}
         </button>
         <button type="button" aria-pressed={clientView} onClick={() => setClientView(true)}>
-          <EyeOff size={15} strokeWidth={1.8} aria-hidden="true" />
+          <EyeOff size={16} aria-hidden="true" />
           {t("view.client")}
         </button>
       </div>
@@ -48,7 +48,7 @@ function OpenItems({ checklist, clientView, t }: { checklist: PreAnalysisView["c
   if (clientView) {
     return (
       <div className="oml-soft cx-pre-hidden">
-        <Lock size={18} strokeWidth={1.8} aria-hidden="true" />
+        <Lock size={20} aria-hidden="true" />
         <p className="oml-p">
           <strong>{t("improve.hidden", { n: total })}</strong>
           <span>{t("improve.hiddenNote")}</span>
@@ -119,7 +119,7 @@ export function PreAnalysisResult({
           </div>
           {saved ? (
             <Link className="oml-btn3 cx-pre-back" href={forView(PRE_ANALYSIS_PATH, hidden)}>
-              <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
+              <ArrowLeft size={16} aria-hidden="true" />
               {t("back")}
             </Link>
           ) : null}

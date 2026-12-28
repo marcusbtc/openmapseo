@@ -32,7 +32,7 @@ function MarketChoice({ market, onChange, t }: { market: SearchMarket; onChange:
             <label key={option} className="pk-market-option">
               <input type="radio" name="market" value={option} checked={market === option} onChange={() => onChange(option)} />
               <span className="oml-tile oml-choice oml-choice-row pk-market-card">
-                <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                <Icon size={20} aria-hidden="true" />
                 <span className="pk-market-text">
                   <span className="pk-market-name">{t[name]}</span>
                   <span className="oml-hint">{t[hint]}</span>

@@ -42,7 +42,7 @@ export async function OtherConnections({ accountId }: { accountId: string }) {
           <li key={key}>
             <Link className="oml-card oml-compact cn-link" href={href} data-connection={key}>
               <span className="oml-tile-icon" aria-hidden="true">
-                <Icon size={16} strokeWidth={1.75} />
+                <Icon size={16} />
               </span>
               <strong className="oml-h3">{t(`tool.${key}.title`)}</strong>
               <span className="oml-s">{t(`tool.${key}.body`)}</span>

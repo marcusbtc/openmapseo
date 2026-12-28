@@ -1,4 +1,4 @@
-import { Check, ListChecks } from "lucide-react";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -12,12 +12,7 @@ export async function PlanCard({ plan }: { plan: OpenPlan }) {
   return (
     <section className="oml-card oml-compact" aria-labelledby="in-plan-h">
       <div className="oml-row in-plan-head">
-        <h2 id="in-plan-h" className="oml-h2 oml-section-title">
-          <span className="oml-section-icon" aria-hidden="true">
-            <ListChecks size={15} strokeWidth={1.8} />
-          </span>
-          {t("home.title")}
-        </h2>
+        <h2 id="in-plan-h" className="oml-h2">{t("home.title")}</h2>
         <span className="oml-s">{t("home.progress", { done: plan.done, total: plan.steps.length })}</span>
         <span className="oml-row in-plan-end">
           <Link className="oml-btn3 oml-sm" href="/setup/plan">
@@ -36,7 +31,7 @@ export async function PlanCard({ plan }: { plan: OpenPlan }) {
           return (
             <li key={step.tool} className="oml-li in-step">
               <span className="in-step-num" data-state={step.done ? "done" : i === next ? "current" : "later"} aria-hidden="true">
-                {step.done ? <Check size={16} strokeWidth={2} /> : i + 1}
+                {step.done ? <Check size={16} /> : i + 1}
               </span>
               <div className="oml-col in-step-text">
                 <span className="in-strong">{title}</span>

@@ -29,7 +29,7 @@ export function ClientShare({ clientId, url }: { clientId: string; url: string |
   if (!url)
     return (
       <button type="button" className="oml-btn" onClick={share} disabled={pending} aria-busy={pending}>
-        <Link2 size={16} strokeWidth={1.75} aria-hidden="true" />
+        <Link2 size={16} aria-hidden="true" />
         {t("share")}
       </button>
     );
@@ -37,10 +37,10 @@ export function ClientShare({ clientId, url }: { clientId: string; url: string |
     <>
       <a className="oml-btn2" href={url} target="_blank" rel="noopener">
         {t("open")}
-        <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+        <ArrowUpRight size={16} aria-hidden="true" />
       </a>
       <button type="button" className="oml-btn2" onClick={() => copy(url)}>
-        <Copy size={16} strokeWidth={1.75} aria-hidden="true" />
+        <Copy size={16} aria-hidden="true" />
         {t("copy")}
       </button>
     </>

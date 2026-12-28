@@ -41,11 +41,11 @@ export function ClientCard({ card, url, profiles, t, locale }: { card: ClientCar
         <p className="oml-s cl-places">{placesOf(client, t)}</p>
         <ul className="cl-scores">
           <li>
-            <Star size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Star size={16} aria-hidden="true" />
             {rating ? t("ratingOf", { rating, n: summary.reviews }) : t("noRating")}
           </li>
           <li>
-            <Activity size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Activity size={16} aria-hidden="true" />
             {summary.health === null ? t("noHealth") : t("healthOf", { n: summary.health })}
           </li>
         </ul>

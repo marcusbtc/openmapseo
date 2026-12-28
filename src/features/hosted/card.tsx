@@ -34,7 +34,7 @@ async function AccountFacts({ view, account }: { view: HostedView; account: Host
           <span className="oml-row">
             {t("card.balance", { n: view.balance })}
             <a className="oml-btn2 oml-sm" href={account.buyUrl} target="_blank" rel="noreferrer">
-              {t("card.buy")} <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
+              {t("card.buy")} <ExternalLink size={16} aria-hidden="true" />
             </a>
           </span>
         </Fact>

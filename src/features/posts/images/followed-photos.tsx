@@ -36,7 +36,7 @@ export function FollowedPhotos({ photos, chosen, max, single, disabled, errorTex
                 <img src={url} alt="" referrerPolicy="no-referrer" />
                 {on ? (
                   <span className="pi-photo-mark">
-                    <Check size={12} strokeWidth={3} aria-hidden="true" />
+                    <Check size={16} aria-hidden="true" />
                   </span>
                 ) : null}
               </button>
@@ -56,7 +56,7 @@ export function FollowedPhotos({ photos, chosen, max, single, disabled, errorTex
                 if (file) add(file);
               }}
             />
-            <Plus size={18} strokeWidth={1.6} aria-hidden="true" />
+            <Plus size={20} aria-hidden="true" />
             {t(adding ? "addingPhoto" : "addPhoto")}
           </label>
         </li>

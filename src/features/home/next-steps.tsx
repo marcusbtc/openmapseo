@@ -44,7 +44,7 @@ export async function NextSteps({ steps, ago }: { steps: Step[]; ago: (date: Dat
           return (
             <li key={title} className="db-step">
               <span className="db-step-icon" data-kind={step.kind} aria-hidden="true">
-                <Icon size={16} strokeWidth={1.75} />
+                <Icon size={16} />
               </span>
               <span className="db-step-text">
                 <strong>{title}</strong>

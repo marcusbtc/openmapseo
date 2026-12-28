@@ -2,7 +2,7 @@
 
 One set of tokens. Public pages and the signed-in shell read them from `src/ui/styles/tokens.css`. The scales were read from the ten palette photos (Paper through Crimson). Do not add a second palette.
 
-The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a light work area. The page sits on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a soft navy shadow instead of a border, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the current menu item, the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links use navy, never the pear. Focus uses navy on light and the pear on navy. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist: body at 400, controls at 500, headings and numbers at 600. Only short labels over a value, a list or a column (menu group names, table heads, fact names) are 11px uppercase; everything else is in sentence case. Numbers (`oml-num`, `oml-pin`, `oml-mono`) stay in Geist Mono.
+The signed-in app puts a navy menu (`--color-navy-side` `#061d33`) beside a light work area. The page sits on `--color-page` `#F6F7F2`, cards are ghost white `#FEFFFA` with a soft navy shadow instead of a border, and navy `#092742` is the ink. Neon pear `#D1E231` is the one accent: the single main action of a screen (navy text on it), the current menu item, the health ring and the logo dot. A screen has one pear button; every other action is a secondary button. Links use navy, never the pear. Focus uses navy on light and the pear on navy. Rank 1 to 3 and success use Sage, the middle rank and warnings use Amber, a bad rank and errors use Crimson. Text is Geist: body at 400, controls at 500, headings and numbers at 600. Every label is in sentence case, also over a value, a list or a column: 12px at 500. Big numbers (`oml-num`, a score, a balance) are in Geist. Geist Mono is for code and for small figures that line up in a table, a chart or a map pin (`oml-mono`, `oml-pin`).
 
 A top bar (`cx-topbar`, `src/features/shell/topbar.tsx`) sits over every screen. It names the section and the screen, shows the business in use, opens the command palette (⌘K or Ctrl K) and shows the credit balance.
 
@@ -65,15 +65,27 @@ The app has one theme, so these values are fixed.
 | `--text-xs` | `12px` |
 | `--text-sm` | `13px` |
 | `--text-base` | `14px` |
-| `--text-md` | `15px` |
 | `--text-lg` | `16px` |
-| `--text-xl` | `18px` |
 | `--text-2xl` | `20px` |
+| `--text-3xl` | `28px`: a number on a card, and the short sentence of a navy card |
+| `--text-4xl` | `48px`: the one number that a screen is about |
 | `--text-title` | `32px` |
 | `--text-title-small` | `26px`: the `h1` of a signed-in screen |
 | `--text-display` | `clamp(40px, 3.9vw, 56px)`: the sign-in title |
 
-Text under 12px is at least weight 500. Code, `pre` and `kbd` use Geist Mono, which has a slashed zero. A paragraph that opens with a quote mark takes `hang-quote`, so the mark hangs outside the text edge. Selected text is pear with navy ink. Buttons stay on one line.
+These are all the sizes of the app. The only text under 12px is "20+" in the small pins of a dense grid. Code, `pre` and `kbd` use Geist Mono, which has a slashed zero. A paragraph that opens with a quote mark takes `hang-quote`, so the mark hangs outside the text edge. Selected text is pear with navy ink. Buttons stay on one line.
+
+## Icons
+
+Icons come from Lucide in three sizes. The stylesheet sets the line from the size, so the line looks equally thick in all of them, and a screen never passes `strokeWidth`. `src/ui/styles/icons.test.ts` checks both.
+
+| Size | Line | Where |
+|---|---|---|
+| 16px | 2 | Beside text: buttons, links, labels, chips |
+| 20px | 1.75 | In the menu, and alone in a square of a row |
+| 24px | 1.5 | In an empty space, such as a missing photo |
+
+The title of a section has no icon. The words already say what the section is.
 
 ## Space
 
@@ -167,7 +179,7 @@ Every signed-in screen is built from these classes. `src/ui/styles/oml.css` impo
 | Main button | `oml-btn` (small: `oml-sm`); a destructive confirm is `oml-btn oml-danger` |
 | Secondary button | `oml-btn2` outlined for an action of its own, `oml-btn3` with a quiet fill for a minor one beside it; `oml-btn3 oml-wrap` wraps, left aligned |
 | Switch | `oml-switch` on a checkbox or on a `role="switch"` button |
-| Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px) |
+| Number | `oml-num` (28px); sizes `oml-num-s` (20px), `oml-num-xl` (48px) |
 | Heading | `oml-h1`, `oml-h2` (`oml-h2-lg` is 20px), `oml-h3` |
 | Tag and chip | `oml-tag`, `oml-chip`; tone with `data-tone` (`"ok"` and `"warn"` on tags, `"ok"`, `"warn"` and `"bad"` on chips); `oml-chip-m` sets 13px text |
 | Table | `table.oml-t` inside `oml-t-scroll`. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/l/xl` (560, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |

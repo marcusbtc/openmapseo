@@ -5,8 +5,8 @@
 .gr-number { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .gr-number-hero { gap: var(--space-1-5); padding: var(--pad-card); background: var(--oml-floor); border-bottom: 1px solid var(--oml-line); }
 .gr .gr-hero-icon { background: var(--color-accent-soft); color: var(--color-navy); }
-.gr .gr-hero-label { font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: var(--oml-t3); }
-.gr .gr-hero-value { font-size: 38px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--color-navy); }
+.gr .gr-hero-label { font-size: var(--text-xs); font-weight: 500; letter-spacing: 0.04em; color: var(--oml-t3); }
+.gr .gr-hero-value { font-size: var(--text-4xl); font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--color-navy); }
 .gr .gr-hero-count { color: var(--oml-t2); font-variant-numeric: tabular-nums; }
 .gr-number-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--pad-card); border-bottom: 1px solid var(--oml-line); }
 .gr-number-pair {
@@ -17,8 +17,8 @@
 }
 .gr-number-pair .gr-number:first-child { padding-right: var(--space-3-5); }
 .gr-number-pair .gr-number:last-child { padding-left: var(--space-3-5); border-left: 1px solid var(--oml-line); }
-.gr .gr-number-label { font-size: 11px; font-weight: 500; letter-spacing: 0.03em; color: var(--oml-t3); }
-.gr .gr-number-value { color: var(--color-navy); font-size: 24px; }
+.gr .gr-number-label { font-size: var(--text-xs); font-weight: 500; letter-spacing: 0.03em; color: var(--oml-t3); }
+.gr .gr-number-value { color: var(--color-navy); font-size: var(--text-3xl); }
 .gr-band-block { display: flex; flex-direction: column; gap: var(--space-2-5); padding: var(--space-4) var(--pad-card) var(--space-3); }
 .gr-band-bar {
   display: flex;
@@ -105,7 +105,7 @@
 @media (max-width: 720px) {
   .gr-form, .gr-form > * { width: 100%; flex-basis: auto; }
   .gr .gr-menu-list { right: 0; }
-  .gr-map:not([data-dense="true"]) .cx-grid-dot { width: 28px; height: 28px; font-size: 11px; font-weight: 500; }
+  .gr-map:not([data-dense="true"]) .cx-grid-dot { width: 28px; height: 28px; font-size: var(--text-xs); font-weight: 500; }
   .gr-map:not([data-dense="true"]) .cx-grid-dot[data-center="true"] { width: 32px; height: 32px; }
   .gr-map[data-dense="true"] .cx-grid-dot { width: 16px; height: 16px; font-size: 0; }
   .gr-map[data-dense="true"] .cx-grid-dot[data-center="true"] { width: 20px; height: 20px; }

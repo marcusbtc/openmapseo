@@ -137,7 +137,7 @@ export function AccountMenu({ user, admin = false }: { user: MenuUser; admin?: b
                 <Globe size={16} aria-hidden="true" />
                 {t("language")}
                 <span className="cx-account-value">{LANGUAGE_NAMES[language.selected]}</span>
-                <ChevronRight size={14} aria-hidden="true" />
+                <ChevronRight size={16} aria-hidden="true" />
               </button>
               <span className="cx-account-sep" role="separator" />
               <form action={signOut} onSubmit={() => setSigningOut(true)}>

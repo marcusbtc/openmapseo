@@ -2,7 +2,7 @@
 .cl-card { overflow: hidden; }
 .cl-map { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 164px; padding: var(--pad-card); background: radial-gradient(circle at 78% 50%, var(--color-navy) 0, var(--color-navy-side) 75%); color: var(--color-ghost); }
 .cl-map-text { display: flex; flex-direction: column; min-width: 0; margin: 0; font-size: var(--text-base); line-height: 1.4; }
-.cl-map-text > strong { margin-bottom: var(--space-1); font-size: 48px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.cl-map-text > strong { margin-bottom: var(--space-1); font-size: var(--text-4xl); font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .cl-map-keyword { overflow: hidden; color: var(--navy-300); text-overflow: ellipsis; }
 .cl-map-none { margin: 0; font-size: var(--text-base); color: var(--navy-300); }
 .cl-pins { flex: none; width: 128px; height: 128px; }

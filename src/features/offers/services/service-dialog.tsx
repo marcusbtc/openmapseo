@@ -27,7 +27,7 @@ export function ServiceDialog({ offers, connected, titleId }: { offers: OffersSt
               {editing.id ? ts("editTitle") : ts("newTitle")}
             </h2>
             <button type="button" className="oml-btn3" onClick={close} aria-label={t("close")}>
-              <X size={16} strokeWidth={1.8} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
           {connected && editing.onGoogle ? (
