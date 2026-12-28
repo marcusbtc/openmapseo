@@ -35,6 +35,24 @@ describe("webhook delivery", () => {
     assert.deepEqual(visited, ["hooks.example.com/moved"]);
   });
 
+  it("answers with the status when the receiver cuts its answer or never ends it", { timeout: 5_000 }, async (test) => {
+    const { lookup } = await fakeInternet(test, NAMES, (request, response) => {
+      response.writeHead(200, { "Content-Length": "100" });
+      response.write("a", () => request.url === "/cut" && response.destroy());
+    });
+    const send = pinnedSender(lookup, () => false, 200);
+    for (const url of ["/cut", "/endless"]) assert.deepEqual(await send(message(`http://hooks.example.com${url}`)), { status: 200, error: null, permanent: false });
+  });
+
+  it("gives up on a receiver that sends its headers one byte at a time", { timeout: 5_000 }, async (test) => {
+    const { lookup } = await fakeInternet(test, NAMES, (_request, response) => {
+      response.socket?.write("HTTP/1.1 200 OK\r\nX-Slow: ");
+      const drip = setInterval(() => response.socket?.write("a"), 20);
+      response.socket?.on("close", () => clearInterval(drip));
+    });
+    assert.deepEqual(await pinnedSender(lookup, () => false, 200)(message("http://hooks.example.com/in")), { status: null, error: "timeout", permanent: false });
+  });
+
   it("gives up on a private address and tries again after a DNS failure", async (test) => {
     const { send, visited } = await start(test);
     assert.deepEqual(await send(message("http://nat64.example.com/in")), { status: null, error: "private", permanent: true });
