@@ -5,7 +5,7 @@ import { currentScope, type Scope } from "@/features/team/scope";
 import { db } from "@/platform/db/db";
 import { TranslatableError } from "@/platform/i18n/error";
 
-import { MAIN_FIRST } from "./main-id";
+import { hasBusiness, MAIN_FIRST } from "./main-id";
 
 export type ScopedBusiness = { id: string; name: string; city: string | null; googleLocation: string | null };
 
@@ -55,4 +55,16 @@ export async function businessForAction(profileId: unknown, permission: Permissi
   const scope = await currentScope();
   if (!scope) throw new TranslatableError("servidor.acesso", "semConta");
   return { accountId: scope.accountId, userId: scope.userId, business: await actionBusiness(scope, profileId, permission) };
+}
+
+export async function businessOrNoneForAction(profileId: string | null): Promise<{ accountId: string; profileId: string | null }> {
+  if (profileId !== null) {
+    const { accountId, business } = await businessForAction(profileId);
+    return { accountId, profileId: business.id };
+  }
+  const scope = await currentScope();
+  if (!scope) throw new TranslatableError("servidor.acesso", "semConta");
+  if (!can(scope.role, "escrever")) throw new TranslatableError("servidor.acesso", "semPermissao");
+  if (await hasBusiness(scope.accountId)) throw new TranslatableError("servidor.acesso", "clienteFora");
+  return { accountId: scope.accountId, profileId: null };
 }

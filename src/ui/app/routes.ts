@@ -28,6 +28,7 @@ export const APP_ROUTES: readonly RouteMeta[] = [
   { prefix: "/app/health", labelKey: "nav.health", icon: "activity", groupKey: "nav.groupAnalysis" },
   { prefix: "/app/alerts", labelKey: "nav.alerts", icon: "alert", groupKey: "nav.groupAnalysis" },
   { prefix: "/app/keywords", labelKey: "nav.keywords", icon: "search", groupKey: "nav.groupResearch" },
+  { prefix: "/app/questions", labelKey: "nav.questions", icon: "question", groupKey: "nav.groupResearch" },
   { prefix: "/app/keyword-lists", labelKey: "nav.keywordLists", icon: "list", groupKey: "nav.groupResearch" },
   { prefix: "/app/rankings", labelKey: "nav.rankings", icon: "trend", groupKey: "nav.groupResearch" },
   { prefix: "/app/site-audit", labelKey: "nav.siteAudit", icon: "gauge", groupKey: "nav.groupResearch" },

@@ -87,6 +87,7 @@ function navGroups(t: NavTranslator): NavGroup[] {
       label: t("groupResearch"),
       items: [
         { href: "/app/keywords", label: t("keywords"), icon: "search" },
+        { href: "/app/questions", label: t("questions"), icon: "question" },
         { href: "/app/keyword-lists", label: t("keywordLists"), icon: "list" },
         { href: "/app/rankings", label: t("rankings"), icon: "trend" },
         { href: "/app/site-audit", label: t("siteAudit"), icon: "gauge" },

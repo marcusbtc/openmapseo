@@ -25,6 +25,7 @@ const { competitorsOfBoth } = await import("@/features/competitors/business-worl
 const { domainsOfBoth } = await import("@/features/domain/business-world");
 const { gridsOfBoth } = await import("@/features/grid/business-world");
 const { insightsOfBoth } = await import("@/features/insights/business-world");
+const { questionsOfBoth } = await import("@/features/questions/business-world");
 const { rankingsOfBoth } = await import("@/features/organic-rank/business-world");
 const { linkToGoogle, reviewsInEveryStage } = await import("@/features/reviews/business-world");
 const { auditsOfBoth } = await import("@/features/site-audit/business-world");
@@ -49,6 +50,7 @@ const SCREENS = {
   "/app/posts/analyze": () => import("@/app/app/posts/analyze/page"),
   "/app/products": () => import("@/app/app/products/page"),
   "/app/profile": () => import("@/app/app/profile/page"),
+  "/app/questions": () => import("@/app/app/questions/page"),
   "/app/rankings": () => import("@/app/app/rankings/page"),
   "/app/review-card": () => import("@/app/app/review-card/page"),
   "/app/reviews": () => import("@/app/app/reviews/page"),
@@ -71,6 +73,7 @@ const SHOWS: Partial<Record<keyof typeof SCREENS, string[]>> = {
   "/app/grid": ["latest scan of", "older scan of", "Rival of", "campaign keyword of"],
   "/app/insights": ["search term of"],
   "/app/keywords": ["Trade city of"],
+  "/app/questions": ["asked about"],
   "/app/rankings": ["ranked keyword of"],
   "/app/reviews": ["New client of", "Waiting reply of", "Approved reply of", "Published reply of"],
   "/app/reviews/queue": ["Waiting reply of", "Approved reply of", "Published reply of"],
@@ -92,6 +95,7 @@ const PREPARE: Partial<Record<keyof typeof SCREENS, (world: World) => Promise<vo
   "/app/keywords": async ({ main, second }) => {
     for (const id of [main, second]) await db.googleProfile.update({ where: { id }, data: { city: `Trade city of ${id}` } });
   },
+  "/app/questions": questionsOfBoth,
   "/app/rankings": rankingsOfBoth,
   "/app/reviews": reviewsInEveryStage,
   "/app/reviews/queue": reviewsInEveryStage,

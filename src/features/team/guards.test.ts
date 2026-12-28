@@ -26,6 +26,7 @@ const FROM_ADDRESS: Record<string, string> = {
   "/app/posts": "src/app/app/posts/page.tsx",
   "/app/posts/analyze": "src/app/app/posts/analyze/page.tsx",
   "/app/profile": "src/app/app/profile/page.tsx",
+  "/app/questions": "src/app/app/questions/page.tsx",
   "/app/rankings": "src/app/app/rankings/page.tsx",
   "/app/review-card": "src/app/app/review-card/page.tsx",
   "/app/reviews": "src/app/app/reviews/page.tsx",
@@ -42,7 +43,6 @@ const BUSINESS_ACTIONS = [
   "ai-overview/schedule-actions.ts",
   "ai-prompts/actions.ts",
   "citations/actions.ts",
-  "domain/actions.ts",
   "health/actions.ts",
   "organic-rank/actions.ts",
   "reviews/actions.ts",
@@ -124,7 +124,7 @@ describe("team guards on the pages", () => {
     assert.match(read("src/features/connections/network-actions.ts"), /requireAccountOwner\(/);
     for (const name of ["prepareGooglePost", "publishGooglePost", "listProfilePhotosAction"]) assert.match(read("src/features/posts/google-post/google-actions.ts"), new RegExp(`function ${name}\\([^{]*\\{\\s*const d = await ownerBusiness\\(profileId\\);`), name);
     assert.match(read("src/features/posts/owner.ts"), /hasPermission\("escrever"\)/);
-    assert.match(read("src/features/domain/actions.ts"), /requirePermission\("escrever"\);\s*if \(await hasBusiness\(user\.accountId\)\) throw/);
+    for (const f of ["domain/actions.ts", "questions/actions.ts"]) assert.match(read(`src/features/${f}`), /await businessOrNoneForAction\(profileId\);/, f);
     for (const f of BUSINESS_ACTIONS) assert.match(read(`src/features/${f}`), /businessForAction\(/, f);
     for (const f of ["src/features/grid/actions.ts", "src/features/competitors/actions.ts", "src/features/sentiment/actions.ts"]) assert.match(read(f), /businessForAction\([^)]*, "escrever"\)/, f);
     assert.match(read("src/features/gbp/identity-actions.ts"), /requirePermission\("gerirConta"\)/);

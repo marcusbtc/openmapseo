@@ -103,7 +103,8 @@
         "competitorReviewThemes": "Competitor review themes",
         "aiAnswerClaude": "AI overview check on Claude",
         "aiAnswerPerplexity": "AI overview check on Perplexity",
-        "alertEmail": "Profile alerts, email"
+        "alertEmail": "Profile alerts, email",
+        "questionSearch": "Questions"
       }
     }
   }

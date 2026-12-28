@@ -67,6 +67,7 @@ Coverage:
 | Screen | Question it answers | Numbers come from | Covers |
 | --- | --- | --- | --- |
 | `/app/keywords` | What do people type to find a business like mine? | Saved DataForSEO search volumes | The city and service you type |
+| `/app/questions` | What do people ask Google about this subject, and what do they want? | Saved DataForSEO search. The intent comes from what Google shows on the page: ads, products, a map, direct answers and the titles of the first pages | Any subject |
 | `/app/keyword-lists` | Which keywords do I follow for this client? | The lists you save, with volumes from DataForSEO | Open business |
 | `/app/rankings` | Where does my website rank in Google's organic results? | Saved DataForSEO results | Open business |
 | `/app/site-audit` | What is broken on my website? | Pages the server reads, and PageSpeed. The score covers the six checks against the Google profile, and a second score covers the product pages of an online store. The pages of the site are counted apart, by the worst problem of each one | Open business |

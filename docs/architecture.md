@@ -144,6 +144,7 @@ Every charge and refund goes through `src/features/gbp/charges.ts`, which sends 
 | Keyword gap | `lacunaPalavras` | 5 |
 | Citations | `citacoes` | 8 |
 | Google ranking | `posicaoOrganica` | 3, times the quantity read |
+| Question search, charged only when Google shows questions or related searches | `questionSearch` | 3 |
 | Domain overview | `dominioVisao` | 7 |
 | Domain backlinks | `dominioBacklinks` | 15 |
 | AI overview | `visaoIaBusca` | 2, times the quantity read |
@@ -220,6 +221,7 @@ erDiagram
   Account ||--o{ CompetitorReading : competitorReadings
   Account ||--o{ KeywordGapReading : keywordGapReadings
   Account ||--o{ CitationCheck : citationChecks
+  Account ||--o{ QuestionSearch : questionSearches
   Account ||--o{ DomainAnalysis : domainAnalyses
   Account ||--o{ OrganicRank : organicRanks
   Account ||--o{ AiOverviewCheck : aiOverviewChecks

@@ -77,6 +77,26 @@ model DomainAnalysis {
   @@map("analises_dominio")
 }
 
+model QuestionSearch {
+  id           String   @id @default(cuid())
+  accountId    String   @map("account_id")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileId    String?  @map("profile_id")
+  reference    String
+  subject      String
+  subjectKey   String   @map("subject_key")
+  country      String
+  readingJson  String   @map("reading_json") @db.Text
+  credits      Int      @default(0)
+  costMicroUsd Int      @default(0) @map("cost_micro_usd")
+  doneAt       DateTime @default(now()) @map("done_at")
+
+  @@unique([accountId, reference])
+  @@index([accountId, profileId, subjectKey, doneAt])
+  @@index([accountId, profileId, doneAt])
+  @@map("question_searches")
+}
+
 model KeywordGapReading {
   id               String   @id @default(cuid())
   accountId        String   @map("account_id")
