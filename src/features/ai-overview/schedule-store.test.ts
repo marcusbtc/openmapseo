@@ -158,6 +158,49 @@ describe("AI visibility schedules", () => {
     assert.equal(await readAiSchedule(accountId, profileId), null);
   });
 
+  it("run again with the same key 30 minutes after the worker stopped, and a late end changes nothing", async () => {
+    const { accountId, profileId } = await account();
+    const saved = await saveAiSchedule(accountId, profileId, INPUT, MONDAY);
+    const later = (minutes: number) => () => new Date(saved.nextAt.getTime() + minutes * 60_000);
+    const { check, calls } = fakeCheck();
+    let started = () => {};
+    const checking = new Promise<void>((resolve) => void (started = resolve));
+    let end = () => {};
+    const stopped: Check = (_account, _profile, request) => {
+      calls.push({ accountId, profileId, key: request.key, confirmedCost: request.confirmedCost });
+      started();
+      return new Promise((resolve) => void (end = () => resolve({ ok: false, codigo: "api" })));
+    };
+    const first = runDueAiSchedules({ now: later(1), check: stopped });
+    await checking;
+    assert.equal((await runDueAiSchedules({ now: later(30), check })).ran, 0);
+    assert.equal((await runDueAiSchedules({ now: later(31), check })).ok, 1);
+    end();
+    await first;
+    assert.deepEqual([calls.length, calls[0].key === calls[1].key], [2, true]);
+    const view = await readAiSchedule(accountId, profileId);
+    assert.deepEqual([view?.lastStatus, view?.nextAt.toISOString()], ["ok", "2027-01-04T09:00:00.000Z"]);
+  });
+
+  it("go on with the other accounts when one is deleted during its check", async () => {
+    const [mine, other] = [await account(), await account()];
+    const { nextAt } = await saveAiSchedule(mine.accountId, mine.profileId, INPUT, MONDAY);
+    await saveAiSchedule(other.accountId, other.profileId, INPUT, MONDAY);
+    let checks = 0;
+    const check: Check = async () => {
+      checks += 1;
+      if (checks === 1) await deleteAiSchedule(mine.accountId, mine.profileId);
+      return { ok: false, codigo: "api" };
+    };
+    assert.equal((await runDueAiSchedules({ now: () => nextAt, check })).ran, 2);
+  });
+
+  it("keep one row when the first schedule of a profile is saved twice at once", async () => {
+    const { accountId, profileId } = await account();
+    const saved = await Promise.all([saveAiSchedule(accountId, profileId, INPUT, MONDAY), saveAiSchedule(accountId, profileId, INPUT, MONDAY)]);
+    assert.equal(saved[0].id, saved[1].id);
+  });
+
   it("repeat an AI grid with the schedule, priced into each run, and run it with its own key", async () => {
     const { accountId, profileId } = await account();
     await saveAiSchedule(accountId, profileId, INPUT, MONDAY);
