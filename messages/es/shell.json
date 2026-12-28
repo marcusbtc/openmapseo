@@ -163,7 +163,7 @@
     "viewOnly": {
       "label": "Solo lectura",
       "note": "Puedes ver todo aquí. Para cambiar algo, pide permiso al dueño de la cuenta.",
-      "askManager": "Solo el dueño o un gerente puede hacerlo. Pídeselo."
+      "askManager": "Pídele al dueño o a un gerente que lo resuelva."
     }
   }
 }

@@ -1,5 +1,6 @@
 export const INVITE_COOKIE = "oms_invite";
-export const INVITE_COOKIE_SECONDS = 15 * 60;
+const INVITE_COOKIE_SECONDS = 15 * 60;
+export const INVITE_COOKIE_OPTIONS = { path: "/", maxAge: INVITE_COOKIE_SECONDS, sameSite: "lax", httpOnly: true } as const;
 export const LEGACY_SESSION_COOKIE = "app_sessao";
 
 export function readCookie(header: string | null | undefined, name: string): string | null {

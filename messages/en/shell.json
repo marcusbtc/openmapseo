@@ -163,7 +163,7 @@
     "viewOnly": {
       "label": "View only",
       "note": "You can look at everything here. To change something, ask the owner of the account for permission.",
-      "askManager": "Only the owner or a manager can do this. Ask them."
+      "askManager": "Ask the owner or a manager to do it."
     }
   }
 }

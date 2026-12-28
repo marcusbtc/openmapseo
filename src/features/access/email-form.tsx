@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
 
-import { keepInvite } from "./actions";
-import { checkCode, explainWrongCode, requestCode, type CheckOutcome, type SendOutcome } from "./email-code-client";
+import { checkCode, explainWrongCode, keepInvite, requestCode, type CheckOutcome, type SendOutcome } from "./email-code-client";
 import { EMAIL_CODE_LENGTH, readCode, readEmail } from "@/platform/auth/email-sign-in";
 import { SIGNED_IN_PATH } from "./intent";
 
@@ -207,9 +206,9 @@ function CodeStep({ text, send, sent, onSent, onChangeAddress }: { text: EmailFo
 }
 
 async function sendInvitedCode(invited: InvitedEmail, locale: string): Promise<SendOutcome> {
-  const kept = await keepInvite(invited.token).catch(() => null);
-  if (kept) return requestCode(invited.email, locale);
-  if (kept === false) window.location.reload();
+  const invite = await keepInvite(invited.token);
+  if (invite === "kept") return requestCode(invited.email, locale);
+  if (invite === "gone") window.location.reload();
   return "failed";
 }
 

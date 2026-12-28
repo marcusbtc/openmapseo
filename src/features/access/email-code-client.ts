@@ -20,6 +20,16 @@ export async function requestCode(email: string, locale: string): Promise<SendOu
   }
 }
 
+export async function keepInvite(token: string): Promise<"kept" | "gone" | "failed"> {
+  try {
+    const response = await post(`/invite/${encodeURIComponent(token)}/keep`, {});
+    if (response.ok) return "kept";
+    return response.status === 410 ? "gone" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
 export async function checkCode(email: string, otp: string): Promise<CheckOutcome> {
   try {
     const response = await post(EMAIL_CODE_CHECK_ENDPOINT, { email, otp });

@@ -57,7 +57,7 @@ describe("a link to a screen that the role cannot open", () => {
     for (const role of ["analista", "leitor"] as const) {
       const html = shownTo(role, link);
       assert.doesNotMatch(html, /Connect Google/, role);
-      assert.match(html, /Only the owner or a manager can do this/, role);
+      assert.match(html, /Ask the owner or a manager to do it/, role);
     }
   });
 

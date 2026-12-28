@@ -61,8 +61,17 @@ export function GoogleGapNotice({ gap, google, name, alone, t }: { gap: GoogleGa
   }
   return (
     <div className="oml-notice" data-tone={gap === "dropped" ? "warn" : undefined} data-google-gap={gap}>
-      <p>{text}</p>
-      <ConnectGoogle google={google} t={t} />
+      <OpenOnly
+        to={CONNECT}
+        instead={
+          <p>
+            {text} <AskManager />
+          </p>
+        }
+      >
+        <p>{text}</p>
+        <ConnectGoogle google={google} t={t} />
+      </OpenOnly>
     </div>
   );
 }
