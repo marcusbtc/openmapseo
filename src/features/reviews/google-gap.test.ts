@@ -57,6 +57,8 @@ describe("Reviews without a working Google connection", () => {
   });
 
   it("keeps an error that the notice does not say", () => {
+    assert.equal(errorBesideGap("errors.g_token", "notLinked"), "errors.g_token");
+    assert.equal(errorBesideGap("errors.g_token", "disconnected"), null);
     assert.equal(googleGap({ type: "conectado", local: "x" }, "locations/1"), null);
     assert.equal(errorBesideGap("errors.g_token", "dropped"), null);
     assert.equal(errorBesideGap("errors.g_token", null), "errors.g_token");

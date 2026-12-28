@@ -10,7 +10,7 @@ export type GoogleGap = "dropped" | "disconnected" | "notLinked";
 
 const SAID_BY_THE_GAP: Record<GoogleGap, readonly string[]> = {
   dropped: ["errors.g_token", "errors.sem_google"],
-  disconnected: ["errors.sem_google"],
+  disconnected: ["errors.g_token", "errors.sem_google"],
   notLinked: ["errors.sem_google"],
 };
 

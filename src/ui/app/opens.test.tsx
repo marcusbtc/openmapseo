@@ -45,18 +45,18 @@ const SHOWN_ONLY_TO_WHO_CAN: Record<string, string> = {
 describe("a link to a screen that the role cannot open", () => {
   const link = (
     <OpenOnly to="/app/connections" instead={<AskManager className="oml-s" />}>
-      <a href="/app/connections">Connect Google</a>
+      <button>Connect Google</button>
     </OpenOnly>
   );
 
-  it("is a link for the owner and the manager", () => {
-    for (const role of ["dono", "gerente"] as const) assert.match(shownTo(role, link), /href="\/app\/connections"/, role);
+  it("is there for the owner and the manager", () => {
+    for (const role of ["dono", "gerente"] as const) assert.match(shownTo(role, link), /Connect Google/, role);
   });
 
   it("tells the analyst and the reader whom to ask instead", () => {
     for (const role of ["analista", "leitor"] as const) {
       const html = shownTo(role, link);
-      assert.doesNotMatch(html, /href/, role);
+      assert.doesNotMatch(html, /Connect Google/, role);
       assert.match(html, /Only the owner or a manager can do this/, role);
     }
   });

@@ -122,7 +122,8 @@
   .ap .ap-day-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
   .ap .ap-cal-day > :is(.ap-cal-num, .ap-day-bars) { position: relative; pointer-events: none; }
   .ap .ap-day-bars { display: flex; flex-direction: column; gap: var(--space-0-5); }
-  .ap .ap-day-bar { height: 8px; border-radius: 3px; background: var(--ap-tone); box-shadow: inset 0 0 0 1px var(--ap-edge); }
+  .ap .ap-day-bar { height: 10px; border: 1px solid var(--ap-edge); border-radius: 3px; background: var(--ap-tone); }
+  .ap .ap-day-bar:is([data-status="draft"], [data-status="approved"]) { border-style: dashed; }
   .ap .ap-cal-day[data-today] .ap-cal-num { min-width: 20px; height: 18px; padding: 0 var(--space-1); }
   .ap .ap-cal-foot > p,
   .ap .ap-day-add,
