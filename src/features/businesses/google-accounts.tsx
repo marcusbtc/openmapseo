@@ -39,7 +39,7 @@ export function issueCount(data: AccountsCardData): number {
 function FailureIcon() {
   return (
     <span className="biz-issue-icon" data-tone="bad" aria-hidden="true">
-      <TriangleAlert size={16} strokeWidth={1.75} />
+      <TriangleAlert size={16} />
     </span>
   );
 }
@@ -74,7 +74,7 @@ export function IssueList({ data }: { data: AccountsCardData }) {
       {data.invitations.map((invitation) => (
         <li key={invitation.name} className="biz-issue" data-invitation={invitation.name}>
           <span className="biz-issue-icon" data-tone="warn" aria-hidden="true">
-            <Mail size={16} strokeWidth={1.75} />
+            <Mail size={16} />
           </span>
           <span className="biz-issue-text">
             <strong>{t("invitationTitle", { name: invitation.targetName })}</strong>

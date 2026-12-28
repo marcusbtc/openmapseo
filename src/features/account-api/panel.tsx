@@ -66,7 +66,7 @@ function KeyRow({ accountKey, canEdit, now, confirming, pending, onAskRevoke, on
   return (
     <li className="cx-api-row">
       <span className="cx-api-icon" aria-hidden="true">
-        <KeyRound size={18} strokeWidth={1.8} />
+        <KeyRound size={20} />
       </span>
       <div className="cx-api-row-text">
         <p className="cx-api-name">{accountKey.name}</p>
@@ -151,7 +151,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
         {newKey ? (
           <div className="cx-api-new" role="status">
             <p className="cx-api-new-title">
-              <TriangleAlert size={18} strokeWidth={2} aria-hidden="true" />
+              <TriangleAlert size={20} aria-hidden="true" />
               {t("copyNow")}
             </p>
             <code className="oml-in oml-code oml-code-key">{newKey}</code>

@@ -48,7 +48,7 @@ export function Fact({ lost, children }: { lost: boolean; children: ReactNode })
 
 export function Mark({ lost }: { lost: boolean }) {
   const Icon = lost ? X : Check;
-  return <Icon className="site-mark" size={13} strokeWidth={2.5} aria-hidden="true" />;
+  return <Icon className="site-mark" size={16} aria-hidden="true" />;
 }
 
 const SPEED_SHARE: Record<CheckState, number> = { ok: 100, parcial: 60, falta: 25, sem_dados: 0 };
@@ -71,13 +71,13 @@ export function SiteWindow({ site, label, parts, children }: { site: string; lab
           <i />
         </span>
         <Slot id="https" className="site-address" parts={parts}>
-          <LockIcon size={14} strokeWidth={2} aria-hidden="true" />
+          <LockIcon size={16} aria-hidden="true" />
           <span className="site-domain">{site}</span>
           {seen("https")}
           {gain("https")}
         </Slot>
         <Slot id="speed" className="site-speed" parts={parts}>
-          <Gauge size={14} strokeWidth={2} aria-hidden="true" />
+          <Gauge size={16} aria-hidden="true" />
           {seen("speed")}
           {gain("speed")}
         </Slot>

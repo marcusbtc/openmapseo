@@ -5,7 +5,7 @@
 .cx-reviews-tiles { margin: 0; }
 .cx-reviews-tiles dt { margin: 0; }
 .cx-reviews-value { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
-.cx-reviews-figure { font-size: 28px; line-height: 1.1; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cx-reviews-figure { font-size: var(--text-3xl); line-height: 1.1; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 .cx-reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cx-reviews-card--wide { grid-column: 1 / -1; }

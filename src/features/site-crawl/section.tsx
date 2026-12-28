@@ -48,7 +48,7 @@ function SeverityIcon({ severity, t }: { severity: Severity; t: CrawlTranslator 
   const Icon = SEVERITY_ICON[severity];
   return (
     <span className="sc-severity" data-severity={severity}>
-      <Icon size={16} strokeWidth={2} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" />
       <span className="cx-only-reader">{t(`severity.${severity}`)}</span>
     </span>
   );

@@ -53,7 +53,7 @@ export function ReferencePhotos({ add, remove, initial }: PhotoActions & { initi
             {/* eslint-disable-next-line @next/next/no-img-element -- stored upload */}
             <img src={url} alt={t("profile.referenceAlt", { n: i + 1 })} />
             <button type="button" disabled={working} onClick={() => removeOne(url)} aria-label={t("profile.removeReference", { n: i + 1 })}>
-              <X size={14} strokeWidth={2.2} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
             </button>
           </li>
         ))}
@@ -72,7 +72,7 @@ export function ReferencePhotos({ add, remove, initial }: PhotoActions & { initi
                   if (files.length) addAll(files.slice(0, REFERENCES_MAX - references.length));
                 }}
               />
-              <Plus size={20} strokeWidth={1.6} aria-hidden="true" />
+              <Plus size={20} aria-hidden="true" />
               <span className="cx-only-reader">{working ? t("profile.addingReference") : t("profile.addReference")}</span>
             </label>
           </li>

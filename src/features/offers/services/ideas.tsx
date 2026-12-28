@@ -25,14 +25,14 @@ export function ServiceIdeas({ ideas, onAdd, disabled }: { ideas: readonly Servi
         {ideas.map((idea) => (
           <li key={idea.name}>
             <span className="oml-tile-icon">
-              {idea.source === "profile" ? <BadgeCheck size={15} strokeWidth={1.8} aria-hidden="true" /> : <Search size={15} strokeWidth={1.8} aria-hidden="true" />}
+              {idea.source === "profile" ? <BadgeCheck size={16} aria-hidden="true" /> : <Search size={16} aria-hidden="true" />}
             </span>
             <span className="sv-idea-text">
               <strong>{idea.name}</strong>
               <span>{reason(idea)}</span>
             </span>
             <button type="button" className="oml-btn2 oml-sm" aria-haspopup="dialog" aria-label={ts("addIdea", { name: idea.name })} onClick={() => onAdd(idea.name)} disabled={disabled}>
-              <Plus size={14} strokeWidth={2} aria-hidden="true" />
+              <Plus size={16} aria-hidden="true" />
               {ts("addShort")}
             </button>
           </li>

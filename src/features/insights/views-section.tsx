@@ -13,7 +13,7 @@ export function ViewsSection({ view, meta }: { view: InsightsView; meta: Meta })
           {t("views")}
         </h2>
         <div className="ins-number-line">
-          <span className="oml-num oml-num-l">{n(i.current.vistas)}</span>
+          <span className="oml-num">{n(i.current.vistas)}</span>
           {compare ? <Variation current={i.current.vistas} previous={i.previous.vistas} t={t} language={language} shape="chip" /> : null}
         </div>
         {compare ? <p className="oml-s">{t("vsBefore", { n: n(i.previous.vistas), days: i.days })}</p> : null}

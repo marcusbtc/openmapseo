@@ -99,7 +99,7 @@ export function ListingPreview({ name, profile, items, rating, linked, t }: { na
       <div className="health-listing-face">
         <div className="health-mosaic">
           <Slot id="capa" item={cover} linked={linked} className="health-photo health-photo-cover">
-            {cover?.state === "ok" ? <Storefront /> : <ItemIcon id="capa" size={22} />}
+            {cover?.state === "ok" ? <Storefront /> : <ItemIcon id="capa" size={20} />}
             <span className="health-photo-name">{t("item.capa")}</span>
             <Gain item={cover} t={t} />
           </Slot>
@@ -116,14 +116,14 @@ export function ListingPreview({ name, profile, items, rating, linked, t }: { na
         <p className="health-listing-name">{name}</p>
         {profile ? (
           <Slot id="reivindicado" item={claimed} linked={linked} className="health-claimed">
-            <ItemIcon id="reivindicado" size={15} />
+            <ItemIcon id="reivindicado" size={16} />
             <span>{claimed ? t(`detail.${claimed.detail.key}`) : `${t("item.reivindicado")}: ${t("listing.unknown")}`}</span>
             <Gain item={claimed} t={t} />
           </Slot>
         ) : null}
         {rating ? (
           <p className="health-listing-rating" data-rated={profile && profile.googleRating !== null ? "" : undefined}>
-            <Star size={14} strokeWidth={0} fill="currentColor" aria-hidden="true" />
+            <Star size={16} strokeWidth={0} fill="currentColor" aria-hidden="true" />
             <span>{rating}</span>
           </p>
         ) : null}

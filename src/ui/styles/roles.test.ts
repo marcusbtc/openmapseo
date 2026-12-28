@@ -97,4 +97,17 @@ describe("one value for each role", () => {
       [],
     );
   });
+
+  it("a label is normal text; only the first letter of a date may be made a capital", () => {
+    const capitals = files.filter((file) => /(?<!::first-letter) \{[^}]*text-transform: uppercase/.test(readFileSync(join(root, file), "utf8")));
+    assert.deepEqual(capitals, []);
+  });
+
+  it("the number font is for small figures in a row, a chart or code, never for a big number", () => {
+    const big = /font-size: var\(--text-(2xl|3xl|4xl|title|title-small|display)\)/;
+    const wrong = files.filter((file) => (readFileSync(join(root, file), "utf8").match(/\{[^{}]*\}/g) ?? []).some((rule) => rule.includes("var(--font-number)") && big.test(rule)));
+    assert.deepEqual(wrong, []);
+    const shared = readFileSync(join(root, "src/ui/styles/oml/page.css"), "utf8");
+    assert.doesNotMatch(/\.oml-num \{[^}]*\}/.exec(shared)![0], /font-number/);
+  });
 });

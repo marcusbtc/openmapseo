@@ -28,7 +28,7 @@ export async function ServerSetup({ service }: { service: ServerServiceId }) {
       <li>
         <p>{t(`service.${service}.getKey`)}</p>
         <a href={link} target="_blank" rel="noreferrer" className="oml-btn2 oml-sm">
-          {t("openProvider", { name })} <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
+          {t("openProvider", { name })} <ExternalLink size={16} aria-hidden="true" />
         </a>
       </li>
       {service === "google" ? (

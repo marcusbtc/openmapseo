@@ -76,7 +76,7 @@ export default async function ClientReportPage({ params, searchParams }: Props) 
         <nav className="cr-bar">
           <BrandMark brand={brand} />
           <a className="cr-pdf" href={`/report/${encodeURIComponent(token)}/pdf`}>
-            <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Download size={16} aria-hidden="true" />
             {t("downloadPdf")}
           </a>
         </nav>

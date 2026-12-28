@@ -32,7 +32,7 @@ function ClientCard({ profile }: { profile: BrandedProfile }) {
           ) : started ? (
             <span aria-hidden="true">{initials(profile.name)}</span>
           ) : (
-            <Plus size={20} strokeWidth={1.6} aria-hidden="true" />
+            <Plus size={20} aria-hidden="true" />
           )}
         </span>
         <span className="br-client-name">

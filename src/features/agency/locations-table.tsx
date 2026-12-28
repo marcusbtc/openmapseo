@@ -91,7 +91,7 @@ export function LocationsTable({
                 ) : (
                   <span className="oml-col">
                     <span className="lc-strong lc-rating">
-                      <Star size={13} fill="var(--color-star)" stroke="var(--color-star)" aria-hidden="true" />
+                      <Star size={16} fill="var(--color-star)" stroke="var(--color-star)" aria-hidden="true" />
                       {num.format(l.rating)}
                     </span>
                     <span className="oml-s">{t("reviews", { n: (l.reviewCount ?? 0).toLocaleString(locale) })}</span>

@@ -16,7 +16,7 @@
 .oml-t-scroll:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
 table.oml-t { width: 100%; border-collapse: collapse; font-size: var(--text-base); }
 table.oml-t th { text-align: left; font-weight: 500; font-size: var(--text-sm); color: var(--oml-ink); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--oml-line); }
-table.oml-t thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--oml-t3); white-space: nowrap; }
+table.oml-t thead th { font-size: var(--text-xs); color: var(--oml-t3); white-space: nowrap; }
 table.oml-t tbody tr:last-child th { border-bottom: 0; }
 table.oml-t td { padding: var(--space-2-5) var(--space-3); border-bottom: 1px solid var(--oml-line); vertical-align: middle; }
 table.oml-t tbody tr:last-child td { border-bottom: 0; }
@@ -41,6 +41,6 @@ table.oml-t.oml-t-open tbody tr:last-child > * { border-bottom: 0; }
   border-radius: var(--radius-pill);
   background: var(--oml-washed);
   font-weight: 500;
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   flex: none;
 }

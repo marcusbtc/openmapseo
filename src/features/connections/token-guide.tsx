@@ -40,7 +40,7 @@ function GuideFeedback({ testResult, saveError }: { testResult: ConnectionTestRe
     <div aria-live="polite">
       {testResult ? (
         <p className="oml-notice" data-tone={testResult.ok ? "ok" : "bad"}>
-          {testResult.ok ? <Check size={17} strokeWidth={2.4} aria-hidden="true" /> : null}
+          {testResult.ok ? <Check size={16} aria-hidden="true" /> : null}
           <span>
             {testResult.message}
             {testResult.ok && testResult.expiresAt ? ` ${t("expiresOn", { date: formatDate(locale, testResult.expiresAt) })}` : ""}
@@ -142,7 +142,7 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
           <p className="oml-hint">{info.purpose}</p>
         </div>
         <button type="button" className="oml-btn2 oml-sm" aria-label={t("close")} onClick={close}>
-          <X size={16} strokeWidth={2} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
       </header>
 
@@ -180,7 +180,7 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
           {canEdit ? (
             <div className="cx-guide-buttons">
               <button type="button" className="oml-btn2" onClick={runTest} disabled={testing || saving}>
-                {testing ? <LoaderCircle size={17} className="cx-spinning" aria-hidden="true" /> : <RefreshCw size={16} strokeWidth={2.2} aria-hidden="true" />}
+                {testing ? <LoaderCircle size={16} className="cx-spinning" aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />}
                 {testing ? t("testing") : t("test")}
               </button>
               <button type="button" className="oml-btn" onClick={save} disabled={!testResult?.ok || saving || testing}>
@@ -194,7 +194,7 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
           <GuideFeedback testResult={testResult} saveError={saveError} />
 
           <div className="cx-guide-renew">
-            <ShieldCheck size={18} strokeWidth={2} aria-hidden="true" />
+            <ShieldCheck size={20} aria-hidden="true" />
             <p>
               <strong>{t("renewal")}</strong> {info.renewal}
             </p>

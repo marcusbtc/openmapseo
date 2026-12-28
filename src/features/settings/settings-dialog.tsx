@@ -31,7 +31,7 @@ export function SettingsDialog({ id, title, children }: { id: string; title: str
             {title}
           </h2>
           <button type="button" className="oml-btn3" onClick={() => dialogById(id)?.close()} aria-label={t("close")}>
-            <X size={16} strokeWidth={1.8} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         {children}

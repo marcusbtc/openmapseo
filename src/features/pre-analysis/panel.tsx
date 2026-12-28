@@ -72,9 +72,9 @@ function DepthChoice({ depth, setDepth, prices }: { depth: Depth; setDepth: (dep
               <span className="cx-pre-analysis-option-top">
                 <span className="cx-pre-analysis-option-title">
                   {option.id === "completa" ? (
-                    <Sparkles size={15} strokeWidth={1.8} className="cx-pre-analysis-option-icon" aria-hidden="true" />
+                    <Sparkles size={16} className="cx-pre-analysis-option-icon" aria-hidden="true" />
                   ) : (
-                    <FileText size={15} strokeWidth={1.8} className="cx-pre-analysis-option-icon" aria-hidden="true" />
+                    <FileText size={16} className="cx-pre-analysis-option-icon" aria-hidden="true" />
                   )}
                   <span className="cx-pre-analysis-option-name">{t(option.title)}</span>
                 </span>
@@ -157,7 +157,7 @@ function FormActions({
         disabled={pending || !ready}
         aria-busy={pending}
       >
-        {pending ? null : <Play size={14} strokeWidth={2} aria-hidden="true" />}
+        {pending ? null : <Play size={16} aria-hidden="true" />}
         <span>{pending ? t("generating") : t("generate")}</span>
       </button>
       {typeof balance === "number" ? (

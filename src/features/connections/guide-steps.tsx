@@ -42,7 +42,7 @@ export function GuideSteps({ steps }: { steps: NetworkInfo["guide"] }) {
             {step.link ? (
               <a href={step.link.url} target="_blank" rel="noopener noreferrer" className="oml-btn2 oml-sm cx-guide-link">
                 {step.link.label}
-                <ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true" />
+                <ArrowUpRight size={16} aria-hidden="true" />
                 <span className="cx-only-reader"> {t("newTab")}</span>
               </a>
             ) : null}

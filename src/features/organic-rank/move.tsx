@@ -13,7 +13,7 @@ export function MoveMark({ move, t }: { move: Change; t: RankTexts }) {
   const label = places === null ? t(rising ? "entered" : "left") : t(rising ? "up" : "down", { n: places });
   return (
     <span className="rk-move" data-direction={rising ? "up" : "down"}>
-      <Arrow size={14} strokeWidth={2.2} aria-hidden="true" />
+      <Arrow size={16} aria-hidden="true" />
       {places === null ? label : <span aria-hidden="true">{places}</span>}
       {places === null ? null : <span className="cx-only-reader">{label}</span>}
     </span>

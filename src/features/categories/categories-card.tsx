@@ -1,6 +1,5 @@
 "use client";
 
-import { Tags } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
@@ -87,12 +86,7 @@ export function CategoriesFrame({ own, complete = true, action, busy = false, ch
   return (
     <section className="oml-card pc" id="categories" aria-labelledby="categories-title" aria-busy={busy || undefined} data-profile="categories">
       <div className="oml-row oml-sp">
-        <h2 className="oml-h2 oml-section-title" id="categories-title">
-          <span className="oml-section-icon" aria-hidden="true">
-            <Tags size={15} strokeWidth={1.8} />
-          </span>
-          {nav("categories")}
-        </h2>
+        <h2 className="oml-h2" id="categories-title">{nav("categories")}</h2>
         {action}
       </div>
       <dl className="pc-own">

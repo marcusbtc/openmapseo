@@ -1,4 +1,4 @@
-import { Building2, Globe, MessageSquare, Star, Trophy } from "lucide-react";
+import { Globe, MessageSquare, Star, Trophy } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { Translate } from "@/features/health/types";
@@ -35,7 +35,7 @@ function TopNumbers({ items, t, locale }: { items: Comparison[]; t: Translate; l
                 key={c.key}
                 label={t("posLabel")}
                 tone={c.tone}
-                icon={<Trophy size={15} strokeWidth={1.85} />}
+                icon={<Trophy size={16} />}
                 accent
                 value={c.rank === null ? "—" : t("posValue", { n: c.rank })}
                 note={c.rank === null ? t("posOutNote", { total: c.searched }) : t("posNote", { total: c.searched })}
@@ -51,7 +51,7 @@ function TopNumbers({ items, t, locale }: { items: Comparison[]; t: Translate; l
                   : c.difference < 0
                     ? t("rateBelow", { n: oneDecimal.format(-c.difference), average })
                     : t("rateSame", { average });
-            return <NumberValue key={c.key} label={t("rateLabel")} tone={c.tone} icon={<Star size={15} strokeWidth={1.85} />} value={c.you === null ? "—" : oneDecimal.format(c.you)} note={note} />;
+            return <NumberValue key={c.key} label={t("rateLabel")} tone={c.tone} icon={<Star size={16} />} value={c.you === null ? "—" : oneDecimal.format(c.you)} note={note} />;
           }
           case "avaliacoes": {
             const average = c.average === null ? null : integer.format(c.average);
@@ -63,7 +63,7 @@ function TopNumbers({ items, t, locale }: { items: Comparison[]; t: Translate; l
                   : c.difference < 0
                     ? t("reviewsBelow", { n: integer.format(-c.difference), average })
                     : t("reviewsSame", { average });
-            return <NumberValue key={c.key} label={t("reviewsLabel")} tone={c.tone} icon={<MessageSquare size={15} strokeWidth={1.85} />} value={c.you === null ? "—" : integer.format(c.you)} note={note} />;
+            return <NumberValue key={c.key} label={t("reviewsLabel")} tone={c.tone} icon={<MessageSquare size={16} />} value={c.you === null ? "—" : integer.format(c.you)} note={note} />;
           }
           case "site":
             return (
@@ -71,7 +71,7 @@ function TopNumbers({ items, t, locale }: { items: Comparison[]; t: Translate; l
                 key={c.key}
                 label={t("siteLabel")}
                 tone={c.tone}
-                icon={<Globe size={15} strokeWidth={1.85} />}
+                icon={<Globe size={16} />}
                 value={c.hasSite ? t("yes") : t("no")}
                 note={t("siteNote", { withSite: c.withSite, total: c.total })}
               />
@@ -167,12 +167,7 @@ function Table({ reading, t, locale }: { reading: CompetitorsReading; t: Transla
   const maxReviews = Math.max(competitorMax, you.reviewCount ?? 0);
   return (
     <section className="oml-card" aria-labelledby="cc-tabela-titulo">
-      <h2 id="cc-tabela-titulo" className="oml-h2 oml-section-title">
-        <span className="oml-section-icon" aria-hidden="true">
-          <Building2 size={15} strokeWidth={1.85} />
-        </span>
-        <span>{t("tableTitle")}</span>
-      </h2>
+      <h2 id="cc-tabela-titulo" className="oml-h2">{t("tableTitle")}</h2>
       <div className="oml-t-scroll">
         <table className="oml-t oml-t-tabular cc-table">
           <thead>

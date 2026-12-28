@@ -50,7 +50,7 @@ b { font-weight: 600; }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--space-3); }
 .fact dt { color: var(--quiet); font-size: var(--text-xs); font-weight: 500; }
-.fact .value { font-size: 22px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.fact .value { font-size: var(--text-2xl); font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .fact .quiet { font-size: var(--text-xs); }
 
 .split { display: grid; gap: var(--space-3-5); }

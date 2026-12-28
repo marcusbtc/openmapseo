@@ -9,14 +9,14 @@
 
 .cr-intro { display: grid; gap: var(--space-2); padding: var(--space-6) 0 var(--space-3); }
 .cr-when { margin: 0; font-size: var(--text-base); color: var(--navy-700); }
-.cr-name { margin: 0; font-size: clamp(30px, 5vw, 44px); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
-.cr-lead { max-width: 46ch; margin: var(--space-2) 0 0; font-size: clamp(var(--text-xl), 2.4vw, 22px); line-height: 1.4; letter-spacing: -0.01em; text-wrap: pretty; }
+.cr-name { margin: 0; font-size: clamp(var(--text-3xl), 5vw, var(--text-4xl)); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.cr-lead { max-width: 46ch; margin: var(--space-2) 0 0; font-size: clamp(var(--text-lg), 2.4vw, var(--text-2xl)); line-height: 1.4; letter-spacing: -0.01em; text-wrap: pretty; }
 .cr-lead > span { color: var(--navy-700); }
 .cr-lead > span[data-direction="up"] { color: var(--color-success); }
 .cr-lead > span[data-direction="down"] { color: var(--color-error); }
 
 .cr-card { min-width: 0; padding: var(--pad-card); border-radius: var(--radius-card); background: var(--color-ghost); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-navy) 8%, transparent); }
-.cr-title { margin: 0; font-size: var(--text-xl); font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+.cr-title { margin: 0; font-size: var(--text-2xl); font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
 .cr-quiet { margin: 0; font-size: var(--text-sm); line-height: 1.45; color: var(--navy-700); }
 
 .cr-percent { margin-top: var(--space-1); }
@@ -60,7 +60,7 @@ button.cr-pick:hover { background: var(--color-wash-on-navy); color: var(--color
 .cr-months [data-current] i { background: var(--color-chart); }
 
 .cr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--gap-surface); }
-.cr-list { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--text-md); line-height: 1.5; }
+.cr-list { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--text-base); line-height: 1.5; }
 .cr-list > li { display: flex; align-items: flex-start; gap: var(--space-3); }
 .cr-list b { display: block; font-weight: 600; }
 .cr-tick,

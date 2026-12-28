@@ -36,7 +36,7 @@ function ProductForm({ draft, products, businessName, titleId }: { draft: Produc
           {t(draft.id ? "editTitle" : "newTitle")}
         </h2>
         <button type="button" className="oml-btn3" onClick={closeDraft} aria-label={common("close")}>
-          <X size={16} strokeWidth={1.8} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
       </header>
       <div className="shelf-form-columns">
@@ -100,7 +100,7 @@ function PhotoField({ draft, products }: { draft: ProductDraft; products: Produc
           }}
         />
         <span className="shelf-thumb">
-          <ProductPhoto photo={draft.photo} icon={22} />
+          <ProductPhoto photo={draft.photo} icon={20} />
         </span>
         <span className="shelf-photo-text">
           <strong>{t(draft.photo ? "photoChange" : "photoAdd")}</strong>

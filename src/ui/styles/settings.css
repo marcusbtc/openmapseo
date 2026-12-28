@@ -6,7 +6,7 @@
 .st-danger { color: var(--color-error); }
 
 .oml-settings .cx-connections-section-header { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; }
-.oml-settings .cx-connections-section-title { margin: 0; font-size: var(--text-xl); font-weight: 500; letter-spacing: 0; font-family: inherit; color: var(--color-navy); }
+.oml-settings .cx-connections-section-title { margin: 0; font-size: var(--text-lg); font-weight: 500; letter-spacing: 0; font-family: inherit; color: var(--color-navy); }
 .oml-settings .cx-connections-section-support { margin: 0; font-size: var(--text-sm); color: var(--navy-600); }
 .oml-settings .cx-network-logo { width: 40px; height: 40px; border-radius: var(--radius-control); background: var(--mist-200); flex: none; }
 .st-notice { display: inline-flex; align-items: center; gap: var(--space-1-5); }

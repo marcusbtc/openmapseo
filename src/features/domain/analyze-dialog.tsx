@@ -19,7 +19,7 @@ export function AnalyzeDialog({ label, title, close, className, ...form }: Compo
             {title}
           </h2>
           <button type="button" className="oml-btn3" onClick={() => dialog.current?.close()} aria-label={close}>
-            <X size={16} strokeWidth={1.8} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <AnalyzeDomain {...form} />

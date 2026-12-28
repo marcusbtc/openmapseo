@@ -22,7 +22,7 @@
 .bug-ticket { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--pad-card); border-radius: var(--radius-tile); background: var(--color-ghost); color: var(--color-navy); }
 .bug-ticket-head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .bug-ticket-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-navy); }
-.bug-ticket-screen { flex: 1; min-width: 0; font-size: var(--text-md); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.bug-ticket-screen { flex: 1; min-width: 0; font-size: var(--text-base); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .bug-ticket-text { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; font-size: var(--text-base); line-height: 1.5; color: var(--navy-800); white-space: pre-line; overflow-wrap: anywhere; }
 .bug-ticket-blank { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) 0; }
 .bug-ticket-blank i { height: 8px; border-radius: var(--radius-pill); background: var(--mist-400); }
@@ -38,8 +38,8 @@
 }
 .bug-sent { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-8) var(--pad-card); text-align: center; }
 .bug-sent-mark { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--space-2); border-radius: 50%; background: var(--color-accent); color: var(--color-navy); }
-.bug-sent-title { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
-.bug-sent-text { margin: 0; max-width: 46ch; font-size: var(--text-md); line-height: 1.5; color: var(--navy-100); text-wrap: pretty; overflow-wrap: anywhere; }
+.bug-sent-title { margin: 0; font-size: var(--text-3xl); font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+.bug-sent-text { margin: 0; max-width: 46ch; font-size: var(--text-base); line-height: 1.5; color: var(--navy-100); text-wrap: pretty; overflow-wrap: anywhere; }
 .bug-sent-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); }
 
 @media (max-width: 980px) {

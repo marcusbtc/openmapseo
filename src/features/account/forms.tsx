@@ -11,7 +11,7 @@ function Notice({ r }: { r: AccountResult | null }) {
   if (!r) return null;
   return (
     <p role={r.ok ? "status" : "alert"} className={`oml-s st-notice ${r.ok ? "oml-ok" : "oml-bad"}`}>
-      {r.ok ? <Check size={15} strokeWidth={2.4} aria-hidden="true" /> : null}
+      {r.ok ? <Check size={16} aria-hidden="true" /> : null}
       {r.message}
     </p>
   );

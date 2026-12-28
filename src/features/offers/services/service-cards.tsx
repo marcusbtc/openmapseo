@@ -20,14 +20,14 @@ function ServiceCard({ item, connected, open, disabled }: { item: OfferItem; con
       <div className="sv-card-head">
         <h3 className="oml-h3">{item.name}</h3>
         <button type="button" className="sv-pencil" aria-haspopup="dialog" aria-label={t("editLabel", { name: item.name })} title={t("edit")} onClick={() => open(item)} disabled={disabled}>
-          <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
+          <Pencil size={16} aria-hidden="true" />
         </button>
       </div>
       {item.description ? (
         <p className="sv-card-text">{item.description}</p>
       ) : (
         <button type="button" className="sv-missing" aria-haspopup="dialog" onClick={() => open(item)} disabled={disabled}>
-          <Plus size={14} strokeWidth={2} aria-hidden="true" />
+          <Plus size={16} aria-hidden="true" />
           {ts("writeDescription")}
         </button>
       )}
@@ -35,7 +35,7 @@ function ServiceCard({ item, connected, open, disabled }: { item: OfferItem; con
         <span className={item.price ? "sv-price" : "oml-hint"}>{item.price || t("noPrice")}</span>
         {connected ? (
           <span className="oml-chip" data-tone={item.onGoogle ? "ok" : undefined}>
-            {item.onGoogle ? <Check size={12} strokeWidth={2.4} aria-hidden="true" /> : null}
+            {item.onGoogle ? <Check size={16} aria-hidden="true" /> : null}
             {item.onGoogle ? t("onGoogle") : ts("onlyHere")}
           </span>
         ) : null}
@@ -70,7 +70,7 @@ export function ServiceCards({ items, offers, connected, addIsMain }: { items: O
           {items.length >= SEARCH_FROM ? <input className="oml-in oml-in-s sv-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={ts("search")} aria-label={ts("search")} /> : null}
           {addIsMain ? null : (
             <button type="button" className="oml-btn2" aria-haspopup="dialog" onClick={() => open(null)} disabled={!canStore}>
-              <Plus size={15} strokeWidth={2} aria-hidden="true" />
+              <Plus size={16} aria-hidden="true" />
               {ts("add")}
             </button>
           )}

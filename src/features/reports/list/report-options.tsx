@@ -232,7 +232,7 @@ export function ReportOptions({ row, month, emailOn }: SectionProps & { month: s
             {row.name}
           </h2>
           <button type="button" className="oml-btn3" onClick={() => dialog.current?.close()} aria-label={t("close")}>
-            <X size={16} strokeWidth={1.8} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <ReportOptionsBody row={row} month={month} emailOn={emailOn} />

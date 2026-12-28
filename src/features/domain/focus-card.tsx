@@ -42,14 +42,14 @@ export function FocusCard({ title, focus, empty, locale, t, children }: { title:
             return (
               <li key={item.kind}>
                 <span className="dom-focus-icon" data-kind={item.kind}>
-                  <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <Icon size={20} aria-hidden="true" />
                 </span>
                 <div className="dom-focus-text">
                   <h3 className="oml-h3">{step.title}</h3>
                   <p className="oml-p">{step.text}</p>
                   {step.link ? (
                     <Link className="dom-link" href={step.link.href}>
-                      {step.link.label} <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+                      {step.link.label} <ArrowRight size={16} aria-hidden="true" />
                     </Link>
                   ) : null}
                 </div>

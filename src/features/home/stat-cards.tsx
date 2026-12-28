@@ -29,7 +29,7 @@ function Stat({ icon: Icon, label, href, title, children }: { icon: LucideIcon; 
   const content = (
     <>
       <span className="db-stat-label">
-        <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+        <Icon size={16} aria-hidden="true" />
         {label}
       </span>
       {children}
@@ -48,7 +48,7 @@ function Change({ amount, words, children }: { amount: number; words: { up: stri
   const Arrow = amount > 0 ? ArrowUp : ArrowDown;
   return (
     <span className="db-stat-change" data-direction={amount > 0 ? "up" : "down"}>
-      <Arrow size={14} strokeWidth={2} aria-hidden="true" />
+      <Arrow size={16} aria-hidden="true" />
       <span className="cx-only-reader">{amount > 0 ? words.up : words.down} </span>
       {children}
     </span>
@@ -61,7 +61,7 @@ const Missing = ({ children, link }: { children: string; link?: string }) => (
     {link ? (
       <span className="db-stat-link">
         {link}
-        <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+        <ArrowRight size={16} aria-hidden="true" />
       </span>
     ) : null}
   </>

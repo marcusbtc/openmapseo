@@ -1,5 +1,5 @@
 .sc-shelf { display: flex; flex-direction: column; gap: var(--space-3); }
-.sc-headline { margin: 0; font-size: var(--text-md); font-weight: 500; color: var(--oml-ink); }
+.sc-headline { margin: 0; font-size: var(--text-base); font-weight: 500; color: var(--oml-ink); }
 .sc-shelf [data-tone="high"] { --sheet: var(--color-error); }
 .sc-shelf [data-tone="medium"] { --sheet: var(--amber-400); }
 .sc-shelf [data-tone="low"] { --sheet: var(--sky-300); }

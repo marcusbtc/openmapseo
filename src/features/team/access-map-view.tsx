@@ -47,7 +47,7 @@ export function AccessMapView({ members, clients, onOpen }: { members: MemberVie
   if (!clients.length) {
     return (
       <div className="oml-empty team-no-clients" data-align="center">
-        <MapPin size={22} strokeWidth={1.75} aria-hidden="true" />
+        <MapPin size={20} aria-hidden="true" />
         <p className="oml-p">{t("clientsNone")}</p>
         <Link className="oml-btn" href="/app/connections">
           {t("openConnections")}
@@ -96,7 +96,7 @@ export function AccessMapView({ members, clients, onOpen }: { members: MemberVie
           {map.clients.map((client, index) => (
             <li key={client.id} data-dim={reached && !reached.has(index) ? "" : undefined}>
               <span className="team-place">
-                <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
+                <MapPin size={16} aria-hidden="true" />
                 <span className="team-node-text">
                   <strong>{client.name}</strong>
                   {client.city ? <span>{client.city}</span> : null}

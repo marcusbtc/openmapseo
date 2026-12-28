@@ -14,7 +14,7 @@ export function FoldedList({ items, shown, more, less }: { items: ReactNode[]; s
       {items.length > shown ? (
         <button type="button" className="oml-btn2 oml-sm ins-more" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
           {open ? less : more}
-          <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
+          <ChevronDown size={16} aria-hidden="true" />
         </button>
       ) : null}
     </>

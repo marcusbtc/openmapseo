@@ -30,7 +30,7 @@ function NumberCell({ label, number }: { label: string; number: RowNumber | null
           <strong>{number.value}</strong>
           {number.change ? (
             <span className="rl-cell-change" data-direction={number.change.direction}>
-              {Arrow ? <Arrow size={13} strokeWidth={2} aria-hidden="true" /> : null}
+              {Arrow ? <Arrow size={16} aria-hidden="true" /> : null}
               {number.change.text}
             </span>
           ) : null}
@@ -56,7 +56,7 @@ function CopyLink({ url, client }: { url: string; client: string }) {
   return (
     <>
       <button type="button" className="oml-btn2 oml-sm" onClick={copy} aria-label={`${t("copyLink")}: ${client}`}>
-        <Link2 size={15} strokeWidth={1.8} aria-hidden="true" />
+        <Link2 size={16} aria-hidden="true" />
         <span role="status">{state === "copied" ? t("copied") : t("copyLink")}</span>
       </button>
       {state === "failed" ? (

@@ -5,7 +5,8 @@
   font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
 }
-.rp-mono, .rp-kpi-value { font-family: var(--font-number); font-variant-numeric: tabular-nums; }
+.rp-mono { font-family: var(--font-number); }
+.rp-mono, .rp-kpi-value { font-variant-numeric: tabular-nums; }
 .rp-reader-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .rp-top {
@@ -18,7 +19,7 @@
   color: var(--color-ghost);
 }
 .rp-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); max-width: 1120px; margin: 0 auto; padding: var(--space-5) 0; }
-.rp-brand { display: inline-flex; align-items: center; gap: var(--space-2-5); font-weight: 500; font-size: 17px; letter-spacing: -0.01em; }
+.rp-brand { display: inline-flex; align-items: center; gap: var(--space-2-5); font-weight: 500; font-size: var(--text-lg); letter-spacing: -0.01em; }
 .rp-brand-dot { width: 12px; height: 12px; border-radius: var(--radius-pill); background: var(--rp-accent-navy); }
 .rp-logo-box { display: inline-flex; align-items: center; padding: var(--space-1-5) var(--space-3); border-radius: var(--radius-tile); background: var(--color-ghost); }
 .rp-logo { display: block; max-height: 32px; max-width: 180px; object-fit: contain; }
@@ -37,20 +38,20 @@
   background: var(--color-wash-on-navy); border: 1px solid var(--color-line-on-navy); font-size: var(--text-sm); color: var(--navy-100);
 }
 .rp-badge span { padding: var(--space-1) var(--space-2-5); border-radius: var(--radius-pill); background: var(--rp-accent-navy); color: var(--color-navy); font-weight: 500; }
-.rp-title { margin: 0; font-size: clamp(34px, 6vw, 60px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 500; text-wrap: balance; }
-.rp-sub { margin: var(--space-3) 0 0; font-size: 17px; color: var(--navy-100); }
+.rp-title { margin: 0; font-size: clamp(var(--text-title), 6vw, var(--text-4xl)); line-height: 1.02; letter-spacing: -0.035em; font-weight: 500; text-wrap: balance; }
+.rp-sub { margin: var(--space-3) 0 0; font-size: var(--text-lg); color: var(--navy-100); }
 
 .rp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-surface); max-width: 1120px; margin: 0 auto; }
 .rp-kpi { display: flex; flex-direction: column; gap: var(--space-1-5); padding: var(--pad-card); border-radius: var(--radius-card); background: var(--color-ghost); color: var(--color-navy); }
 .rp-kpi-label { margin: 0; font-size: var(--text-sm); color: var(--navy-800); }
-.rp-kpi-value { margin: var(--space-1) 0 0; font-size: clamp(28px, 3.4vw, 38px); line-height: 1; letter-spacing: -0.03em; font-weight: 500; }
+.rp-kpi-value { margin: var(--space-1) 0 0; font-size: var(--text-3xl); line-height: 1; letter-spacing: -0.03em; font-weight: 500; }
 .rp-kpi-value[data-empty] { color: var(--navy-400); }
 .rp-kpi-suffix { margin-left: var(--space-0-5); font-size: 0.45em; color: var(--navy-800); letter-spacing: 0; }
-.rp-kpi-note { margin: 0; font-size: 12.5px; color: var(--navy-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-kpi-note { margin: 0; font-size: var(--text-sm); color: var(--navy-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .rp-body { max-width: 1120px; margin: 0 auto; padding: var(--space-6) clamp(var(--space-4), 5vw, var(--space-7)) var(--space-7); box-sizing: content-box; }
 
-.rp-section-title { margin: var(--space-6) 0 var(--space-4); font-size: 22px; letter-spacing: -0.02em; font-weight: 500; }
+.rp-section-title { margin: var(--space-6) 0 var(--space-4); font-size: var(--text-2xl); letter-spacing: -0.02em; font-weight: 500; }
 
 .rp-footer { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--mist-500); color: var(--navy-800); font-size: var(--text-sm); }
 .rp-footer p { margin: 0 0 var(--space-1); }
@@ -58,13 +59,13 @@
 
 .rp-missing { display: grid; align-content: center; justify-items: start; gap: var(--space-3); max-width: 520px; margin: 0 auto; padding: var(--space-5) clamp(var(--space-4), 5vw, var(--space-7)); }
 .rp-lock { display: grid; gap: var(--space-4); max-width: 420px; margin: var(--space-5) auto 0; padding: var(--space-5); border: 1px solid var(--mist-500); border-radius: var(--radius-card); background: var(--mist-100); }
-.rp-lock-title { margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 500; }
-.rp-lock-lede { margin: 0; font-size: var(--text-md); color: var(--navy-800); }
+.rp-lock-title { margin: 0; font-size: var(--text-title-small); line-height: 1.15; letter-spacing: -0.02em; font-weight: 500; }
+.rp-lock-lede { margin: 0; font-size: var(--text-base); color: var(--navy-800); }
 .rp-lock-label { display: grid; gap: var(--space-1-5); font-size: var(--text-base); font-weight: 500; }
 .rp-lock-input { width: 100%; min-height: var(--control-height); padding: 0 var(--space-3-5); border: 1px solid var(--navy-200); border-radius: var(--radius-control); background: var(--color-ghost); color: var(--color-navy); font: inherit; font-weight: 400; font-size: var(--text-lg); }
 .rp-lock-input:focus-visible, .rp-lock-button:focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; }
 .rp-lock-error { margin: 0; font-size: var(--text-base); font-weight: 500; color: var(--color-error); }
-.rp-lock-button { min-height: var(--control-height); padding: 0 var(--space-4-5); border: 0; border-radius: var(--radius-control); background: var(--color-navy); color: var(--color-ghost); font: inherit; font-size: var(--text-md); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.rp-lock-button { min-height: var(--control-height); padding: 0 var(--space-4-5); border: 0; border-radius: var(--radius-control); background: var(--color-navy); color: var(--color-ghost); font: inherit; font-size: var(--text-base); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .rp-lock-button:disabled { opacity: 0.6; cursor: default; }
 .rp-lock-credit { max-width: 420px; margin: var(--space-4) auto 0; font-size: var(--text-sm); color: var(--navy-800); text-align: center; }
 

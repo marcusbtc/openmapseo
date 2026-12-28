@@ -98,7 +98,7 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
       </div>
       <div className="oml-row cx-leads-actions">
         <button type="submit" className="oml-btn" disabled={!canSearch} aria-busy={pending} aria-describedby={error ? errorId : undefined}>
-          {pending ? null : <Search size={14} strokeWidth={2} aria-hidden="true" />}
+          {pending ? null : <Search size={16} aria-hidden="true" />}
           <span>{pending ? t("searching") : t("search")}</span>
         </button>
         <WhenBilling uses="data">

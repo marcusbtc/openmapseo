@@ -35,10 +35,10 @@ export function Topbar({
     <header className="cx-topbar" aria-label={t("nav.brand")}>
       <div className="cx-topbar-left">
         <span className="cx-topbar-icon" aria-hidden="true">
-          <AppIcon name={route.icon} size={15} />
+          <AppIcon name={route.icon} size={16} />
         </span>
         <span className="cx-topbar-root">{rootLabel}</span>
-        <ChevronRight size={13} strokeWidth={2} className="cx-topbar-sep" aria-hidden="true" />
+        <ChevronRight size={16} className="cx-topbar-sep" aria-hidden="true" />
         <span className="cx-topbar-current">{t(route.labelKey)}</span>
       </div>
 
@@ -59,19 +59,19 @@ export function Topbar({
           aria-label={t("nav.commandOpen")}
           title={`${t("nav.commandOpen")} (⌘K)`}
         >
-          <Search size={14} strokeWidth={1.9} aria-hidden="true" />
+          <Search size={16} aria-hidden="true" />
           <span className="cx-topbar-search-label">{t("nav.commandOpen")}</span>
           <kbd className="cx-topbar-kbd" aria-hidden="true">⌘K</kbd>
         </button>
 
         {canPurchase ? (
           <Link href={creditsHref} className="cx-topbar-credits">
-            <Coins size={14} strokeWidth={1.9} aria-hidden="true" />
+            <Coins size={16} aria-hidden="true" />
             <span>{creditsLabel}</span>
           </Link>
         ) : (
           <span className="cx-topbar-credits cx-topbar-credits--static">
-            <Coins size={14} strokeWidth={1.9} aria-hidden="true" />
+            <Coins size={16} aria-hidden="true" />
             <span>{creditsLabel}</span>
           </span>
         )}

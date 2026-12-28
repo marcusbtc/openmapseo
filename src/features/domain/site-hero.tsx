@@ -15,7 +15,7 @@ export function Change({ now, previous, format, t }: { now: number; previous: Pr
   const Arrow = change > 0 ? ArrowUp : ArrowDown;
   return (
     <p className="dom-change" data-direction={change > 0 ? "up" : "down"}>
-      <Arrow size={15} strokeWidth={2.2} aria-hidden="true" />
+      <Arrow size={16} aria-hidden="true" />
       {t(change > 0 ? "changeUp" : "changeDown", { n: format(Math.abs(change)), when: previous.when })}
     </p>
   );

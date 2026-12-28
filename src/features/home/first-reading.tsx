@@ -29,7 +29,7 @@ export function FirstReading({ businessId, keyword: suggested, size, spacingKm, 
         <span className="db-quiet">{t("searchLabel")}</span>
         <span className="db-box">
           <input className="oml-in oml-in-navy" value={keyword} onChange={(event) => setKeyword(event.target.value)} maxLength={80} autoComplete="off" required disabled={reading} />
-          <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
+          <Pencil size={16} aria-hidden="true" />
         </span>
       </label>
       <div className="db-panel-end">

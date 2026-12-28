@@ -10,13 +10,13 @@ function AccountLink({ href, icon, name, warn = false, children }: { href: strin
   return (
     <Link href={href} className="ma-row ma-link">
       <span className="ma-icon" data-tone={warn ? "warn" : undefined}>
-        <AppIcon name={icon} size={18} />
+        <AppIcon name={icon} size={20} />
       </span>
       <span className="ma-row-text">
         <strong>{name}</strong>
         <span className={warn ? "oml-s oml-warn" : "oml-s"}>{children}</span>
       </span>
-      <AppIcon name="chevron" size={18} />
+      <AppIcon name="chevron" size={20} />
     </Link>
   );
 }

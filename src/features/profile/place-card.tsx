@@ -15,7 +15,7 @@ const CONTACT_ICONS = { endereco: MapPin, telefone: Phone, site: Globe } satisfi
 function EditIcon({ label, onClick, disabled }: { label: string; onClick: () => void; disabled: boolean }) {
   return (
     <button type="button" className="bp-pencil" aria-label={label} title={label} onClick={disabled ? undefined : onClick} aria-disabled={disabled}>
-      <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
+      <Pencil size={16} aria-hidden="true" />
     </button>
   );
 }
@@ -46,7 +46,7 @@ export function PlaceCard({ board, cover, edits, children }: { board: Board; cov
     return (
       <div className="bp-fact" data-state={STATE_ATTR[field.state]}>
         <dt>
-          <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+          <Icon size={16} aria-hidden="true" />
           <span className="cx-only-reader">{label}</span>
         </dt>
         <dd>{value ?? t(isUnread(field) ? "notRead" : "missingField", { field: label })}</dd>
@@ -69,7 +69,7 @@ export function PlaceCard({ board, cover, edits, children }: { board: Board; cov
           {board.rating && board.rating.value > 0 ? <Rating {...board.rating} /> : <span>{t("noRating")}</span>}
           {claimed.value ? (
             <span className="bp-claimed">
-              <BadgeCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+              <BadgeCheck size={16} aria-hidden="true" />
               {t("rowClaimed")}
             </span>
           ) : null}

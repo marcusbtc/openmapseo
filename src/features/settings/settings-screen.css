@@ -1,7 +1,7 @@
 .set-hero-text { align-items: flex-start; }
 .set-hero-label { margin: 0; font-size: var(--text-base); font-weight: 500; color: var(--navy-100); }
-.set-hero-count { margin: var(--space-3) 0 0; font-size: var(--text-md); color: var(--navy-100); }
-.set-hero-count strong { margin-right: var(--space-1); font-size: 64px; font-weight: 600; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: var(--color-ghost); }
+.set-hero-count { margin: var(--space-3) 0 0; font-size: var(--text-base); color: var(--navy-100); }
+.set-hero-count strong { margin-right: var(--space-1); font-size: var(--text-4xl); font-weight: 600; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: var(--color-ghost); }
 .set-hero-bar { display: flex; gap: var(--space-1); width: 100%; margin-top: var(--space-4); }
 .set-hero-bar i { flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--color-line-on-navy); }
 .set-hero-bar i[data-on] { background: var(--color-success-on-navy); }

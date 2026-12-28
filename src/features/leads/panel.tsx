@@ -29,7 +29,7 @@ export function LeadsPanel(setup: LeadsSetup) {
       ) : (
         <section className="oml-card cx-leads-intro">
           <span className="cx-leads-intro-icon" aria-hidden="true">
-            <MapPin size={22} strokeWidth={1.75} />
+            <MapPin size={20} />
           </span>
           <div className="cx-leads-intro-text">
             <h2 className="oml-h2">{t("emptyTitle")}</h2>

@@ -12,10 +12,10 @@ export function GooglePreview({ product, businessName, layout = "wide", blank = 
     <article className="shelf-google" data-layout={layout} data-blank={blank ? "" : undefined}>
       <div className="shelf-google-photo" data-missing={product.photo ? undefined : ""}>
         {product.photo ? (
-          <ProductPhoto photo={product.photo} icon={26} />
+          <ProductPhoto photo={product.photo} icon={24} />
         ) : (
           <span>
-            <ProductPhoto photo={null} icon={26} />
+            <ProductPhoto photo={null} icon={24} />
             {t("previewPhoto")}
           </span>
         )}

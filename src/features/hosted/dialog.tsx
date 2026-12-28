@@ -17,7 +17,7 @@ async function KeyForm({ address }: { address: string }) {
       <p className="oml-s">{t("keyBody", { permission: panel("scopeInstall") })}</p>
       <div className="oml-row">
         <a className="oml-btn2 oml-sm" href={`${address}/app/connections?tab=api`} target="_blank" rel="noreferrer">
-          {t("createKey")} <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
+          {t("createKey")} <ExternalLink size={16} aria-hidden="true" />
         </a>
       </div>
       <SettingsForm action={connectHostedKeyAction} button={t("connectKey")} secondary resetOnSuccess>

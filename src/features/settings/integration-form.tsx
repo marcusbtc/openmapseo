@@ -44,7 +44,7 @@ export function IntegrationForm({ group, provider, summary }: { group: GroupId; 
       {provider.whereToGet ? (
         <div className="oml-row">
           <a href={provider.whereToGet.link} target="_blank" rel="noreferrer" className="oml-btn2 oml-sm">
-            {provider.whereToGet.text} <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
+            {provider.whereToGet.text} <ExternalLink size={16} aria-hidden="true" />
           </a>
         </div>
       ) : null}

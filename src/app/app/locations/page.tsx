@@ -47,7 +47,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
       <PageHeader title={t("title")} lede={t("lede")}>
         {all.length > 0 && can(e.role, "gerirConta") ? (
           <Link className="oml-btn oml-sm" href="/app/connections/businesses">
-            <Plus size={15} strokeWidth={2} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             {t("addMore")}
           </Link>
         ) : null}
@@ -60,7 +60,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
           <p className="oml-p">{e.profiles ? t("emptyMember") : t("emptyText")}</p>
           {e.profiles ? null : (
             <Link className="oml-btn" href="/app/connections/businesses">
-              <Plus size={15} strokeWidth={2} aria-hidden="true" />
+              <Plus size={16} aria-hidden="true" />
               {t("addMore")}
             </Link>
           )}
@@ -79,7 +79,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
               <span className="oml-row lc-count-end">
                 {filtering && rf.averageHealth !== null ? <span className="oml-s">{t("filteredHealth", { n: rf.averageHealth })}</span> : null}
                 <a className="oml-btn3 oml-sm" href={csvHref(f)} download>
-                  <Download size={14} strokeWidth={1.8} aria-hidden="true" />
+                  <Download size={16} aria-hidden="true" />
                   {t("export")}
                 </a>
               </span>

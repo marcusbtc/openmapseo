@@ -67,11 +67,11 @@ function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { 
       <div className="cl-body ap-body">
         <ul className="cl-scores">
           <li>
-            <Star size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Star size={16} aria-hidden="true" />
             {rating ? clients("ratingOf", { rating, n: profile.reviewCount ?? 0 }) : clients("noRating")}
           </li>
           <li>
-            <Activity size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Activity size={16} aria-hidden="true" />
             {profile.health ? clients("healthOf", { n: profile.health.score }) : clients("noHealth")}
           </li>
         </ul>
@@ -117,7 +117,7 @@ export async function AllProfiles({ accountId, greeting, viewSwitch }: { account
         {viewSwitch}
         {managesAccount ? (
           <Link className="oml-btn2" href="/app/connections/businesses">
-            <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             {home("connect")}
           </Link>
         ) : null}

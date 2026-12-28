@@ -91,5 +91,5 @@ export type IconName = keyof typeof ICONS;
 
 export function AppIcon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
   const Glyph = ICONS[name];
-  return <Glyph size={size} strokeWidth={1.75} aria-hidden="true" className={className} />;
+  return <Glyph size={size} aria-hidden="true" className={className} />;
 }

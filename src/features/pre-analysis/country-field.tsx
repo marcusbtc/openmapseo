@@ -85,7 +85,7 @@ export function CountryField({ id, countries, value, onChange }: { id: string; c
         }}
         onKeyDown={onKeyDown}
       />
-      <ChevronDown size={16} strokeWidth={1.8} className="cx-pre-analysis-country-icon" aria-hidden="true" />
+      <ChevronDown size={16} className="cx-pre-analysis-country-icon" aria-hidden="true" />
       <ul id={listId} ref={listRef} className="cx-pre-analysis-country-list" role="listbox" aria-label={t("country")} hidden={!open || shown.length === 0}>
         {open
           ? shown.map((country, index) => (

@@ -35,7 +35,7 @@ export function MenuInsights({ label, value, aria, small, items }: { label?: str
           {label ? <span className="ins-menu-label">{label}</span> : null}
           <span className="ins-menu-value">{value}</span>
         </span>
-        <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
+        <ChevronDown size={16} aria-hidden="true" />
       </summary>
       <ul className="ins-menu-list">
         {items.map((it) => (

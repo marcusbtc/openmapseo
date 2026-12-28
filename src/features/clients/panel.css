@@ -4,7 +4,7 @@
 .pn-top > .pn-width { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 64px; }
 .pn .rp-brand-dot { flex: none; }
 .pn-body { container: conteudo / inline-size; padding-top: var(--space-6); padding-bottom: var(--space-6); }
-.pn-title { margin: 0; font-size: clamp(28px, 4vw, 38px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.pn-title { margin: 0; font-size: clamp(var(--text-title-small), 4vw, var(--text-title)); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
 .pn-picker { display: block; width: min(320px, 100%); }
 .pn-body .db-panel { align-self: flex-start; }
 .pn-places { margin: 0; padding: 0; list-style: none; }

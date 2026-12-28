@@ -12,7 +12,7 @@ function FixRow({ fix, phone, t }: { fix: Fix; phone: string; t: CitationTexts }
   return (
     <li className="cit-fix" data-lane={lane}>
       <span className="cit-fix-icon">
-        <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+        <Icon size={20} aria-hidden="true" />
       </span>
       <div className="cit-fix-text">
         <h3 className="oml-h3">{citation.directoryName}</h3>
@@ -20,7 +20,7 @@ function FixRow({ fix, phone, t }: { fix: Fix; phone: string; t: CitationTexts }
       </div>
       <a className="oml-btn2 oml-sm cit-fix-open" href={citation.url} target="_blank" rel="noopener noreferrer nofollow" aria-label={t("openListingOf", { name: citation.directoryName })}>
         {t("openListing")}
-        <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+        <ArrowUpRight size={16} aria-hidden="true" />
       </a>
     </li>
   );
@@ -46,7 +46,7 @@ export function FixList({ result, t }: { result: CheckOutcome; t: CitationTexts 
         </>
       ) : (
         <p className="cit-clear">
-          <CircleCheck size={18} strokeWidth={1.75} aria-hidden="true" />
+          <CircleCheck size={20} aria-hidden="true" />
           {result.citations.length ? t("fixNone") : t("listingsEmpty")}
         </p>
       )}

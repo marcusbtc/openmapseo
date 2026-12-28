@@ -48,7 +48,7 @@ export async function GetStarted({ greeting, googleConnected, hasKeyword, connec
           {steps.map(({ title, body, done }, index) => (
             <li key={title} aria-current={index === current ? "step" : undefined}>
               <span className="db-start-number" data-state={done ? "done" : index === current ? "current" : "later"} aria-hidden="true">
-                {done ? <Check size={16} strokeWidth={2} /> : index + 1}
+                {done ? <Check size={16} /> : index + 1}
               </span>
               <span className="db-step-text">
                 <strong>{title}</strong>

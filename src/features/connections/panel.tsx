@@ -43,7 +43,7 @@ function ResultNotice({ result }: { result: ConnectionResult }) {
   const Icon = result.ok ? Check : X;
   return (
     <p role="status" className="oml-notice" data-tone={result.ok ? "ok" : "bad"}>
-      <Icon size={15} strokeWidth={2.4} aria-hidden="true" />
+      <Icon size={16} aria-hidden="true" />
       {result.message}
     </p>
   );
