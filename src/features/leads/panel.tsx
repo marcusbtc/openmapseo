@@ -8,6 +8,7 @@ import { LeadsSearchForm } from "./search-form";
 import { LeadsHistory } from "./search-history";
 import { LeadsResults } from "./search-results";
 import { useLeadsSearch, type LeadsSetup } from "./use-leads-search";
+import { ViewOnlyNote, WriterOnly } from "@/ui/app/writer";
 
 export function LeadsPanel(setup: LeadsSetup) {
   const t = useTranslations("app.leads");
@@ -19,7 +20,9 @@ export function LeadsPanel(setup: LeadsSetup) {
   return (
     <div className="cx-leads">
       <div className="cx-leads-top">
-        <LeadsSearchForm setup={setup} leads={leads} errorId={errorId} />
+        <WriterOnly instead={<ViewOnlyNote />}>
+          <LeadsSearchForm setup={setup} leads={leads} errorId={errorId} />
+        </WriterOnly>
 
         {setup.history.length > 0 ? <LeadsHistory history={setup.history} leads={leads} titleId={historyTitle} /> : null}
       </div>

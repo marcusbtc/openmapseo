@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { OfferItem } from "@/features/offers/model";
+import { WriterOnly } from "@/ui/app/writer";
 
 import { GooglePreview } from "./google-preview";
 import { gapsOf, stepFor, type ProductsOverview } from "./overview";
@@ -54,12 +55,14 @@ export function ProductsHero({ overview, products, businessName, locked }: Props
             ))}
           </dl>
         ) : null}
-        <div className="shelf-panel-end">
-          <p className="shelf-why">{t(`why.${step}`, { name: shown?.name ?? "" })}</p>
-          <button type="button" className="oml-btn" onClick={act} disabled={locked}>
-            {t(`step.${step}`)}
-          </button>
-        </div>
+        <WriterOnly>
+          <div className="shelf-panel-end">
+            <p className="shelf-why">{t(`why.${step}`, { name: shown?.name ?? "" })}</p>
+            <button type="button" className="oml-btn" onClick={act} disabled={locked}>
+              {t(`step.${step}`)}
+            </button>
+          </div>
+        </WriterOnly>
       </div>
       <div className="shelf-stage">
         <p className="shelf-stage-title">{t("stage")}</p>

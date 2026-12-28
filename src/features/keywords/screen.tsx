@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { RelatedKeywords, SearchMarket, SearchTerm } from "@/features/keywords/types";
+import { ViewOnlyNote, WriterOnly } from "@/ui/app/writer";
 
 import { fill, type KeywordTexts } from "./copy";
 import { KeywordList } from "./list";
@@ -68,7 +69,9 @@ export function KeywordsScreen({
 
   return (
     <div className="keywords">
-      <SearchForm key={JSON.stringify(values)} values={values} countries={countries} starters={starters} credits={credits} balance={balance} texts={t} locale={locale} action={action} businessId={businessId} />
+      <WriterOnly instead={<ViewOnlyNote />}>
+        <SearchForm key={JSON.stringify(values)} values={values} countries={countries} starters={starters} credits={credits} balance={balance} texts={t} locale={locale} action={action} businessId={businessId} />
+      </WriterOnly>
 
       {waiting ? (
         <p className="oml-notice" data-keywords="waiting" role="status">

@@ -21,6 +21,7 @@ import { parseLocale } from "@/platform/i18n/locale";
 import { freshHostedState } from "@/platform/hosted/account";
 import { HOSTED_SERVICES, usesHosted } from "@/platform/hosted/state";
 
+import { WriterProvider } from "@/ui/app/writer";
 import { context } from "@/platform/app-context";
 import "@/ui/styles/app.css";
 import "@/ui/styles/technical.css";
@@ -91,6 +92,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <ClientTexts locale={parseLocale(locale)}>
     <BillingProvider on={isBillingOn()} hosted={HOSTED_SERVICES.filter(usesHosted)}>
     <BusinessProvider businesses={businesses} saved={chosen?.state === "found" ? chosen.business.id : null}>
+    <WriterProvider canWrite={can(role, "escrever")}>
     <div className="app cx">
       <Sidebar plan={planRow} user={user} admin={admin} role={role} />
       <main className="cx-main">
@@ -102,6 +104,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       </main>
       <MobileTabs />
     </div>
+    </WriterProvider>
     </BusinessProvider>
     </BillingProvider>
     </ClientTexts>

@@ -19,6 +19,7 @@ import { EmptyCard } from "@/features/reports/parts";
 import { currentScope } from "@/features/team/scope";
 import { dateFormatter } from "@/platform/i18n/dates";
 import { PageHeader } from "@/ui/app/page-header";
+import { WriterOnly } from "@/ui/app/writer";
 
 import "@/features/reports/reports.css";
 import "@/features/citations/citations.css";
@@ -62,7 +63,9 @@ export default async function CitationsPage({ searchParams }: { searchParams: Pr
     <div className="oml-page">
       {header}
       <CitationHero nap={nap} lanes={lanes} standing={latest ? standingOf(latest.result, previous?.result ?? null) : null} total={directories} t={t}>
-        <VerifyNow key={profile.id} profileId={profile.id} credits={quote("citacoes")} balance={balance} freeRepeatMinutes={CHECK_TTL_MIN} lastCheck={latest ? day.format(latest.checkedAt) : null} />
+        <WriterOnly>
+          <VerifyNow key={profile.id} profileId={profile.id} credits={quote("citacoes")} balance={balance} freeRepeatMinutes={CHECK_TTL_MIN} lastCheck={latest ? day.format(latest.checkedAt) : null} />
+        </WriterOnly>
       </CitationHero>
       {latest && lanes ? (
         <>

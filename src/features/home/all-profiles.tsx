@@ -18,8 +18,8 @@ import { FIXES } from "./next-steps";
 import { OpenProfile } from "./open-profile";
 
 async function cardTexts() {
-  const [home, dashboard, clients, locale] = await Promise.all([getTranslations("app.home"), getTranslations("app.dashboard"), getTranslations("app.clients"), getLocale()]);
-  return { home, dashboard, clients, locale };
+  const [home, dashboard, clients, locale, canWrite] = await Promise.all([getTranslations("app.home"), getTranslations("app.dashboard"), getTranslations("app.clients"), getLocale(), hasPermission("escrever")]);
+  return { home, dashboard, clients, locale, canWrite };
 }
 
 type Texts = Awaited<ReturnType<typeof cardTexts>>;
@@ -34,9 +34,10 @@ function stepText(step: CardStep | null, { home, dashboard }: Texts): { title: s
 }
 
 function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { card: ProfileCardData; main: boolean; texts: Texts }) {
-  const { home, clients, locale } = texts;
+  const { home, dashboard, clients, locale, canWrite } = texts;
   const rating = profile.rating ? profile.rating.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : null;
-  const { title, action, href } = stepText(step, texts);
+  const { title, action: write, href } = stepText(step, texts);
+  const action = canWrite || !step ? write : dashboard("stepSee");
   return (
     <li className="oml-card oml-flush cl-card" data-home="profile">
       <OpenProfile profileId={profile.id} href="/app" className="ap-open">

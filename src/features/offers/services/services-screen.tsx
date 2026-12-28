@@ -6,6 +6,7 @@ import { useId } from "react";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import type { OfferItem } from "@/features/offers/model";
 import { PageHeader } from "@/ui/app/page-header";
+import { useCanWrite } from "@/ui/app/writer";
 
 import { useGoogleServices, type GoogleOffers } from "../use-google-services";
 import { useOffers } from "../use-offers";
@@ -32,6 +33,7 @@ export function ServicesScreen({ items: saved, businessId, businessName, sample,
   const t = useTranslations("app.ofertas");
   const ts = useTranslations("app.ofertas.services");
   const titleId = useId();
+  const canWrite = useCanWrite();
   const offers = useOffers({ businessId, type: "services", items: saved, sample, unreadable });
   const services = useGoogleServices({ type: "services", sample, google, canStore: offers.canStore });
   const { notice, canStore, open, setEditing } = offers;
@@ -47,7 +49,7 @@ export function ServicesScreen({ items: saved, businessId, businessName, sample,
     <div className="oml-page" data-type="services">
       <PageHeader title={ts("title")} lede={ts("lede", { name: businessName })}>
         <BusinessSelect />
-        {services.withGoogle && items.length ? (
+        {canWrite && services.withGoogle && items.length ? (
           <button type="button" className="oml-btn2" disabled={services.googleBusy} aria-busy={services.googleBusy} onClick={services.readFromGoogle} data-offers-read-google="">
             {t("readGoogleAgain")}
           </button>

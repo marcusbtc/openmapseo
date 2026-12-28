@@ -69,7 +69,7 @@ export async function BusinessDashboard({ profile, dashboard, steps, connectHref
         <RankMap key={profile.id} maps={maps.map((map) => rankMapView(map, t, day, nextOf(map, t, { connectHref, scheduled, rights })))} />
       )}
       <StatCards rating={profile.rating} reviews={profile.reviewCount} performance={performance} health={health} connected={connectHref === null} locale={locale} day={day} />
-      <NextSteps steps={steps} ago={relativeTime(locale, now)} />
+      <NextSteps steps={steps} canWrite={rights.write} ago={relativeTime(locale, now)} />
     </>
   );
 }

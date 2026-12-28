@@ -11,6 +11,7 @@ import { AutoReplyNote, AutoReplyTag } from "@/features/reviews/auto-reply/auto-
 import type { AutoProgress } from "@/features/reviews/auto-reply/auto-reply-model";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import { ActionForm, PendingButton } from "@/ui/state/action-form";
+import { WriterOnly } from "@/ui/app/writer";
 
 const STATUS_TONE: Record<ReviewStatus, "ok" | "warn" | undefined> = { waiting: "warn", draft: undefined, approved: undefined, answered: "ok" };
 
@@ -66,49 +67,51 @@ export function ProfileReviewItem({
           </div>
         ) : null}
         {auto ? <AutoReplyNote auto={auto} shown={a.respostaGoogle ?? (a.fase.tipo === "publicada" ? a.fase.texto : null)} t={inboxT} /> : null}
-        <div className={`oml-row ${styles.actions}`}>
-          {a.fase.tipo === "sem_rascunho" ? (
-            <ActionForm action={requestDraftAction}>
-              <input type="hidden" name="id" value={a.id} />
-              <input type="hidden" name="volta" value={back} />
-              <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-              <PendingButton className={`${status === "answered" ? "oml-btn3" : "oml-btn2"} oml-sm`}>
-                {t("draftButton", { credits: ctx.price })}
-              </PendingButton>
-            </ActionForm>
-          ) : null}
-          {a.fase.tipo === "aguardando" ? (
-            <>
-              <ActionForm action={approveAction}>
+        <WriterOnly>
+          <div className={`oml-row ${styles.actions}`}>
+            {a.fase.tipo === "sem_rascunho" ? (
+              <ActionForm action={requestDraftAction}>
                 <input type="hidden" name="id" value={a.id} />
+                <input type="hidden" name="volta" value={back} />
+                <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
+                <PendingButton className={`${status === "answered" ? "oml-btn3" : "oml-btn2"} oml-sm`}>
+                  {t("draftButton", { credits: ctx.price })}
+                </PendingButton>
+              </ActionForm>
+            ) : null}
+            {a.fase.tipo === "aguardando" ? (
+              <>
+                <ActionForm action={approveAction}>
+                  <input type="hidden" name="id" value={a.id} />
+                  <input type="hidden" name="volta" value={back} />
+                  <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
+                  <PendingButton className="oml-btn2 oml-sm">
+                    {t("approve")}
+                  </PendingButton>
+                </ActionForm>
+                <ActionForm action={rejectAction}>
+                  <input type="hidden" name="id" value={a.id} />
+                  <input type="hidden" name="volta" value={back} />
+                  <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
+                  <PendingButton className="oml-btn3 oml-sm">
+                    {t("decline")}
+                  </PendingButton>
+                </ActionForm>
+              </>
+            ) : null}
+            {canPublish && a.fase.tipo === "aprovada" ? (
+              <ActionForm action={publishGoogleAction}>
+                <input type="hidden" name="id" value={a.id} />
+                <input type="hidden" name="texto" value={a.fase.texto} />
                 <input type="hidden" name="volta" value={back} />
                 <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
                 <PendingButton className="oml-btn2 oml-sm">
-                  {t("approve")}
+                  {t("publishGoogle")}
                 </PendingButton>
               </ActionForm>
-              <ActionForm action={rejectAction}>
-                <input type="hidden" name="id" value={a.id} />
-                <input type="hidden" name="volta" value={back} />
-                <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-                <PendingButton className="oml-btn3 oml-sm">
-                  {t("decline")}
-                </PendingButton>
-              </ActionForm>
-            </>
-          ) : null}
-          {canPublish && a.fase.tipo === "aprovada" ? (
-            <ActionForm action={publishGoogleAction}>
-              <input type="hidden" name="id" value={a.id} />
-              <input type="hidden" name="texto" value={a.fase.texto} />
-              <input type="hidden" name="volta" value={back} />
-              <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-              <PendingButton className="oml-btn2 oml-sm">
-                {t("publishGoogle")}
-              </PendingButton>
-            </ActionForm>
-          ) : null}
-        </div>
+            ) : null}
+          </div>
+        </WriterOnly>
       </div>
     </li>
   );

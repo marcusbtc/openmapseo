@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 
 import type { OfferItem } from "@/features/offers/model";
 import Link from "@/ui/app/link";
+import { useCanWrite, WriterOnly } from "@/ui/app/writer";
 
 import type { GoogleServices } from "../use-google-services";
 
@@ -79,6 +80,7 @@ function Score({ items, connected }: { items: readonly OfferItem[]; connected: b
 function OnlyHere({ items, open }: { items: readonly OfferItem[]; open: (item: OfferItem) => void }) {
   const t = useTranslations("app.ofertas");
   const ts = useTranslations("app.ofertas.services");
+  const canWrite = useCanWrite();
   if (!items.length) return null;
   const rest = items.length - CHIPS_SHOWN;
   return (
@@ -87,7 +89,7 @@ function OnlyHere({ items, open }: { items: readonly OfferItem[]; open: (item: O
       <ul>
         {items.slice(0, CHIPS_SHOWN).map((item) => (
           <li key={item.id}>
-            <button type="button" className="sv-ghost" aria-haspopup="dialog" aria-label={t("editLabel", { name: item.name })} onClick={() => open(item)}>
+            <button type="button" className="sv-ghost" aria-haspopup="dialog" aria-label={canWrite ? t("editLabel", { name: item.name }) : undefined} disabled={!canWrite} onClick={() => open(item)}>
               {item.name}
             </button>
           </li>
@@ -116,15 +118,17 @@ export function ServicesHero({ businessName, rating, items, status, step, open, 
             <p className="sv-score-text">{ts(connected ? "startConnected" : "startText")}</p>
           </>
         )}
-        <div className="sv-panel-end">
-          <p className="sv-quiet">{status === "sample" ? t("googleSample") : ts(`why.${step}`)}</p>
-          <StepAction step={step} items={items} open={open} services={services} />
-          {step === "read" ? (
-            <button type="button" className="oml-btn2" aria-haspopup="dialog" onClick={() => open(null)}>
-              {ts("add")}
-            </button>
-          ) : null}
-        </div>
+        <WriterOnly>
+          <div className="sv-panel-end">
+            <p className="sv-quiet">{status === "sample" ? t("googleSample") : ts(`why.${step}`)}</p>
+            <StepAction step={step} items={items} open={open} services={services} />
+            {step === "read" ? (
+              <button type="button" className="oml-btn2" aria-haspopup="dialog" onClick={() => open(null)}>
+                {ts("add")}
+              </button>
+            ) : null}
+          </div>
+        </WriterOnly>
       </div>
       <div className="sv-stage">
         <ListingPreview businessName={businessName} rating={rating} items={listed} live={connected} />

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { withBusiness } from "@/ui/app/business-address";
 import { useWork } from "@/ui/state/use-work";
+import { useCanWrite } from "@/ui/app/writer";
 
 import { changePostAction } from "../actions";
 import type { WritingLanguage } from "../ai-writer";
@@ -66,6 +67,7 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
   const [notice, setNotice] = useState<string | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
+  const canWrite = useCanWrite();
   const [pending, start] = useWork();
   if (base !== initialSchedule) {
     setBase(initialSchedule);
@@ -91,7 +93,7 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
   }, [defaultDay]);
 
   const post = schedule.posts.find((item) => item.id === chosen) ?? null;
-  const locked = post?.fase === "aprovado";
+  const locked = !canWrite || post?.fase === "aprovado";
   const statusFor = (item: Post): PostStatus => statusOf(item, schedules[item.id] ?? null, publications[item.id] ?? null);
   const statusLabel = (status: PostStatus) => t(`status.${status}`);
   const pieceName = (item: Post) => `${item.titulo}. ${texts.type[item.tipo]}, ${statusLabel(statusFor(item))}, ${shortDay(item.dia, locale)}`;

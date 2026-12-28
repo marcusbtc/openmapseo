@@ -46,6 +46,8 @@ This repository is the complete app that a person installs on their own server: 
 
 Use `useWork`, `useAnswer`, `ActionForm` and `PendingButton` from `src/ui/state/` instead of `useTransition`, `useActionState` and a plain `<form action={...}>`. They show that an action is running and keep the screen when the connection drops. The lint rule `local/answers` fails otherwise. "Every action answers" in `DESIGN.md` explains each piece.
 
+A button that writes goes inside `WriterOnly` from `src/ui/app/writer.tsx`, so a person who can only look does not see it. "A person who can only look" in `DESIGN.md` explains it.
+
 ### File size
 
 `npm run lint` stops a source file over 400 lines, a function over 150 lines and a test file over 600 lines. Split by subject, and name each file after what it holds. When a feature folder has several subjects, give each one a subfolder, as `src/features/account-api/tools/` does. Do not raise a limit or turn the rule off.

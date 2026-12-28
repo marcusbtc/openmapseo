@@ -23,7 +23,7 @@ export const FIXES = {
 
 const ICONS = { reviews: MessageSquare, credits: Coins, fix: Pencil } as const;
 
-export async function NextSteps({ steps, ago }: { steps: Step[]; ago: (date: Date) => string }) {
+export async function NextSteps({ steps, canWrite, ago }: { steps: Step[]; canWrite: boolean; ago: (date: Date) => string }) {
   const t = await getTranslations("app.dashboard");
   if (!steps.length) return null;
   const textOf = (step: Step) => {
@@ -39,7 +39,8 @@ export async function NextSteps({ steps, ago }: { steps: Step[]; ago: (date: Dat
       </h2>
       <ul>
         {steps.map((step) => {
-          const { title, body, action, href } = textOf(step);
+          const { title, body, action: write, href } = textOf(step);
+          const action = canWrite ? write : t("stepSee");
           const Icon = ICONS[step.kind];
           return (
             <li key={title} className="db-step">

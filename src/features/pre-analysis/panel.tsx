@@ -17,6 +17,7 @@ import type { PreAnalysisView } from "@/features/pre-analysis/view";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { WhenBilling } from "@/features/credits/when-billing";
 import { useWork } from "@/ui/state/use-work";
+import { ViewOnlyNote, WriterOnly } from "@/ui/app/writer";
 
 import { generatePreAnalysis } from "./actions";
 import { BusinessLookupFields, useBusinessLookup, type SearchDefaults } from "./business-lookup";
@@ -281,33 +282,35 @@ export function PreAnalysisPanel({
   return (
     <div className="cx-pre-analysis" data-result={hasResult ? "" : undefined} data-history={history.length ? "" : undefined}>
       <div className="cx-pre-analysis-column">
-        <form
-          className="oml-card cx-pre-analysis-form"
-          aria-label={t("generate")}
-          onSubmit={(event) => {
-            event.preventDefault();
-            generate();
-          }}
-        >
-          <div className="oml-seg" role="group" aria-label={t("from")} data-pre-analysis-mode={mode}>
-            <button type="button" aria-pressed={mode === "link"} onClick={() => setMode("link")}>
-              {t("fromLink")}
-            </button>
-            <button type="button" aria-pressed={mode === "name"} onClick={() => setMode("name")}>
-              {t("fromName")}
-            </button>
-          </div>
-
-          {mode === "link" ? (
-            <PlaceField place={place} setPlace={setPlace} error={error} tipId={tipId} errorId={errorId} />
-          ) : (
-            <BusinessLookupFields lookup={lookup} countries={searchDefaults.countries} searchPrice={searchPrice} searchTipId={searchTipId} />
-          )}
-
-          <DepthChoice depth={depth} setDepth={setDepth} prices={prices} />
-
-          <FormActions price={prices[depth]} balance={balance} pending={pending} ready={target !== ""} secondary={hasResult} error={error} errorId={errorId} />
-        </form>
+        <WriterOnly instead={<ViewOnlyNote />}>
+          <form
+            className="oml-card cx-pre-analysis-form"
+            aria-label={t("generate")}
+            onSubmit={(event) => {
+              event.preventDefault();
+              generate();
+            }}
+          >
+            <div className="oml-seg" role="group" aria-label={t("from")} data-pre-analysis-mode={mode}>
+              <button type="button" aria-pressed={mode === "link"} onClick={() => setMode("link")}>
+                {t("fromLink")}
+              </button>
+              <button type="button" aria-pressed={mode === "name"} onClick={() => setMode("name")}>
+                {t("fromName")}
+              </button>
+            </div>
+  
+            {mode === "link" ? (
+              <PlaceField place={place} setPlace={setPlace} error={error} tipId={tipId} errorId={errorId} />
+            ) : (
+              <BusinessLookupFields lookup={lookup} countries={searchDefaults.countries} searchPrice={searchPrice} searchTipId={searchTipId} />
+            )}
+  
+            <DepthChoice depth={depth} setDepth={setDepth} prices={prices} />
+  
+            <FormActions price={prices[depth]} balance={balance} pending={pending} ready={target !== ""} secondary={hasResult} error={error} errorId={errorId} />
+          </form>
+        </WriterOnly>
         {hasResult ? historyList : null}
       </div>
 

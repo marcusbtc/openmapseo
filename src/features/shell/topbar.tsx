@@ -2,11 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Coins, Search } from "lucide-react";
+import { ChevronRight, Coins, Eye, Search } from "lucide-react";
 
 import { useCurrentBusiness } from "@/ui/app/business-context";
 import { AppIcon } from "@/ui/app/icons";
 import Link from "@/ui/app/link";
+import { WriterOnly } from "@/ui/app/writer";
 import { openCommandPalette } from "./command-palette";
 import { routeFor } from "@/ui/app/routes";
 
@@ -43,6 +44,16 @@ export function Topbar({
       </div>
 
       <div className="cx-topbar-right">
+        <WriterOnly
+          instead={
+            <span className="oml-chip cx-topbar-view-only" title={t("viewOnly.note")}>
+              <Eye size={16} aria-hidden="true" />
+              {t("viewOnly.label")}
+            </span>
+          }
+        >
+          {null}
+        </WriterOnly>
         {current ? (
           <Link href="/app/profile" className="cx-topbar-biz" title={current.name}>
             <span className="cx-topbar-biz-dot" aria-hidden="true">

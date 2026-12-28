@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { OfferItem } from "@/features/offers/model";
+import { useCanWrite, WriterOnly } from "@/ui/app/writer";
 
 import type { OffersState } from "../use-offers";
 
@@ -19,17 +20,21 @@ function ServiceCard({ item, connected, open, disabled }: { item: OfferItem; con
     <li className="oml-tile sv-card" data-service="">
       <div className="sv-card-head">
         <h3 className="oml-h3">{item.name}</h3>
-        <button type="button" className="sv-pencil" aria-haspopup="dialog" aria-label={t("editLabel", { name: item.name })} title={t("edit")} onClick={() => open(item)} disabled={disabled}>
-          <Pencil size={16} aria-hidden="true" />
-        </button>
+        <WriterOnly>
+          <button type="button" className="sv-pencil" aria-haspopup="dialog" aria-label={t("editLabel", { name: item.name })} title={t("edit")} onClick={() => open(item)} disabled={disabled}>
+            <Pencil size={16} aria-hidden="true" />
+          </button>
+        </WriterOnly>
       </div>
       {item.description ? (
         <p className="sv-card-text">{item.description}</p>
       ) : (
-        <button type="button" className="sv-missing" aria-haspopup="dialog" onClick={() => open(item)} disabled={disabled}>
-          <Plus size={16} aria-hidden="true" />
-          {ts("writeDescription")}
-        </button>
+        <WriterOnly>
+          <button type="button" className="sv-missing" aria-haspopup="dialog" onClick={() => open(item)} disabled={disabled}>
+            <Plus size={16} aria-hidden="true" />
+            {ts("writeDescription")}
+          </button>
+        </WriterOnly>
       )}
       <div className="sv-card-foot">
         <span className={item.price ? "sv-price" : "oml-hint"}>{item.price || t("noPrice")}</span>
@@ -46,6 +51,7 @@ function ServiceCard({ item, connected, open, disabled }: { item: OfferItem; con
 
 export function ServiceCards({ items, offers, connected, addIsMain }: { items: OfferItem[]; offers: OffersState; connected: boolean; addIsMain: boolean }) {
   const ts = useTranslations("app.ofertas.services");
+  const canWrite = useCanWrite();
   const { search, setSearch, canStore, open } = offers;
   const [view, setView] = useState<ServiceView>("all");
   const views = SERVICE_VIEWS.filter((v) => v === "all" || ((connected || v !== "onlyHere") && servicesIn(items, v).length > 0));
@@ -68,7 +74,7 @@ export function ServiceCards({ items, offers, connected, addIsMain }: { items: O
             </div>
           ) : null}
           {items.length >= SEARCH_FROM ? <input className="oml-in oml-in-s sv-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={ts("search")} aria-label={ts("search")} /> : null}
-          {addIsMain ? null : (
+          {addIsMain || !canWrite ? null : (
             <button type="button" className="oml-btn2" aria-haspopup="dialog" onClick={() => open(null)} disabled={!canStore}>
               <Plus size={16} aria-hidden="true" />
               {ts("add")}

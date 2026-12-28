@@ -4,8 +4,10 @@ import { BadgeCheck, Plus, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { ServiceIdea } from "./model";
+import { useCanWrite } from "@/ui/app/writer";
 
 export function ServiceIdeas({ ideas, onAdd, disabled }: { ideas: readonly ServiceIdea[]; onAdd: (name: string) => void; disabled: boolean }) {
+  const canWrite = useCanWrite();
   const ts = useTranslations("app.ofertas.services");
   const locale = useLocale();
   const reason = (idea: ServiceIdea) => {
@@ -13,6 +15,7 @@ export function ServiceIdeas({ ideas, onAdd, disabled }: { ideas: readonly Servi
     if (idea.searches !== null) return ts("ideaSearches", { n: idea.searches.toLocaleString(locale) });
     return idea.below !== null ? ts("ideaBelow", { n: idea.below }) : ts("ideaSearched");
   };
+  if (!canWrite) return null;
   return (
     <section className="oml-card" aria-labelledby="sv-ideas">
       <div className="oml-col sv-ideas-head">

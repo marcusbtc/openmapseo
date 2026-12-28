@@ -25,6 +25,7 @@ import "@/features/reports/reports.css";
 import "@/features/reports/tools.css";
 import "@/features/organic-rank/rankings.css";
 import { dateFormatter } from "@/platform/i18n/dates";
+import { ViewOnlyNote, WriterOnly } from "@/ui/app/writer";
 
 export const dynamic = "force-dynamic";
 
@@ -101,7 +102,9 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
           {setting ? (
             <>
               <StandingHero rows={rows} domain={state.domain} lastCheck={day.format(Math.max(...rows.map((row) => row.checkedAt.getTime())))} number={number} t={t}>
-                <CheckDialog key={profile.id} {...checkForm} startOpen={typeof query.q === "string"} />
+                <WriterOnly>
+                  <CheckDialog key={profile.id} {...checkForm} startOpen={typeof query.q === "string"} />
+                </WriterOnly>
               </StandingHero>
               <div className={runs.length > 1 ? "rk-pair" : undefined}>
                 <FocusList rows={rows} t={t} />
@@ -118,7 +121,9 @@ export default async function RankPage({ searchParams }: { searchParams: Promise
                   </h2>
                   <p className="oml-p">{t("startText")}</p>
                 </div>
-                <TrackRank key={profile.id} {...checkForm} />
+                <WriterOnly instead={<ViewOnlyNote />}>
+                  <TrackRank key={profile.id} {...checkForm} />
+                </WriterOnly>
               </section>
               <LadderGuide t={t} />
             </div>

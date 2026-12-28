@@ -31,6 +31,7 @@ import { currentScope } from "@/features/team/scope";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
 import { dateFormatter } from "@/platform/i18n/dates";
+import { ViewOnlyNote, WriterOnly } from "@/ui/app/writer";
 
 export const dynamic = "force-dynamic";
 
@@ -90,9 +91,11 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
       ) : answers.length ? (
         <>
           <VisibilityHero answers={answers} business={profile.name} day={day} t={t}>
-            <DialogButton key={profile.id} label={t("checkAgain")} title={t("formTitle")} main startOpen={typeof query.q === "string"}>
-              <VerifyAi {...checkForm} />
-            </DialogButton>
+            <WriterOnly>
+              <DialogButton key={profile.id} label={t("checkAgain")} title={t("formTitle")} main startOpen={typeof query.q === "string"}>
+                <VerifyAi {...checkForm} />
+              </DialogButton>
+            </WriterOnly>
           </VisibilityHero>
           <div className="ai-pair">
             <FocusList answers={answers} business={profile.name} locale={locale} t={t} />
@@ -100,28 +103,32 @@ export default async function AiOverviewPage({ searchParams }: { searchParams: P
             <CheckTrend runs={state.runs} shortDay={shortDay} t={t}>
               <div className="ai-next">
                 <p className="oml-s">{schedule ? `${schedule.when} · ${schedule.active ? t("schedule.next", { when: schedule.next }) : t("schedule.paused")}` : t("schedule.none")}</p>
-                <DialogButton key={profile.id} label={schedule ? t("schedule.change") : t("schedule.open")} title={t("schedule.title")}>
-                  <AiSchedulePanel
-                    profileId={profile.id}
-                    schedule={schedule}
-                    initialSearches={initialSearches}
-                    initialEngines={initialEngines}
-                    initialCountry={initialCountry}
-                    enginePrice={enginePrice}
-                    gridCost={saved?.grid ? saved.grid.size * saved.grid.size * saved.grid.engines.reduce((sum, engine) => sum + enginePrice[engine], 0) : 0}
-                    discount={checkForm.discount}
-                    weekdays={weekdayNames(locale)}
-                    hours={Array.from({ length: 24 }, (_, h) => hourLabel(h, locale))}
-                    defaultTimeZone={DEFAULT_TIME_ZONE}
-                  />
-                </DialogButton>
+                <WriterOnly>
+                  <DialogButton key={profile.id} label={schedule ? t("schedule.change") : t("schedule.open")} title={t("schedule.title")}>
+                    <AiSchedulePanel
+                      profileId={profile.id}
+                      schedule={schedule}
+                      initialSearches={initialSearches}
+                      initialEngines={initialEngines}
+                      initialCountry={initialCountry}
+                      enginePrice={enginePrice}
+                      gridCost={saved?.grid ? saved.grid.size * saved.grid.size * saved.grid.engines.reduce((sum, engine) => sum + enginePrice[engine], 0) : 0}
+                      discount={checkForm.discount}
+                      weekdays={weekdayNames(locale)}
+                      hours={Array.from({ length: 24 }, (_, h) => hourLabel(h, locale))}
+                      defaultTimeZone={DEFAULT_TIME_ZONE}
+                    />
+                  </DialogButton>
+                </WriterOnly>
               </div>
             </CheckTrend>
             <SourceShares answers={answers} site={profile.site} t={t} />
           </div>
         </>
       ) : (
-        <VerifyAi key={profile.id} {...checkForm} previewFor={profile.name} />
+        <WriterOnly instead={<ViewOnlyNote />}>
+          <VerifyAi key={profile.id} {...checkForm} previewFor={profile.name} />
+        </WriterOnly>
       )}
 
       <details className="oml-fold oml-fold-box">

@@ -156,6 +156,10 @@
     "semAcesso": {
       "title": "Sin acceso",
       "body": "Open Map SEO todavía está en pruebas y no está abierto para este usuario"
+    },
+    "viewOnly": {
+      "label": "Solo lectura",
+      "note": "Puedes ver todo aquí. Para cambiar algo, pide permiso al dueño de la cuenta."
     }
   }
 }

@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import Link from "@/ui/app/link";
 import { PageHeader } from "@/ui/app/page-header";
+import { WriterOnly } from "@/ui/app/writer";
 
 import { CalendarCard } from "./calendar-card";
 import { CreateCard } from "../create-card";
@@ -43,9 +44,11 @@ export function PostCalendar({ imageAi = null, profiles = [], calendarView = "mo
             <Link className="oml-btn3" href="/app/posts/analyze">
               {t("analyze")}
             </Link>
-            <button type="button" className="oml-btn2" onClick={() => goTo("escrever", null)}>
-              {t("newPost")}
-            </button>
+            <WriterOnly>
+              <button type="button" className="oml-btn2" onClick={() => goTo("escrever", null)}>
+                {t("newPost")}
+              </button>
+            </WriterOnly>
           </>
         )}
       </PageHeader>
@@ -67,7 +70,9 @@ export function PostCalendar({ imageAi = null, profiles = [], calendarView = "mo
       {!writing && canStore ? (
         <>
           <PostsHero setup={setup} calendar={calendar} overview={overview} onFill={openFill} />
-          <CreateCard setup={setup} calendar={calendar} onFill={openFill} />
+          <WriterOnly>
+            <CreateCard setup={setup} calendar={calendar} onFill={openFill} />
+          </WriterOnly>
           {aiOn ? <FillMonth dialog={fill} onDone={setNotice} profileId={businessId} price={aiPrice} imagePrice={imageAi?.price ?? null} defaultLanguage={defaultLanguage} timeZone={savedZone ?? "UTC"} /> : null}
         </>
       ) : null}

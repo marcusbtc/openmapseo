@@ -177,6 +177,15 @@ A person who presses something must see at once that it was heard, and then what
 - **No answer came.** When the connection drops or the server fails, the screen stays as it was, with what the person typed, and one message says to try again. Pass a second function to the `start` of `useWork` to undo what the screen already showed as done.
 - **A page crashed.** `error.tsx` keeps the menu, says it in one sentence, and offers another try and the way home.
 
+## A person who can only look
+
+A member of the team with the role of reader opens every screen and changes nothing. A button that the server would refuse is a trap, so it is not on their screen.
+
+- Wrap a button or a form that writes in `WriterOnly` from `src/ui/app/writer.tsx`, or read `useCanWrite()` inside a component.
+- When the whole tool is a form, pass `instead={<ViewOnlyNote />}`. The note says why the tool is missing and whom to ask.
+- Keep what they can read: results, history, downloads and links to other screens. A link that says "Reply" says "See it" for them.
+- The top bar says "View only" on every screen. `src/features/shell/view-only.test.tsx` renders the screens as a reader. Add yours there.
+
 ## Shared pieces
 
 Every signed-in screen is built from these classes. `src/ui/styles/oml.css` imports them from `src/ui/styles/oml/`, one file for each subject. Do not restyle them from a feature stylesheet; add a modifier there instead. A feature stylesheet may place a piece (flex, width, margin, grid cell) only through its own class on the same element, never by selecting the `oml-*` class. `src/ui/styles/design-system.test.ts` fails on a feature rule whose last compound names an `oml-*` class. It also fails when an app stylesheet gives its own class the look of a shared piece (a bordered, filled, padded box; a pear fill; an `*-empty`, `*-notice`, `*-table`, `*-field` or `*-button` class with its own look), and when a `data-*` hook value in the markup is Portuguese.
