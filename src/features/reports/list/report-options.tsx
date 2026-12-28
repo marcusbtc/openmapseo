@@ -14,6 +14,7 @@ import { ReportCallback } from "../report-callback";
 import type { ReportRow } from "./report-list-model";
 import { REPORT_LANGUAGES } from "../monthly/report-period";
 import type { ReportPart } from "../shared-report/report-story";
+import { refusedEmails } from "../monthly/refused-emails";
 import { DAY_MAX, DAY_MIN } from "../monthly/schedule-inputs";
 
 const PART_SCREEN: Record<ReportPart, string> = { insights: "/app/insights", grid: "/app/grid", reviews: "/app/reviews", health: "/app/health", posts: "/app/posts", ai: "/app/ai-overview" };
@@ -114,9 +115,16 @@ function MonthlySending({ row, emailOn }: SectionProps) {
           <ReportCallback result={saved} />
         </div>
       </form>
-      {row.report?.error ? <p className="oml-s oml-bad">{row.report.error === "semEmail" ? t("errors.semEmail") : t("lastError", { error: row.report.error })}</p> : null}
+      {row.report?.error ? <SendError error={row.report.error} /> : null}
     </section>
   );
+}
+
+function SendError({ error }: { error: string }) {
+  const t = useTranslations("app.clientReports");
+  const refused = refusedEmails(error);
+  if (refused) return <p className="oml-s oml-bad">{t("refused", { emails: refused })}</p>;
+  return <p className="oml-s oml-bad">{error === "semEmail" ? t("errors.semEmail") : t("lastError", { error })}</p>;
 }
 
 function LinkPassword({ row }: { row: ReportRow }) {

@@ -116,6 +116,7 @@ model KeywordGapReading {
 model SiteAudit {
   id        String   @id @default(cuid())
   accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   profileId String   @map("perfil_id")
   site      String
   score     Int      @map("nota")

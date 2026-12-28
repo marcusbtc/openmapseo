@@ -132,6 +132,7 @@ model GoogleInvitation {
 model OfferList {
   id        String   @id @default(cuid())
   accountId String   @unique @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   products  Json     @default("[]") @map("produtos")
   services  Json     @default("[]") @map("servicos")
   updatedAt DateTime @updatedAt @map("atualizada_em")
@@ -142,6 +143,7 @@ model OfferList {
 model BusinessOffers {
   id        String   @id @default(cuid())
   accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   profileId String   @unique @map("perfil_id")
   products  Json     @default("[]") @map("produtos")
   services  Json     @default("[]") @map("servicos")
@@ -168,6 +170,7 @@ model PostImage {
 model AlertPreference {
   id        String   @id @default(cuid())
   accountId String   @unique @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   config    Json
   updatedAt DateTime @updatedAt @map("atualizada_em")
 
@@ -177,6 +180,7 @@ model AlertPreference {
 model ProfileWatch {
   id              String   @id @default(cuid())
   accountId       String   @map("account_id")
+  account         Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   profileId       String   @map("perfil_id")
   profileCardJson String   @map("ficha_json") @db.Text
   reviewsJson     String   @default("[]") @map("avaliacoes_json") @db.Text
@@ -192,6 +196,7 @@ model ProfileWatch {
 model ProfileAlert {
   id         String    @id @default(cuid())
   accountId  String    @map("account_id")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
   profileId  String?   @map("perfil_id")
   type       String    @map("tipo")
   severity   String    @map("gravidade")
@@ -261,19 +266,20 @@ model ProfileChange {
 }
 
 model InsightsDay {
-  accountId      String   @map("account_id")
-  location       String
-  day            String
-  searchMobile   Int      @default(0) @map("search_mobile")
-  searchDesktop  Int      @default(0) @map("search_desktop")
-  mapsMobile     Int      @default(0) @map("maps_mobile")
-  mapsDesktop    Int      @default(0) @map("maps_desktop")
-  calls          Int      @default(0)
-  directions     Int      @default(0)
-  website        Int      @default(0)
-  messages       Int      @default(0)
-  bookings       Int      @default(0)
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  accountId     String   @map("account_id")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  location      String
+  day           String
+  searchMobile  Int      @default(0) @map("search_mobile")
+  searchDesktop Int      @default(0) @map("search_desktop")
+  mapsMobile    Int      @default(0) @map("maps_mobile")
+  mapsDesktop   Int      @default(0) @map("maps_desktop")
+  calls         Int      @default(0)
+  directions    Int      @default(0)
+  website       Int      @default(0)
+  messages      Int      @default(0)
+  bookings      Int      @default(0)
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
   @@id([accountId, location, day])
   @@map("insights_days")
@@ -281,6 +287,7 @@ model InsightsDay {
 
 model InsightsMonth {
   accountId String   @map("account_id")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   location  String
   month     String
   terms     Int      @default(0)
@@ -291,7 +298,8 @@ model InsightsMonth {
 }
 
 model SearchTermMonth {
-  accountId   String @map("account_id")
+  accountId   String  @map("account_id")
+  account     Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
   location    String
   month       String
   term        String

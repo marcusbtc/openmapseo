@@ -1,6 +1,6 @@
 import "server-only";
 
-import { storeList, readOffers } from "@/features/offers/store";
+import { changeList, readOffers } from "@/features/offers/store";
 import { ITEMS_MAX } from "@/features/offers/model";
 import { prisma } from "@/platform/db/prisma";
 import { withConnection } from "@/platform/google-connection/connection";
@@ -81,9 +81,7 @@ export function prepareListing(accountId: string, business: ListingBusiness, inp
 async function syncBadges(accountId: string, profileId: string, listed: readonly GoogleService[]): Promise<void> {
   const reading = await readOffers(accountId, profileId);
   if (!reading.ok || !reading.exists) return;
-  const current = reading.offers.services;
-  const updated = current.map((i) => ({ ...i, onGoogle: isOnGoogle(i.name, listed) }));
-  if (updated.some((i, n) => i.onGoogle !== current[n].onGoogle)) await storeList(accountId, profileId, "services", updated);
+  await changeList(accountId, profileId, "services", (services) => services.map((i) => ({ ...i, onGoogle: isOnGoogle(i.name, listed) })));
 }
 
 export type ListingSave = { input: unknown; signature: unknown; confirmed: unknown; local: unknown };
@@ -162,10 +160,11 @@ export async function readServicesFromGoogle(accountId: string, business: Listin
     const code = errorCode(e);
     return { ok: false, error: code === "caiu" ? "token" : code };
   }
-  const current = reading.offers.services.map((i) => ({ ...i, onGoogle: isOnGoogle(i.name, listing.services) }));
-  const missingItems = listing.services.filter((s) => !current.some((i) => isOnGoogle(i.name, [s])));
-  if (current.length + missingItems.length > ITEMS_MAX) return { ok: false, error: "cheio" };
-  const updated = [...current, ...missingItems.map((s) => ({ id: newId(), name: s.name, description: s.description, price: "", photos: 0, onGoogle: true }))];
-  await storeList(accountId, business.id, "services", updated);
-  return { ok: true, added: missingItems.length, onGoogle: listing.services.length };
+  const saved = await changeList(accountId, business.id, "services", (services) => {
+    const missingItems = listing.services.filter((s) => !services.some((i) => isOnGoogle(i.name, [s])));
+    if (services.length + missingItems.length > ITEMS_MAX) return null;
+    return [...services.map((i) => ({ ...i, onGoogle: isOnGoogle(i.name, listing.services) })), ...missingItems.map((s) => ({ id: newId(), name: s.name, description: s.description, price: "", photos: 0, onGoogle: true }))];
+  });
+  if (!saved.ok) return { ok: false, error: saved.error === "ilegivel" ? "ilegivel" : "cheio" };
+  return { ok: true, added: saved.items.length - saved.before.length, onGoogle: listing.services.length };
 }

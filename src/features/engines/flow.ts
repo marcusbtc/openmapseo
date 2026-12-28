@@ -132,8 +132,9 @@ function taskBody(engine: Engine, target: Target) {
 const reference = (r: { engine: Engine; key: string }): EngineReference => `motor:${r.engine}:${r.key}`;
 
 async function fail(reg: LogEntry, error: string, costMicroUsd: number, deps: FlowDeps) {
-  await deps.refund(reg.accountId, reg.credits, `reembolso:${reference(reg)}`, reg.engine);
-  return deps.update(reg.id, { status: "falhou", error: error.slice(0, 200), costMicroUsd });
+  const ended = await deps.update(reg.id, { status: "falhou", error: error.slice(0, 200), costMicroUsd });
+  if (ended.status === "falhou") await deps.refund(reg.accountId, reg.credits, `reembolso:${reference(reg)}`, reg.engine);
+  return ended;
 }
 
 export async function start(
@@ -191,8 +192,9 @@ async function run(reg: LogEntry, deps: FlowDeps): Promise<LogEntry> {
 
 export async function advance(accountId: string, id: string, deps: FlowDeps): Promise<LogEntry | null> {
   const reg = await deps.porId(accountId, id);
-  if (!reg || reg.status !== "rodando" || !reg.task) return reg;
+  if (!reg || reg.status !== "rodando") return reg;
   if (deps.now().getTime() - reg.createdAt.getTime() > TASK_TIMEOUT_MS) return fail(reg, "prazo da tarefa", reg.costMicroUsd, deps);
+  if (!reg.task) return reg;
   const r = await deps.call(`${reg.task.endpoint}${encodeURIComponent(reg.task.id)}`);
   const code = firstTask(r.body).status_code;
   if (r.ok && (code === 40601 || code === 40602 || code === 20100)) return reg;

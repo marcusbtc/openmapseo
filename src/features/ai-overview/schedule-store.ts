@@ -103,9 +103,11 @@ export async function saveAiSchedule(accountId: string, profileId: string, input
   const timing = !current || current.frequency !== s.frequency || current.weekday !== s.weekday || current.hour !== s.hour || current.timeZone !== s.timeZone;
   const data = { searchesJson: JSON.stringify(input.searches), enginesJson: JSON.stringify(input.engines), country: input.country, frequency: s.frequency, weekday: s.weekday, hour: s.hour, timeZone: s.timeZone };
   const nextAt = timing || !current ? firstSlot(s, now) : current.nextAt;
-  const row = current
-    ? await db.aiVisibilitySchedule.update({ where: { id: current.id }, data: { ...data, nextAt } })
-    : await db.aiVisibilitySchedule.create({ data: { accountId, profileId, ...data, nextAt, active: true } });
+  const row = await db.aiVisibilitySchedule.upsert({
+    where: { accountId_profileId: { accountId, profileId } },
+    create: { accountId, profileId, ...data, nextAt, active: true },
+    update: { ...data, nextAt },
+  });
   return view(row);
 }
 
@@ -143,7 +145,7 @@ function rowCost(row: Row): number {
   return aiScheduleCost(list(row.searchesJson).length, rowEngines(row), scheduleOf(row).frequency, gridCost(parseScheduleGrid(row.gridJson))).perRun;
 }
 
-async function runOnce(row: Row, slotAt: Date, check: RunCheck, runGrid: RunGrid, now: Date) {
+async function runOnce(row: Row, slotAt: Date, check: RunCheck, runGrid: RunGrid) {
   const key = scheduleRunKey(row.id, slotAt);
   const searches = list(row.searchesJson);
   const request: CheckRequest = { searches, engines: list(row.enginesJson), country: row.country, key, confirmedCost: runCost(searches.length, rowEngines(row)) };
@@ -162,7 +164,6 @@ async function runOnce(row: Row, slotAt: Date, check: RunCheck, runGrid: RunGrid
       await reportJobError("ai-visibility-schedules", error, { accountId: row.accountId });
     }
   }
-  await db.aiVisibilitySchedule.update({ where: { id: row.id }, data: { lastAt: now, lastStatus: statusOf(result), claimedAt: null } });
   return result;
 }
 
@@ -171,11 +172,20 @@ export async function runAiScheduleNow(accountId: string, profileId: string, con
   if (!row) return { ok: false, code: "nao_achou" };
   const cost = rowCost(row);
   if (confirmedCost !== cost) return { ok: false, code: "confirmar", cost };
-  const result = await runOnce(row, new Date(Math.floor(now.getTime() / 1000) * 1000), check, runGrid, now);
+  const result = await runOnce(row, new Date(Math.floor(now.getTime() / 1000) * 1000), check, runGrid);
+  await db.aiVisibilitySchedule.updateMany({ where: { id: row.id }, data: { lastAt: now, lastStatus: statusOf(result) } });
   if (!result.ok) return { ok: false, code: result.codigo, ...("cost" in result ? { cost: result.cost } : {}), ...("balance" in result ? { balance: result.balance } : {}) };
   const schedule = await readAiSchedule(accountId, profileId);
   if (!schedule) return { ok: false, code: "nao_achou" };
   return { ok: true, result, schedule };
+}
+
+const CHECK_LEASE_MS = 30 * 60_000;
+const unclaimed = (now: Date) => ({ OR: [{ claimedAt: null }, { claimedAt: { lte: new Date(now.getTime() - CHECK_LEASE_MS) } }] });
+
+async function finishDue(row: Row, claimedAt: Date, nextAt: Date, lastStatus: string): Promise<void> {
+  await db.aiVisibilitySchedule.updateMany({ where: { id: row.id, claimedAt, nextAt: row.nextAt }, data: { nextAt } });
+  await db.aiVisibilitySchedule.updateMany({ where: { id: row.id, claimedAt }, data: { lastAt: claimedAt, lastStatus, claimedAt: null } });
 }
 
 export type DueSummary = { due: number; ran: number; ok: number; balance: number; failed: number; stoppedBy: "empty" | "budget" | "max" };
@@ -188,7 +198,8 @@ export async function runDueAiSchedules(options: { now?: () => Date; clock?: () 
   const budgetMs = options.budgetMs ?? 50_000;
   const max = options.max ?? 20;
   const started = clock();
-  const due = await db.aiVisibilitySchedule.findMany({ where: { active: true, nextAt: { lte: now() } }, orderBy: { nextAt: "asc" }, take: max });
+  const from = now();
+  const due = await db.aiVisibilitySchedule.findMany({ where: { active: true, nextAt: { lte: from }, ...unclaimed(from) }, orderBy: { nextAt: "asc" }, take: max });
   const summary: DueSummary = { due: due.length, ran: 0, ok: 0, balance: 0, failed: 0, stoppedBy: "empty" };
   for (const row of due) {
     if (clock() - started >= budgetMs) {
@@ -196,12 +207,11 @@ export async function runDueAiSchedules(options: { now?: () => Date; clock?: () 
       break;
     }
     const at = now();
-    const next = slotAfter(scheduleOf(row), row.nextAt, at);
-    const claimed = await db.aiVisibilitySchedule.updateMany({ where: { id: row.id, active: true, nextAt: row.nextAt }, data: { nextAt: next, claimedAt: at } });
+    const claimed = await db.aiVisibilitySchedule.updateMany({ where: { id: row.id, active: true, nextAt: row.nextAt, ...unclaimed(at) }, data: { claimedAt: at } });
     if (claimed.count !== 1) continue;
-    const result = await runOnce(row, row.nextAt, check, runGrid, at);
+    const status = statusOf(await runOnce(row, row.nextAt, check, runGrid));
+    await finishDue(row, at, slotAfter(scheduleOf(row), row.nextAt, at), status);
     summary.ran += 1;
-    const status = statusOf(result);
     if (status === "ok" || status === "partial") summary.ok += 1;
     else if (status === "balance") summary.balance += 1;
     else summary.failed += 1;

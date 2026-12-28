@@ -64,32 +64,55 @@ describe("readChoice", () => {
 });
 
 function item(partial: Partial<Scheduled> = {}): Scheduled {
-  return { id: "a1", accountId: "c1", profileId: "p1", type: "saude", frequency: "semanal", keyword: "", size: 0, nextAt: D("2026-12-13T09:00:00Z"), ...partial };
+  return { id: "a1", accountId: "c1", profileId: "p1", type: "saude", frequency: "semanal", keyword: "", size: 0, day: null, nextAt: D("2026-12-13T09:00:00Z"), ...partial };
 }
 
 function fake(list: Scheduled[], result: (i: Scheduled) => RunResult | Promise<RunResult>, now = D("2026-12-13T10:00:00Z")) {
   const markedItems = new Map(list.map((i) => [i.id, i.nextAt.getTime()]));
-  const entries: Array<{ id: string; status: string; nextAt?: Date }> = [];
+  const entries: Array<{ id: string; status: string; day: number; nextAt: Date }> = [];
+  const claimed = new Set<string>();
   const keys: string[] = [];
   const deps: ScheduleDeps = {
     now: () => now,
     overdue: async () => list,
-    async claim(id, from, to) {
-      if (markedItems.get(id) !== from.getTime()) return false;
-      markedItems.set(id, to.getTime());
+    async claim({ id, nextAt }) {
+      if (claimed.has(id) || markedItems.get(id) !== nextAt.getTime()) return false;
+      claimed.add(id);
       return true;
     },
     async run(i, key) {
       keys.push(key);
       return result(i);
     },
-    async record(id, r) {
-      entries.push({ id, status: r.status, nextAt: r.nextAt });
-      if (r.nextAt) markedItems.set(id, r.nextAt.getTime());
+    async finish({ id }, { status, day, nextAt }) {
+      entries.push({ id, status, day, nextAt });
+      markedItems.set(id, nextAt.getTime());
+      claimed.delete(id);
     },
   };
   return { deps, markedItems, entries, keys };
 }
+
+describe("a monthly reading on day 31", () => {
+  it("goes back to day 31 after a shorter month", () => {
+    const dates = ["2027-01-31T08:00:00Z"];
+    for (let month = 0; month < 3; month += 1) dates.push(nextAfter(D(dates[month]), "mensal", D(dates[month]), 31).toISOString());
+    assert.deepEqual(dates.slice(1), ["2027-02-28T08:00:00.000Z", "2027-03-31T08:00:00.000Z", "2027-04-30T08:00:00.000Z"]);
+  });
+
+  it("does not skip February when the reading was tried again on February 1", () => {
+    assert.equal(nextAfter(D("2027-02-01T08:00:00Z"), "mensal", D("2027-02-01T08:30:00Z"), 31).toISOString(), "2027-02-28T08:00:00.000Z");
+  });
+
+  it("keeps the day after a retry, and learns it from the date when the row has none", async () => {
+    const f = fake([item({ id: "retried", frequency: "mensal", day: 12 }), item({ id: "old", frequency: "mensal" })], () => ({ ok: true }));
+    await runDue(f.deps);
+    assert.deepEqual(f.entries.map(({ id, day, nextAt }) => [id, day, nextAt.toISOString()]), [
+      ["retried", 12, "2027-01-12T09:00:00.000Z"],
+      ["old", 13, "2027-01-13T09:00:00.000Z"],
+    ]);
+  });
+});
 
 describe("runDue", () => {
   it("runs, records ok and sets next week", async () => {
@@ -112,13 +135,12 @@ describe("runDue", () => {
     const f = fake([item()], () => ({ ok: false, code: "saldo", retry: true }), now);
     const r = await runDue(f.deps);
     assert.deepEqual(r.failures, [{ id: "a1", codigo: "saldo" }]);
-    assert.equal(f.entries[0].nextAt?.getTime(), now.getTime() + RETRY_WAIT_MS);
+    assert.equal(f.entries[0].nextAt.getTime(), now.getTime() + RETRY_WAIT_MS);
   });
 
   it("a failure that does not pass waits for the next normal date", async () => {
     const f = fake([item({ frequency: "mensal" })], () => ({ ok: false, code: "sem_perfil", retry: false }));
     await runDue(f.deps);
-    assert.equal(f.entries[0].nextAt, undefined);
     assert.equal(new Date(f.markedItems.get("a1")!).toISOString(), "2027-01-13T09:00:00.000Z");
   });
 
