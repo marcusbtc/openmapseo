@@ -177,17 +177,16 @@ describe("preview and confirmation before publishing", () => {
   });
 
   it("a confirmed preview publishes once", async () => {
-    const g = fakeGoogleClient({ [`POST ${POSTS}`]: { body: created } });
+    const g = fakeGoogleClient({ [`GET ${POSTS}?pageSize=100`]: { body: LIST }, [`POST ${POSTS}`]: { body: created } });
     const preview = preparePreview(SECRET, "conta-1", "novo", input);
     assert.ok(preview.ok);
     const r = await publishConfirmed({ secret: SECRET, accountId: "conta-1", target: "novo", input: preview.draft, signature: preview.signature, confirmed: true, use: use(g.f) });
     assert.equal(r.ok, true);
-    assert.equal(g.requests.length, 1);
-    assert.equal(g.requests[0].method, "POST");
+    assert.deepEqual(g.requests.map((request) => request.method), ["GET", "POST"]);
   });
 
   it("a preview made for one business does not publish to another", async () => {
-    const g = fakeGoogleClient({ [`POST ${POSTS}`]: { body: created } });
+    const g = fakeGoogleClient({ [`GET ${POSTS}?pageSize=100`]: { body: {} }, [`POST ${POSTS}`]: { body: created } });
     const preview = preparePreview(SECRET, "conta-1", "novo", input, LOCAL);
     assert.ok(preview.ok);
     const base = { secret: SECRET, accountId: "conta-1", target: "novo", input: preview.draft, signature: preview.signature, confirmed: true, use: use(g.f) };
@@ -195,6 +194,57 @@ describe("preview and confirmation before publishing", () => {
     assert.deepEqual(await publishConfirmed({ ...base, location: null }), { ok: false, error: "confirmar" });
     assert.equal(g.requests.length, 0);
     assert.equal((await publishConfirmed({ ...base, location: LOCAL })).ok, true);
+  });
+
+  describe("when the answer of Google is lost", () => {
+    type Sent = { summary: string; media?: unknown[]; callToAction?: unknown };
+    function listing(options: { loseAnswers?: number; listDown?: () => boolean } = {}) {
+      const live: Array<Sent & { name: string; topicType: string; createTime: string }> = [];
+      let lost = options.loseAnswers ?? 0;
+      const f = async (_url: string, init: RequestInit) => {
+        if (init.method !== "POST") return options.listDown?.() ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ localPosts: live }));
+        const post = { ...(JSON.parse(String(init.body)) as Sent), name: `${LOCAL}/localPosts/p${live.length + 1}`, topicType: "STANDARD", createTime: new Date().toISOString() };
+        live.unshift(post);
+        if (lost-- > 0) throw new TypeError("the answer took more than 15 seconds");
+        return new Response(JSON.stringify(post));
+      };
+      const publish = (change: object = {}, othersPosts?: ReadonlySet<string>) => {
+        const wanted = { ...input, ...change };
+        const preview = preparePreview(SECRET, "conta-1", "novo", wanted);
+        assert.ok(preview.ok);
+        return publishConfirmed({ secret: SECRET, accountId: "conta-1", target: "novo", input: wanted, signature: preview.signature, confirmed: true, othersPosts, use: use(f) });
+      };
+      return { live, publish };
+    }
+
+    it("answers with the post that Google already has", async () => {
+      const { live, publish } = listing({ loseAnswers: 1 });
+      const done = await publish();
+      assert.deepEqual([done.ok && done.post.name, live.length], [`${LOCAL}/localPosts/p1`, 1]);
+    });
+
+    it("does not post a second time when it is tried again", async () => {
+      let down = false;
+      const { live, publish } = listing({ loseAnswers: 1, listDown: () => down && live.length === 1 });
+      down = true;
+      assert.deepEqual(await publish(), { ok: false, error: "indisponivel", detail: null });
+      assert.equal((await publish()).ok, false);
+      down = false;
+      const again = await publish();
+      assert.deepEqual([again.ok && again.post.name, live.length], [`${LOCAL}/localPosts/p1`, 1]);
+    });
+
+    it("still posts another text, another button, an old text and the text of another calendar post", async () => {
+      const { live, publish } = listing();
+      await publish();
+      await publish({ text: "Outro texto" });
+      await publish({ cta: "CALL" });
+      await publish({}, new Set(live.map((post) => post.name)));
+      assert.equal(live.length, 4);
+      for (const post of live) post.createTime = new Date(Date.now() - 2 * 3_600_000).toISOString();
+      await publish();
+      assert.equal(live.length, 5);
+    });
   });
 
   it("the preview does not accept an odd target", () => {
