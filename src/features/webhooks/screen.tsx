@@ -4,6 +4,7 @@ import Link from "next/link";
 import { dateFormatter } from "@/platform/i18n/dates";
 import { docsHref } from "@/platform/public-site/links";
 import { useAnswer, useWork } from "@/ui/state/use-work";
+import { TableScroll } from "@/ui/app/table-scroll";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -197,7 +198,7 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
       <details className="oml-fold oml-fold-line">
         <summary>{texts.logTitle}</summary>
         {row.log.length ? (
-          <div className="oml-t-scroll" tabIndex={0}>
+          <TableScroll label={texts.logTitle}>
             <table className="oml-t oml-t-min-s">
               <thead>
                 <tr>
@@ -225,7 +226,7 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         ) : (
           <p className="oml-s">{texts.logEmpty}</p>
         )}

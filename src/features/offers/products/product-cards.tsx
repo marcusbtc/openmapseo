@@ -99,7 +99,7 @@ function ProductCard({ item, products, locked }: { item: OfferItem; products: Pr
             {label}
           </span>
           {state === "incomplete" || !canWrite ? null : (
-            <button type="button" className="oml-btn3 oml-sm shelf-card-act" aria-haspopup="dialog" aria-label={t("guideLabel", { name: item.name })} onClick={() => products.openGuide(item.id)} disabled={locked}>
+            <button type="button" className="oml-btn3 oml-sm shelf-card-act" aria-haspopup="dialog" aria-label={`${t(state === "published" ? "openCopy" : "openGuide")}: ${item.name}`} onClick={() => products.openGuide(item.id)} disabled={locked}>
               {t(state === "published" ? "openCopy" : "openGuide")}
             </button>
           )}

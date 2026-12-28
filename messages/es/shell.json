@@ -21,6 +21,7 @@
   },
   "app": {
     "nav": {
+      "skip": "Saltar al contenido",
       "tabs": "Principal",
       "tabHome": "Inicio",
       "tabGrid": "Cuadrícula",

@@ -136,7 +136,7 @@ a.site-slot:focus-visible { outline: var(--focus-width) solid var(--focus-ring);
 .site-card-head { min-height: var(--control-height-small); }
 
 .site-fixes { margin: 0; padding: 0; list-style: none; }
-.site-fix { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--oml-line); scroll-margin-top: 80px; }
+.site-fix { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--oml-line); }
 .site-fix:first-child { border-top: 0; padding-top: 0; }
 .site-fix:last-child { padding-bottom: 0; }
 .site-fix:target { background: linear-gradient(90deg, var(--color-accent-soft), transparent); }

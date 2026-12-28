@@ -167,7 +167,6 @@
       "openPage": "Abrir la página sin él",
       "noneTitle": "Todavía no tienes ningún negocio asignado",
       "makeMain": "Hacer principal",
-      "makeMainOf": "Hacer de {name} el negocio principal",
       "makeMainFailed": "No se pudo cambiar el negocio principal. Inténtalo de nuevo."
     }
   }

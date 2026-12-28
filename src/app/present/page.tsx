@@ -67,7 +67,7 @@ export default async function PresentPage({ searchParams }: Props) {
           </div>
         }
       />
-      {deck.brand.showProduct ? <p className="pr-made">{t("madeWith")}</p> : null}
+      {deck.brand.showProduct ? <footer className="pr-made">{t("madeWith")}</footer> : null}
     </div>
   );
 }

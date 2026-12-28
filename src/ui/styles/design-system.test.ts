@@ -185,7 +185,7 @@ describe("design system: shared pieces stay shared", () => {
         : /(notice|aviso|banner|-note\b|-nota\b)/.test(name) && (hasBackground || declared(body, "color").length)
           ? "notice (oml-notice)"
           : /(table|tabela)/.test(name) || (declared(body, "overflow-x").length && /(scroll|wrap|rolo|rolagem)/.test(name))
-            ? "table (table.oml-t in oml-t-scroll)"
+            ? "table (table.oml-t in TableScroll)"
             : /(input|entrada|campo|field)(-|$)/.test(name) && (hasBorder || declared(body, "font-size").length)
               ? "field (oml-in)"
               : /(--color-accent\)|--oml-accent|#d1e231|accent\b)/.test(background) && !background.includes("soft") && hasPadding
@@ -201,12 +201,12 @@ describe("design system: shared pieces stay shared", () => {
     for (const name of appShellPieces) assert.ok(own.has(name), `${name} is gone; remove it from appShellPieces`);
   });
 
-  it("every app table sits in oml-t-scroll, so a wide table scrolls instead of widening the page", () => {
+  it("every app table sits in TableScroll, so a wide table scrolls inside its own box and the arrow keys reach it", () => {
     const problems: string[] = [];
     for (const { file, text } of code.filter((entry) => entry.file.endsWith(".tsx"))) {
       const lines = text.split("\n");
       lines.forEach((line, index) => {
-        if (line.includes('<table className="oml-t') && !lines.slice(Math.max(0, index - 3), index).some((before) => before.includes("oml-t-scroll"))) problems.push(`${file}:${index + 1}`);
+        if (line.includes('<table className="oml-t') && !lines.slice(Math.max(0, index - 3), index).some((before) => before.includes("<TableScroll"))) problems.push(`${file}:${index + 1}`);
       });
     }
     assert.deepEqual(problems, []);

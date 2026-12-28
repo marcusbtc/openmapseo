@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { GridEngine } from "@/features/ai-overview/read";
 import { mosaicSlot, osmMosaic } from "@/features/grid/lattice";
 import { RANK_BAND_ATTR } from "@/features/grid/model";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import { pointViews, summarizeGrid } from "./model";
 import type { AiGridRunSummary, AiGridRunView } from "./store";
@@ -75,7 +76,7 @@ export async function AiGridResult({ run, engine, business, day }: { run: AiGrid
             {t("mapCredit")} <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
           </p>
         </section>
-        <aside className="gr-side">
+        <div className="gr-side">
           <section className="oml-card gr-numbers" aria-label={t("numbersLabel")}>
             <div className="gr-number" data-ai="saiv">
               <span className="oml-s">{t("saiv")}</span>
@@ -101,7 +102,7 @@ export async function AiGridResult({ run, engine, business, day }: { run: AiGrid
             </div>
           </section>
           {summary.failed > 0 ? <p className="oml-s">{t("failedNote", { n: summary.failed })}</p> : null}
-        </aside>
+        </div>
       </div>
       {summary.competitors.length ? (
         <section className="oml-card" aria-labelledby="ai-grid-voice" data-ai="grid-voice">
@@ -111,7 +112,7 @@ export async function AiGridResult({ run, engine, business, day }: { run: AiGrid
             </h2>
             <p className="oml-s">{t("voiceLede")}</p>
           </div>
-          <div className="oml-t-scroll" role="region" aria-label={t("voiceTitle")} tabIndex={0}>
+          <TableScroll label={t("voiceTitle")}>
             <table className="oml-t">
               <thead>
                 <tr>
@@ -130,7 +131,7 @@ export async function AiGridResult({ run, engine, business, day }: { run: AiGrid
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         </section>
       ) : null}
       {centerAnswers.length ? (

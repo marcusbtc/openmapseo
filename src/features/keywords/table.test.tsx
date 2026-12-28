@@ -74,7 +74,7 @@ test("the result shows sorted phrases, volume, trend and competition", () => {
   assert.equal(order[0], "banho e tosa");
   assert.equal(order.length, research.ok ? research.terms.length : -1);
   assert.doesNotMatch(html, /Mostrando \d+ de \d+/);
-  assert.match(html, /<section class="oml-card"><div class="oml-t-scroll"><table class="oml-t oml-t-tabular oml-t-rowhead oml-t-open oml-t-stack keywords-table">/);
+  assert.match(html, /<section class="oml-card"><div class="oml-t-scroll" role="group" aria-label="[^"]+"><table class="oml-t oml-t-tabular oml-t-rowhead oml-t-open oml-t-stack keywords-table">/);
   assert.match(html, /<input class="oml-in"[^>]*name="service"/);
   assert.match(html, /type="submit" class="oml-btn pk-submit"/);
   assert.equal([...html.matchAll(/class="oml-btn[ "]/g)].length, 1);

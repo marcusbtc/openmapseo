@@ -2,7 +2,7 @@
 .kl-switcher { width: auto; min-height: var(--control-height-small); max-width: 260px; font-weight: 500; text-overflow: ellipsis; }
 
 .kl-board { display: grid; grid-template-columns: minmax(290px, 1fr) minmax(700px, 2fr); gap: var(--gap-surface); align-items: start; }
-.kl-side { --under-topbar: 68px; position: sticky; top: var(--under-topbar); min-width: 0; scroll-margin-top: var(--under-topbar); }
+.kl-side { --under-topbar: 68px; position: sticky; top: var(--under-topbar); min-width: 0; }
 .kl-map { container: conteudo / inline-size; }
 .kl-hint { align-self: flex-start; }
 .kl-ask { margin-top: var(--space-4); }

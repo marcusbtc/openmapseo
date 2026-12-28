@@ -1,6 +1,7 @@
 import { fill, pointLabel, type GridTexts } from "@/features/grid/grid-texts";
 import type { GridView, WhoRow } from "@/features/grid/grid-view";
 import { LEVEL_DEPTH, RANK_BAND_ATTR } from "@/features/grid/model";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 const VISIBLE_ROWS = 10;
 
@@ -24,7 +25,7 @@ function WhoTable({
   const dense = view.size >= 11;
   const depth = LEVEL_DEPTH[view.level];
   return (
-    <div className="oml-t-scroll">
+    <TableScroll {...(label ? { label } : { labelledBy: "gr-quem-titulo" })}>
       <table className="oml-t oml-t-fixed oml-t-min-xl oml-t-rowhead oml-t-open gr-table" aria-label={label} aria-labelledby={label ? undefined : "gr-quem-titulo"}>
         <thead>
           <tr>
@@ -94,7 +95,7 @@ function WhoTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 

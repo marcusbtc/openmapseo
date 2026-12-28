@@ -121,12 +121,14 @@ export function CommandPalette({ items }: { items: CommandNavItem[] }) {
 
   useEffect(() => {
     if (!open) return;
+    const before = document.activeElement;
     const id = requestAnimationFrame(() => inputRef.current?.focus());
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       cancelAnimationFrame(id);
       document.body.style.overflow = prevOverflow;
+      if (before instanceof HTMLElement) before.focus({ preventScroll: true });
     };
   }, [open]);
 

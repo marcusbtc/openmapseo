@@ -164,7 +164,7 @@
 }
 .cx-pre-analysis-preview-list svg { flex: none; margin-top: 1px; color: var(--oml-ok); }
 
-.cx-pre-analysis-result { gap: var(--space-5); scroll-margin-top: 84px; }
+.cx-pre-analysis-result { gap: var(--space-5); }
 .cx-pre-analysis-result:focus { outline: none; }
 .cx-pre-analysis-result:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 .cx-pre-analysis-result-title { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); }

@@ -147,7 +147,6 @@
   gap: var(--space-2) var(--space-3);
   padding: var(--space-3) 0;
   border-top: 1px solid var(--oml-line);
-  scroll-margin-top: 80px;
 }
 .health-fix:first-child { border-top: 0; padding-top: 0; }
 .health-fix:last-child { padding-bottom: 0; }

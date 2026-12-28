@@ -15,7 +15,6 @@
 .wh-secret-value { overflow-wrap: anywhere; user-select: all; }
 .wh-signature { overflow-wrap: anywhere; }
 .wh-list { gap: var(--gap-surface); }
-.wh-endpoint { scroll-margin-top: 80px; }
 .wh-endpoint:target { outline: 2px solid var(--color-navy); outline-offset: 2px; }
 .wh-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-3); }
 .wh-title { gap: var(--space-0-5); min-width: 0; }

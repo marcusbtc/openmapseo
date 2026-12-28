@@ -21,6 +21,7 @@
   },
   "app": {
     "nav": {
+      "skip": "Skip to the content",
       "tabs": "Main",
       "tabHome": "Home",
       "tabGrid": "Grid",
