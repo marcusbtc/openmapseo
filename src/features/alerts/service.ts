@@ -11,6 +11,7 @@ import { isTokenFailure } from "@/platform/google-connection/types";
 
 import { sendPaidEmails, type EmailOutcome } from "./email-charge";
 import { guardListing, protectionView } from "./protected-listing";
+import { detailJson, readDetail } from "./detail-json";
 import { readSnapshot } from "./google";
 import {
   emailSubject,
@@ -95,31 +96,25 @@ export type AlertView = {
 
 export async function listAlerts(accountId: string, limit = 50): Promise<AlertView[]> {
   const rows = await db.profileAlert.findMany({ where: { accountId }, orderBy: { createdAt: "desc" }, take: limit });
-  return rows.map((l) => {
-    let detail: Record<string, unknown> = {};
-    try {
-      detail = JSON.parse(l.detailJson) as Record<string, unknown>;
-    } catch {
-      detail = {};
-    }
-    return {
-      id: l.id,
-      profileId: l.profileId,
-      kind: l.type,
-      severity: l.severity,
-      title: l.title,
-      detail,
-      sentVia: (l.sentVia ?? "").split(",").filter(isChannel),
-      sendError: l.sendError,
-      read: !!l.readAt,
-      createdAt: l.createdAt.toISOString(),
-    };
-  });
+  return rows.map((l) => ({
+    id: l.id,
+    profileId: l.profileId,
+    kind: l.type,
+    severity: l.severity,
+    title: l.title,
+    detail: readDetail(l.detailJson),
+    sentVia: (l.sentVia ?? "").split(",").filter(isChannel),
+    sendError: l.sendError,
+    read: !!l.readAt,
+    createdAt: l.createdAt.toISOString(),
+  }));
 }
 
 export async function markRead(accountId: string): Promise<void> {
   await db.profileAlert.updateMany({ where: { accountId, readAt: null }, data: { readAt: new Date() } });
 }
+
+const NO_RECIPIENT = "none";
 
 type SendResult = { channels: string[]; errors: string[]; charged: number };
 export type TestResult = SendResult & { to: string | null };
@@ -143,7 +138,7 @@ async function storeNew(accountId: string, alerts: readonly NewAlert[], tries = 
   const known = await db.profileAlert.findMany({ where: { accountId, key: { in: [...byKey.keys()] } }, select: { key: true } });
   for (const { key } of known) byKey.delete(key);
   if (!byKey.size) return [];
-  const data = [...byKey].map(([key, a]) => ({ accountId, profileId: a.profileId, type: a.kind, severity: a.severity, title: a.title.slice(0, 300), detailJson: JSON.stringify(a.detail).slice(0, 8000), key }));
+  const data = [...byKey].map(([key, a]) => ({ accountId, profileId: a.profileId, type: a.kind, severity: a.severity, title: a.title.slice(0, 300), detailJson: detailJson(a.detail), key }));
   try {
     const rows = await db.profileAlert.createManyAndReturn({ data, select: { id: true, key: true } });
     return rows.map(({ id, key }) => ({ ...byKey.get(key)!, id }));
@@ -159,7 +154,10 @@ async function storeAndSend(accountId: string, p: Preferences, alerts: readonly 
   return { newAlerts: stored.length, sent: delivery.channels };
 }
 
-async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert & { id: string }>): Promise<SendResult> {
+type SavedAlert = Alert & { id: string };
+const chargeReference = (alerts: readonly SavedAlert[]): string => alerts.map(({ id }) => id).sort()[0];
+
+async function sendAlerts(accountId: string, p: Preferences, alerts: SavedAlert[]): Promise<SendResult> {
   const r: SendResult = { channels: [], errors: [], charged: 0 };
   if (!alerts.length) return r;
   const emails = await emailRecipients(accountId, p);
@@ -168,11 +166,11 @@ async function sendAlerts(accountId: string, p: Preferences, alerts: Array<Alert
   const t = translator(p.language, "alertas");
   await forwardAlerts(accountId, alerts, link);
 
-  const email = await sendPaidEmails(accountId, emails, { subject: emailSubject(alerts, t), html: htmlEmail(alerts, link, t), reference: alerts[0].id });
+  const email = await sendPaidEmails(accountId, emails, { subject: emailSubject(alerts, t), html: htmlEmail(alerts, link, t), reference: chargeReference(alerts) });
   recordEmails(r, email);
   await db.profileAlert.updateMany({
     where: { accountId, id: { in: alerts.map((a) => a.id) } },
-    data: { sentVia: r.channels.join(","), sendError: r.errors.length ? r.errors.join(" | ").slice(0, 500) : null },
+    data: { sentVia: emails.length ? r.channels.join(",") : NO_RECIPIENT, sendError: r.errors.length ? r.errors.join(" | ").slice(0, 500) : null },
   });
   return r;
 }
@@ -188,9 +186,22 @@ export type WatchResult = {
 };
 
 const PER_RUN = 8;
+const UNSENT_AFTER_MS = 30 * 60_000;
+const UNSENT_UNTIL_MS = 3 * 86_400_000;
+
+const neverSent = (now: Date) => ({ sentVia: "", sendError: null, createdAt: { gte: new Date(now.getTime() - UNSENT_UNTIL_MS), lte: new Date(now.getTime() - UNSENT_AFTER_MS) } });
+
+async function sendForgotten(accountId: string, p: Preferences, now: Date): Promise<SendResult> {
+  const rows = await db.profileAlert.findMany({ where: { accountId, ...neverSent(now) }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
+  return sendAlerts(accountId, p, rows.map((row) => ({ id: row.id, key: row.key, kind: row.type as Alert["kind"], severity: row.severity as Alert["severity"], title: row.title, detail: readDetail(row.detailJson) })));
+}
 
 export async function watchAccount(accountId: string, now = new Date()): Promise<WatchResult> {
   const res: WatchResult = { profiles: 0, attempted: 0, checked: 0, newAlerts: 0, sent: [], errors: [], charged: 0 };
+  const p = await readAccountPreferences(accountId);
+  const forgotten = await sendForgotten(accountId, p, now);
+  res.charged += forgotten.charged;
+  res.errors.push(...forgotten.errors);
   const con = await db.connectedAccount.findUnique({ where: { accountId_network: { accountId, network: NETWORK } }, select: { validatedAt: true } });
   if (!con?.validatedAt) return res;
   const allProfiles = await db.googleProfile.findMany({
@@ -204,9 +215,8 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
   const byProfile = new Map(photos.map((f) => [f.profileId, f]));
   const turn = (id: string) => byProfile.get(id)?.readAt.getTime() ?? -1;
   const profiles = [...allProfiles].sort((a, b) => turn(a.id) - turn(b.id)).slice(0, PER_RUN);
-  const p = await readAccountPreferences(accountId);
   const day = now.toISOString().slice(0, 10);
-  const all: Array<Alert & { id: string }> = [];
+  const all: SavedAlert[] = [];
 
   for (const profile of profiles) {
     res.attempted += 1;
@@ -239,12 +249,12 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
       readAt: now,
       error,
     };
+    all.push(...(await storeNew(accountId, ofProfile(profile.id, alerts))));
     await db.profileWatch.upsert({
       where: { accountId_profileId: { accountId, profileId: profile.id } },
       create: { accountId, profileId: profile.id, ...data },
       update: data,
     });
-    all.push(...(await storeNew(accountId, ofProfile(profile.id, alerts))));
   }
 
   res.newAlerts = all.length;
@@ -252,7 +262,7 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
     const delivery = await sendAlerts(accountId, p, all);
     res.sent = delivery.channels;
     res.errors.push(...delivery.errors);
-    res.charged = delivery.charged;
+    res.charged += delivery.charged;
   }
   return res;
 }
@@ -260,17 +270,21 @@ export async function watchAccount(accountId: string, now = new Date()): Promise
 const ACCOUNTS_WATCHED_AT_ONCE = 3;
 
 export async function watchAll(): Promise<{ contas: number; novos: number; errors: number }> {
-  const accounts = await db.connectedAccount.findMany({ where: { network: NETWORK, validatedAt: { not: null } }, select: { accountId: true } });
+  const [connected, waiting] = await Promise.all([
+    db.connectedAccount.findMany({ where: { network: NETWORK, validatedAt: { not: null } }, select: { accountId: true } }),
+    db.profileAlert.findMany({ where: neverSent(new Date()), distinct: ["accountId"], select: { accountId: true } }),
+  ]);
+  const accounts = [...new Set([...connected, ...waiting].map(({ accountId }) => accountId))];
   let newItems = 0;
   let errors = 0;
-  await forEachLimited(accounts, ACCOUNTS_WATCHED_AT_ONCE, async (c) => {
+  await forEachLimited(accounts, ACCOUNTS_WATCHED_AT_ONCE, async (accountId) => {
     try {
-      const r = await watchAccount(c.accountId);
+      const r = await watchAccount(accountId);
       newItems += r.newAlerts;
       errors += r.errors.length;
     } catch (e) {
       errors += 1;
-      await reportJobError("profile-alerts", e, { accountId: c.accountId });
+      await reportJobError("profile-alerts", e, { accountId });
     }
   });
   return { contas: accounts.length, novos: newItems, errors };

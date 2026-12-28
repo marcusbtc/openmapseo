@@ -23,6 +23,7 @@ import {
 
 const HEALTH_READS_PER_CALL = 20;
 const HEALTH_READS_AT_ONCE = 3;
+const HEALTH_LEASE_MS = 60 * 60_000;
 
 const TRANSIENT = new Set(["saldo", "api", "sem_acesso", "erro"]);
 
@@ -70,8 +71,8 @@ export async function saveTracking(accountId: string, profileId: string, request
   const reconnect = !current || !current.active;
   await db.scheduledRun.upsert({
     where: key,
-    create: { accountId, profileId: profile.id, type: request.type, keyword, size, frequency: request.choice, active: true, nextAt: now },
-    update: { frequency: request.choice, size, active: true, ...(reconnect ? { nextAt: now } : {}) },
+    create: { accountId, profileId: profile.id, type: request.type, keyword, size, frequency: request.choice, active: true, day: now.getUTCDate(), nextAt: now },
+    update: { frequency: request.choice, size, active: true, ...(reconnect ? { day: now.getUTCDate(), nextAt: now } : {}) },
   });
   return { ok: true };
 }
@@ -96,19 +97,22 @@ async function runHealth(item: Scheduled, key: string): Promise<RunResult> {
   return { ok: false, code: r.codigo, retry: TRANSIENT.has(r.codigo) };
 }
 
-function storeDeps(): ScheduleDeps {
+const leaseEnd = (now: Date) => new Date(now.getTime() + HEALTH_LEASE_MS);
+const unclaimed = (now: Date) => ({ OR: [{ claimedUntil: null }, { claimedUntil: { lte: now } }] });
+
+function storeDeps(now: () => Date): ScheduleDeps {
   return {
-    now: () => new Date(),
+    now,
     async overdue(now, limit) {
-      const rows = await db.scheduledRun.findMany({ where: { type: "saude", active: true, nextAt: { lte: now } }, orderBy: { nextAt: "asc" }, take: limit });
+      const rows = await db.scheduledRun.findMany({ where: { type: "saude", active: true, nextAt: { lte: now }, ...unclaimed(now) }, orderBy: { nextAt: "asc" }, take: limit });
       return rows.flatMap((l): Scheduled[] =>
         isKind(l.type) && isFrequency(l.frequency)
-          ? [{ id: l.id, accountId: l.accountId, profileId: l.profileId, type: l.type, frequency: l.frequency, keyword: l.keyword, size: l.size, nextAt: l.nextAt }]
+          ? [{ id: l.id, accountId: l.accountId, profileId: l.profileId, type: l.type, frequency: l.frequency, keyword: l.keyword, size: l.size, day: l.day, nextAt: l.nextAt }]
           : [],
       );
     },
-    async claim(id, from, to) {
-      const r = await db.scheduledRun.updateMany({ where: { id, active: true, nextAt: from }, data: { nextAt: to } });
+    async claim({ id, nextAt }, now) {
+      const r = await db.scheduledRun.updateMany({ where: { id, active: true, nextAt, ...unclaimed(now) }, data: { claimedUntil: leaseEnd(now) } });
       return r.count === 1;
     },
     async run(item, key) {
@@ -116,12 +120,12 @@ function storeDeps(): ScheduleDeps {
       if (!profile) return { ok: false, code: "sem_perfil", retry: false };
       return runHealth(item, key);
     },
-    async record(id, entry) {
-      await db.scheduledRun.update({ where: { id }, data: { lastAt: entry.at, lastStatus: entry.status, ...(entry.nextAt ? { nextAt: entry.nextAt } : {}) } });
+    async finish({ id }, { at, status, day, nextAt }) {
+      await db.scheduledRun.updateMany({ where: { id, claimedUntil: leaseEnd(at) }, data: { lastAt: at, lastStatus: status, day, nextAt, claimedUntil: null } });
     },
   };
 }
 
-export async function runTrackings(): Promise<RunSummary> {
-  return runDue(storeDeps(), HEALTH_READS_PER_CALL, HEALTH_READS_AT_ONCE);
+export async function runTrackings(now: () => Date = () => new Date()): Promise<RunSummary> {
+  return runDue(storeDeps(now), HEALTH_READS_PER_CALL, HEALTH_READS_AT_ONCE);
 }

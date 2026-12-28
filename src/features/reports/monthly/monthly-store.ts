@@ -42,6 +42,7 @@ import {
   type ReportArea,
 } from "../report-data";
 import { buildEmail } from "./report-email";
+import { refusedError } from "./refused-emails";
 import { nextSend } from "./schedule-inputs";
 import { reportTranslator } from "../copy";
 import { newShareToken } from "../shared-report/share-token";
@@ -258,7 +259,8 @@ export async function sendReport(rel: SavedReport, emails: string[]): Promise<Se
   const deliveries = await Promise.allSettled(emails.map((to) => sendEmail(to, subject, html, { requireProvider: true, signature: emailSignature(brand), layout: "client" })));
   const sent = emails.filter((_, i) => deliveries[i].status === "fulfilled");
   if (sent.length > 0) {
-    await db.clientReport.update({ where: { id: rel.id }, data: { sentAt: new Date(), sentTo: sent.join(", "), sendError: null } });
+    const refused = emails.filter((email) => !sent.includes(email));
+    await db.clientReport.update({ where: { id: rel.id }, data: { sentAt: new Date(), sentTo: sent.join(", "), sendError: refused.length ? refusedError(refused) : null } });
     return { ok: true, sent };
   }
   const reason = deliveries.find((e): e is PromiseRejectedResult => e.status === "rejected")?.reason;
@@ -273,22 +275,29 @@ export type ScheduledRun = { scheduleId: string; period: string; state: "enviado
 const REPORTS_PER_CALL = 200;
 const REPORTS_AT_ONCE = 3;
 
+const REPORT_LEASE_MS = 60 * 60_000;
+
 export async function runScheduled(now = new Date(), limit = REPORTS_PER_CALL): Promise<ScheduledRun[]> {
-  const due = await db.reportSchedule.findMany({ where: { active: true, nextAt: { lte: now } }, orderBy: { nextAt: "asc" }, take: limit });
+  const unclaimed = { OR: [{ claimedUntil: null }, { claimedUntil: { lte: now } }] };
+  const claimedUntil = new Date(now.getTime() + REPORT_LEASE_MS);
+  const due = await db.reportSchedule.findMany({ where: { active: true, nextAt: { lte: now }, ...unclaimed }, orderBy: { nextAt: "asc" }, take: limit });
   const output: ScheduledRun[] = [];
   await forEachLimited(due, REPORTS_AT_ONCE, async (ag) => {
     const period = previousPeriod(ag.nextAt);
     const next = nextSend(ag.day, now);
-    const reserved = await db.reportSchedule.updateMany({ where: { id: ag.id, nextAt: ag.nextAt }, data: { nextAt: next } });
+    const reserved = await db.reportSchedule.updateMany({ where: { id: ag.id, active: true, nextAt: ag.nextAt, ...unclaimed }, data: { claimedUntil } });
     if (reserved.count !== 1) return;
+    const finish = (nextAt: Date) => db.reportSchedule.updateMany({ where: { id: ag.id, nextAt: ag.nextAt, claimedUntil }, data: { nextAt, claimedUntil: null } });
 
     const profile = await db.googleProfile.findFirst({ where: { id: ag.profileId, accountId: ag.accountId, active: true }, select: { id: true } });
     if (!profile) {
+      await finish(next);
       output.push({ scheduleId: ag.id, period, state: "semPerfil" });
       return;
     }
     const existing = await db.clientReport.findUnique({ where: { accountId_profileId_period: { accountId: ag.accountId, profileId: ag.profileId, period } } });
     if (existing?.sentAt) {
+      await finish(next);
       output.push({ scheduleId: ag.id, period, state: "jaEnviado" });
       return;
     }
@@ -298,14 +307,15 @@ export async function runScheduled(now = new Date(), limit = REPORTS_PER_CALL): 
       const rel = await buildReport({ accountId: ag.accountId, profileId: ag.profileId, period, language, now });
       const r = rel ? await sendReport(rel, emails) : ({ ok: false, code: "dados" } as const);
       if (r.ok) {
+        await finish(next);
         output.push({ scheduleId: ag.id, period, state: "enviado" });
         return;
       }
-      await giveBack(ag.id, ag.nextAt, next, now);
+      await finish(retryDate(ag.nextAt, next, now));
       output.push({ scheduleId: ag.id, period, state: r.code === "semEmail" ? "semEmail" : "falhou" });
     } catch (error) {
       await reportJobError("client-reports", error, { accountId: ag.accountId });
-      await giveBack(ag.id, ag.nextAt, next, now);
+      await finish(retryDate(ag.nextAt, next, now));
       output.push({ scheduleId: ag.id, period, state: "falhou" });
     }
   });
@@ -313,9 +323,9 @@ export async function runScheduled(now = new Date(), limit = REPORTS_PER_CALL): 
 }
 
 const RESEND_WINDOW_MS = 7 * 86_400_000;
-async function giveBack(id: string, marked: Date, next: Date, now: Date) {
-  if (now.getTime() - marked.getTime() > RESEND_WINDOW_MS) return;
-  await db.reportSchedule.updateMany({ where: { id, nextAt: next }, data: { nextAt: marked } });
+
+function retryDate(marked: Date, next: Date, now: Date): Date {
+  return now.getTime() - marked.getTime() > RESEND_WINDOW_MS ? next : marked;
 }
 
 export async function markOpened(id: string, alreadyOpen: boolean): Promise<void> {
