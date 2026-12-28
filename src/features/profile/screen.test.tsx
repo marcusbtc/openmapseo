@@ -106,7 +106,7 @@ async function boardIn(state: State): Promise<string> {
   const html = await openPage(page, `/app/profile?business=${id}`, []);
   const [, board] = html.split(/(?=<div class="bp" data-profile="board" data-link="(?!reading))/);
   assert.ok(board, "the board is not on the page");
-  return board.split(/<script|<section class="oml-card pc"/)[0]!;
+  return board.split(/<script|<section [^>]*id="categories"/)[0]!;
 }
 
 async function readingBoardIn(state: State): Promise<string> {

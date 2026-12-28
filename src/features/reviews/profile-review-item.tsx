@@ -12,6 +12,8 @@ import type { AutoProgress } from "@/features/reviews/auto-reply/auto-reply-mode
 import { originalReviewText } from "@/platform/google-business/review-text";
 import { ActionForm, PendingButton } from "@/ui/state/action-form";
 import { WriterOnly } from "@/ui/app/writer";
+import Link from "@/ui/app/link";
+import { reviewAnchor } from "@/features/reviews/review-anchor";
 
 const STATUS_TONE: Record<ReviewStatus, "ok" | "warn" | undefined> = { waiting: "warn", draft: undefined, approved: undefined, answered: "ok" };
 
@@ -42,8 +44,9 @@ export function ProfileReviewItem({
 }) {
   const text = originalReviewText(a.texto);
   const status = reviewStatus(a);
+  const anchor = reviewAnchor(a.id);
   return (
-    <li className={styles.item} data-status={status}>
+    <li className={styles.item} id={anchor} data-status={status}>
       <ReviewHead author={a.autor} stars={a.estrelas} starsLabel={starLabel(a.estrelas)} meta={whenLabel(a.criadaEm, now, locale)}>
         {a.sinal === "nova" ? <span className="oml-chip">{t("signalNew")}</span> : null}
         {a.sinal === "mudou" ? <span className="oml-chip">{t("signalChanged")}</span> : null}
@@ -97,10 +100,13 @@ export function ProfileReviewItem({
                     {t("decline")}
                   </PendingButton>
                 </ActionForm>
+                <Link className="oml-btn3 oml-sm" href={`/app/reviews/queue#${anchor}`}>
+                  {t("editDraft")}
+                </Link>
               </>
             ) : null}
             {canPublish && a.fase.tipo === "aprovada" ? (
-              <ActionForm action={publishGoogleAction}>
+              <ActionForm action={publishGoogleAction} said={t("published")}>
                 <input type="hidden" name="id" value={a.id} />
                 <input type="hidden" name="texto" value={a.fase.texto} />
                 <input type="hidden" name="volta" value={back} />

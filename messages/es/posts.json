@@ -23,6 +23,7 @@
       "fieldLink": "Enlace del botón",
       "approve": "Aprobar",
       "reopen": "Reabrir borrador",
+      "draftSaved": "Borrador guardado",
       "saveDraft": "Guardar borrador",
       "createDraft": "Crear borrador",
       "delete": "Eliminar",

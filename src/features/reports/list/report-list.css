@@ -6,6 +6,7 @@
 .rl-hero [data-state="opened"] { color: var(--color-success-on-navy); }
 .rl-hero [data-state="sent"] { color: var(--sky-300); }
 .rl-hero [data-state="ready"] { color: var(--color-notice-on-navy); }
+.rl-hero [data-state="empty"] { color: var(--navy-400); }
 .rl-hero [data-state="missing"] { color: var(--navy-600); }
 .rl-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--text-sm); }
 .rl-legend > div { display: flex; align-items: center; gap: var(--space-2); }

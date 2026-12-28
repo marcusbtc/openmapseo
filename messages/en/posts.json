@@ -23,6 +23,7 @@
       "fieldLink": "Button link",
       "approve": "Approve",
       "reopen": "Reopen draft",
+      "draftSaved": "Draft saved",
       "saveDraft": "Save draft",
       "createDraft": "Create draft",
       "delete": "Delete",

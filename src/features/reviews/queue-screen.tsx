@@ -8,6 +8,7 @@ import { PageHeader } from "@/ui/app/page-header";
 import { originalReviewText } from "@/platform/google-business/review-text";
 import type { Translate } from "@/features/health/types";
 import { ActionForm, PendingButton } from "@/ui/state/action-form";
+import { reviewAnchor } from "@/features/reviews/review-anchor";
 
 import { approveSelectedAction, discardSelectedAction } from "./inbox/inbox-actions";
 import { APPROVE_MAX, PUBLISH_PER_RUN } from "./bulk-publish";
@@ -27,7 +28,7 @@ function QueueItem({ row, t, now, locale, editable }: { row: InboxRow; t: Transl
   const text = originalReviewText(row.text);
   const busy = row.state === "publishing";
   return (
-    <li className={styles.row} data-queue-row={row.state}>
+    <li className={styles.row} id={reviewAnchor(row.id)} data-queue-row={row.state}>
       <ReviewHead
         author={row.author}
         stars={row.stars}

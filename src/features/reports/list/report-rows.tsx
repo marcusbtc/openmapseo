@@ -11,7 +11,7 @@ import { ReportOptions } from "./report-options";
 import { useAnswer } from "@/ui/state/use-work";
 import { useCanWrite } from "@/ui/app/writer";
 
-const TONE: Record<ReportState, "ok" | "warn" | "bad" | undefined> = { opened: "ok", sent: undefined, ready: "warn", missing: undefined, failed: "bad" };
+const TONE: Record<ReportState, "ok" | "warn" | "bad" | undefined> = { opened: "ok", sent: undefined, ready: "warn", empty: "warn", missing: undefined, failed: "bad" };
 const ARROWS = { up: ArrowUp, down: ArrowDown, same: null } as const;
 
 const initials = (name: string) =>

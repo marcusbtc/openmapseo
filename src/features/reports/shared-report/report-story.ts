@@ -183,7 +183,7 @@ export function reportStory(d: ReportData, t: Translate, language: ReportLanguag
   };
 }
 
-const REPORT_PARTS = ["insights", "grid", "reviews", "health", "posts", "ai"] as const;
+export const REPORT_PARTS = ["insights", "grid", "reviews", "health", "posts", "ai"] as const;
 export type ReportPart = (typeof REPORT_PARTS)[number];
 
 export function missingParts(d: ReportData): ReportPart[] {

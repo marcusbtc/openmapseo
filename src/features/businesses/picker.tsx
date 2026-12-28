@@ -37,6 +37,7 @@ export function BusinessPicker({
   const base = useMemo(() => new Set([...rawBase].filter((id) => currentIds.has(id))), [rawBase, currentIds]);
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState<Notice | null>(listNotice);
+  const [saved, setSaved] = useState(false);
   const [pending, start] = useWork();
 
   const shown = useMemo(() => locations.filter((l) => matchesSearch(l, search)), [locations, search]);
@@ -47,6 +48,7 @@ export function BusinessPicker({
     return m;
   }, [locations]);
   const changed = markedItems.size !== base.size || [...markedItems].some((id) => !base.has(id));
+  const settled = saved && base.size > 0 && !changed;
   const filtering = search.trim().length > 0;
 
   function mark(ids: readonly string[], enable: boolean) {
@@ -66,6 +68,7 @@ export function BusinessPicker({
       const r = await save([...markedItems]);
       if (r.ok) {
         setBase(new Set(markedItems));
+        setSaved(true);
         setNotice({ type: "ok", text: t("saved", { n: r.usedItems ?? markedItems.size }) });
       } else setNotice({ type: "erro", text: r.code === "papel" ? t("ownerOnly") : t("errorGeneric") });
     });
@@ -79,8 +82,8 @@ export function BusinessPicker({
             <BrandLogo brand={NETWORK_BRANDS.GOOGLE_BUSINESS} size={26} />
           </span>
           <span className="biz-oml-first-text">
-            <h2 id="biz-first">{t("firstTitle")}</h2>
-            <span>{t("firstTime")}</span>
+            <h2 id="biz-first">{t(settled ? "firstDone" : "firstTitle")}</h2>
+            <span>{settled ? notice?.text : t("firstTime")}</span>
           </span>
         </section>
       ) : null}
@@ -113,26 +116,28 @@ export function BusinessPicker({
 
       <footer className="oml-tile oml-action-bar oml-sticky">
         <p className="oml-s biz-oml-footer-text">
-          <strong className="biz-oml-count">{t("selectedCount", { n: markedItems.size })}</strong>
+          <strong className="biz-oml-count" role="status">
+            {settled ? notice?.text : t("selectedCount", { n: markedItems.size })}
+          </strong>
           {listedAt ? <> · {t("readAt", { date: listedAt })}</> : null}
         </p>
         {canEdit ? (
           <div className="oml-row biz-oml-footer-actions">
-            <button type="button" className="oml-btn" onClick={onSave} disabled={pending || !changed}>
-              {pending ? t("saving") : t("save")}
-            </button>
+            {settled ? (
+              <Link className="oml-btn" href="/app" ref={(link) => link?.focus({ preventScroll: true })}>
+                {t("nextMap")}
+              </Link>
+            ) : (
+              <button type="button" className="oml-btn" onClick={onSave} disabled={pending || !changed} aria-busy={pending}>
+                {pending ? t("saving") : t("save")}
+              </button>
+            )}
           </div>
         ) : null}
       </footer>
-      {notice ? (
+      {notice && !settled ? (
         <p role="status" className={`biz-oml-status ${notice.type === "ok" ? "oml-ok" : "oml-bad"}`} data-type={notice.type}>
           {notice.text}
-          {notice.type === "ok" && base.size > 0 && !changed ? (
-            <>
-              {" · "}
-              <Link href="/app/profile">{t("seeProfile")}</Link>
-            </>
-          ) : null}
         </p>
       ) : null}
       {!canEdit ? <p className="oml-s biz-oml-on-navy">{t("ownerOnly")}</p> : null}

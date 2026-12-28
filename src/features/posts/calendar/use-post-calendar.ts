@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { withBusiness } from "@/ui/app/business-address";
 import { useWork } from "@/ui/state/use-work";
 import { useCanWrite } from "@/ui/app/writer";
+import { say } from "@/ui/state/signals";
 
 import { changePostAction } from "../actions";
 import type { WritingLanguage } from "../ai-writer";
@@ -118,6 +119,7 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
     start(async () => {
       const stored = await changePostAction(command);
       if (stored.error) setError(stored.error);
+      else if (command.tipo === "criar" || command.tipo === "editar") say(t("draftSaved"));
       router.refresh();
     }, () => setSchedule(before));
   }

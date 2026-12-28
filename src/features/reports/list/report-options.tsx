@@ -8,7 +8,7 @@ import Link from "@/ui/app/link";
 import { useAnswer } from "@/ui/state/use-work";
 import { useCanWrite } from "@/ui/app/writer";
 
-import { buildNow, clearReportPassword, saveClientView, saveReportPassword, saveSchedule, sendNow } from "../actions";
+import { buildNow, clearReportPassword, saveClientView, saveReportPassword, saveSchedule } from "../actions";
 import { PASSWORD_MAX, PASSWORD_MIN } from "../shared-report/password-length";
 import { ReportCallback } from "../report-callback";
 import type { ReportRow } from "./report-list-model";
@@ -58,7 +58,6 @@ function ClientViewChoice({ row }: { row: ReportRow }) {
 
 function MonthlySending({ row, emailOn }: SectionProps) {
   const t = useTranslations("app.clientReports");
-  const [sent, send, sending] = useAnswer(sendNow, null);
   const [saved, save, saving, keepSchedule] = useAnswer(saveSchedule, null);
   const emails = row.schedule?.emails.split(",").filter(Boolean).join(", ") ?? "";
   return (
@@ -103,22 +102,18 @@ function MonthlySending({ row, emailOn }: SectionProps) {
           <span>{t("activeLabel")}</span>
         </label>
         <div className="oml-row">
+          {row.report && emailOn ? (
+            <button type="submit" name="send" value={row.report.id} className="oml-btn oml-sm" disabled={saving}>
+              {saving ? t("sending") : t("sendNow")}
+            </button>
+          ) : null}
           <button type="submit" className="oml-btn2 oml-sm" disabled={saving || !emailOn}>
             {t("save")}
           </button>
+          {row.report && emailOn ? <span className="oml-s">{t("sendOnce")}</span> : null}
           <ReportCallback result={saved} />
         </div>
       </form>
-      {row.report && emailOn && emails ? (
-        <form action={send} className="oml-row" data-report="send">
-          <Profile row={row} report />
-          <button type="submit" className="oml-btn2 oml-sm" disabled={sending}>
-            {sending ? t("sending") : t("sendNow")}
-          </button>
-          <span className="oml-s">{t("sendNote", { emails })}</span>
-          <ReportCallback result={sent} />
-        </form>
-      ) : null}
       {row.report?.error ? <p className="oml-s oml-bad">{row.report.error === "semEmail" ? t("errors.semEmail") : t("lastError", { error: row.report.error })}</p> : null}
     </section>
   );
@@ -225,9 +220,18 @@ export function ReportOptions({ row, month, emailOn }: SectionProps & { month: s
   const title = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   if (!canWrite) return null;
+  function openSending() {
+    dialog.current?.showModal();
+    dialog.current?.querySelector<HTMLElement>("[name=emails]")?.focus();
+  }
   return (
     <>
-      <button type="button" className="oml-btn3 oml-sm" aria-label={t("optionsOf", { client: row.name })} onClick={() => dialog.current?.showModal()}>
+      {row.report && emailOn ? (
+        <button type="button" className="oml-btn2 oml-sm" aria-label={`${t("send")}: ${row.name}`} onClick={openSending}>
+          {t("send")}
+        </button>
+      ) : null}
+      <button type="button" className="oml-btn3 oml-sm" aria-label={`${t("options")}: ${row.name}`} onClick={() => dialog.current?.showModal()}>
         {t("options")}
       </button>
       <dialog ref={dialog} className="oml-dialog rl-dialog" aria-labelledby={title}>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { INSTALL_SCOPE } from "@/platform/auth/agents/account-scopes";
@@ -92,7 +93,13 @@ export async function AuthorizeScreen({ search }: { search: Search }) {
   if (!request) {
     return (
       <OAuthFrame texts={frame}>
-        <OAuthMessage title={t(busy ? "busy.title" : "invalid.title")} lede={t(busy ? "busy.lede" : "invalid.lede")} />
+        <OAuthMessage title={t(busy ? "busy.title" : "invalid.title")} lede={t(busy ? "busy.lede" : "invalid.lede")}>
+          {busy ? null : (
+            <Link className="oml-btn" href="/app/connections">
+              {t("invalid.next")}
+            </Link>
+          )}
+        </OAuthMessage>
       </OAuthFrame>
     );
   }

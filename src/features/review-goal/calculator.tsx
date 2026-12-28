@@ -24,6 +24,7 @@ export function ReviewGoalCalculator({ start, rivals, competitorsHref, heading =
   const read = readGoalInput({ rating, count, target });
   const num = (n: number) => n.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const answer = goalAnswer({ rating, count, target }, goalTemplates(t), locale);
+  const untouched = !answer.ok && (!rating || !count);
   const Heading = heading;
   const gaps = read.ok && rivals?.length ? compareWithCompetitors({ rating: read.input.rating, count: read.input.count }, rivals) : [];
   return (
@@ -42,9 +43,9 @@ export function ReviewGoalCalculator({ start, rivals, competitorsHref, heading =
           <input className={c.input} inputMode="decimal" autoComplete="off" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="4.8" aria-describedby={`${id}-result`} data-review-goal-field="target" />
         </label>
       </div>
-      <p className="rg-result" id={`${id}-result`} role="status" aria-live="polite" data-review-goal-result={answer.ok ? "ok" : "error"}>
+      <p className="rg-result" id={`${id}-result`} role="status" aria-live="polite" data-review-goal-result={answer.ok ? "ok" : untouched ? "start" : "error"}>
         {answer.number === null ? null : <strong className="rg-number">{answer.number}</strong>}
-        <span>{answer.text}</span>
+        <span>{untouched ? t("start") : answer.text}</span>
       </p>
       <p className={c.note}>{t("note")}</p>
       {rivals ? (

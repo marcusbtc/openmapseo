@@ -76,7 +76,7 @@ const SCREENS: Record<string, { screen: ReactNode; writes: RegExp; shows: RegExp
   "questions for AI": { screen: <PromptsPanel profileId="a" initial={["best bakery near me"]} researchOn price={3} balance={9} language="en" />, writes: /<textarea|Save list/, shows: /best bakery near me/ },
   "client reports": {
     screen: (
-      <ReportHero month="November" monthFull="November 2026" counts={{ opened: 0, sent: 0, ready: 0, missing: 1 }} next={{ kind: "build", count: 1 }} language="en">
+      <ReportHero month="November" monthFull="November 2026" counts={{ opened: 0, sent: 0, ready: 0, empty: 0, missing: 1 }} next={{ kind: "build", count: 1 }} language="en">
         <ReportRows rows={[{ ...row, missing: [], months: [] }]} month="November" emailOn />
       </ReportHero>
     ),

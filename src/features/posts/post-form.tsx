@@ -13,6 +13,7 @@ import { useCanWrite, WriterOnly } from "@/ui/app/writer";
 
 export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: PostCalendarState }) {
   const { canStore, imageAi } = setup;
+  const canScheduleHere = setup.connected && setup.canSchedule;
   const canWrite = useCanWrite();
   const { texts, post, locked, pending, fields, setFields, statusFor, statusLabel, applyCommand, keep, remove, studioOpen } = calendar;
   const t = useTranslations("app.calendario");
@@ -104,7 +105,7 @@ export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: 
       <WriterOnly>
         <div className="oml-row ap-actions">
           {post && !locked ? (
-            <button type="button" className="oml-btn" disabled={pending} onClick={() => applyCommand({ tipo: "aprovar", id: post.id, now: new Date().toISOString() })}>
+            <button type="button" className={canScheduleHere ? "oml-btn2" : "oml-btn"} disabled={pending} onClick={() => applyCommand({ tipo: "aprovar", id: post.id, now: new Date().toISOString() })}>
               {t("approve")}
             </button>
           ) : null}
