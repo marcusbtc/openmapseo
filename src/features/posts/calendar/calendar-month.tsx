@@ -4,12 +4,15 @@ import { Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { DragEvent } from "react";
 
-import { shortDay, weekdays } from "./calendar-views";
+import { calendarHref, shortDay, weekdays } from "./calendar-views";
 import { monthGrid, POST_KIND_ATTR, type Post } from "../model";
 import { PostThumb } from "../images/post-thumb";
 import { StatusChip, StatusIcon } from "../status-chip";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
+import Link from "@/ui/app/link";
 import { useCanWrite } from "@/ui/app/writer";
+
+const BARS_PER_DAY = 3;
 
 type Props = { setup: CalendarSetup; calendar: PostCalendarState; postsInMonth: Post[] };
 
@@ -61,7 +64,13 @@ export function MonthGrid({ setup, calendar, postsInMonth }: Props) {
             data-drop-target={dropDay === day ? "true" : undefined}
             {...release(day)}
           >
+            <Link className="ap-day-open" href={calendarHref("day", day)} scroll={false} prefetch={false} aria-label={t("views.openDayPosts", { day: shortDay(day, locale), n: posts.length })} />
             <span className="oml-mono ap-cal-num">{Number(day.slice(8))}</span>
+            <span className="ap-day-bars" aria-hidden="true">
+              {posts.slice(0, BARS_PER_DAY).map((item) => (
+                <span key={item.id} className="ap-day-bar" data-status={statusFor(item)} />
+              ))}
+            </span>
             {canWrite && day >= today ? (
               <button type="button" className="ap-day-add" aria-label={t("dash.writeForDay", { day: shortDay(day, locale) })} onClick={() => goTo("escrever", null, { day })}>
                 <Plus size={16} aria-hidden="true" />

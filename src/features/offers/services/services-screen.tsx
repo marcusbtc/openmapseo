@@ -5,6 +5,7 @@ import { useId } from "react";
 
 import { BusinessSelect } from "@/features/businesses/business-select";
 import type { OfferItem } from "@/features/offers/model";
+import { useCanOpen } from "@/ui/app/opens";
 import { PageHeader } from "@/ui/app/page-header";
 import { useCanWrite } from "@/ui/app/writer";
 
@@ -39,7 +40,7 @@ export function ServicesScreen({ items: saved, businessId, businessName, sample,
   const { notice, canStore, open, setEditing } = offers;
   const items = sample ? offers.items : saved;
   const status = googleStatus(google, sample);
-  const step = nextServiceStep(items, status);
+  const step = nextServiceStep(items, status, useCanOpen()("/app/connections"));
   const addNamed = (name: string) => {
     open(null);
     setEditing({ id: null, name, description: "", price: "", onGoogle: false });

@@ -40,6 +40,8 @@ describe("team roles", () => {
     assert.equal(allowedRoute("gerente", "/app/brand"), true);
     assert.equal(allowedRoute("analista", "/app/alerts"), false);
     assert.equal(allowedRoute("analista", "/app/connections/businesses"), false);
+    assert.equal(allowedRoute("analista", "/api/app/connect/google-empresa"), false);
+    assert.equal(allowedRoute("gerente", "/api/app/connect/google-empresa?agent=1"), true);
     assert.equal(allowedRoute("analista", "/app/reviews"), true);
     assert.equal(allowedRoute("leitor", "/app/teams-of-others"), true);
     assert.equal(allowedRoute("leitor", "/app/team?x=1"), false);

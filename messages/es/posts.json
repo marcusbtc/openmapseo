@@ -205,6 +205,7 @@
         "nextDay": "Día siguiente",
         "allDay": "Sin hora",
         "openDay": "Abrir {day}",
+        "openDayPosts": "Abrir {day}: {n, plural, =0 {ninguna publicación} one {# publicación} other {# publicaciones}}",
         "slot": "{slot}: suelta un post aquí",
         "emptyDay": "No hay posts este día",
         "dragHint": "Arrastra un borrador a otro día, o un post programado a otro día y hora. Con el teclado, enfoca un post y pulsa Alt con una flecha.",

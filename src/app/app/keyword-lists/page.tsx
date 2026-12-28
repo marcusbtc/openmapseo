@@ -69,7 +69,7 @@ export default async function KeywordListsPage({ searchParams }: { searchParams:
     canWrite,
     itemsMax: ITEMS_MAX,
   };
-  return <div className="oml-page">{list ? <OpenList key={list.id} list={list} scope={scope} setup={setup} profiles={profiles} /> : <NoList key={businessId} setup={setup} missing={wanted !== null} />}</div>;
+  return <div className="oml-page">{list ? <OpenList key={`${businessId}-${list.id}`} list={list} scope={scope} setup={setup} profiles={profiles} /> : <NoList key={businessId} setup={setup} missing={wanted !== null} />}</div>;
 }
 
 async function OpenList({ list, scope, setup, profiles }: { list: ListDetail; scope: Scope; setup: BoardSetup; profiles: Profile[] }) {

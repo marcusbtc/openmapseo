@@ -17,13 +17,13 @@ export function googleStatus(google: GoogleOffers, sample: boolean): GoogleStatu
 
 export type ServiceStep = "read" | "connect" | "reconnect" | "link" | "send" | "describe" | "add";
 
-export function nextServiceStep(items: readonly OfferItem[], status: GoogleStatus): ServiceStep {
+export function nextServiceStep(items: readonly OfferItem[], status: GoogleStatus, mayConnect = true): ServiceStep {
   if (status === "connected") {
     if (!items.length) return "read";
     if (items.some((i) => !i.onGoogle)) return "send";
     return items.some((i) => !i.description) ? "describe" : "add";
   }
-  if (!items.length || status === "sample") return "add";
+  if (!items.length || status === "sample" || !mayConnect) return "add";
   return status === "disconnected" ? "connect" : status === "dropped" ? "reconnect" : "link";
 }
 

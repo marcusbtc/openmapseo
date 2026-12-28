@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { WhenBilling } from "@/features/credits/when-billing";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 import { PageHeader } from "@/ui/app/page-header";
 import { TableScroll } from "@/ui/app/table-scroll";
 
@@ -32,9 +33,11 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
         {header}
         <section className="oml-empty" data-protection="empty">
           <p className="oml-p">{noGoogle ? t("emptyNoGoogle") : t("emptyNoProfiles")}</p>
-          <Link className="oml-btn" href={noGoogle ? "/app/connections" : "/app/locations"}>
-            {noGoogle ? t("connect") : t("openLocations")}
-          </Link>
+          <OpenOnly to={noGoogle ? "/app/connections" : "/app/locations"} instead={<AskManager className="oml-s" />}>
+            <Link className="oml-btn" href={noGoogle ? "/app/connections" : "/app/locations"}>
+              {noGoogle ? t("connect") : t("openLocations")}
+            </Link>
+          </OpenOnly>
         </section>
       </div>
     );

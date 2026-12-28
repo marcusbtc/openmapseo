@@ -10,6 +10,7 @@ import { BugTicket, type TechnicalDetails } from "@/features/reports/bug-report/
 import { firstImage, useScreenshot } from "@/features/reports/bug-report/use-screenshot";
 import { protectedAddress } from "@/features/site/protected-email";
 import Link from "@/ui/app/link";
+import { useCanOpen } from "@/ui/app/opens";
 import { useAnswer } from "@/ui/state/use-work";
 
 type Lockout = "semEmail" | "semDestino" | null;
@@ -26,6 +27,7 @@ async function sendOrFail(previous: BugResult | null, data: FormData): Promise<B
 
 function Sent({ email, origin, again }: { email: string; origin: BugScreen | null; again: () => void }) {
   const t = useTranslations("app.reportBug");
+  const back = useCanOpen()(pathOfScreen(origin)) ? origin : null;
   return (
     <section className="bug-sent" role="status">
       <span className="bug-sent-mark" aria-hidden="true">
@@ -34,8 +36,8 @@ function Sent({ email, origin, again }: { email: string; origin: BugScreen | nul
       <h2 className="bug-sent-title">{t("doneTitle")}</h2>
       <p className="bug-sent-text">{t.rich("doneText", { email, address: protectedAddress })}</p>
       <div className="bug-sent-actions">
-        <Link href={pathOfScreen(origin)} className="oml-btn">
-          {t("backTo", { screen: t(`where.${origin ?? "dashboard"}`) })}
+        <Link href={pathOfScreen(back)} className="oml-btn">
+          {t("backTo", { screen: t(`where.${back ?? "dashboard"}`) })}
         </Link>
         <button type="button" className="oml-btn2" onClick={again}>
           {t("another")}
@@ -47,6 +49,7 @@ function Sent({ email, origin, again }: { email: string; origin: BugScreen | nul
 
 function Form({ email, details, origin, lockout, again }: BugReportProps & { again: () => void }) {
   const t = useTranslations("app.reportBug");
+  const canOpen = useCanOpen();
   const [r, send, sending] = useAnswer<BugResult | null, FormData>(sendOrFail, null);
   const [what, setWhat] = useState("");
   const [where, setWhere] = useState<BugScreen | "">(origin ?? "");
@@ -116,7 +119,7 @@ function Form({ email, details, origin, lockout, again }: BugReportProps & { aga
               <option value="" disabled>
                 {t("whereEmpty")}
               </option>
-              {BUG_SCREENS.map((id) => (
+              {BUG_SCREENS.filter((id) => id === origin || canOpen(pathOfScreen(id))).map((id) => (
                 <option key={id} value={id}>
                   {t(`where.${id}`)}
                 </option>

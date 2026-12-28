@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
 
+import { keepInvite } from "./actions";
 import { checkCode, explainWrongCode, requestCode, type CheckOutcome, type SendOutcome } from "./email-code-client";
 import { EMAIL_CODE_LENGTH, readCode, readEmail } from "@/platform/auth/email-sign-in";
 import { SIGNED_IN_PATH } from "./intent";
@@ -15,6 +16,10 @@ export type EmailFormText = {
   sent: string;
   newest: string;
 };
+
+type Send = (email: string) => Promise<SendOutcome>;
+
+export type InvitedEmail = { email: string; token: string; submit: string };
 
 type SentCode = { email: string; at: number; count: number };
 
@@ -30,7 +35,7 @@ function Problem({ text }: { text: string | null }) {
   );
 }
 
-function AddressStep({ text, locale, initial, onSent }: { text: EmailFormText["address"]; locale: string; initial: string; onSent: (email: string) => void }) {
+function AddressStep({ text, send, initial, onSent }: { text: EmailFormText["address"]; send: Send; initial: string; onSent: (email: string) => void }) {
   const [problem, setProblem] = useState<AddressProblem | null>(null);
   const [pending, setPending] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -45,7 +50,7 @@ function AddressStep({ text, locale, initial, onSent }: { text: EmailFormText["a
       return;
     }
     setPending(true);
-    const outcome = await requestCode(email, locale);
+    const outcome = await send(email);
     setPending(false);
     if (outcome === "sent") onSent(email);
     else setProblem(outcome);
@@ -79,7 +84,31 @@ function AddressStep({ text, locale, initial, onSent }: { text: EmailFormText["a
   );
 }
 
-function CodeStep({ text, locale, sent, onSent, onChangeAddress }: { text: EmailFormText["code"]; locale: string; sent: SentCode; onSent: (email: string) => void; onChangeAddress: () => void }) {
+function InvitedStep({ text, invited, send, onSent }: { text: EmailFormText["address"]; invited: InvitedEmail; send: Send; onSent: (email: string) => void }) {
+  const [problem, setProblem] = useState<AddressProblem | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    const outcome = await send(invited.email);
+    setPending(false);
+    if (outcome === "sent") onSent(invited.email);
+    else setProblem(outcome);
+  }
+
+  return (
+    <form onSubmit={submit} className="oml-page ac-email" aria-busy={pending} noValidate>
+      <Problem text={problem ? text.problems[problem] : null} />
+      <button type="submit" className="oml-btn ac-email-submit" disabled={pending} aria-describedby={problem ? PROBLEM_ID : undefined}>
+        {pending ? text.sending : invited.submit}
+      </button>
+    </form>
+  );
+}
+
+function CodeStep({ text, send, sent, onSent, onChangeAddress }: { text: EmailFormText["code"]; send: Send; sent: SentCode; onSent: (email: string) => void; onChangeAddress: (() => void) | null }) {
   const [digits, setDigits] = useState("");
   const [problem, setProblem] = useState<CodeProblem | null>(null);
   const [pending, setPending] = useState<"check" | "resend" | null>(null);
@@ -124,7 +153,7 @@ function CodeStep({ text, locale, sent, onSent, onChangeAddress }: { text: Email
   async function resend() {
     if (pending) return;
     setPending("resend");
-    const outcome = await requestCode(sent.email, locale);
+    const outcome = await send(sent.email);
     setPending(null);
     if (outcome !== "sent") {
       setProblem(outcome === "busy" ? "busy" : "notSent");
@@ -167,17 +196,28 @@ function CodeStep({ text, locale, sent, onSent, onChangeAddress }: { text: Email
         <button ref={resendButton} type="button" className={spent ? "oml-btn ac-email-submit" : "oml-btn3"} onClick={resend} disabled={pending !== null}>
           {pending === "resend" ? text.sending : text.resend}
         </button>
-        <button type="button" className="oml-btn3" onClick={onChangeAddress} disabled={pending !== null}>
-          {text.again}
-        </button>
+        {onChangeAddress ? (
+          <button type="button" className="oml-btn3" onClick={onChangeAddress} disabled={pending !== null}>
+            {text.again}
+          </button>
+        ) : null}
       </div>
     </form>
   );
 }
 
-export function EmailSignIn({ text, locale }: { text: EmailFormText; locale: string }) {
+async function sendInvitedCode(invited: InvitedEmail, locale: string): Promise<SendOutcome> {
+  const kept = await keepInvite(invited.token).catch(() => null);
+  if (kept) return requestCode(invited.email, locale);
+  if (kept === false) window.location.reload();
+  return "failed";
+}
+
+export function EmailSignIn({ text, locale, invited }: { text: EmailFormText; locale: string; invited?: InvitedEmail }) {
   const [sent, setSent] = useState<SentCode | null>(null);
   const [address, setAddress] = useState("");
+
+  const send: Send = (email) => (invited ? sendInvitedCode(invited, locale) : requestCode(email, locale));
 
   function codeSent(email: string) {
     setAddress(email);
@@ -190,9 +230,11 @@ export function EmailSignIn({ text, locale }: { text: EmailFormText; locale: str
         {sent ? <span key={sent.count}>{[text.sent.replace("{email}", sent.email), ...(sent.count > 1 ? [text.newest] : [])].join(" ")}</span> : null}
       </p>
       {sent ? (
-        <CodeStep text={text.code} locale={locale} sent={sent} onSent={codeSent} onChangeAddress={() => setSent(null)} />
+        <CodeStep text={text.code} send={send} sent={sent} onSent={codeSent} onChangeAddress={invited ? null : () => setSent(null)} />
+      ) : invited ? (
+        <InvitedStep text={text.address} invited={invited} send={send} onSent={codeSent} />
       ) : (
-        <AddressStep text={text.address} locale={locale} initial={address} onSent={codeSent} />
+        <AddressStep text={text.address} send={send} initial={address} onSent={codeSent} />
       )}
     </div>
   );

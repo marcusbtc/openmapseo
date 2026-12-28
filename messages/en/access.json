@@ -29,6 +29,8 @@
     "inviteGoLogin": "Go to sign in",
     "inviteTitle": "Join the {agency} team",
     "inviteSub": "Invitation for {email}, as {role}. Continue with the Google account of that email.",
+    "inviteSubEmail": "Invitation for {email}, as {role}. Confirm this email with a code, or continue with its Google account.",
+    "inviteSendCode": "Send me a code by email",
     "inviteHaveAccount": "I already have an account",
     "loginNoAccount": "No account yet?",
     "loginSignup": "Create an account",

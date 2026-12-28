@@ -162,7 +162,8 @@
     },
     "viewOnly": {
       "label": "Só leitura",
-      "note": "Você pode ver tudo aqui. Para mudar alguma coisa, peça permissão ao dono da conta."
+      "note": "Você pode ver tudo aqui. Para mudar alguma coisa, peça permissão ao dono da conta.",
+      "askManager": "Só o dono ou um gerente pode fazer isso. Peça a eles."
     }
   }
 }

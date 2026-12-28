@@ -7,7 +7,7 @@ import Link from "@/ui/app/link";
 
 import { CalendarBoard } from "./calendar-board";
 import { MonthGrid, MonthList } from "./calendar-month";
-import { addMonth, calendarHref, CALENDAR_VIEWS, shiftDay, weekOf } from "./calendar-views";
+import { addMonth, calendarHref, CALENDAR_VIEWS, shiftDay, shortDay, weekOf } from "./calendar-views";
 import { postsOfMonth } from "../model";
 import type { PostStatus } from "../schedule-rules";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
@@ -93,8 +93,9 @@ export function CalendarCard({ setup, calendar, scheduling }: { setup: CalendarS
             schedules={schedules}
             statusFor={statusFor}
             pieceName={pieceName}
-            texts={{ allDay: t("views.allDay"), dayLink: (label) => t("views.openDay", { day: label }), slot: (label) => t("views.slot", { slot: label }), empty: t("views.emptyDay") }}
+            texts={{ allDay: t("views.allDay"), dayLink: (label) => t("views.openDay", { day: label }), slot: (label) => t("views.slot", { slot: label }), empty: t("views.emptyDay"), write: (day) => t("dash.writeForDay", { day: shortDay(day, locale) }) }}
             onOpen={(id) => goTo("escrever", id)}
+            onWrite={(day) => goTo("escrever", null, { day })}
             onPlan={planMove}
           />
         </div>

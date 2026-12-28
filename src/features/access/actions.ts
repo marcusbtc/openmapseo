@@ -12,8 +12,10 @@ import { endSession } from "@/platform/auth/session";
 import { LOCALE_COOKIE, parseLocale } from "@/platform/i18n/locale";
 
 import { INVITE_COOKIE, INVITE_COOKIE_SECONDS } from "@/platform/auth/cookies";
+import { openInvite } from "@/features/team/team";
 import { SIGNED_IN_PATH, signInIntent, signInErrorPage } from "./intent";
 
+const INVITE_COOKIE_OPTIONS = { path: "/", maxAge: INVITE_COOKIE_SECONDS, sameSite: "lax", httpOnly: true } as const;
 const LOCALE_SECONDS = 60 * 60 * 24 * 365;
 
 export async function continueWithGoogle(form: FormData): Promise<void> {
@@ -22,7 +24,7 @@ export async function continueWithGoogle(form: FormData): Promise<void> {
   const errorPage = localizedPath(signInErrorPage(intent), locale);
   const store = await cookies();
   store.set(LOCALE_COOKIE, locale, laxCookie(LOCALE_SECONDS));
-  if (intent.kind === "invite") store.set(INVITE_COOKIE, intent.token, { path: "/", maxAge: INVITE_COOKIE_SECONDS, sameSite: "lax", httpOnly: true });
+  if (intent.kind === "invite") store.set(INVITE_COOKIE, intent.token, INVITE_COOKIE_OPTIONS);
   else if (store.has(INVITE_COOKIE)) store.delete(INVITE_COOKIE);
   const started = await authServer()
     .api.signInSocial({
@@ -34,6 +36,12 @@ export async function continueWithGoogle(form: FormData): Promise<void> {
       return null;
     });
   redirect(started?.url ?? `${errorPage}?error=failed`);
+}
+
+export async function keepInvite(token: string): Promise<boolean> {
+  if (!(await openInvite(token))) return false;
+  (await cookies()).set(INVITE_COOKIE, token, INVITE_COOKIE_OPTIONS);
+  return true;
 }
 
 export async function signOut() {

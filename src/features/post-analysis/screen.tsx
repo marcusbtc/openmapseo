@@ -14,8 +14,10 @@ import { targetParams, type Target } from "@/features/extension/target";
 import { EditorGoogle } from "@/features/posts/google-post/google-editor";
 import type { EditorTexts } from "@/features/posts/google-post/use-google-post-editor";
 import { requireUser } from "@/platform/auth/session";
+import { hasPermission } from "@/features/team/scope";
 import { dateFormatter } from "@/platform/i18n/dates";
 import Link from "@/ui/app/link";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 
 import { NextSteps } from "./next-steps";
 import { PostTiles } from "./post-tiles";
@@ -81,23 +83,27 @@ async function GoogleProblem({ google }: { google: GoogleView }) {
   return (
     <div className="oml-notice" data-tone="warn" data-editor-google={state.type}>
       <p>{state.type === "erro" ? (texts.errors[state.code] ?? texts.errors.indisponivel) : texts.dropped}</p>
-      <a className="oml-btn2 oml-sm" href={state.oauth ? CONNECT : "/app/connections"} data-connect-google="">
-        {state.oauth ? texts.connect : texts.openConnections}
-      </a>
+      <OpenOnly to={CONNECT} instead={<AskManager />}>
+        <a className="oml-btn2 oml-sm" href={state.oauth ? CONNECT : "/app/connections"} data-connect-google="">
+          {state.oauth ? texts.connect : texts.openConnections}
+        </a>
+      </OpenOnly>
     </div>
   );
 }
 
 function ConnectHint({ t }: { t: PostTexts }) {
   return (
-    <p className="pa-quiet">
-      {t("connectHint")} <Link href="/app/connections">{t("connectAction")}</Link>
-    </p>
+    <OpenOnly to="/app/connections">
+      <p className="pa-quiet">
+        {t("connectHint")} <Link href="/app/connections">{t("connectAction")}</Link>
+      </p>
+    </OpenOnly>
   );
 }
 
 export async function PostAnalysisScreen({ query, business }: { query: PageQuery; business: ScopedBusiness }) {
-  const [user, t, locale] = await Promise.all([requireUser(), getTranslations("app.postAnalysis"), getLocale()]);
+  const [user, t, locale, mayConnect] = await Promise.all([requireUser(), getTranslations("app.postAnalysis"), getLocale(), hasPermission("gerirConta")]);
   const { accountId } = user;
   const [{ target, own }, { target: ownTarget }] = await Promise.all([screenTarget(query, business.id), screenTarget({}, business.id)]);
   const otherAsked = target !== null && !own;
@@ -157,9 +163,11 @@ export async function PostAnalysisScreen({ query, business }: { query: PageQuery
               {google.kind === "unlinked" ? <ConnectHint t={t} /> : null}
             </>
           ) : (
-            <Link className="oml-btn" href="/app/connections">
-              {t("connectAction")}
-            </Link>
+            <OpenOnly to="/app/connections" instead={<AskManager className="pa-quiet" />}>
+              <Link className="oml-btn" href="/app/connections">
+                {t("connectAction")}
+              </Link>
+            </OpenOnly>
           )}
         </UnreadHero>
         {rivalsCard}
@@ -168,7 +176,7 @@ export async function PostAnalysisScreen({ query, business }: { query: PageQuery
   }
 
   const rejected = live?.rejected ?? 0;
-  const steps = stepsOf(mine.pulse, { rejected, nextScheduled: scheduled, linked: google.kind !== "unlinked" });
+  const steps = stepsOf(mine.pulse, { rejected, nextScheduled: scheduled, linked: google.kind !== "unlinked" || !mayConnect });
   return (
     <>
       <GoogleProblem google={google} />

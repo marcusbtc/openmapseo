@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import Link from "@/ui/app/link";
+import { OpenOnly } from "@/ui/app/opens";
 import { useWork } from "@/ui/state/use-work";
 
 import { PHOTO_TYPES } from "./photo-shrink";
@@ -63,7 +64,10 @@ export function FollowedPhotos({ photos, chosen, max, single, disabled, errorTex
         </li>
       </ul>
       <span className="oml-hint">
-        {t(single ? "photoToImproveHint" : "photosHint")} <Link href="/app/brand/profile">{t("brandLink")}</Link>
+        {t(single ? "photoToImproveHint" : "photosHint")}{" "}
+        <OpenOnly to="/app/brand/profile">
+          <Link href="/app/brand/profile">{t("brandLink")}</Link>
+        </OpenOnly>
       </span>
       {problem ? (
         <span className="oml-hint oml-bad" role="alert">
