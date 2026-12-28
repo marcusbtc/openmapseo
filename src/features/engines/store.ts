@@ -103,8 +103,8 @@ export function storeDeps(accountId: string): FlowDeps {
       return fromRow(l);
     },
     async update(id, p) {
-      const l = await db.engineAnalysis.update({
-        where: { id },
+      await db.engineAnalysis.updateMany({
+        where: { id, status: "rodando" },
         data: {
           ...(p.status ? { status: p.status } : {}),
           ...(p.task !== undefined ? { taskJson: p.task ? JSON.stringify(p.task) : null } : {}),
@@ -113,7 +113,7 @@ export function storeDeps(accountId: string): FlowDeps {
           ...(p.error !== undefined ? { error: p.error } : {}),
         },
       });
-      return fromRow(l);
+      return fromRow(await db.engineAnalysis.findUniqueOrThrow({ where: { id } }));
     },
     debit: (account, credits, reference, engine, target) => bookCharge(account, `motor:${engine}`, credits, reference, { source: "real" }, enginePurchase(engine, target)),
     async adjustCallCost(account, taskId, costMicroUsd) {

@@ -175,6 +175,49 @@ describe("competitor review themes", () => {
     assert.equal((await run.latestSentiments(accountId, profileId)).competitors[0]?.placeId, "ChIJrival");
   });
 
+  it("ends an analysis whose worker stopped an hour after it began, and gives the credits back once", async () => {
+    const { accountId, profileId } = await account(100, 0);
+    const price = quote("competitorReviewThemes");
+    const source = reader(items, [20000]);
+    const started = await run.startCompetitorSentiment(accountId, profileId, competitor, { confirmedCost: price, key: "rival-stopped" }, deps(model(lineFor).ask, source.call));
+    assert.ok(started.ok);
+    let asked = () => {};
+    const asking = new Promise<void>((resolve) => void (asked = resolve));
+    let answer = (_text: string) => {};
+    const late = run.advanceSentiment(accountId, started.analysis.id, deps(async (request) => {
+      asked();
+      const text = await new Promise<string>((resolve) => void (answer = () => resolve(lineFor(request))));
+      return { ok: true, text, inputTokens: 1, outputTokens: 1 };
+    }, source.call));
+    await asking;
+    const at = (minutes: number) => ({ ...deps(model(lineFor).ask), now: () => new Date(NOW.getTime() + minutes * 60_000) });
+    assert.equal((await run.advanceSentiment(accountId, started.analysis.id, at(59)))?.status, "running");
+    assert.equal((await run.advanceSentiment(accountId, started.analysis.id, at(61)))?.status, "failed");
+    answer("");
+    assert.equal((await late)?.status, "failed");
+    assert.equal(await balanceOf(accountId), 100);
+  });
+
+  it("stays ready when the read of another tab fails later", async () => {
+    const { accountId, profileId } = await account(100, 0);
+    const price = quote("competitorReviewThemes");
+    const source = reader(items, [20000]);
+    const started = await run.startCompetitorSentiment(accountId, profileId, competitor, { confirmedCost: price, key: "rival-two-tabs" }, deps(model(lineFor).ask, source.call));
+    assert.ok(started.ok);
+    const { promise: failure, resolve: fail } = Promise.withResolvers<void>();
+    const { promise: reading, resolve: read } = Promise.withResolvers<void>();
+    const slow = run.advanceSentiment(accountId, started.analysis.id, deps(model(lineFor).ask, async () => {
+      read();
+      await failure;
+      return { ok: false, body: null, costMicroUsd: 0, error: "timeout" };
+    }));
+    await reading;
+    assert.equal((await run.advanceSentiment(accountId, started.analysis.id, deps(model(lineFor).ask, source.call)))?.status, "ready");
+    fail();
+    assert.equal((await slow)?.status, "ready");
+    assert.equal(await balanceOf(accountId), 100 - price);
+  });
+
   it("refunds a competitor read that fails or has no review text", async () => {
     const { accountId, profileId } = await account(100, 0);
     const price = quote("competitorReviewThemes");
