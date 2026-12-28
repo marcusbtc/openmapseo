@@ -5,6 +5,7 @@ import { withConnection } from "@/platform/google-connection/connection";
 import { isOAuthEnabled } from "@/platform/google-connection/oauth";
 import { ConnectionError, isTokenFailure, type Connection } from "@/platform/google-connection/types";
 import { systemSecret } from "@/platform/crypto/secret";
+import { oneAtATime } from "@/platform/one-at-a-time";
 
 import type { GooglePost } from "./local-posts";
 import { listProfilePhotos, type ProfilePhoto } from "./media";
@@ -42,7 +43,15 @@ export function preparePost(accountId: string, target: unknown, input: unknown, 
   return preparePreview(systemSecret(), accountId, target, input, location);
 }
 
-export async function publishPost(accountId: string, language: string, p: { target: unknown; input: unknown; signature: unknown; confirmed: unknown }, location?: string | null): Promise<PublishResult> {
+type PublishRequest = { target: unknown; input: unknown; signature: unknown; confirmed: unknown; othersPosts?: ReadonlySet<string> };
+
+const inAccount = oneAtATime();
+
+export async function publishPost(accountId: string, language: string, p: PublishRequest, location?: string | null): Promise<PublishResult> {
+  return inAccount(accountId, () => publishNow(accountId, language, p, location));
+}
+
+async function publishNow(accountId: string, language: string, p: PublishRequest, location?: string | null): Promise<PublishResult> {
   try {
     return await publishConfirmed({
       ...p,

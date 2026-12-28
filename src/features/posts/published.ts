@@ -32,6 +32,11 @@ export async function readPublications(dir: string, accountId: string): Promise<
   }
 }
 
+export async function otherGoogleNames(dir: string, accountId: string, postId: string): Promise<Set<string>> {
+  const publications = Object.entries(await readPublications(dir, accountId));
+  return new Set(publications.filter(([id]) => id !== postId).map(([, publication]) => publication.googleName));
+}
+
 async function store(dir: string, accountId: string, publications: Publications): Promise<void> {
   const file = fileOf(dir, accountId);
   await mkdir(dir, { recursive: true });
