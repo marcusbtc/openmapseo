@@ -8,6 +8,7 @@ import { onlineMarket } from "@/features/keywords/online";
 import { deliverKeywordVolumes, type VolumeResult } from "@/features/keywords/store";
 import { AI_DRAFT_ITEM, realAiDeps, type AiDeps } from "@/features/posts/writing/ai-drafts";
 import { db } from "@/platform/db/db";
+import { lockAccount } from "@/platform/db/lock-account";
 
 import { AI_CLUSTER_MAX_TOKENS, aiClusterUnits, clusterKeywords, clusterPrompt, INTENTS, readAiClusters, type Cluster, type Intent } from "./cluster";
 import { itemsKey } from "./items-key";
@@ -88,6 +89,15 @@ export async function createKeywordList(accountId: string, businessId: string | 
   return { ok: true, list: await detail(accountId, row, businessId), added: merged.added, skipped: merged.skipped };
 }
 
+async function changeItems(accountId: string, id: string, change: (items: KeywordItem[]) => KeywordItem[], other: { name?: string; profileId?: string | null } = {}): Promise<Row | null> {
+  return db.$transaction(async (tx) => {
+    await lockAccount(tx, accountId);
+    const row = await tx.keywordList.findFirst({ where: { id, accountId }, select: { itemsJson: true } });
+    if (!row) return null;
+    return tx.keywordList.update({ where: { id }, data: { ...other, itemsJson: JSON.stringify(change(storedItems(row.itemsJson))) } });
+  });
+}
+
 export type ListUpdate = { name?: unknown; profileId?: string | null; add?: readonly KeywordItem[]; remove?: readonly string[] };
 
 export async function updateKeywordList(accountId: string, id: string, businessId: string | null, change: ListUpdate, profiles: readonly string[] | null = null): Promise<ListChange> {
@@ -96,13 +106,14 @@ export async function updateKeywordList(accountId: string, id: string, businessI
   const name = change.name === undefined ? row.name : readListName(change.name);
   if (!name) return { ok: false, code: "name" };
   if (change.profileId !== undefined && !(await profileOk(accountId, change.profileId))) return { ok: false, code: "no_profile" };
-  const kept = removeItems(storedItems(row.itemsJson), change.remove ?? []);
-  const merged = mergeItems(kept, change.add ?? []);
-  const saved = await db.keywordList.update({
-    where: { id: row.id },
-    data: { name, ...(change.profileId !== undefined ? { profileId: change.profileId } : {}), itemsJson: JSON.stringify(merged.items) },
-  });
-  return { ok: true, list: await detail(accountId, saved, businessId), added: merged.added, skipped: merged.skipped };
+  let counts = { added: 0, skipped: 0 };
+  const merge = (items: KeywordItem[]) => {
+    const merged = mergeItems(removeItems(items, change.remove ?? []), change.add ?? []);
+    counts = { added: merged.added, skipped: merged.skipped };
+    return merged.items;
+  };
+  const saved = await changeItems(accountId, row.id, merge, { name, ...(change.profileId !== undefined ? { profileId: change.profileId } : {}) });
+  return saved ? { ok: true, list: await detail(accountId, saved, businessId), ...counts } : { ok: false, code: "not_found" };
 }
 
 export async function deleteKeywordList(accountId: string, id: string, profiles: readonly string[] | null = null): Promise<boolean> {
@@ -151,9 +162,8 @@ export async function addListVolumes(accountId: string, id: string, businessId: 
   const place = list.country ? { country: list.country } : await profileCity(accountId, list.profileId ?? businessId);
   if (!place) return { ok: false, code: "no_city" };
   return deliverKeywordVolumes(accountId, place, list.items.map((i) => i.keyword), key, async (read) => {
-    const row = await db.keywordList.findFirst({ where: { id: list.id, accountId } });
-    if (!row) return { ok: false, code: "not_found" };
-    const saved = await db.keywordList.update({ where: { id: row.id }, data: { itemsJson: JSON.stringify(withVolumes(storedItems(row.itemsJson), read.rows)) } });
+    const saved = await changeItems(accountId, list.id, (items) => withVolumes(items, read.rows));
+    if (!saved) return { ok: false, code: "not_found" };
     return { ok: true, list: await detail(accountId, saved, businessId), charged: read.charged, level: read.level };
   });
 }

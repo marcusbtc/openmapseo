@@ -1,6 +1,7 @@
 import "server-only";
 
 import { mainBusinessId } from "@/features/businesses/main-id";
+import { lockAccount } from "@/platform/db/lock-account";
 import { prisma } from "@/platform/db/prisma";
 import { removeUploadedImage } from "@/platform/uploads";
 
@@ -47,24 +48,31 @@ export async function readOffers(accountId: string, profileId: string | null): P
   return offers ? { ok: true, offers, exists: true } : { ok: false, error: "ilegivel" };
 }
 
-export async function storeList(accountId: string, profileId: string, kind: OfferKind, items: OfferItem[]): Promise<void> {
-  const value = JSON.parse(JSON.stringify(items)) as Array<Record<string, string | number | boolean>>;
-  await prisma.businessOffers.upsert({
-    where: { profileId },
-    create: { accountId, profileId, [kind]: value },
-    update: { [kind]: value },
+type ListChange = { ok: true; before: OfferItem[]; items: OfferItem[] } | { ok: false; error: "ilegivel" | "recusado" };
+
+export async function changeList(accountId: string, profileId: string, kind: OfferKind, change: (items: OfferItem[]) => OfferItem[] | null): Promise<ListChange> {
+  const handedOver = await readOffers(accountId, profileId);
+  if (!handedOver.ok) return handedOver;
+  return prisma.$transaction(async (tx): Promise<ListChange> => {
+    await lockAccount(tx, accountId);
+    const row = await tx.businessOffers.findFirst({ where: { profileId, accountId }, select: { products: true, services: true } });
+    const offers = row ? offersOf(row) : { products: [], services: [] };
+    if (!offers) return { ok: false, error: "ilegivel" };
+    const before = offers[kind];
+    const items = change(before);
+    if (!items) return { ok: false, error: "recusado" };
+    const value = JSON.parse(JSON.stringify(items)) as Array<Record<string, string | number | boolean>>;
+    await tx.businessOffers.upsert({ where: { profileId }, create: { accountId, profileId, [kind]: value }, update: { [kind]: value } });
+    return { ok: true, before, items };
   });
 }
 
 export type OfferChange = { ok: true; items: OfferItem[] } | { ok: false; error: "ilegivel" | "nao_achado" | "cheio" };
 
 export async function saveAccountOffer(accountId: string, profileId: string, kind: OfferKind, id: string | null, input: Input, newId: string): Promise<OfferChange> {
-  const reading = await readOffers(accountId, profileId);
-  if (!reading.ok) return { ok: false, error: "ilegivel" };
-  const items = saveItem(reading.offers[kind], id, input, newId);
-  if (!items) return { ok: false, error: id === null ? "cheio" : "nao_achado" };
-  await storeList(accountId, profileId, kind, items);
-  return { ok: true, items };
+  const saved = await changeList(accountId, profileId, kind, (items) => saveItem(items, id, input, newId));
+  if (saved.ok) return { ok: true, items: saved.items };
+  return { ok: false, error: saved.error === "ilegivel" ? "ilegivel" : id === null ? "cheio" : "nao_achado" };
 }
 
 export async function dropUnusedPhoto(accountId: string, photo: string | undefined): Promise<void> {
@@ -75,11 +83,8 @@ export async function dropUnusedPhoto(accountId: string, photo: string | undefin
 }
 
 export async function removeAccountOffer(accountId: string, profileId: string, kind: OfferKind, id: string): Promise<OfferChange> {
-  const reading = await readOffers(accountId, profileId);
-  if (!reading.ok) return { ok: false, error: "ilegivel" };
-  const items = removeItem(reading.offers[kind], id);
-  if (!items) return { ok: false, error: "nao_achado" };
-  await storeList(accountId, profileId, kind, items);
-  await dropUnusedPhoto(accountId, reading.offers[kind].find((item) => item.id === id)?.photo);
-  return { ok: true, items };
+  const removed = await changeList(accountId, profileId, kind, (items) => removeItem(items, id));
+  if (!removed.ok) return { ok: false, error: removed.error === "ilegivel" ? "ilegivel" : "nao_achado" };
+  await dropUnusedPhoto(accountId, removed.before.find((item) => item.id === id)?.photo);
+  return { ok: true, items: removed.items };
 }
