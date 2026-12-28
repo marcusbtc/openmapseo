@@ -216,6 +216,7 @@
 }
 
 @media (max-width: 720px) {
+  .cx-topbar-view-only ~ .cx-topbar-credits,
   .cx-topbar-biz,
   .cx-topbar-root,
   .cx-topbar-sep,

@@ -46,7 +46,7 @@ export function Topbar({
       <div className="cx-topbar-right">
         <WriterOnly
           instead={
-            <span className="oml-chip" title={t("viewOnly.note")}>
+            <span className="oml-chip cx-topbar-view-only" title={t("viewOnly.note")}>
               <Eye size={16} aria-hidden="true" />
               {t("viewOnly.label")}
             </span>
