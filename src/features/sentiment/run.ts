@@ -48,6 +48,7 @@ export type CompetitorTarget = { placeId: string; name: string; latitude: number
 const READ_POST = "business_data/google/reviews/task_post";
 const READ_GET = "business_data/google/reviews/task_get/";
 const READ_TIMEOUT_MS = 30 * 60_000;
+const ANALYSIS_TIMEOUT_MS = 30 * 60_000;
 const NO_RESULTS = 40102;
 const WAITING = new Set([20100, 40601, 40602]);
 
@@ -104,16 +105,22 @@ function paidAnalysis(units: number, analysis: NewAnalysis, work: (row: Row, cha
   );
 }
 
+async function finish(row: Row, data: { status: "ready"; reviewCount: number; themesJson: string } | { status: "failed"; error: string; credits: 0 }): Promise<Row> {
+  await db.reviewSentiment.updateMany({ where: { id: row.id, status: { in: ["running", "reading"] } }, data });
+  return db.reviewSentiment.findUniqueOrThrow({ where: { id: row.id } });
+}
+
 async function fail(row: Row, error: string): Promise<Row> {
-  await refundCharge(row.accountId, itemOf(row.subject), row.credits, `reembolso:${row.reference}`);
-  return db.reviewSentiment.update({ where: { id: row.id }, data: { status: "failed", error, credits: 0 } });
+  const ended = await finish(row, { status: "failed", error, credits: 0 });
+  if (ended.status === "failed") await refundCharge(row.accountId, itemOf(row.subject), row.credits, `reembolso:${row.reference}`);
+  return ended;
 }
 
 async function analyze(row: Row, reviews: readonly ReviewInput[], ask: SentimentDeps["ask"]): Promise<Row> {
   const themes = await classify(reviews, ask);
   if (!themes) return fail(row, "model");
   try {
-    return await db.reviewSentiment.update({ where: { id: row.id }, data: { status: "ready", reviewCount: reviews.length, themesJson: JSON.stringify(themes) } });
+    return await finish(row, { status: "ready", reviewCount: reviews.length, themesJson: JSON.stringify(themes) });
   } catch {
     return fail(row, "save");
   }
@@ -235,8 +242,10 @@ function reviewTexts(result: unknown): ReviewInput[] {
 export async function advanceSentiment(accountId: string, id: string, deps: SentimentDeps, allowed: readonly string[] | null = null): Promise<SentimentView | null> {
   const row = await db.reviewSentiment.findFirst({ where: { id, accountId, ...(allowed ? { profileId: { in: [...allowed] } } : {}) } });
   if (!row) return null;
-  if (row.status !== "reading" || !row.taskId) return viewOf(row);
-  if (deps.now().getTime() - row.createdAt.getTime() > READ_TIMEOUT_MS) return viewOf(await fail(row, "timeout"));
+  if (row.status !== "reading" && row.status !== "running") return viewOf(row);
+  const limit = row.status === "reading" ? READ_TIMEOUT_MS : READ_TIMEOUT_MS + ANALYSIS_TIMEOUT_MS;
+  if (deps.now().getTime() - row.createdAt.getTime() > limit) return viewOf(await fail(row, "timeout"));
+  if (row.status === "running" || !row.taskId) return viewOf(row);
   const answer = await deps.call(`${READ_GET}${encodeURIComponent(row.taskId)}`).catch(() => null);
   const task = firstTask(answer?.body);
   const code = Number(task.status_code);
