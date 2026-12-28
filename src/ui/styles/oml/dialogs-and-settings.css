@@ -20,7 +20,6 @@
   --cx-red: var(--color-error);
   --cx-yellow: var(--color-notice);
   --cx-card: var(--color-ghost);
-  max-width: 1120px;
 }
 .oml-settings :is(.oml-card, .oml-tile, .oml-soft, .oml-dialog) {
   --cx-ink-2: var(--navy-850);
@@ -76,11 +75,6 @@
 @media (max-width: 640px) {
   .oml-h1 { font-size: var(--text-title-small); }
   .oml-tile.oml-action-bar.oml-sticky { bottom: calc(74px + env(safe-area-inset-bottom)); }
-  .oml-tile.oml-phone-compact { padding: var(--space-4); }
-  .oml-card,
-  .oml-empty { padding: var(--space-4-5); }
-  .oml-empty.oml-inline { padding: var(--space-3) var(--space-4); }
-  .oml-empty[data-align="center"] { padding: var(--space-7) var(--space-4-5); }
   .oml-fold > summary { min-height: 44px; }
   .oml-fold-box > summary { min-height: 48px; }
   .oml-sm,

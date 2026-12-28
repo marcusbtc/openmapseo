@@ -84,6 +84,10 @@
   --space-7: 48px;
   --space-8: 64px;
   --space-9: 96px;
+  --gap-surface: var(--space-4);
+  --pad-card: var(--space-4-5);
+  --pad-tile: var(--space-4);
+  --pad-inset: var(--space-3) var(--space-4);
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-control: 10px;

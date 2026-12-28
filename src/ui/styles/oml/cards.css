@@ -3,21 +3,21 @@
   color: var(--oml-ink);
   border: 0;
   box-shadow: var(--oml-shadow-card);
-  border-radius: 14px;
-  padding: var(--space-4-5) 22px;
+  border-radius: var(--radius-card);
+  padding: var(--pad-card);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3-5);
+  gap: var(--space-4);
   min-width: 0;
 }
-.oml-card.cx-report-card-table { padding: var(--space-3-5) 18px var(--space-2); }
+.oml-card.cx-report-card-table { padding-bottom: var(--space-2); }
 .oml-tile {
   background: var(--oml-card);
   color: var(--oml-ink);
   border: 0;
   box-shadow: var(--oml-shadow-sm);
-  border-radius: 14px;
-  padding: var(--space-4) 18px;
+  border-radius: var(--radius-card);
+  padding: var(--pad-tile);
   display: flex;
   flex-direction: column;
   gap: var(--space-1-5);
@@ -47,22 +47,24 @@
 .oml-soft {
   background: var(--oml-floor);
   color: var(--oml-ink);
-  border: 1px solid color-mix(in srgb, var(--oml-line) 70%, transparent);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3) var(--space-3-5);
+  border: 1px solid var(--oml-line);
+  border-radius: var(--radius-tile);
+  padding: var(--pad-inset);
   display: flex;
   flex-direction: column;
   gap: var(--space-1-5);
 }
 .oml-card.oml-compact { gap: var(--space-2); }
 .oml-card.oml-flush { padding: 0; gap: 0; }
-.oml-soft.oml-compact { gap: var(--space-1); padding: var(--space-3) var(--space-3-5); }
+.oml-soft.oml-compact { gap: var(--space-1); }
+.oml-card .oml-tile,
+.oml-tile.oml-choice { border-radius: var(--radius-tile); }
 .oml-tile.oml-flush { padding: 0; gap: 0; }
 .oml-card[data-align="center"] { align-items: center; text-align: center; }
-.oml-card.oml-roomy { gap: var(--space-4-5); padding: 40px var(--space-6); }
-.oml-tile.oml-action-bar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4-5); }
+.oml-card.oml-roomy { gap: var(--space-4-5); padding: var(--space-7) var(--space-6); }
+.oml-tile.oml-action-bar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--pad-card); }
 .oml-tile.oml-action-bar.oml-sticky { position: sticky; bottom: 0; z-index: var(--z-content, 1); }
-.oml-tile.oml-choice { gap: var(--space-1); padding: var(--space-3) var(--space-4); background: var(--oml-floor); cursor: pointer; }
+.oml-tile.oml-choice { gap: var(--space-1); padding: var(--pad-inset); background: var(--oml-floor); cursor: pointer; }
 .oml-tile.oml-choice.oml-choice-row { flex-direction: row; align-items: flex-start; gap: var(--space-4); }
 :checked + .oml-tile.oml-choice,
 .oml-tile.oml-choice:has(> input:checked) { box-shadow: inset 0 0 0 2px var(--oml-ink); background: color-mix(in srgb, var(--oml-accent) 18%, var(--oml-card)); }
@@ -73,8 +75,8 @@
   color: var(--oml-ink);
   border: 0;
   box-shadow: var(--oml-shadow-sm);
-  border-radius: 14px;
-  padding: 18px 22px;
+  border-radius: var(--radius-card);
+  padding: var(--space-4) var(--pad-card);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -91,8 +93,8 @@
 .oml-empty > .oml-p { max-width: 66ch; }
 .oml-empty.oml-inline {
   margin: 0;
-  padding: var(--space-2-5) var(--space-3-5);
-  border-radius: var(--radius-sm);
+  padding: var(--pad-inset);
+  border-radius: var(--radius-tile);
   background: transparent;
   font-size: var(--text-base);
   color: var(--oml-t2);

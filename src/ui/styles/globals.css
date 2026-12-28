@@ -12,7 +12,7 @@ button, input, select, textarea { font: inherit; }
 ::selection { background: var(--color-accent); color: var(--color-navy); }
 :where(code, pre, kbd, samp) { font-family: var(--font-number); font-variant-numeric: slashed-zero; }
 
-.cx-logo-app { display: inline-flex; align-items: center; gap: 9px; color: inherit; }
+.cx-logo-app { display: inline-flex; align-items: center; gap: var(--space-2); color: inherit; }
 .cx-logo-app svg { flex-shrink: 0; }
 .cx-logo-app-name {
   font-family: var(--font-geist), Geist, system-ui, sans-serif;
@@ -49,7 +49,7 @@ button, input, select, textarea { font: inherit; }
 }
 
 .cx-account-button {
-  border-radius: 14px !important; background: color-mix(in srgb, var(--cx-card) 82%, transparent) !important;
+  border-radius: var(--radius-control) !important; background: color-mix(in srgb, var(--cx-card) 82%, transparent) !important;
   box-shadow: none !important;
 }
 

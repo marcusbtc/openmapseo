@@ -38,7 +38,7 @@
   align-items: flex-start;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--pad-inset);
   border: 1px solid var(--oml-line);
   border-radius: var(--radius-tile);
   background: var(--oml-washed);
@@ -53,7 +53,7 @@
 .oml-notice[data-tone="bad"] { border-color: color-mix(in srgb, var(--oml-bad) 24%, transparent); background: var(--oml-bad-soft); color: var(--oml-bad); }
 .oml-notice[data-tone] { font-weight: 500; }
 .oml-notice.oml-inline { padding: 0; border: 0; border-radius: 0; background: none; }
-.oml-notice > svg { flex: none; margin-top: 3px; }
+.oml-notice > svg { flex: none; margin-top: var(--space-0-5); }
 .oml-notice a:not(.oml-btn, .oml-btn2, .oml-btn3) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 .oml-seg { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--oml-line); border-radius: var(--radius-tile); background: var(--oml-washed); }

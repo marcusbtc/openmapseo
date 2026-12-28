@@ -5,9 +5,7 @@
 .pn .rp-brand-dot { flex: none; }
 .pn-body { container: conteudo / inline-size; padding-top: var(--space-6); padding-bottom: var(--space-6); }
 .pn-title { margin: 0; font-size: clamp(28px, 4vw, 38px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
-.pn-picker { position: relative; display: block; width: min(320px, 100%); }
-.pn-picker > select { appearance: none; padding-right: 40px; text-overflow: ellipsis; }
-.pn-picker > svg { position: absolute; top: 50%; right: var(--space-3); transform: translateY(-50%); color: var(--oml-t3); pointer-events: none; }
+.pn-picker { display: block; width: min(320px, 100%); }
 .pn-body .db-panel { align-self: flex-start; }
 .pn-places { margin: 0; padding: 0; list-style: none; }
 .pn-places > li + li { border-top: 1px solid var(--color-line); }

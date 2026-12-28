@@ -1,6 +1,5 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
@@ -18,7 +17,6 @@ export function PlacePicker({ label, open, places }: { label: string; open: stri
           </option>
         ))}
       </select>
-      <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
     </span>
   );
 }

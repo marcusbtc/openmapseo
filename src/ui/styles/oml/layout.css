@@ -1,12 +1,12 @@
-.oml-g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-3-5); }
-.oml-g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
-.oml-g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-2-5); }
+.oml-g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--gap-surface); }
+.oml-g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--gap-surface); }
+.oml-g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--gap-surface); }
 :is(.oml-g2, .oml-g3, .oml-g4):has(> .oml-tile):not(:has(> :not(.oml-tile))) {
   gap: 0;
   background: var(--oml-card);
   border: 0;
   box-shadow: var(--oml-shadow-card);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 :is(.oml-g2, .oml-g3, .oml-g4):has(> .oml-tile):not(:has(> :not(.oml-tile))) > .oml-tile {
@@ -15,7 +15,7 @@
   background: transparent;
   box-shadow: inset -1px 0 0 var(--oml-line), inset 0 -1px 0 var(--oml-line);
   margin: 0 -1px -1px 0;
-  padding: var(--space-4) var(--space-4-5);
+  padding: var(--space-4) var(--pad-card);
 }
 :is(.oml-g2, .oml-g3, .oml-g4):has(> .oml-tile):not(:has(> :not(.oml-tile))) > .oml-tile[data-accent="true"] {
   box-shadow: inset -1px 0 0 var(--oml-line), inset 0 -1px 0 var(--oml-line);
@@ -84,16 +84,16 @@
 .oml-fold > :not(summary) + :not(summary) { margin-top: var(--space-3); }
 .oml-fold-line { border-top: 1px solid var(--oml-line); padding-top: var(--space-2); }
 .oml-fold-box {
-  padding: 0 var(--space-4);
+  padding: 0 var(--pad-card);
   border: 0;
   box-shadow: var(--oml-shadow-sm);
-  border-radius: var(--radius-tile);
+  border-radius: var(--radius-card);
   background: var(--oml-card);
   transition: box-shadow 180ms var(--oml-ease-out);
 }
 .oml-fold-box:hover { box-shadow: var(--oml-shadow-card); }
 .oml-fold-box > summary { width: 100%; justify-content: space-between; min-height: 44px; font-size: var(--text-base); }
-.oml-fold-box[open] { padding-bottom: var(--space-3-5); }
+.oml-fold-box[open] { padding-bottom: var(--pad-card); }
 .oml-folds { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 
 .oml-bar { height: 8px; border-radius: 4px; background: var(--oml-washed); overflow: hidden; }
