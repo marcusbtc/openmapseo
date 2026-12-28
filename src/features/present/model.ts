@@ -10,8 +10,10 @@ const RIVALS_MAX = 3;
 
 export type GridBand = "top" | "mid" | "low" | "out";
 
-export function gridCells(ranks: ReadonlyArray<number | null>): GridBand[] {
-  return ranks.map((rank) => (rank === null ? "out" : rank <= 3 ? "top" : rank <= 10 ? "mid" : "low"));
+export type GridCell = { rank: number | null; band: GridBand };
+
+export function gridCells(ranks: ReadonlyArray<number | null>): GridCell[] {
+  return ranks.map((rank) => ({ rank, band: rank === null ? "out" : rank <= 3 ? "top" : rank <= 10 ? "mid" : "low" }));
 }
 
 export function reviewTarget(rating: number | null, rivals: ReadonlyArray<number | null>): number | null {
@@ -26,7 +28,7 @@ export type Slide =
   | { kind: "cover"; name: string; category: string | null; city: string | null }
   | { kind: "rivals"; rows: Array<{ name: string; you: boolean; rating: number | null; reviewCount: number | null }> }
   | { kind: "health"; score: number; issues: Gap[]; hidden: boolean }
-  | { kind: "grid"; snapshot: { keyword: string; size: number; cells: GridBand[] } | null; grids: Findings["grids"] }
+  | { kind: "grid"; snapshot: { keyword: string; size: number; cells: GridCell[] } | null; grids: Findings["grids"] }
   | { kind: "reviews"; rating: number | null; count: number | null; answeredPct: number | null; target: number | null; needed: number | null; rivals: RivalGap[] }
   | { kind: "actions"; actions: Array<{ title: string; detail: string }>; steps: PlanLine[] };
 
