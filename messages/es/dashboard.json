@@ -71,6 +71,7 @@
       "firstBody": "La lectura busca en Google Maps desde {n} lugares alrededor de tu dirección.",
       "firstAction": "Hacer la primera lectura",
       "firstReading": "Leyendo el mapa…",
+      "firstWait": "Consultando Google Maps en {n} puntos. Puede tardar un minuto. Puedes salir de esta página: el mapa estará aquí.",
       "firstPrice": "Usa {credits, plural, one {# crédito} other {# créditos}}. Tienes {balance, number}.",
       "firstReadOnly": "Pide al dueño de la cuenta que haga la primera lectura.",
       "statContacts": "Contactos",

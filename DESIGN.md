@@ -176,6 +176,17 @@ A person who presses something must see at once that it was heard, and then what
 - **A page is on its way.** Every link of `@/ui/app/link` moves a pear line along the top of the window until the page arrives. It covers a change of screen, of filter and of business.
 - **No answer came.** When the connection drops or the server fails, the screen stays as it was, with what the person typed, and one message says to try again. Pass a second function to the `start` of `useWork` to undo what the screen already showed as done.
 - **A page crashed.** `error.tsx` keeps the menu, says it in one sentence, and offers another try and the way home.
+- **It worked, but out of sight.** Pass `said` to `ActionForm`, or call `say()` from `src/ui/state/signals.ts`, when the result is not on the part of the screen the person sees. An action that worked leaves the person where they were.
+
+### The green button finishes the task
+
+A person who presses only the green button must get to the end of the task. Walk it once that way before you hand over a screen.
+
+- When a step is done, the green button becomes the next step. After the businesses are saved, "Save" becomes "See where you show up".
+- A step that can be skipped is a white button. A post that can be scheduled has a green "Schedule" and a white "Approve".
+- A report without a single number is "No numbers", never "Ready to share", and its green button reads the map.
+- A button that sends is in the same form as the address it sends to, and does nothing more than it says. "Send now" does not start the monthly sending.
+- `src/ui/state/next-step.test.ts` holds these rules.
 
 ## A person who can only look
 
@@ -406,7 +417,7 @@ Admins sign in with Google like everyone else. List their Google emails in `OPEN
 The app screen is `/app/reports`, one row per client for the month that just ended. Its styles are in `src/features/reports/list/report-list.css` (`rl-*`).
 
 - The navy card says how many reports are ready, how many the clients opened and the one next step, with the only pear button of the screen. Beside it is a small preview of the report the next step is about.
-- A row has two numbers, contacts and the share of the map in the top 3, then the state of the report and its link. Everything else is in **Options**: what the client sees, the monthly sending, the password and the other months.
+- A row has two numbers, contacts and the share of the map in the top 3, then the state of the report, its link and **Send**. Everything else is in **Options**: what the client sees, the monthly sending, the password and the other months.
 - Rows start with what needs the agency: a failed sending, a report not built, a report not shared.
 
 The report is what the client opens at `/report/[token]`, as a PDF and in the email. `reportStory` in `src/features/reports/shared-report/report-story.ts` writes all three, so they never disagree. Its styles are in `src/features/reports/shared-report/story.css` (`cr-*`).

@@ -13,6 +13,7 @@ describe("client reports list", () => {
     const sentAt = new Date("2026-12-03T12:00:00Z");
     assert.equal(reportState(null), "missing");
     assert.equal(reportState({ sentAt: null, opens: 0, sendError: null }), "ready");
+    assert.equal(reportState({ sentAt: null, opens: 0, sendError: null }, false), "empty");
     assert.equal(reportState({ sentAt, opens: 0, sendError: null }), "sent");
     assert.equal(reportState({ sentAt, opens: 2, sendError: null }), "opened");
     assert.equal(reportState({ sentAt: null, opens: 0, sendError: "falhou" }), "failed");
@@ -24,7 +25,7 @@ describe("client reports list", () => {
   });
 
   it("counts a failed sending as a report that is ready", () => {
-    assert.deepEqual(countStates([row("a", "opened"), row("b", "failed"), row("c", "ready"), row("d", "missing")]), { opened: 1, sent: 0, ready: 2, missing: 1 });
+    assert.deepEqual(countStates([row("a", "opened"), row("b", "failed"), row("c", "ready"), row("d", "missing")]), { opened: 1, sent: 0, ready: 2, empty: 0, missing: 1 });
   });
 
   it("offers one next step: build, then check, then wait, then done", () => {
@@ -33,5 +34,9 @@ describe("client reports list", () => {
     assert.deepEqual(nextAction([row("a", "opened"), row("b", "ready")]), { kind: "check", client: "b", page: "/report/b" });
     assert.deepEqual(nextAction([row("a", "opened"), row("b", "sent")]), { kind: "wait", count: 1, page: "/report/b" });
     assert.deepEqual(nextAction([row("a", "opened")]), { kind: "done", page: "/report/a" });
+  });
+
+  it("never offers an empty report as ready to share", () => {
+    assert.deepEqual(nextAction([row("a b", "empty")]), { kind: "empty", client: "a b", page: "/app/grid?business=a%20b" });
   });
 });

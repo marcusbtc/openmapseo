@@ -36,6 +36,7 @@ const ROW: ReportRow = {
   contacts: null,
   place: null,
   missing: [],
+ 
   months: [],
 };
 
@@ -62,7 +63,7 @@ describe("client reports without an email provider", () => {
       assert.match(tag(html, /<button type="submit" class="oml-btn2 oml-sm"[^>]*>/), /disabled=""/);
       assert.match(tag(html, /<textarea[^>]*name="emails"[^>]*>/), /disabled=""/);
       assert.match(tag(html, /<input type="checkbox"[^>]*name="ativo"[^>]*>/), /disabled=""/);
-      assert.doesNotMatch(html, /data-report="send"/);
+      assert.doesNotMatch(html, /name="send"/);
     }
   });
 
@@ -73,7 +74,7 @@ describe("client reports without an email provider", () => {
       assert.doesNotMatch(tag(html, /<button type="submit" class="oml-btn2 oml-sm"[^>]*>/), /disabled=""/);
       assert.doesNotMatch(tag(html, /<textarea[^>]*name="emails"[^>]*>/), /disabled=""/);
       assert.doesNotMatch(tag(html, /<input type="checkbox"[^>]*name="ativo"[^>]*>/), /disabled=""/);
-      assert.match(html, /data-report="send"/);
+      assert.match(tag(html, /<button[^>]*name="send"[^>]*>/), /class="oml-btn oml-sm"/);
     }
   });
 

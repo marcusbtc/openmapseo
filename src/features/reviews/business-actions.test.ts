@@ -88,10 +88,10 @@ after(async () => {
 });
 
 describe("the reviews screen works on the business it shows", () => {
-  it("drafts a reply in the name of that business and goes back to it", async () => {
+  it("drafts a reply in the name of that business and stays on the screen", async () => {
     const { accountId, main, second } = await world();
     saveReviews(accountId, [savedReview(reviewId(main, "a"), "Mia"), savedReview(reviewId(second, "b"), "Sam")]);
-    assert.equal(await sentTo(actions.requestDraftAction(asked(second, { id: reviewId(second, "b") }))), screenOf(second));
+    await actions.requestDraftAction(asked(second, { id: reviewId(second, "b") }));
     assert.equal(prompts.length, 1);
     assert.match(prompts[0]!, /Second bakery/);
     assert.doesNotMatch(prompts[0]!, /Main bakery/);
@@ -128,7 +128,7 @@ describe("the reviews screen works on the business it shows", () => {
   it("publishes the reply on the listing of that business", async () => {
     const { accountId, second } = await world();
     saveReviews(accountId, [savedReview(reviewId(second, "b"), "Sam", approved("Thank you, Sam."))]);
-    assert.equal(await sentTo(actions.publishGoogleAction(asked(second, { id: reviewId(second, "b"), texto: "Thank you, Sam." }))), screenOf(second));
+    await actions.publishGoogleAction(asked(second, { id: reviewId(second, "b"), texto: "Thank you, Sam." }));
     assert.deepEqual(calls, [`PUT ${reviewId(second, "b")}/reply`]);
     assert.deepEqual(await stages(accountId), { Sam: "publicada" });
   });
@@ -136,14 +136,14 @@ describe("the reviews screen works on the business it shows", () => {
   it("marks as seen only the reviews of that business", async () => {
     const { accountId, main, second } = await world();
     saveReviews(accountId, [savedReview(reviewId(main, "a"), "Mia"), savedReview(reviewId(second, "b"), "Sam")]);
-    assert.equal(await sentTo(actions.markSeenAction(asked(second))), screenOf(second));
+    await actions.markSeenAction(asked(second));
     assert.deepEqual(Object.fromEntries((await readAccount(accountId)).avaliacoes.map((review) => [review.autor, review.sinal])), { Mia: "nova", Sam: "visto" });
   });
 
   it("lets an analyst who sees only the second business work there and nowhere else", async () => {
     const { accountId, main, second, foreign } = await world("analista", "second");
     saveReviews(accountId, [savedReview(reviewId(main, "a"), "Mia"), savedReview(reviewId(second, "b"), "Sam")]);
-    assert.equal(await sentTo(actions.requestDraftAction(asked(second, { id: reviewId(second, "b") }))), screenOf(second));
+    await actions.requestDraftAction(asked(second, { id: reviewId(second, "b") }));
     for (const business of [main, foreign]) await assert.rejects(actions.requestDraftAction(asked(business, { id: reviewId(main, "a") })), refused("clienteFora"));
     await assert.rejects(actions.searchGoogleAction(form({ volta: "/app/reviews" })), refused("clienteFora"));
     assert.deepEqual(await stages(accountId), { Mia: "sem_rascunho", Sam: "aguardando" });
@@ -158,7 +158,7 @@ describe("the reviews screen works on the business it shows", () => {
     const { accountId, main, second } = await world();
     saveReviews(accountId, [savedReview("accounts/9/locations/closed/reviews/c", "Old")]);
     assert.equal(await sentTo(actions.requestDraftAction(asked(second, { id: "accounts/9/locations/closed/reviews/c" }))), `${screenOf(second)}&erro=fase`);
-    assert.equal(await sentTo(actions.requestDraftAction(asked(main, { id: "accounts/9/locations/closed/reviews/c" }))), screenOf(main));
+    await actions.requestDraftAction(asked(main, { id: "accounts/9/locations/closed/reviews/c" }));
     assert.match(prompts[0]!, /Main bakery/);
   });
 });

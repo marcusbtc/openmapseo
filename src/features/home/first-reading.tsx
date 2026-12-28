@@ -43,13 +43,19 @@ export function FirstReading({ businessId, keyword: suggested, size, spacingKm, 
             {grid("addCredits")}
           </Link>
         ) : (
-          <button className="oml-btn" type="submit" disabled={reading}>
+          <button className="oml-btn" type="submit" disabled={reading} aria-busy={reading}>
             {reading ? t("firstReading") : t("firstAction")}
           </button>
         )}
-        <WhenBilling uses="data">
-          <p className="db-quiet db-price">{t("firstPrice", { credits, balance })}</p>
-        </WhenBilling>
+        {reading ? (
+          <p className="db-quiet db-price" role="status">
+            {t("firstWait", { n: size * size })}
+          </p>
+        ) : (
+          <WhenBilling uses="data">
+            <p className="db-quiet db-price">{t("firstPrice", { credits, balance })}</p>
+          </WhenBilling>
+        )}
       </div>
     </form>
   );

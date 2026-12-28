@@ -1,6 +1,7 @@
 type Listener = () => void;
 
 const lostListeners = new Set<Listener>();
+const saidListeners = new Set<(text: string) => void>();
 const openingListeners = new Set<Listener>();
 let opening = 0;
 
@@ -12,6 +13,15 @@ export function onLostAnswer(listener: Listener): () => void {
 export function answerLost(error: unknown): void {
   console.error(error);
   for (const listener of lostListeners) listener();
+}
+
+export function onSaid(listener: (text: string) => void): Listener {
+  saidListeners.add(listener);
+  return () => saidListeners.delete(listener);
+}
+
+export function say(text: string): void {
+  for (const listener of saidListeners) listener(text);
 }
 
 export function onOpening(listener: Listener): () => void {

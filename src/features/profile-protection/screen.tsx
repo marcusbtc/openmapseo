@@ -21,7 +21,7 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
   const number = new Intl.NumberFormat(locale);
   const header = (
     <PageHeader title={t("title")} lede={t("lede")}>
-      {canEdit && protectedOnes.length ? <CheckNowButton /> : null}
+      {canEdit && overview.connected && protectedOnes.length ? <CheckNowButton /> : null}
     </PageHeader>
   );
 

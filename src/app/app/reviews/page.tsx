@@ -37,11 +37,14 @@ import { ReviewGoalSection } from "@/features/review-goal/section";
 import { ActionForm, PendingButton } from "@/ui/state/action-form";
 import { WriterOnly } from "@/ui/app/writer";
 import "@/features/review-goal/review-goal.css";
+import { CleanAddress } from "@/ui/state/clean-address";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app.titles");
   return { title: { absolute: screenTitle(t("reviews")) } };
 }
+
+const SAID_ONCE = ["erro", "fetched"];
 
 export default async function ReviewsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
@@ -113,6 +116,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         {none ? null : source}
       </PageHeader>
       <ReviewTabs current="profile" queued={queued} />
+      <CleanAddress params={SAID_ONCE} />
       {google.type === "caiu" ? <p className="oml-notice" data-tone="warn">{t("googleDropped")}</p> : null}
       {notLinked && !none ? <p className="oml-notice">{t("notLinked", { name: business.name })}</p> : null}
       {fetched !== null ? (

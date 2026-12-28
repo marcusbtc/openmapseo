@@ -66,7 +66,7 @@ describe("business selection (screen)", () => {
     assert.match(h, /1 de 4 em uso/);
     assert.match(h, /1 marcada/);
     assert.match(h, /Lista lida em 3 de dez\., 18:00/);
-    assert.match(h, /<button type="button" class="oml-btn" disabled="">Salvar seleção/);
+    assert.match(h, /<button type="button" class="oml-btn" disabled=""[^>]*>Salvar seleção/);
     assert.match(h, />Marcar todas</);
   });
 

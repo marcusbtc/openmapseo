@@ -161,7 +161,6 @@ const TOOL_TEXTS: Record<string, readonly string[]> = {
     "app.searchConsole.openProfile",
     "app.rankings.noSiteAction",
     "app.clientReports.noClientsAction",
-    "app.empresas.seeProfile",
   ],
   "app.nav.protection": ["app.credits.item.monitoringMonth", "app.credits.item.protectionMonth", "app.recommendations.screens.protection", "app.protection.back"],
   "app.nav.products": ["app.recommendations.screens.products"],

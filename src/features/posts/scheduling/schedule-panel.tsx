@@ -160,7 +160,7 @@ export function SchedulePanel({
             </fieldset>
           ) : null}
           <div className="oml-row ap-actions">
-            <button type="button" className="oml-btn2" disabled={pending || !time || (chooser && chosen.length === 0)} onClick={() => onSchedule(time, zone, chooser ? chosen : undefined)}>
+            <button type="button" className="oml-btn" aria-busy={pending} disabled={pending || !time || (chooser && chosen.length === 0)} onClick={() => onSchedule(time, zone, chooser ? chosen : undefined)}>
               {retry ? t("schedule.againButton") : t("schedule.submitButton")}
             </button>
             {retry ? (
