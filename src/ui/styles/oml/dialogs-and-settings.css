@@ -70,6 +70,8 @@
   .oml-dialog {
     animation: none;
   }
+  .oml-switch,
+  .oml-switch::after { transition: none; }
 }
 
 @media (max-width: 640px) {

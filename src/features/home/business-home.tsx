@@ -39,7 +39,7 @@ export async function BusinessHome({ accountId, business, greeting, actions, pla
   const steps = buildSteps({ reviews: dashboard.reviews, health: profile.health, needsCredits: spendsCredits() && home.balance <= 0 && !mapAsksForCredits });
   return (
     <div className="oml-page in-home">
-      <PageHeader className="oml-head-plain" title={greeting} lede={t(ledeOf(dashboard, connected), { name: profile.name })}>
+      <PageHeader title={greeting} lede={t(ledeOf(dashboard, connected), { name: profile.name })}>
         {actions}
       </PageHeader>
       <BusinessDashboard profile={profile} dashboard={dashboard} steps={steps} connectHref={connectHref} balance={home.balance} rights={{ write, schedule }} now={now} />

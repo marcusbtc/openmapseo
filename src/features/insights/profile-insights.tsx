@@ -167,7 +167,7 @@ function Ready({ state, meta, t, language }: { state: Extract<StoredInsightsStat
         </span>
       </p>
       {state.connected ? null : (
-        <div className="oml-notice ins-dropped" data-tone="warn" role="note">
+        <div className="oml-notice" data-tone="warn" role="note">
           <span>{t("dropped")}</span>
           <ConnectLink oauth={state.oauth} t={t} />
         </div>

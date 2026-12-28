@@ -12,9 +12,9 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 const tokensFile = "src/ui/styles/tokens.css";
 
 const offScaleValuesInUse: Record<Scale, readonly string[]> = {
-  space: ["1px", "3px", "5px", "7px", "9px", "11px", "13px", "15px", "18px", "22px", "28px", "36px", "37px", "40px", "44px", "52px", "54px", "56px", "70px", "72px", "74px", "76px", "80px", "88px", "90px", "108px", "110px", "120px", "128px", "150px", "170px", "196px", "210px", "214px", "240px", "252px", "300px", "540px"],
-  text: ["8px", "9px", "10px", "11px", "12.5px", "17px", "22px", "24px", "25px", "28px", "30px", "34px", "36px", "38px", "40px", "42px", "44px", "48px", "52px", "56px", "60px", "64px"],
-  radius: ["2px", "3px", "4px", "5px", "11px", "13px", "14px", "20px"],
+  space: ["1px", "3px", "5px", "9px", "13px", "15px", "18px", "22px", "36px", "40px", "44px", "52px", "74px", "76px", "88px", "240px", "252px"],
+  text: ["10px", "11px", "12.5px", "17px", "22px", "24px", "25px", "28px", "30px", "34px", "36px", "38px", "44px", "48px", "56px", "60px", "64px"],
+  radius: ["2px", "3px", "4px"],
 };
 
 const iosNoZoomFieldFontSize = { file: "src/ui/styles/app.css", declaration: "font-size: 16px !important" };

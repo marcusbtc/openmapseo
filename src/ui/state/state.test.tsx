@@ -23,7 +23,7 @@ describe("visual state: count", () => {
 describe("visual state: components", () => {
   it("what is up to date sits behind a native details, closed", () => {
     const html = renderToStaticMarkup(<More summary="Ver itens em dia (3)">x</More>);
-    assert.match(html, /^<details class="state-more"><summary>Ver itens em dia \(3\)<\/summary>x<\/details>$/);
+    assert.match(html, /^<details class="oml-fold oml-fold-line"><summary>Ver itens em dia \(3\)<\/summary>x<\/details>$/);
     assert.doesNotMatch(html, /open/);
   });
 

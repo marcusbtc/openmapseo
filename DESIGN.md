@@ -94,18 +94,65 @@ Text under 12px is at least weight 500. Code, `pre` and `kbd` use Geist Mono, wh
 | `--space-8` | `64px` |
 | `--space-9` | `96px` |
 
+"One value for each role" below says which one to use.
+
 ## Radius
 
 | Token | Value | Use |
 |---|---|---|
 | `--radius-xs` | `6px` | Badges, small marks |
-| `--radius-sm` | `8px` | Menu items, focus outlines |
+| `--radius-sm` | `8px` | Menu items, icon squares, focus outlines |
 | `--radius-control` | `10px` | Buttons and fields |
 | `--radius-tile` | `12px` | Tiles and inset blocks |
 | `--radius-card` | `16px` | Cards and dialogs |
 | `--radius-pill` | `999px` | Tags |
 
-Signed-in cards, tiles and empty states use a 14px radius. Fields are `--control-height` (`44px`) tall. Buttons are 36px tall with 13px text, and grow to 44px on phones.
+A corner is rounder on the outside: a card is 16px, a tile or an inset inside it 12px, and a button inside that 10px. Fields are `--control-height` (`44px`) tall. Buttons are `--control-height-small` (`36px`) tall with 13px text, and grow to 44px on phones. The only corners outside this scale are the 2, 3 and 4px ends of a bar or a mark.
+
+## One value for each role
+
+Pick a value by its role, never by eye. The same role looks the same on every screen, so a person learns it once.
+
+| Role | Token | Value |
+|---|---|---|
+| Between two cards, and between the blocks of a page | `--gap-surface` | `16px` |
+| Between two parts inside a card | `--space-4` | `16px` |
+| Inside a card, a dialog block, a panel or a fold | `--pad-card` | `20px` |
+| Inside a tile | `--pad-tile` | `16px` |
+| Inside an inset or a notice | `--pad-inset` | `12px 16px` |
+| Between the edge of a navy card and the panel in it | `--space-3` | `12px` |
+| Between two fields of a form | `--space-3` | `12px` |
+| Above and below a row of a list | `--space-3` | `12px` |
+| Between buttons that belong together, and between a group of folds | `--space-2` | `8px` |
+| Between an icon and its text | `--space-2` | `8px` |
+| Between a heading and the line under it | `--space-1` | `4px` |
+
+Things that belong together sit closer than things that do not. When a gap looks wrong, check which role it has before you pick another number.
+
+## Lines
+
+A line says one of three things.
+
+| Line | What it says | How to write it |
+|---|---|---|
+| Solid, 1px | Two things are apart | `1px solid var(--oml-line)`. A control uses `--oml-line-2`, and `--oml-line-3` under the pointer |
+| Solid ring, 2px, navy | This one is selected | `inset 0 0 0 2px var(--oml-ink)`, which moves nothing |
+| Dashed, 1.5px | This place is empty and you can fill it | `1.5px dashed var(--oml-line-3)` |
+
+A card has a shadow and no border. An inset has a border and no shadow. Nothing has both.
+
+`src/ui/styles/roles.test.ts` reads every stylesheet and fails on a padding, gap, corner, line or shadow outside these tables. The message names the token to use.
+
+## What a person can tell without reading
+
+- **What can be pressed looks pressable.** A button has a fill or an outline in all three levels. A link in text has an underline. A row or a card that opens something shows an arrow or changes under the pointer.
+- **A list to choose from has one arrow.** Every `select.oml-in` gets its arrow from the shared piece. Do not draw another.
+- **What folds has one arrow, after its name.** Use `oml-fold`. The arrow turns when it opens.
+- **On and off have one switch.** Use `oml-switch` on a checkbox or on a `role="switch"` button. It is green when it is on.
+- **The header says what the screen is about.** The title is on the left. The business, the period and the actions are on the right.
+- **Tabs between screens sit in their own row under the header line.** They never sit in the header.
+- **One problem has one look.** A broken Google connection is an amber `oml-notice` with the button that fixes it, on every screen.
+- **Every screen has the same width**, so the right edge never moves between two screens.
 
 ## Shared pieces
 
@@ -114,9 +161,10 @@ Every signed-in screen is built from these classes. `src/ui/styles/oml.css` impo
 | Piece | Class |
 |---|---|
 | Page header | `PageHeader` (`oml-head`: title `oml-h1`, lede `oml-p`, actions; no eyebrow). `oml-head-top` keeps the title at the top when the actions are taller than the text |
-| Card | `oml-card`; compact `oml-tile`; inset `oml-soft`. `oml-compact` tightens a card or an inset, `oml-phone-compact` a tile on phones; `oml-flush` drops the card or tile padding when its sections bring their own; `oml-roomy` with `data-align="center"` is a centred card with wide padding (the printable review card); `oml-tile oml-action-bar` is a row of actions, `oml-sticky` pins it to the bottom; `oml-tile oml-choice` is a selectable option (radio or checkbox before it or inside it), `oml-choice-row` puts the box beside the text |
+| Card | `oml-card`; compact `oml-tile`; inset `oml-soft`. `oml-compact` tightens a card or an inset; `oml-flush` drops the card or tile padding when its sections bring their own; `oml-roomy` with `data-align="center"` is a centred card with wide padding (the printable review card); `oml-tile oml-action-bar` is a row of actions, `oml-sticky` pins it to the bottom; `oml-tile oml-choice` is a selectable option (radio or checkbox before it or inside it), `oml-choice-row` puts the box beside the text |
 | Main button | `oml-btn` (small: `oml-sm`); a destructive confirm is `oml-btn oml-danger` |
-| Secondary button | `oml-btn2` outlined, `oml-btn3` text; `oml-btn3 oml-wrap` is a text button that wraps, left aligned, in ink |
+| Secondary button | `oml-btn2` outlined for an action of its own, `oml-btn3` with a quiet fill for a minor one beside it; `oml-btn3 oml-wrap` wraps, left aligned |
+| Switch | `oml-switch` on a checkbox or on a `role="switch"` button |
 | Number | `oml-num` (28px); sizes `oml-num-s` (18px), `oml-num-l` (36px, 30px on phones), `oml-num-xl` (44px) |
 | Heading | `oml-h1`, `oml-h2` (`oml-h2-lg` is 20px), `oml-h3` |
 | Tag and chip | `oml-tag`, `oml-chip`; tone with `data-tone` (`"ok"` and `"warn"` on tags, `"ok"`, `"warn"` and `"bad"` on chips); `oml-chip-m` sets 13px text |
@@ -125,7 +173,7 @@ Every signed-in screen is built from these classes. `src/ui/styles/oml.css` impo
 | Disclosure | `details.oml-fold`; with a hairline above `oml-fold-line`; as a boxed row `oml-fold-box`; a stack of them in `oml-folds` |
 | Rank pin | `oml-pin`, round and numbered; band color `oml-r1` to `oml-r4`; your own business `oml-you`; `oml-pin-label` holds a word instead of a number; `oml-pin-phone-s` shrinks a pin on a map on phones |
 | Form field | `oml-lb`, `oml-in`, `oml-hint`. `oml-in` also sizes selects and the brand colour swatch; `oml-in-s` sets 13px text; a `fieldset.oml-lb` has no frame; `code.oml-in.oml-code` is a read-only value to copy (`oml-code-key` for a secret shown once) |
-| Notice | `oml-notice`; tone with `data-tone="ok"`, `"warn"` or `"bad"`; `oml-inline` drops the fill. `oml-ok`, `oml-warn` and `oml-bad` only colour text |
+| Notice | `oml-notice`; tone with `data-tone="ok"`, `"warn"` or `"bad"`; a button in it moves to the right; `oml-inline` drops the fill. `oml-ok`, `oml-warn` and `oml-bad` only colour text |
 | Dialog | `dialog.oml-dialog` |
 
 ## Shadow
@@ -134,14 +182,15 @@ Every signed-in screen is built from these classes. `src/ui/styles/oml.css` impo
 |---|---|
 | `--shadow` | `none` |
 
-The signed-in pieces use four levels, declared at the top of `oml/page.css`. Each one starts with a 1px navy ring that takes the place of a border.
+The signed-in pieces use five levels, declared at the top of `oml/page.css`. Each one starts with a 1px navy ring that takes the place of a border.
 
 | Variable | Use |
 |---|---|
 | `--oml-shadow-sm` | Tiles and empty states |
 | `--oml-shadow-card` | Cards |
 | `--oml-shadow-hover` | A card or tile that is a link, under the pointer |
-| `--oml-shadow-pop` | Dialogs |
+| `--oml-shadow-pop` | What opens over the page: dialogs, menus and the command palette |
+| `--oml-shadow-pin` | A pin on a map, with a ring |
 
 ## Motion
 
@@ -362,7 +411,7 @@ The screens rebuilt from the canvas use the pieces in `src/ui/styles/oml/`.
 - Wrap the screen in `<div className="oml-page">`. It sets the ink, line and status variables for the light page.
 - Cards: `oml-card`, `oml-tile`, `oml-soft`.
 - The menu lists every screen, with none folded: Home and Locations on top without a label, then the named groups Information, Analysis, Research, Reports, Content, AI visibility and Settings.
-- Buttons: `oml-btn` (lime, primary action), `oml-btn2` (light), `oml-btn3` (text). `oml-sm` makes them smaller.
+- Buttons: `oml-btn` (lime, primary action), `oml-btn2` (light), `oml-btn3` (quiet fill). `oml-sm` makes them smaller.
 - Fields: `oml-lb` (label), `oml-in` (input, select, textarea), `oml-hint`.
 - Text: `oml-k`, `oml-h1`, `oml-h2`, `oml-h3`, `oml-p`, `oml-s`, `oml-num`, `oml-mono`.
 - Other: `oml-chip`, `oml-tag`, `oml-seg`, `oml-g2/g3/g4` (`oml-g-stack` makes `oml-g2` one column on phones), `oml-row`, `oml-col`, `oml-sp`, `oml-li`, `oml-bar`, `oml-pin` with `oml-r1..r4` and `oml-you`, `oml-fold` with `oml-fold-line` and `oml-fold-box`, `oml-t` in `oml-t-scroll` (table), `oml-av`, `oml-dialog`, `oml-notice`, `oml-ok`, `oml-warn`, `oml-bad`.

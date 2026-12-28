@@ -113,7 +113,7 @@ export async function AllProfiles({ accountId, greeting, viewSwitch }: { account
   const lede = needing ? home("ledeNeeds", { n: needing, total, name: first ?? "" }) : unread ? home("ledeUnread", { n: unread }) : home("ledeClear");
   return (
     <div className="oml-page in-home">
-      <PageHeader className="oml-head-plain" title={greeting} lede={lede}>
+      <PageHeader title={greeting} lede={lede}>
         {viewSwitch}
         {managesAccount ? (
           <Link className="oml-btn2" href="/app/connections/businesses">

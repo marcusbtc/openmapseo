@@ -100,7 +100,7 @@ describe("visual health status", () => {
     const gains = [...act.matchAll(/>\+(\d+) pts</g)].map((m) => Number(m[1]));
     assert.deepEqual([...gains].sort((a, b) => b - a), gains);
     assert.equal(gains.length, rows.length);
-    assert.match(html, /<details class="state-more"><summary>Ver itens em dia \(\d+\)<\/summary>/);
+    assert.match(html, /<details class="oml-fold oml-fold-line"><summary>Ver itens em dia \(\d+\)<\/summary>/);
     assert.doesNotMatch(html.slice(html.indexOf('data-health="fixes"'), html.indexOf('data-health="more"')), /<details[^>]*open/);
     const closedItems = html.slice(html.indexOf('data-health="closed"'));
     assert.doesNotMatch(closedItems.slice(0, closedItems.indexOf("</ul>")), /data-state="(missing|partial)"/);

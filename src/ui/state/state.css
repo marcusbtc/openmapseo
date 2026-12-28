@@ -19,13 +19,6 @@
 .state-detail { grid-column: 3; min-width: 0; font-size: var(--text-base); color: var(--cx-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .state-line[data-state="manual"] { --est-color: var(--color-line); }
 
-.state-more { margin-top: var(--space-1); border-top: 1px solid var(--color-line); }
-.state-more > summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--text-base); font-weight: 500; color: var(--cx-ink-2); cursor: pointer; list-style: none; }
-.state-more > summary::-webkit-details-marker { display: none; }
-.state-more > summary::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); margin: 0 var(--space-1) 0 var(--space-0-5); }
-.state-more[open] > summary::before { transform: rotate(45deg); }
-.state-more > summary:focus-visible { outline: 2px solid var(--color-accent-text); outline-offset: 2px; border-radius: var(--radius-sm); }
-.state-more .state-list > .state-line:first-child { border-top: 1px solid var(--color-line); }
 
 @media (max-width: 520px) {
   .state-line { grid-template-columns: 16px minmax(0, 1fr) auto; row-gap: var(--space-0-5); }

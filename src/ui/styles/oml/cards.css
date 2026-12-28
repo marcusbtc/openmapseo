@@ -65,7 +65,7 @@
 .oml-tile.oml-action-bar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--pad-card); }
 .oml-tile.oml-action-bar.oml-sticky { position: sticky; bottom: 0; z-index: var(--z-content, 1); }
 .oml-tile.oml-choice { gap: var(--space-1); padding: var(--pad-inset); background: var(--oml-floor); cursor: pointer; }
-.oml-tile.oml-choice.oml-choice-row { flex-direction: row; align-items: flex-start; gap: var(--space-4); }
+.oml-tile.oml-choice.oml-choice-row { flex-direction: row; align-items: flex-start; gap: var(--space-3); }
 :checked + .oml-tile.oml-choice,
 .oml-tile.oml-choice:has(> input:checked) { box-shadow: inset 0 0 0 2px var(--oml-ink); background: color-mix(in srgb, var(--oml-accent) 18%, var(--oml-card)); }
 :focus-visible + .oml-tile.oml-choice { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }

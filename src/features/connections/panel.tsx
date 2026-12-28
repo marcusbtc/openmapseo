@@ -155,9 +155,9 @@ export function ConnectionsPanel({ connection, google, accounts, list, canEdit, 
       {children}
 
       {canEdit && (connection || oauth) ? (
-        <details className="oml-card oml-fold" data-google-options="">
+        <details className="oml-fold oml-fold-box" data-google-options="">
           <summary>
-            <span className="oml-h2">{t("optionsTitle")}</span>
+            {t("optionsTitle")}
           </summary>
           <ul className="cn-options">
             {connection && oauth ? (

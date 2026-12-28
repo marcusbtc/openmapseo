@@ -222,14 +222,22 @@
   .cx-topbar-kbd {
     display: none;
   }
+  :is(.cx-topbar-search, .cx-topbar-credits) {
+    position: relative;
+  }
+  :is(.cx-topbar-search, .cx-topbar-credits)::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-0-5));
+  }
   .cx-topbar-search {
-    min-width: 34px;
-    min-height: 34px;
+    min-width: 36px;
+    min-height: 36px;
     padding: 0 var(--space-2);
     justify-content: center;
   }
   .cx-topbar-credits {
-    min-height: 34px;
+    min-height: 36px;
     padding: 0 var(--space-2-5);
     font-size: var(--text-xs);
   }

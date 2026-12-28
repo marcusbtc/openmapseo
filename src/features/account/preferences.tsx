@@ -70,7 +70,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
             </span>
           ) : null}
         </span>
-        <button type="button" role="switch" className="ma-switch" aria-checked={emailOn} aria-labelledby="ma-email" aria-describedby="ma-email-hint" aria-busy={saving} disabled={saving} onClick={switchEmail} />
+        <button type="button" role="switch" className="oml-switch" aria-checked={emailOn} aria-labelledby="ma-email" aria-describedby="ma-email-hint" aria-busy={saving} disabled={saving} onClick={switchEmail} />
       </div>
     </section>
   );

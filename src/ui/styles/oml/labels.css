@@ -53,6 +53,8 @@
 .oml-notice[data-tone="bad"] { border-color: color-mix(in srgb, var(--oml-bad) 24%, transparent); background: var(--oml-bad-soft); color: var(--oml-bad); }
 .oml-notice[data-tone] { font-weight: 500; }
 .oml-notice.oml-inline { padding: 0; border: 0; border-radius: 0; background: none; }
+.oml-notice:has(> :is(.oml-btn, .oml-btn2)) { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.oml-notice > p { margin: 0; }
 .oml-notice > svg { flex: none; margin-top: var(--space-0-5); }
 .oml-notice a:not(.oml-btn, .oml-btn2, .oml-btn3) { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 

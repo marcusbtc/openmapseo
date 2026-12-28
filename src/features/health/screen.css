@@ -206,15 +206,12 @@
 
 .health .state-line { grid-template-columns: 96px minmax(0, 1fr); align-items: center; column-gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--oml-line); font-size: var(--text-sm); }
 .health .state-list > .state-line:first-child { border-top: 0; }
-.health .state-more .state-list > .state-line:first-child { border-top: 1px solid var(--oml-line); }
+.health .oml-fold .state-list > .state-line:first-child { border-top: 1px solid var(--oml-line); }
 .health-state { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--est-color); font-size: var(--text-sm); font-weight: 500; }
 .health-state .state-word { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: nowrap; }
 .health-item { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
 .health .state-label { font-size: var(--text-base); font-weight: 500; color: var(--oml-ink); }
 .health .state-detail { font-size: var(--text-sm); color: var(--oml-t3); white-space: normal; overflow: visible; }
-.health .state-more { margin-top: 0; border-top: 1px solid var(--oml-line); }
-.health .state-more > summary { color: var(--oml-t2); }
-.health .state-more > summary:focus-visible { outline: 2px solid var(--focus-ring); }
 
 .health-manual { list-style: none; margin: var(--space-2) calc(-1 * var(--space-2)) 0; padding: 0; }
 .health-manual li { border-top: 1px solid var(--oml-line); }

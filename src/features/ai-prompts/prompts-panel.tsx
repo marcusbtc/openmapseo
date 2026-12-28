@@ -96,7 +96,7 @@ export function PromptsPanel({ profileId, initial, researchOn, price, balance, l
           {initial.map((p) => (
             <li key={p} className="oml-li">
               <span>{p}</span>
-              <Link className="oml-btn3 oml-sm cx-report-link" href={`/app/ai-overview/grid?${new URLSearchParams({ prompt: p }).toString()}`}>
+              <Link className="oml-btn3 oml-sm" href={`/app/ai-overview/grid?${new URLSearchParams({ prompt: p }).toString()}`}>
                 {t("useInGrid")}
               </Link>
             </li>

@@ -78,8 +78,6 @@ li[data-side="end"] > .pa-tip { right: 0; left: auto; }
 .oml-page .pa-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pa-link > svg { flex: none; }
 .pa-back { align-self: flex-start; }
-.pa-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.pa-notice > p { margin: 0; }
 
 .pa-steps { margin: 0; padding: 0; list-style: none; }
 .pa-steps > li { display: flex; gap: var(--space-3); padding: var(--space-3) 0; }

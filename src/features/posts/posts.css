@@ -24,7 +24,6 @@ a.cx-post-cta:focus-visible { outline: 2px solid var(--color-accent-text); outli
 .cx-post-editor-mini-state { position: absolute; left: var(--space-2); bottom: var(--space-2); padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-xs); background: var(--cx-background); border: 1px solid var(--oml-line); font-size: var(--text-xs); line-height: 1.4; color: var(--cx-ink-2); }
 .cx-post-editor-image-fields { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .cx-post-editor-image-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.cx-post-editor-image-actions .cx-post-choose { display: inline-flex; width: auto; font-size: var(--text-base); flex: none; }
 .cx-post-remove { margin-left: auto; font-size: var(--text-base); background: none; border: 0; padding: 0; cursor: pointer; }
 .cx-post-count { align-self: flex-end; font-size: var(--text-sm); color: var(--cx-ink-3); font-variant-numeric: tabular-nums; }
 .cx-post-editor-row { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: var(--space-4); align-items: start; }
@@ -42,7 +41,7 @@ a.cx-post-cta:focus-visible { outline: 2px solid var(--color-accent-text); outli
 .cx-post-preview-side .cx-engine-buttons { margin-top: var(--space-1); }
 
 @media (max-width: 720px) {
-  .cx-post-editor-image-actions .cx-post-choose,
+  .cx-post-choose,
   .cx-post-cta { min-height: 44px; }
   .cx-post-editor-row { grid-template-columns: 1fr; }
   .cx-post-preview { grid-template-columns: 1fr; }

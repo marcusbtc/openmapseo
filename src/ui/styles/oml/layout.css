@@ -1,4 +1,4 @@
-.oml-g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--gap-surface); }
+.oml-g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--gap-surface); }
 .oml-g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--gap-surface); }
 .oml-g4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--gap-surface); }
 :is(.oml-g2, .oml-g3, .oml-g4):has(> .oml-tile):not(:has(> :not(.oml-tile))) {
@@ -36,7 +36,7 @@
   font-size: 28px;
   font-weight: 600;
 }
-.oml-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2-5); }
+.oml-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .oml-col { display: flex; flex-direction: column; gap: var(--space-2-5); min-width: 0; }
 .oml-sp { justify-content: space-between; }
 .oml-li {
