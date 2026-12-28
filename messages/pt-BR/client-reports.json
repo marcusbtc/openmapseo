@@ -143,6 +143,7 @@
       "nextOn": "Próximo envio: {date}",
       "notScheduled": "Sem envio mensal",
       "lastError": "O último envio falhou: {error}",
+      "refused": "O último envio chegou aos outros endereços, mas não a {emails}. Confira o endereço e envie de novo.",
       "open": "Ver relatório",
       "pdf": "PDF",
       "sendOnce": "“Enviar agora” manda este relatório uma vez. O envio mensal começa quando você salva.",

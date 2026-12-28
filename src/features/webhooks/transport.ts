@@ -12,7 +12,8 @@ export type SendRequest = { url: string; body: string; headers: Record<string, s
 export type SendAnswer = { status: number | null; error: string | null; permanent: boolean };
 export type Sender = (request: SendRequest) => Promise<SendAnswer>;
 
-const TIMEOUT_MS = 10_000;
+const SILENCE_MS = 10_000;
+const WHOLE_REQUEST_MS = 20_000;
 
 export const isProduction = () => process.env.NODE_ENV === "production";
 
@@ -21,7 +22,7 @@ function failed(error: NodeJS.ErrnoException): SendAnswer {
   return { status: null, error: error.message.slice(0, 120) || error.code || "network", permanent: false };
 }
 
-export function pinnedSender(lookup?: Lookup, production: () => boolean = isProduction): Sender {
+export function pinnedSender(lookup?: Lookup, production: () => boolean = isProduction, wholeRequestMs = WHOLE_REQUEST_MS): Sender {
   return async ({ url, body, headers }) => {
     const checked = checkUrl(url, { production: production() });
     if (!checked.ok) return { status: null, error: checked.code, permanent: true };
@@ -29,16 +30,18 @@ export function pinnedSender(lookup?: Lookup, production: () => boolean = isProd
     return new Promise<SendAnswer>((resolve) => {
       const request = client.request(
         checked.url,
-        { method: "POST", headers: { ...headers, "Content-Length": String(Buffer.byteLength(body)) }, timeout: TIMEOUT_MS, ...guardedConnection(lookup) },
+        { method: "POST", headers: { ...headers, "Content-Length": String(Buffer.byteLength(body)) }, timeout: SILENCE_MS, ...guardedConnection(lookup) },
         (response) => {
+          const status = response.statusCode ?? 0;
+          resolve({ status, error: status >= 200 && status < 300 ? null : `http ${status}`, permanent: false });
+          response.on("error", () => request.destroy());
           response.resume();
-          response.on("end", () => {
-            const status = response.statusCode ?? 0;
-            resolve({ status, error: status >= 200 && status < 300 ? null : `http ${status}`, permanent: false });
-          });
         },
       );
-      request.on("timeout", () => request.destroy(new Error("timeout")));
+      const stop = () => request.destroy(new Error("timeout"));
+      const limit = setTimeout(stop, wholeRequestMs);
+      request.on("close", () => clearTimeout(limit));
+      request.on("timeout", stop);
       request.on("error", (error) => resolve(failed(error)));
       request.end(body);
     });

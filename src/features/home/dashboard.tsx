@@ -15,12 +15,12 @@ import { relativeTime } from "./relative-time";
 import { StatCards } from "./stat-cards";
 import { stageOf } from "./street-map";
 
-type Rights = { write: boolean; schedule: boolean };
+type Rights = { write: boolean; schedule: boolean; connect: boolean };
 
 export const firstReadingCost = () => gridCost(DEFAULT_LEVEL, DEFAULT_SIZE * DEFAULT_SIZE);
 
 function nextOf(map: KeywordMap, t: DashboardT, { connectHref, scheduled, rights }: { connectHref: string | null; scheduled: ReadonlySet<string>; rights: Rights }): RankMapView["next"] {
-  if (connectHref) return { text: t("nextConnect"), action: t("connect"), href: connectHref };
+  if (connectHref && rights.connect) return { text: t("nextConnect"), action: t("connect"), href: connectHref };
   if (rights.schedule && !scheduled.has(keywordKey(map.keyword)))
     return { text: t("nextSchedule"), action: t("nextScheduleAction"), href: `/app/grid/scheduled/new?q=${encodeURIComponent(map.keyword)}&n=${map.size}` };
   return { text: t("nextGrid"), action: t("nextGridAction"), href: `/app/grid?leitura=${encodeURIComponent(map.readings[0].id)}` };

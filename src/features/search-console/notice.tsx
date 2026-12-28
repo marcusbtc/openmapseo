@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { SearchConsoleState } from "@/platform/google-business/search-console";
 import Link from "@/ui/app/link";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 
 import { propertyName } from "./model";
 import type { SearchConsoleTexts } from "./texts";
@@ -119,18 +120,22 @@ function NoticeHero({ title, text, action, children }: { title: string; text: st
 }
 
 const appButton = (href: string, label: string) => (
-  <Link href={href} className="oml-btn">
-    {label}
-  </Link>
+  <OpenOnly to={href} instead={<AskManager className="sc-missing-text" />}>
+    <Link href={href} className="oml-btn">
+      {label}
+    </Link>
+  </OpenOnly>
 );
 
 const isKnownError = (code: string): code is KnownError => (KNOWN_ERRORS as readonly string[]).includes(code);
 
 export function Notice({ state, site, t }: { state: Exclude<SearchConsoleState, { type: "conectado" }>; site: string | null; t: SearchConsoleTexts }) {
   const reconnect = (oauth: boolean) => (
-    <a href={oauth ? CONNECT : "/app/connections"} className="oml-btn">
-      {t(oauth ? "connect" : "openConnections")}
-    </a>
+    <OpenOnly to={CONNECT} instead={<AskManager className="sc-missing-text" />}>
+      <a href={oauth ? CONNECT : "/app/connections"} className="oml-btn">
+        {t(oauth ? "connect" : "openConnections")}
+      </a>
+    </OpenOnly>
   );
   const preview = <Preview t={t} />;
   switch (state.type) {

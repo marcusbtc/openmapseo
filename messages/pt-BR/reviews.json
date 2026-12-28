@@ -38,6 +38,7 @@
       "fetchDone": "{n, plural, =0 {Busca feita. O Google ainda não tem avaliações deste perfil.} one {# avaliação buscada no Google. As novas e as que mudaram aparecem marcadas abaixo.} other {# avaliações buscadas no Google. As novas e as que mudaram aparecem marcadas abaixo.}}",
       "connectGoogle": "Conectar o Google",
       "googleDropped": "A conexão com o Google caiu. Conecte de novo para buscar avaliações e publicar respostas.",
+      "notConnected": "O Google não está conectado. Conecte para buscar avaliações e publicar respostas.",
       "emptyConnected": "Busque as suas avaliações no Google para começar a responder",
       "notLinked": "{name} ainda não está ligada ao Google. Faça a ligação em Conexões para buscar as avaliações e publicar respostas.",
       "openConnections": "Abrir conexões",

@@ -10,6 +10,7 @@ import { PathnameContext, SearchParamsContext } from "next/dist/shared/lib/hooks
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { Post } from "@/features/posts/model";
+import { RoleProvider } from "@/ui/app/opens";
 import { WriterProvider } from "@/ui/app/writer";
 
 const { BusinessProvider } = await import("@/features/businesses/current-business");
@@ -45,7 +46,7 @@ function render(canWrite: boolean, children: ReactNode) {
 }
 
 const draft: Post = { id: "post-1", tipo: "novidade", titulo: "Fresh bread", texto: "Every morning at seven", dia: dayOf("2026-12-30")!, cta: { tipo: "nenhum" }, fase: "rascunho" };
-const calendar = (view: "calendario" | "escrever") => (
+const calendar = (view: "calendario" | "escrever", connected = true) => (
   <PostCalendar
     initialSchedule={{ posts: [draft] }}
     canStore
@@ -58,7 +59,7 @@ const calendar = (view: "calendario" | "escrever") => (
     initialId={view === "escrever" ? draft.id : null}
     schedules={{}}
     publications={{}}
-    connected
+    connected={connected}
     canSchedule
     aiOn
     aiPrice={2}
@@ -95,6 +96,18 @@ describe("a person who can only look", () => {
       assert.doesNotMatch(reader, writes);
     });
   }
+
+  it("opens a day of the month from anywhere in it, and hears how many posts it has", () => {
+    const month = render(true, calendar("calendario"));
+    assert.match(month, /<a class="ap-day-open" aria-label="Open Wed, Dec 30: 1 post" href="\/app\/posts\?mes=2026-12&amp;view=day&amp;day=2026-12-30[^"]*"/);
+    assert.match(month, /aria-label="Open Thu, Dec 31: no posts"/);
+  });
+
+  it("is never sent to connect Google by the posts calendar when the role cannot", () => {
+    const connect = /href="\/app\/connections/;
+    assert.match(render(true, calendar("calendario", false)), connect);
+    assert.doesNotMatch(render(true, <RoleProvider role="analista">{calendar("calendario", false)}</RoleProvider>), connect);
+  });
 
   it("reads View only at the top of every screen", () => {
     assert.match(render(false, <Topbar creditsLabel="1" />), /View only/);

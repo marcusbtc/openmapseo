@@ -205,6 +205,7 @@
         "nextDay": "Próximo dia",
         "allDay": "Sem horário",
         "openDay": "Abrir {day}",
+        "openDayPosts": "Abrir {day}: {n, plural, =0 {nenhum post} one {# post} other {# posts}}",
         "slot": "{slot}: solte um post aqui",
         "emptyDay": "Nenhum post neste dia",
         "dragHint": "Arraste um rascunho para outro dia, ou um post agendado para outro dia e hora. Pelo teclado, foque um post e aperte Alt com uma seta.",

@@ -119,6 +119,14 @@ describe("the keyword lists", () => {
     assert.match(html, new RegExp(`data-keyword-list="${lists.second}"`));
   });
 
+  it("say which business they are of and let the person pick another one", async () => {
+    const world = await twoBusinesses();
+    const picker = /<select[^>]*aria-label="Business on this screen"[\s\S]*?<option value="[^"]*">Main bakery<\/option><option value="[^"]*" selected="">Second bakery<\/option>/;
+    assert.match(await opened(world, `/app/keyword-lists?business=${world.second}`), picker);
+    const lists = await threeLists(world);
+    assert.match(await opened(world, `/app/keyword-lists?list=${lists.second}&business=${world.second}`), picker);
+  });
+
   it("show every list, but never open one of another business by themselves", async () => {
     const world = await twoBusinesses();
     const main = await addList(world.accountId, "Main list", world.main);

@@ -153,10 +153,15 @@ async function attempt(id: string, deps: DeliveryDeps): Promise<DeliveryRow | nu
   }
   const done = deps.now();
   const retryAt = answer.error && !answer.permanent ? nextAttempt(row.attempts, done) : null;
-  const data = answer.error
-    ? { status: retryAt ? "pending" : "failed", claimedUntil: null, responseCode: answer.status, error: answer.error, ...(retryAt ? { nextAttemptAt: retryAt } : {}) }
-    : { status: "delivered", claimedUntil: null, responseCode: answer.status, error: null, deliveredAt: done };
-  return db.webhookDelivery.update({ where: { id }, data });
+  if (answer.error) {
+    await db.webhookDelivery.updateMany({
+      where: { id, status: "pending", attempts: row.attempts },
+      data: { status: retryAt ? "pending" : "failed", claimedUntil: null, responseCode: answer.status, error: answer.error, ...(retryAt ? { nextAttemptAt: retryAt } : {}) },
+    });
+  } else {
+    await db.webhookDelivery.updateMany({ where: { id, status: { not: "delivered" } }, data: { status: "delivered", claimedUntil: null, responseCode: answer.status, error: null, deliveredAt: done } });
+  }
+  return db.webhookDelivery.findUnique({ where: { id } });
 }
 
 export async function emitEvent(accountId: string, event: WebhookEvent, key: string, content: EventContent, deps: DeliveryDeps = liveDeliveryDeps()): Promise<number> {
@@ -182,8 +187,13 @@ export async function testEndpoint(accountId: string, endpointId: string, conten
   return row ? deliveryView(row) : null;
 }
 
+async function closeInterrupted(now: Date): Promise<void> {
+  await db.webhookDelivery.updateMany({ where: { status: "pending", attempts: { gte: MAX_ATTEMPTS }, claimedUntil: { lt: now } }, data: { status: "failed", claimedUntil: null, error: "interrupted" } });
+}
+
 export async function retryDue(deps: DeliveryDeps = liveDeliveryDeps()): Promise<{ attempted: number; delivered: number }> {
   const now = deps.now();
+  await closeInterrupted(now);
   const due = await db.webhookDelivery.findMany({
     where: { status: "pending", OR: [{ nextAttemptAt: { lte: now }, claimedUntil: null }, { claimedUntil: { lt: now } }], attempts: { lt: MAX_ATTEMPTS } },
     orderBy: { nextAttemptAt: "asc" },

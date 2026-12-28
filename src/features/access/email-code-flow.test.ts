@@ -5,6 +5,7 @@ import path from "node:path";
 import { after, beforeEach, describe, it, type TestContext } from "node:test";
 
 import { cookieHeader, prepareDatabase, sessionCookieOf, setTestEnvironment, stubNextRequest, TEST_BASE } from "@/platform/auth/test-support";
+import { INVITE_COOKIE } from "@/platform/auth/cookies";
 import { RESEND_ENDPOINT } from "@/platform/email-transport";
 
 import { EMAIL_CODE_CHECK_ENDPOINT, EMAIL_CODE_SECONDS, EMAIL_CODE_SEND_ENDPOINT } from "@/platform/auth/email-sign-in";
@@ -55,7 +56,7 @@ async function post(endpoint: string, body: unknown, ip: string, headers: Record
 }
 
 const askForCode = (email: string, ip = freshIp(), locale = "en") => post(EMAIL_CODE_SEND_ENDPOINT, { email, locale }, ip);
-const check = (email: string, otp: string, ip = freshIp()) => post(EMAIL_CODE_CHECK_ENDPOINT, { email, otp }, ip);
+const check = (email: string, otp: string, ip = freshIp(), headers: Record<string, string> = {}) => post(EMAIL_CODE_CHECK_ENDPOINT, { email, otp }, ip, headers);
 
 function codeIn(mail: Mail | undefined): string {
   const code = /^\d{6}$/m.exec(mail?.text ?? "")?.[0];
@@ -139,6 +140,32 @@ describe("signing in with an emailed code", () => {
     const joined = await db.user.findUniqueOrThrow({ where: { email } });
     assert.deepEqual([joined.accountId, joined.role], [host.accountId, "gerente"]);
     assert.equal(await db.account.count({ where: { email } }), 0);
+  });
+
+  it("puts a person with two invitations in the team of the link they opened", async () => {
+    const email = address();
+    const [opened, other] = [await member(), await member()];
+    const token = `token-of-${email}`;
+    const invite = (accountId: string, hash: string, minutes: number) => db.teamInvite.create({ data: { accountId, email, role: "analista", hash, expiresAt: new Date(Date.now() + minutes * 60_000) } });
+    await invite(opened.accountId, createHash("sha256").update(token).digest("hex"), 1);
+    await invite(other.accountId, `hash-${email}`, 60);
+    await askForCode(email);
+    await check(email, latestCode(email), freshIp(), { cookie: `${INVITE_COOKIE}=${encodeURIComponent(token)}` });
+    const joined = await db.user.findUniqueOrThrow({ where: { email } });
+    assert.deepEqual([joined.accountId, joined.role], [opened.accountId, "analista"]);
+    assert.equal(await db.teamInvite.count({ where: { email, acceptedAt: null } }), 1);
+  });
+
+  it("keeps the invitation closed to the code of another email", async () => {
+    const [invited, stranger] = [address(), address()];
+    const host = await member();
+    const token = `token-of-${invited}`;
+    await db.teamInvite.create({ data: { accountId: host.accountId, email: invited, role: "gerente", hash: createHash("sha256").update(token).digest("hex"), expiresAt: new Date(Date.now() + 60_000) } });
+    await askForCode(stranger);
+    await check(stranger, latestCode(stranger), freshIp(), { cookie: `${INVITE_COOKIE}=${encodeURIComponent(token)}` });
+    assert.notEqual((await db.user.findUniqueOrThrow({ where: { email: stranger } })).accountId, host.accountId);
+    assert.equal(await db.user.count({ where: { accountId: host.accountId } }), 1);
+    assert.equal(await db.teamInvite.count({ where: { email: invited, acceptedAt: null } }), 1);
   });
 
   it("refuses the code of a new person when sign-up closed after it was sent", async () => {

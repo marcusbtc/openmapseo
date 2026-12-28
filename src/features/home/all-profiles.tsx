@@ -8,6 +8,7 @@ import { PinPreview } from "@/features/clients/pin-preview";
 import { spendsCredits } from "@/features/gbp/balance";
 import { hasPermission } from "@/features/team/scope";
 import Link from "@/ui/app/link";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { readProfilesOverview } from "./all-profiles-data";
@@ -100,9 +101,11 @@ function AccountNotice({ connected, balance, home }: { connected: boolean; balan
         <strong>{missing.title}</strong>
         <span className="oml-s">{missing.body}</span>
       </p>
-      <HeroAction href={missing.href} secondary>
-        {missing.action}
-      </HeroAction>
+      <OpenOnly to={missing.href} instead={<AskManager className="oml-s" />}>
+        <HeroAction href={missing.href} secondary>
+          {missing.action}
+        </HeroAction>
+      </OpenOnly>
     </section>
   );
 }

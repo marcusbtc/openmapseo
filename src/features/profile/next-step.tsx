@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { ITEM_ATTR } from "@/features/health/fixes";
 import Link from "@/ui/app/link";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 
 import { GOOGLE, hrefOf, type NextStep } from "./panel";
 import type { BoardEdits } from "./use-board-edits";
@@ -28,7 +29,11 @@ export function NextStepBox({ step, edits }: { step: NextStep; edits: BoardEdits
   return (
     <div className="bp-next">
       <p>{t(step.kind === "fix" ? `next.fix.${name}` : `next.${name}`)}</p>
-      {href ? <StepLink href={href}>{t(href === GOOGLE ? "openGoogle" : `nextAction.${name}`)}</StepLink> : null}
+      {href ? (
+        <OpenOnly to={href} instead={<AskManager className="oml-s" />}>
+          <StepLink href={href}>{t(href === GOOGLE ? "openGoogle" : `nextAction.${name}`)}</StepLink>
+        </OpenOnly>
+      ) : null}
       {item ? (
         <button type="button" className="oml-btn" onClick={busy ? undefined : () => edits.open(item)} aria-disabled={busy} aria-busy={busy}>
           {t(busy ? "reading" : `nextAction.${name}`)}

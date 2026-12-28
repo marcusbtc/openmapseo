@@ -42,6 +42,16 @@ describe("each business has its own products and services", () => {
     assert.deepEqual(await names(accountId, second), []);
   });
 
+  it("keeps both products when two are saved at once, and one save next to a removal", async () => {
+    const { accountId, second } = await twoBusinesses();
+    assert.deepEqual(await Promise.all([saveOffer(second, "products", null, bread), saveOffer(second, "products", null, { ...bread, name: "Cake" })]), [{ ok: true }, { ok: true }]);
+    assert.deepEqual((await names(accountId, second)).sort(), ["Bread", "Cake"]);
+    const { products } = await db.businessOffers.findUniqueOrThrow({ where: { profileId: second } });
+    const cake = (products as Array<{ id: string; name: string }>).find(({ name }) => name === "Cake")!;
+    await Promise.all([saveOffer(second, "products", null, { ...bread, name: "Pie" }), removeOffer(second, "products", cake.id)]);
+    assert.deepEqual((await names(accountId, second)).sort(), ["Bread", "Pie"]);
+  });
+
   it("refuses a business the person may not see and a person who only reads", async () => {
     const { accountId, main, second, foreign } = await twoBusinesses("analista", "second");
     for (const profileId of [main, foreign, null, undefined, { not: "" }]) assert.deepEqual(await saveOffer(profileId, "products", null, bread), { ok: false, error: "acesso" });

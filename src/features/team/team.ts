@@ -4,6 +4,7 @@ import { revokeKeysOfPerson } from "@/features/account-api/keys";
 import type { Prisma } from "@/generated/prisma/client";
 import { randomToken, sha256 } from "@/platform/crypto/crypto";
 import { db } from "@/platform/db/db";
+import { lockAccount } from "@/platform/db/lock-account";
 
 import { inviteState, readRole, readProfilesJson, asksClients, rejectChange, INVITE_TTL_MS, type InviteState, type RejectionReason, type TeamRole } from "@/platform/auth/roles";
 
@@ -94,10 +95,6 @@ export async function openInvite(token: string): Promise<OpenInvite | null> {
 }
 
 export type MemberResult = { ok: true } | { ok: false; codigo: RejectionReason | "nao_achou" | "sem_clientes" };
-
-function lockAccount(tx: Prisma.TransactionClient, accountId: string) {
-  return tx.$executeRaw`UPDATE contas SET nome = nome WHERE id = ${accountId}`;
-}
 
 async function teamSummary(tx: Prisma.TransactionClient, accountId: string) {
   const rows = await tx.user.findMany({ where: { accountId }, select: { id: true, role: true } });

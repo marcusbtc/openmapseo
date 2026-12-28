@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { DEFAULT_SIZE } from "@/features/grid/model";
 import Link from "@/ui/app/link";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 import { PageHeader } from "@/ui/app/page-header";
 
 import { HeroAction } from "./hero-action";
@@ -30,10 +31,12 @@ export async function GetStarted({ greeting, googleConnected, hasKeyword, connec
           </h2>
           <p className="db-panel-text">{t("startBody")}</p>
           <div className="db-panel-end">
-            <HeroAction href={googleConnected ? "/app/connections/businesses" : connectHref}>{t(googleConnected ? "startChoose" : "connect")}</HeroAction>
-            <Link className="db-panel-link" href={linkHref}>
-              {t("startLink")}
-            </Link>
+            <OpenOnly to={connectHref} instead={<AskManager className="db-panel-text" />}>
+              <HeroAction href={googleConnected ? "/app/connections/businesses" : connectHref}>{t(googleConnected ? "startChoose" : "connect")}</HeroAction>
+              <Link className="db-panel-link" href={linkHref}>
+                {t("startLink")}
+              </Link>
+            </OpenOnly>
           </div>
         </div>
       </section>

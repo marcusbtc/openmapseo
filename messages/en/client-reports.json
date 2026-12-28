@@ -143,6 +143,7 @@
       "nextOn": "Next send: {date}",
       "notScheduled": "No monthly sending",
       "lastError": "The last send failed: {error}",
+      "refused": "The last send reached the other addresses, but not {emails}. Check the address and send again.",
       "open": "View report",
       "pdf": "PDF",
       "sendOnce": "“Send now” sends this report once. The monthly sending starts when you save it.",

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ORIGINS, partsOf100, variation, type Origin, type Totals } from "@/platform/google-business/performance-api";
 import type { StoredInsights } from "@/features/insights/history-store";
 import Link from "@/ui/app/link";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 import { LocalTime } from "@/ui/app/local-time";
 
 import { FoldedList } from "./folded-list";
@@ -168,8 +169,17 @@ function Ready({ state, meta, t, language }: { state: Extract<StoredInsightsStat
       </p>
       {state.connected ? null : (
         <div className="oml-notice" data-tone="warn" role="note">
-          <span>{t("dropped")}</span>
-          <ConnectLink oauth={state.oauth} t={t} />
+          <OpenOnly
+            to={CONNECT}
+            instead={
+              <span>
+                {t("dropped")} <AskManager />
+              </span>
+            }
+          >
+            <span>{t("dropped")}</span>
+            <ConnectLink oauth={state.oauth} t={t} />
+          </OpenOnly>
         </div>
       )}
       {i.history.complete ? null : (
@@ -209,9 +219,11 @@ function Ready({ state, meta, t, language }: { state: Extract<StoredInsightsStat
 
 function ConnectLink({ oauth, t }: { oauth: boolean; t: InsightsT }) {
   return (
-    <a className="oml-btn" href={oauth ? CONNECT : "/app/connections"} data-connect-google="">
-      {t("connect")}
-    </a>
+    <OpenOnly to={CONNECT} instead={<AskManager className="oml-s" />}>
+      <a className="oml-btn" href={oauth ? CONNECT : "/app/connections"} data-connect-google="">
+        {t("connect")}
+      </a>
+    </OpenOnly>
   );
 }
 
@@ -219,9 +231,11 @@ function NotLinked({ name, t }: { name: string; t: InsightsT }) {
   return (
     <section className="oml-empty" data-insights="unlinked">
       <p className="oml-p">{name ? t("notLinked", { name }) : t("noBusiness")}</p>
-      <Link prefetch={false} className="oml-btn" href="/app/connections" data-connect-google="">
-        {t("linkInConnections")}
-      </Link>
+      <OpenOnly to="/app/connections" instead={<AskManager className="oml-s" />}>
+        <Link prefetch={false} className="oml-btn" href="/app/connections" data-connect-google="">
+          {t("linkInConnections")}
+        </Link>
+      </OpenOnly>
     </section>
   );
 }

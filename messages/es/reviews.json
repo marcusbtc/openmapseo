@@ -38,6 +38,7 @@
       "fetchDone": "{n, plural, =0 {Búsqueda hecha. Google todavía no tiene reseñas de este perfil.} one {# reseña traída de Google. Las nuevas y las que cambiaron aparecen marcadas abajo.} other {# reseñas traídas de Google. Las nuevas y las que cambiaron aparecen marcadas abajo.}}",
       "connectGoogle": "Conectar Google",
       "googleDropped": "La conexión con Google se cayó. Conecta de nuevo para buscar reseñas y publicar respuestas.",
+      "notConnected": "Google no está conectado. Conéctalo para buscar reseñas y publicar respuestas.",
       "emptyConnected": "Busca tus reseñas en Google para empezar a responder",
       "notLinked": "{name} todavía no está vinculada a Google. Vincúlala en Conexiones para traer sus reseñas y publicar respuestas.",
       "openConnections": "Abrir conexiones",

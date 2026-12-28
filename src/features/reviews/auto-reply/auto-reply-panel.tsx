@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import type { Translate } from "@/features/health/types";
 import { LocalTime } from "@/ui/app/local-time";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 import { ActionForm, PendingButton } from "@/ui/state/action-form";
 
 import type { AutoReplyOverview, AutoReplySetting } from "./auto-reply";
@@ -31,7 +32,12 @@ function Reason({ reason, price, t }: { reason: AutoReplyReason; price: number; 
   const page = FIX_PAGE[reason];
   return (
     <span className="oml-s oml-warn" data-auto-reply-reason={reason}>
-      {t(`reasons.${reason}`, { price })} {page ? <Link href={page}>{t(`fix.${reason}`)}</Link> : null}
+      {t(`reasons.${reason}`, { price })}{" "}
+      {page ? (
+        <OpenOnly to={page} instead={<AskManager />}>
+          <Link href={page}>{t(`fix.${reason}`)}</Link>
+        </OpenOnly>
+      ) : null}
     </span>
   );
 }

@@ -10,7 +10,7 @@ import { calendarHref, dropPlan, hourOf, HOURS, nudgeTarget, weekOf, type DropPl
 import type { PostStatus, ScheduleView } from "../schedule-rules";
 import { StatusIcon } from "../status-chip";
 
-type BoardTexts = { allDay: string; dayLink: (label: string) => string; slot: (label: string) => string; empty: string };
+type BoardTexts = { allDay: string; dayLink: (label: string) => string; slot: (label: string) => string; empty: string; write: (day: string) => string };
 
 type Props = {
   view: "week" | "day";
@@ -23,6 +23,7 @@ type Props = {
   pieceName: (post: Post) => string;
   texts: BoardTexts;
   onOpen: (id: string) => void;
+  onWrite: (day: string) => void;
   onPlan: (post: Post, plan: DropPlan) => void;
 };
 
@@ -35,7 +36,7 @@ function dayLabel(day: string, locale: string, long: boolean): string {
   return new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : undefined }).format(new Date(Date.UTC(year, month - 1, date)));
 }
 
-export function CalendarBoard({ view, focusDay, today, locale, posts, schedules, statusFor, pieceName, texts, onOpen, onPlan }: Props) {
+export function CalendarBoard({ view, focusDay, today, locale, posts, schedules, statusFor, pieceName, texts, onOpen, onWrite, onPlan }: Props) {
   const days = view === "week" ? weekOf(focusDay) : [focusDay];
   const scheduleOf = (post: Post) => schedules[post.id] ?? null;
   const timed = (post: Post) => {
@@ -133,6 +134,11 @@ export function CalendarBoard({ view, focusDay, today, locale, posts, schedules,
               <span className="oml-s ap-board-label">{texts.allDay}</span>
               {ofDay.filter((post) => timed(post) === null).map(piece)}
               {view === "day" && ofDay.length === 0 ? <span className="oml-s">{texts.empty}</span> : null}
+              {view === "day" && ofDay.length === 0 && canWrite && day >= today ? (
+                <button type="button" className="oml-btn2 oml-sm ap-board-write" onClick={() => onWrite(day)}>
+                  {texts.write(day)}
+                </button>
+              ) : null}
             </div>
             {HOURS.map((hour) => {
               const inHour = ofDay.filter((post) => timed(post) === hour);

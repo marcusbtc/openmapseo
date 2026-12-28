@@ -8,6 +8,7 @@ import type { PostStatus, ScheduleView } from "../schedule-rules";
 import { StatusChip } from "../status-chip";
 import { dateFormatter } from "@/platform/i18n/dates";
 import Link from "@/ui/app/link";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 
 const subscribeNever = () => () => undefined;
 const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -107,7 +108,10 @@ export function SchedulePanel({
       {!connected ? (
         <p className="oml-notice" data-tone="warn">
           <span>
-            {t("schedule.connect")} <Link href="/app/connections">{t("schedule.connectLink")}</Link>
+            {t("schedule.connect")}{" "}
+            <OpenOnly to="/app/connections" instead={<AskManager />}>
+              <Link href="/app/connections">{t("schedule.connectLink")}</Link>
+            </OpenOnly>
           </span>
         </p>
       ) : null}

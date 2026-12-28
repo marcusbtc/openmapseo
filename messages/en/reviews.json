@@ -38,6 +38,7 @@
       "fetchDone": "{n, plural, =0 {Fetched. Google has no reviews for this profile yet.} one {Fetched # review from Google. New and changed ones are marked below.} other {Fetched # reviews from Google. New and changed ones are marked below.}}",
       "connectGoogle": "Connect Google",
       "googleDropped": "The Google connection dropped. Connect again to fetch reviews and publish replies.",
+      "notConnected": "Google is not connected. Connect it to fetch reviews and publish replies.",
       "emptyConnected": "Fetch your reviews from Google to start replying",
       "notLinked": "{name} is not linked to Google yet. Link it in Connections to fetch its reviews and publish replies.",
       "openConnections": "Open connections",
