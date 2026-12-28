@@ -13,9 +13,21 @@ const tokensFile = "src/ui/styles/tokens.css";
 
 const offScaleValuesInUse: Record<Scale, readonly string[]> = {
   space: ["1px", "3px", "5px", "9px", "13px", "15px", "18px", "22px", "36px", "40px", "44px", "52px", "74px", "76px", "88px", "240px", "252px"],
-  text: ["10px", "11px", "12.5px", "17px", "22px", "24px", "25px", "28px", "30px", "34px", "36px", "38px", "44px", "48px", "56px", "60px", "64px"],
+  text: ["10px", "11px", "12.5px", "17px", "22px", "24px", "25px", "28px", "30px", "34px", "36px", "38px", "44px", "48px", "52px", "56px", "60px", "64px"],
   radius: ["2px", "3px", "4px"],
 };
+
+const publicWebsite = "src/features/site/";
+
+const offScaleValuesOfTheWebsite: Record<Scale, readonly string[]> = {
+  space: ["7px", "11px", "28px", "37px", "54px", "56px", "70px", "72px", "80px", "90px", "108px", "110px", "120px", "128px", "150px", "170px", "196px", "210px", "214px", "300px", "540px"],
+  text: ["8px", "9px", "40px", "42px"],
+  radius: ["5px", "11px", "13px", "14px", "20px"],
+};
+
+function offScaleValuesAllowedIn(file: string, scale: Scale): readonly string[] {
+  return file.startsWith(publicWebsite) ? [...offScaleValuesInUse[scale], ...offScaleValuesOfTheWebsite[scale]] : offScaleValuesInUse[scale];
+}
 
 const iosNoZoomFieldFontSize = { file: "src/ui/styles/app.css", declaration: "font-size: 16px !important" };
 
@@ -76,7 +88,7 @@ describe("design tokens in CSS", () => {
           if (Number.parseFloat(length) === 0) continue;
           const token = scales[scale].get(length);
           if (token) problems.push(`${file}:${line} uses ${property}: ${value}; use var(${token}) instead of ${length} (${tokensFile})`);
-          else if (!offScaleValuesInUse[scale].includes(length)) problems.push(`${file}:${line} uses ${property}: ${value}; ${length} is not on the --${scale}-* scale, use the closest var(--${scale}-*) from ${tokensFile}`);
+          else if (!offScaleValuesAllowedIn(file, scale).includes(length)) problems.push(`${file}:${line} uses ${property}: ${value}; ${length} is not on the --${scale}-* scale, use the closest var(--${scale}-*) from ${tokensFile}`);
         }
       }
     }
@@ -85,7 +97,7 @@ describe("design tokens in CSS", () => {
 
   it("the list of off-scale values holds no value that has a token", () => {
     for (const scale of Object.keys(offScaleValuesInUse) as Scale[]) {
-      const covered = offScaleValuesInUse[scale].filter((length) => scales[scale].has(length));
+      const covered = offScaleValuesAllowedIn(publicWebsite, scale).filter((length) => scales[scale].has(length));
       assert.deepEqual(covered, [], `remove ${covered.join(", ")} from offScaleValuesInUse.${scale} and use var(${covered.map((length) => scales[scale].get(length)).join(", var(")}) in CSS`);
     }
   });

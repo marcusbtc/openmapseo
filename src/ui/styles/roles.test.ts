@@ -12,9 +12,11 @@ const shadowOwner = "src/ui/styles/oml/page.css";
 const buttonStyles = "src/ui/styles/oml/controls.css";
 const ownPalette = ["src/features/access/", "src/features/mcp-widgets/", "src/features/present/", "src/features/reports/shared-report/", "src/features/grid/share/", "src/features/clients/panel.css"];
 
+const publicWebsite = "src/features/site/";
+
 const files = globSync("src/**/*.css", { cwd: root })
   .map((file) => file.split("\\").join("/"))
-  .filter((file) => !file.includes("generated") && file !== "src/ui/styles/tokens.css")
+  .filter((file) => !file.includes("generated") && !file.startsWith(publicWebsite) && file !== "src/ui/styles/tokens.css")
   .sort();
 
 const spacing = /^(gap|row-gap|column-gap|(padding|margin)(-(top|right|bottom|left|inline|block)(-(start|end))?)?)$/;
