@@ -68,6 +68,19 @@ describe("keyword lists", () => {
     assert.equal(await deleteKeywordList(accountId, made.list.id), false);
   });
 
+  it("keep both changes when two people change the same list at once", async () => {
+    const { accountId } = await account();
+    const made = await createKeywordList(accountId, null, { name: "Shared", items: [item("old")] });
+    assert.ok(made.ok);
+    const changes = await Promise.all([
+      updateKeywordList(accountId, made.list.id, null, { add: [item("from ana")] }),
+      updateKeywordList(accountId, made.list.id, null, { add: [item("from ben")], remove: ["old"] }),
+    ]);
+    assert.deepEqual(changes.map((change) => change.ok && change.added), [1, 1]);
+    const list = await readKeywordList(accountId, made.list.id, null);
+    assert.deepEqual(list?.items.map(({ keyword }) => keyword).sort(), ["from ana", "from ben"]);
+  });
+
   it("refuse a blank name, a profile of another account and more lists than the limit", async () => {
     const { accountId } = await account();
     const stranger = await account();
