@@ -6,6 +6,7 @@ const PAPER = "#FEFFFA";
 const FOG = "#F1F3EE";
 const SLATE = "#33495E";
 const FONT = "Geist,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
+const HEAD = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head>`;
 const PREVIEW_LENGTH = 140;
 
 export const EMAIL_LOGO_PATH = "/email/logo.png";
@@ -19,7 +20,15 @@ export function senderAddress(name: string, address: string): string {
 }
 
 export function clientLayout(html: string, signature: string): string {
-  return `<div style="font:15px/1.6 -apple-system,Segoe UI,sans-serif;color:#151515;max-width:520px">${html}<p style="color:#777;font-size:13px;margin-top:32px">${escapeHtml(signature)}</p></div>`;
+  return [
+    HEAD,
+    `<body style="margin:0;padding:0;background:${FOG}">`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${FOG}" style="background:${FOG}"><tr><td align="center" style="padding:32px 12px">`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;border-collapse:separate">`,
+    `<tr><td align="left" bgcolor="${PAPER}" style="background:${PAPER};border-radius:16px;overflow:hidden;font-family:${FONT};font-size:16px;line-height:1.6;color:${NAVY}">${html}</td></tr>`,
+    `<tr><td align="center" style="padding:20px 28px 0;font-family:${FONT};font-size:13px;line-height:1.5;color:${SLATE}">${escapeHtml(signature)}</td></tr>`,
+    `</table></td></tr></table></body></html>`,
+  ].join("");
 }
 
 export function appLayout({ html, text, systemName, appUrl }: AppEmail): string {
@@ -29,7 +38,7 @@ export function appLayout({ html, text, systemName, appUrl }: AppEmail): string 
   const logo = url ? `<td width="40" style="padding:0 12px 0 0"><img src="${url}${EMAIL_LOGO_PATH}" width="40" height="40" alt="" style="display:block;border:0"></td>` : "";
   const address = url ? ` · <a href="${url}" style="color:${SLATE}">${url.replace(/^https?:\/\//, "")}</a>` : "";
   return [
-    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head>`,
+    HEAD,
     `<body style="margin:0;padding:0;background:${FOG}">`,
     `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${preview}</div>`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${FOG}" style="background:${FOG}"><tr><td align="center" style="padding:32px 12px">`,

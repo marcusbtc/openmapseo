@@ -13,9 +13,9 @@
       "errAlreadyMember": "Esse e-mail já está na sua equipe",
       "errPickClients": "Escolha pelo menos um cliente para esse papel",
       "mailSubject": "Convite para a equipe da {agency}",
-      "mailBody": "{inviter} convidou você para a equipe da {agency} no Open Map SEO, como {role}. Abra o link e continue com a conta Google deste e-mail (vale por 7 dias):",
+      "mailBody": "{inviter} convidou você para a equipe da {agency} no Open Map SEO, como {role}. Use a conta Google deste e-mail. O convite vale por 7 dias.",
       "mailButton": "Aceitar o convite",
-      "mailFoot": "Se você não esperava este convite, ignore este e-mail",
+      "mailFoot": "Se você não esperava este convite, ignore este e-mail.",
       "role": {
         "dono": "Dono",
         "gerente": "Gerente",

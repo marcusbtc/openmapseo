@@ -206,7 +206,7 @@ describe("messages", () => {
     const alerts = rankDrops("Pet", "p", Array.from({ length: 12 }, (_, i) => ({ keyword: `p${i}`, before: 1, now: 9 })), 3, "d");
     const crit = compareSnapshots("Pet", "p", null, { listing: null, reviews: [], status: "suspensa" }, { negativeRating: 3 }, "2026-12-13");
     const h = htmlEmail([...alerts, ...crit], "https://x/app/alerts", pt);
-    assert.match(h, /^<p>[^<]*<\/p><ul[^>]*><li[^>]*><strong>🚨 Pet foi suspenso/);
+    assert.match(h, /^<h1[^>]*>[^<]*<\/h1><ul[^>]*><li[^>]*><strong>🚨 Pet foi suspenso/);
     assert.match(h, /href="https:\/\/x\/app\/alerts"/);
   });
 
