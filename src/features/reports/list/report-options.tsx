@@ -6,6 +6,7 @@ import { useId, useRef } from "react";
 
 import Link from "@/ui/app/link";
 import { useAnswer } from "@/ui/state/use-work";
+import { useCanWrite } from "@/ui/app/writer";
 
 import { buildNow, clearReportPassword, saveClientView, saveReportPassword, saveSchedule, sendNow } from "../actions";
 import { PASSWORD_MAX, PASSWORD_MIN } from "../shared-report/password-length";
@@ -219,9 +220,11 @@ export function ReportOptionsBody({ row, month, emailOn }: SectionProps & { mont
 }
 
 export function ReportOptions({ row, month, emailOn }: SectionProps & { month: string }) {
+  const canWrite = useCanWrite();
   const t = useTranslations("app.clientReports");
   const title = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  if (!canWrite) return null;
   return (
     <>
       <button type="button" className="oml-btn3 oml-sm" aria-label={t("optionsOf", { client: row.name })} onClick={() => dialog.current?.showModal()}>

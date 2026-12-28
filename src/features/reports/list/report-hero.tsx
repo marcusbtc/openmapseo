@@ -7,11 +7,13 @@ import { buildAllNow } from "../actions";
 import { STATE_ORDER, type NextAction, type SentState } from "./report-list-model";
 import type { ReportLanguage } from "../monthly/report-period";
 import { useAnswer } from "@/ui/state/use-work";
+import { useCanWrite } from "@/ui/app/writer";
 
 type HeroProps = { month: string; monthFull: string; counts: Record<SentState, number>; next: NextAction | null; language: ReportLanguage; children: ReactNode };
 
 function NextButton({ next, language }: { next: NextAction; language: ReportLanguage }) {
   const t = useTranslations("app.clientReports");
+  const canWrite = useCanWrite();
   const [result, build, building] = useAnswer(buildAllNow, null);
   if (next.kind !== "build")
     return (
@@ -19,6 +21,7 @@ function NextButton({ next, language }: { next: NextAction; language: ReportLang
         {t("nextCheckAction")}
       </a>
     );
+  if (!canWrite) return null;
   return (
     <form action={build} className="rl-hero-form">
       <input type="hidden" name="idioma" value={language} />

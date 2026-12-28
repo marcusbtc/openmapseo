@@ -9,9 +9,11 @@ import { BUTTONS, KINDS } from "./post-fields";
 import { StatusChip } from "./status-chip";
 import type { CalendarSetup, PostCalendarState } from "./calendar/use-post-calendar";
 import { ownBusiness } from "./scheduling/use-post-scheduling";
+import { useCanWrite, WriterOnly } from "@/ui/app/writer";
 
 export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: PostCalendarState }) {
   const { canStore, imageAi } = setup;
+  const canWrite = useCanWrite();
   const { texts, post, locked, pending, fields, setFields, statusFor, statusLabel, applyCommand, keep, remove, studioOpen } = calendar;
   const t = useTranslations("app.calendario");
   const tg = useTranslations("app.postagensGoogle");
@@ -21,7 +23,7 @@ export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: 
       <div className="oml-row oml-sp">
         {post ? <StatusChip status={statusFor(post)} label={statusLabel(statusFor(post))} /> : <span className="oml-tag">{t("newDraft")}</span>}
         <span className="oml-s" aria-live="polite">
-          {pending ? t("saving") : locked ? t("reopenToEdit") : null}
+          {pending ? t("saving") : post?.fase === "aprovado" && canWrite ? t("reopenToEdit") : null}
         </span>
       </div>
       <div className="oml-seg ap-types" role="group" aria-label={t("postType")}>
@@ -99,32 +101,34 @@ export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: 
         ai={imageAi ? { ...imageAi, subject: imageSubject(fields.title, fields.text), language: setup.defaultLanguage, startOpen: studioOpen } : null}
         onChange={(imageUrl) => setFields((current) => ({ ...current, imageUrl }))}
       />
-      <div className="oml-row ap-actions">
-        {post && !locked ? (
-          <button type="button" className="oml-btn" disabled={pending} onClick={() => applyCommand({ tipo: "aprovar", id: post.id, now: new Date().toISOString() })}>
-            {t("approve")}
-          </button>
-        ) : null}
-        {locked && post ? (
-          <button type="button" className="oml-btn2" disabled={pending} onClick={() => applyCommand({ tipo: "reabrir", id: post.id })}>
-            {t("reopen")}
-          </button>
-        ) : (
-          <button type="submit" className={post ? "oml-btn2" : "oml-btn"} disabled={pending}>
-            {post ? t("saveDraft") : t("createDraft")}
-          </button>
-        )}
-        {post ? (
-          <button
-            type="button"
-            className="oml-btn3 ap-delete"
-            disabled={pending}
-            onClick={() => remove(post.id)}
-          >
-            {t("delete")}
-          </button>
-        ) : null}
-      </div>
+      <WriterOnly>
+        <div className="oml-row ap-actions">
+          {post && !locked ? (
+            <button type="button" className="oml-btn" disabled={pending} onClick={() => applyCommand({ tipo: "aprovar", id: post.id, now: new Date().toISOString() })}>
+              {t("approve")}
+            </button>
+          ) : null}
+          {locked && post ? (
+            <button type="button" className="oml-btn2" disabled={pending} onClick={() => applyCommand({ tipo: "reabrir", id: post.id })}>
+              {t("reopen")}
+            </button>
+          ) : (
+            <button type="submit" className={post ? "oml-btn2" : "oml-btn"} disabled={pending}>
+              {post ? t("saveDraft") : t("createDraft")}
+            </button>
+          )}
+          {post ? (
+            <button
+              type="button"
+              className="oml-btn3 ap-delete"
+              disabled={pending}
+              onClick={() => remove(post.id)}
+            >
+              {t("delete")}
+            </button>
+          ) : null}
+        </div>
+      </WriterOnly>
     </form>
   );
 }

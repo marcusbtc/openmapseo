@@ -35,6 +35,7 @@ import type { AutoProgress } from "@/features/reviews/auto-reply/auto-reply-mode
 import { fetchedCount } from "@/features/reviews/sync/fetch-result";
 import { ReviewGoalSection } from "@/features/review-goal/section";
 import { ActionForm, PendingButton } from "@/ui/state/action-form";
+import { WriterOnly } from "@/ui/app/writer";
 import "@/features/review-goal/review-goal.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -90,15 +91,19 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       {t("openConnections")}
     </Link>
   ) : google.type === "conectado" ? (
-    <ActionForm action={searchGoogleAction}>
-      <input type="hidden" name="volta" value={back} />
-      <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
-      <PendingButton className={fetchLook} pendingLabel={t("fetching")}>
-        {t("fetchGoogle")}
-      </PendingButton>
-    </ActionForm>
+    <WriterOnly>
+      <ActionForm action={searchGoogleAction}>
+        <input type="hidden" name="volta" value={back} />
+        <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
+        <PendingButton className={fetchLook} pendingLabel={t("fetching")}>
+          {t("fetchGoogle")}
+        </PendingButton>
+      </ActionForm>
+    </WriterOnly>
   ) : (
-    <ConnectGoogle google={google} t={t} />
+    <WriterOnly>
+      <ConnectGoogle google={google} t={t} />
+    </WriterOnly>
   );
 
   return (
@@ -133,13 +138,15 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
       {summary.created + summary.changed > 0 ? (
         <div className={styles.changes} role="status">
           <span className="oml-s">{changeNotice(t, summary.created, summary.changed)}</span>
-          <ActionForm action={markSeenAction}>
-            <input type="hidden" name="volta" value={back} />
-            <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
-            <PendingButton className="oml-btn3 oml-sm">
-              {t("markSeen")}
-            </PendingButton>
-          </ActionForm>
+          <WriterOnly>
+            <ActionForm action={markSeenAction}>
+              <input type="hidden" name="volta" value={back} />
+              <input type="hidden" name={BUSINESS_PARAM} value={business.id} />
+              <PendingButton className="oml-btn3 oml-sm">
+                {t("markSeen")}
+              </PendingButton>
+            </ActionForm>
+          </WriterOnly>
         </div>
       ) : null}
       {!none && list.length === 0 ? (

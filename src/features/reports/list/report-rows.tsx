@@ -9,6 +9,7 @@ import { ReportCallback } from "../report-callback";
 import type { ReportRow, ReportState, RowNumber } from "./report-list-model";
 import { ReportOptions } from "./report-options";
 import { useAnswer } from "@/ui/state/use-work";
+import { useCanWrite } from "@/ui/app/writer";
 
 const TONE: Record<ReportState, "ok" | "warn" | "bad" | undefined> = { opened: "ok", sent: undefined, ready: "warn", missing: undefined, failed: "bad" };
 const ARROWS = { up: ArrowUp, down: ArrowDown, same: null } as const;
@@ -70,8 +71,10 @@ function CopyLink({ url, client }: { url: string; client: string }) {
 }
 
 function BuildButton({ row }: { row: ReportRow }) {
+  const canWrite = useCanWrite();
   const t = useTranslations("app.clientReports");
   const [result, build, building] = useAnswer(buildNow, null);
+  if (!canWrite) return null;
   return (
     <form action={build}>
       <input type="hidden" name="perfilId" value={row.id} />

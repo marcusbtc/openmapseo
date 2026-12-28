@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { BusinessSelect } from "@/features/businesses/business-select";
 import type { OfferItem } from "@/features/offers/model";
 import { PageHeader } from "@/ui/app/page-header";
+import { useCanWrite, WriterOnly } from "@/ui/app/writer";
 
 import { productsOverview } from "./overview";
 import { ProductCards } from "./product-cards";
@@ -12,7 +13,6 @@ import { ProductDialog } from "./product-dialog";
 import { ProductsHero } from "./products-hero";
 import { PublishGuide } from "./publish-guide";
 import { useProducts, type ProductsState } from "./use-products";
-import "./products.css";
 
 type Props = { products: OfferItem[]; businessId: string | null; businessName: string; sample: boolean; unreadable: boolean };
 
@@ -20,12 +20,13 @@ export function ProductsScreen({ products: saved, businessId, businessName, samp
   const t = useTranslations("app.ofertas.products");
   const common = useTranslations("app.ofertas");
   const products = useProducts({ businessId, products: saved, sample });
+  const canWrite = useCanWrite();
   const overview = productsOverview(products.items);
   return (
     <div className="oml-page" data-type="products">
       <PageHeader title={t("title")} lede={t("lede", { name: businessName })}>
         <BusinessSelect />
-        {overview.total ? (
+        {overview.total && canWrite ? (
           <button type="button" className="oml-btn2" onClick={() => products.edit(null)} disabled={unreadable}>
             {t("add")}
           </button>
@@ -62,9 +63,11 @@ function Notice({ products }: { products: ProductsState }) {
     <div className="oml-notice shelf-notice" data-tone={notice.kind === "published" ? "ok" : "warn"} role="status">
       <span>{t(`notice.${notice.kind}`, { name: notice.name })}</span>
       {notice.kind === "outdated" ? (
-        <button type="button" className="oml-btn2 oml-sm" onClick={() => openGuide(notice.id)}>
-          {t("notice.open")}
-        </button>
+        <WriterOnly>
+          <button type="button" className="oml-btn2 oml-sm" onClick={() => openGuide(notice.id)}>
+            {t("notice.open")}
+          </button>
+        </WriterOnly>
       ) : null}
     </div>
   );

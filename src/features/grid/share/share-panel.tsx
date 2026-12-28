@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { createGridLink, revokeGridLink, type ShareLinkResult } from "./share-actions";
 import { useWork } from "@/ui/state/use-work";
+import { WriterOnly } from "@/ui/app/writer";
 
 type Notice = { tone: "ok" | "bad"; text: string } | null;
 
@@ -56,16 +57,20 @@ export function GridSharePanel({ gridId, initialUrl, pdfHref }: { gridId: string
             <a className="oml-btn2 oml-sm" href={pdfHref} target="_blank" rel="noopener">
               {t("pdf")}
             </a>
-            <button type="button" className="oml-btn3 oml-sm" onClick={revoke} disabled={pending}>
-              {t("revoke")}
-            </button>
+            <WriterOnly>
+              <button type="button" className="oml-btn3 oml-sm" onClick={revoke} disabled={pending}>
+                {t("revoke")}
+              </button>
+            </WriterOnly>
           </div>
         </>
       ) : (
         <div className="oml-row">
-          <button type="button" className="oml-btn2 oml-sm" onClick={create} disabled={pending} aria-busy={pending}>
-            {t("create")}
-          </button>
+          <WriterOnly>
+            <button type="button" className="oml-btn2 oml-sm" onClick={create} disabled={pending} aria-busy={pending}>
+              {t("create")}
+            </button>
+          </WriterOnly>
           <a className="oml-btn2 oml-sm" href={pdfHref} target="_blank" rel="noopener">
             {t("pdf")}
           </a>

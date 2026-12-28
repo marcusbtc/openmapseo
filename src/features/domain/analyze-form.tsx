@@ -10,6 +10,7 @@ import { analyzeDomainAction } from "@/features/domain/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { fill } from "@/platform/i18n/fill";
 import { useWork } from "@/ui/state/use-work";
+import { ViewOnlyNote, useCanWrite } from "@/ui/app/writer";
 
 export type AnalyzeTexts = {
   domainLabel: string;
@@ -32,6 +33,7 @@ export type AnalyzeTexts = {
 };
 
 export function AnalyzeDomain({ profileId, t, configured, initialDomain, initialCountry }: { profileId: string | null; t: AnalyzeTexts; configured: boolean; initialDomain: string; initialCountry: string }) {
+  const canWrite = useCanWrite();
   const router = useRouter();
   const [pending, begin] = useWork();
   const [domain, setDomain] = useState(initialDomain);
@@ -89,6 +91,7 @@ export function AnalyzeDomain({ profileId, t, configured, initialDomain, initial
     });
   }
 
+  if (!canWrite) return <ViewOnlyNote />;
   return (
     <form className="dom-form" onSubmit={analyze}>
       <div className="dom-fields">

@@ -113,7 +113,7 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
   const share = <GridSharePanel key={reading.id} gridId={reading.id} initialUrl={access?.token ? gridLinks(base, access.token).page : null} pdfHref={ownerPdfPath(reading.id)} />;
 
   const next = readOnly ?? <NextScan {...plan} reading={reading} />;
-  const jump = readOnly ? null : (
+  const jump = readOnly ? <></> : (
     <a className="oml-btn2" href="#gr-next" data-grid="run-again">
       {texts.runAgain}
     </a>

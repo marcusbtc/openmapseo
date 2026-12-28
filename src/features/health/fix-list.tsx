@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import Link from "@/ui/app/link";
 import { STATE_ATTR } from "@/ui/state/state";
+import { WriterOnly } from "@/ui/app/writer";
 
 import { FIX_PLACE, fixId, ITEM_ATTR } from "./fixes";
 import type { HealthItem, IdItem } from "./health";
@@ -47,7 +48,11 @@ export function FixList({ fixes, actions, t, ts }: { fixes: readonly HealthItem[
             </span>
             <span className="health-fix-why">{t(`why.${item.id}`)}</span>
             <span className="health-gain">+{t("points", { n: item.pointsLost })}</span>
-            {actions ? <FixButton id={item.id} title={title} main={index === 0} t={t} /> : null}
+            {actions ? (
+              <WriterOnly>
+                <FixButton id={item.id} title={title} main={index === 0} t={t} />
+              </WriterOnly>
+            ) : null}
           </li>
         );
       })}

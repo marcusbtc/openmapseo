@@ -9,6 +9,7 @@ import type { PostWeek } from "../overview";
 import { PostThumb } from "../images/post-thumb";
 import { StatusIcon } from "../status-chip";
 import type { CalendarSetup, PostCalendarState } from "./use-post-calendar";
+import { useCanWrite } from "@/ui/app/writer";
 
 const SHOWN = 2;
 
@@ -18,6 +19,7 @@ function weekRange({ start, end }: PostWeek, locale: string): string {
 }
 
 export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup: CalendarSetup; calendar: PostCalendarState }) {
+  const canWrite = useCanWrite();
   const { today, schedules } = setup;
   const { statusFor, statusLabel, pieceName, goTo } = calendar;
   const t = useTranslations("app.calendario.dash");
@@ -64,7 +66,7 @@ export function WeekLanes({ weeks, setup, calendar }: { weeks: PostWeek[]; setup
               );
             })}
             {more > 0 ? <p className="pd-more">{t("more", { n: more })}</p> : null}
-            {!week.posts.length ? (
+            {canWrite && !week.posts.length ? (
               <button type="button" className="pd-gap" aria-label={t("writeForWeek", { week: range })} onClick={() => goTo("escrever", null, { day: week.start < today ? today : week.start })}>
                 <Plus size={20} aria-hidden="true" />
                 {t("gap")}

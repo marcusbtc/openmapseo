@@ -92,6 +92,7 @@
       "stepReviews": "{n, plural, one {Reply to # review} other {Reply to # reviews}}",
       "stepReviewsBody": "{n, plural, one {It arrived {ago}} other {The oldest arrived {ago}}}",
       "stepReviewsAction": "Reply",
+      "stepSee": "See it",
       "stepCredits": "Add credits",
       "stepCreditsBody": "Your balance is 0. Readings use credits.",
       "stepCreditsAction": "Add",

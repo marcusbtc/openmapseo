@@ -6,6 +6,7 @@ import { Stars } from "@/features/home/charts";
 import { reviewGoal } from "@/features/review-goal/goal";
 import type { ThemeShare } from "@/features/sentiment/themes";
 import Link from "@/ui/app/link";
+import { WriterOnly } from "@/ui/app/writer";
 
 import { MonthsChart } from "./months-chart";
 import styles from "./overview.module.css";
@@ -117,9 +118,11 @@ function RepliesCard({ summary, main, t, locale }: Shared & { main: boolean }) {
         </ul>
       ) : null}
       {waiting ? (
-        <Link className={`${main ? "oml-btn" : "oml-btn2"} ${styles.reply}`} href={`${hrefOf({}, { s: "1" })}${LIST_ANCHOR}`}>
-          {t("overview.reply")}
-        </Link>
+        <WriterOnly>
+          <Link className={`${main ? "oml-btn" : "oml-btn2"} ${styles.reply}`} href={`${hrefOf({}, { s: "1" })}${LIST_ANCHOR}`}>
+            {t("overview.reply")}
+          </Link>
+        </WriterOnly>
       ) : null}
     </section>
   );
