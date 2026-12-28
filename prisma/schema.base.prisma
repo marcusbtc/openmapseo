@@ -77,6 +77,21 @@ model Account {
   citationListings   CitationListing[]
   dataFeedTokens     DataFeedToken[]
   onboarding         OnboardingAnswers?
+  offerList          OfferList?
+  businessOffers     BusinessOffers[]
+  siteAudits         SiteAudit[]
+  clientReports      ClientReport[]
+  reportSchedules    ReportSchedule[]
+  alertPreference    AlertPreference?
+  profileWatches     ProfileWatch[]
+  profileAlerts      ProfileAlert[]
+  gridCampaignRuns   GridCampaignRun[]
+  agencyClientLocations AgencyClientLocation[]
+  agencyClients      AgencyClient[]
+  insightsDays       InsightsDay[]
+  insightsMonths     InsightsMonth[]
+  searchTermMonths   SearchTermMonth[]
+  aiVisibilitySchedules AiVisibilitySchedule[]
 
   @@map("contas")
 }

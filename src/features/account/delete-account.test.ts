@@ -6,7 +6,6 @@ import { prepareDatabase, setTestEnvironment, stubNextRequest } from "@/platform
 
 import { readBaseSchema } from "../../../scripts/prisma-schema.mjs";
 import { configKeysToDelete } from "./config-keys";
-import { MODELS_WITHOUT_RELATION } from "./unrelated-models";
 
 stubNextRequest();
 setTestEnvironment();
@@ -25,24 +24,21 @@ after(async () => {
 
 const schema = readBaseSchema(root);
 const models = [...schema.matchAll(/model (\w+) \{([\s\S]*?)\n\}/g)].map(([, name, body]) => ({ name, body }));
-const delegated = (name: string) => name[0].toLowerCase() + name.slice(1);
 
 describe("delete account", () => {
-  it("every model with accountId cascades or is on the list", () => {
-    const missingItems = models
-      .filter((m) => /^\s+accountId\s/m.test(m.body))
-      .filter((m) => !/\bAccount\s+@relation\([^)]*onDelete: Cascade/.test(m.body))
-      .map((m) => delegated(m.name))
-      .filter((d) => !(MODELS_WITHOUT_RELATION as readonly string[]).includes(d));
-    assert.deepEqual(missingItems, []);
+  it("models tied to the account go with it", () => {
+    for (const m of models.filter((x) => /^\s+accountId\s/m.test(x.body))) {
+      assert.match(m.body, /\bAccount\??\s+@relation\([^)]*onDelete: Cascade/, m.name);
+    }
   });
 
-  it("the list only has models that exist and store accountId", () => {
-    for (const d of MODELS_WITHOUT_RELATION) {
-      const m = models.find((x) => delegated(x.name) === d);
-      assert.ok(m, d);
-      assert.match(m.body, /^\s+accountId\s/m, d);
-    }
+  it("a job that ends after the deletion cannot store its result", async () => {
+    const { id: accountId } = await db.account.create({ data: { name: "Gone" } });
+    const report = { accountId, profileId: "p1", language: "en", token: "gone", dataJson: "{}", brandJson: "{}" };
+    await db.clientReport.create({ data: { ...report, period: "2027-01" } });
+    assert.equal(await deleteAccountAfterPlans(accountId, undefined, async () => true), "deleted");
+    await assert.rejects(db.clientReport.create({ data: { ...report, period: "2027-02", token: "late" } }));
+    assert.equal(await db.clientReport.count({ where: { accountId } }), 0);
   });
 
   it("models tied to the user go with it", () => {
