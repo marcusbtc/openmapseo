@@ -219,7 +219,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
         ) : null}
       </section>
 
-      <details className="oml-card oml-fold">
+      <details className="oml-fold oml-fold-box">
         <summary>
           <span className="cx-connections-section-title">{t("tools")}</span>
           <span className="oml-s">{tools.length}</span>

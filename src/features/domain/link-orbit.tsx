@@ -55,7 +55,7 @@ export function LinkOrbit({ domain, links, total, t }: { domain: string; links: 
 
 export function OrbitGuide({ domain, t }: { domain: string; t: DomainTexts }) {
   return (
-    <section className="dom-hero dom-guide" aria-labelledby="dom-guide-title">
+    <section className="oml-hero oml-hero-solo dom-hero dom-guide" aria-labelledby="dom-guide-title">
       <h2 className="dom-guide-title" id="dom-guide-title">
         {t("guideTitle")}
       </h2>

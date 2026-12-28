@@ -16,9 +16,9 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 export function Identifiers({ card, t, locale }: { card: Card; t: Translate; locale: string }) {
   return (
-    <details className="profile-fold" data-profile="ids">
+    <details className="oml-fold oml-fold-box profile-fold" data-profile="ids">
       <summary>{t("idsTitle")}</summary>
-      <div className="profile-fold-body">
+      <div>
         {card.placeId ? <Row label={t("rowPlaceId")}>{card.placeId}</Row> : null}
         {card.cid ? <Row label={t("rowCid")}>{card.cid}</Row> : null}
         <Row label={t("rowConnectedAt")}>{dateTime(card.connectedAt, locale)}</Row>

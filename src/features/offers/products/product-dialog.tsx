@@ -30,8 +30,8 @@ function ProductForm({ draft, products, businessName, titleId }: { draft: Produc
   const placeholder = useTranslations("app.offers")("pricePlaceholder");
   const { busy, error, confirmRemoval, change, save, remove, closeDraft } = products;
   return (
-    <form className="shelf-form" onSubmit={save} noValidate>
-      <header className="shelf-dialog-top">
+    <form className="oml-form" onSubmit={save} noValidate>
+      <header className="oml-dialog-head">
         <h2 className="oml-h2 oml-h2-lg" id={titleId}>
           {t(draft.id ? "editTitle" : "newTitle")}
         </h2>
@@ -40,7 +40,7 @@ function ProductForm({ draft, products, businessName, titleId }: { draft: Produc
         </button>
       </header>
       <div className="shelf-form-columns">
-        <div className="shelf-form-fields">
+        <div className="oml-form">
           <PhotoField draft={draft} products={products} />
           <label className="oml-lb">
             {common("name")}
@@ -64,19 +64,19 @@ function ProductForm({ draft, products, businessName, titleId }: { draft: Produc
       </div>
       <ProductProblem error={error} />
       <footer className="shelf-dialog-end">
+        <div className="oml-row">
+          <button type="submit" className="oml-btn" disabled={busy} aria-busy={busy}>
+            {common(busy ? "saving" : "save")}
+          </button>
+          <button type="button" className="oml-btn3" onClick={closeDraft} disabled={busy}>
+            {common("cancel")}
+          </button>
+        </div>
         {draft.id ? (
           <button type="button" className="oml-btn3 oml-bad" onClick={remove} disabled={busy}>
             {common(confirmRemoval ? "removeConfirm" : "remove")}
           </button>
         ) : null}
-        <div className="shelf-dialog-main">
-          <button type="button" className="oml-btn3" onClick={closeDraft} disabled={busy}>
-            {common("cancel")}
-          </button>
-          <button type="submit" className="oml-btn" disabled={busy} aria-busy={busy}>
-            {common(busy ? "saving" : "save")}
-          </button>
-        </div>
       </footer>
     </form>
   );

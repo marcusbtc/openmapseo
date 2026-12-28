@@ -21,7 +21,7 @@ export async function GetStarted({ greeting, googleConnected, hasKeyword, connec
   const current = steps.findIndex((step) => !step.done);
   return (
     <div className="oml-page in-home">
-      <PageHeader className="oml-head-plain" title={greeting} lede={t("ledeStart")} />
+      <PageHeader title={greeting} lede={t("ledeStart")} />
       <section className="db-hero" data-short="" aria-labelledby="db-start-title">
         <MapStage stage={OPEN_STAGE} pins={null} label={t("mapOpenAria", { n: points })} />
         <div className="db-panel">

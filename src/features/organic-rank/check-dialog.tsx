@@ -20,8 +20,8 @@ export function CheckDialog({ startOpen, ...form }: ComponentProps<typeof TrackR
       <button type="button" className="oml-btn" onClick={() => dialog.current?.showModal()}>
         {t("checkAgain")}
       </button>
-      <dialog ref={dialog} className="oml-dialog rk-dialog" aria-labelledby={title}>
-        <div className="rk-dialog-head">
+      <dialog ref={dialog} className="oml-dialog" aria-labelledby={title}>
+        <div className="oml-dialog-head">
           <h2 className="oml-h2" id={title}>
             {t("formTitle")}
           </h2>

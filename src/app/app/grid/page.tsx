@@ -58,8 +58,9 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
     </section>
   );
 
+  const business = <BusinessSelect />;
   const state = scope && screen.business ? await readGridState(scope.accountId, asked, screen.business.id) : null;
-  if (!scope || !state?.profile) return <GridEmpty lang={lang} texts={texts} notice={noProfile} />;
+  if (!scope || !state?.profile) return <GridEmpty lang={lang} texts={texts} business={business} notice={noProfile} />;
 
   const { accountId } = scope;
   const { profile, reading, previous, balance } = state;
@@ -91,7 +92,6 @@ export default async function GridPage({ searchParams }: { searchParams: Promise
   const formKey = `${profile.id}-${reading?.id ?? "nova"}-${requestedKeyword}-${requestedSize}-${savedList?.id ?? ""}`;
   const planTexts = Object.fromEntries(PLAN_TEXT_KEYS.map((key) => [key, texts[key]])) as PlanTexts;
 
-  const business = <BusinessSelect />;
   const tabs = <GridTabs current="map" />;
   const place = await previewPlace(accountId, profile.id);
 

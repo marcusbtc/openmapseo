@@ -35,14 +35,14 @@ function Consent({ t, request, person }: { t: Translate; request: ConsentRequest
   const host = redirectHost(request.redirectUri);
   const words = request.scopes.includes(INSTALL_SCOPE) ? "consent.install" : "consent";
   return (
-    <section className="oml-card ma-card" aria-labelledby="ma-title">
+    <section className="oml-card" aria-labelledby="ma-title">
       <div className="oml-col ma-head">
         <h1 className="oml-h1 ma-title" id="ma-title">
           {t("consent.title", { client: request.clientName })}
         </h1>
         <p className="oml-p">{t(`${words}.lede`, { client: request.clientName })}</p>
       </div>
-      <dl className="ma-facts">
+      <dl className="oml-soft ma-facts">
         <div>
           <dt className="oml-s">{t("consent.returnsTo")}</dt>
           <dd>

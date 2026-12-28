@@ -72,7 +72,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
           <section className="oml-card lc-card" aria-labelledby="lc-tabela">
             {all.length > 1 ? <LocationsFilters t={t} filter={f} summary={r} cities={cities} groups={groups} filtering={filtering} /> : null}
 
-            <div className="oml-row oml-sp lc-count">
+            <div className="oml-row oml-sp">
               <h2 id="lc-tabela" className="oml-h3">
                 {filtering ? t("countFiltered", { n: filtered.length, total: all.length }) : t("count", { n: all.length })}
               </h2>

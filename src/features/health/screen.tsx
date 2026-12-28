@@ -25,7 +25,7 @@ function Progress({ points, origin, locale, t }: { points: readonly ChartPoint[]
   const delta = last.score - first.score;
   return (
     <section className="oml-card" aria-labelledby="saude-evolucao-titulo" data-health="history">
-      <div className="oml-sp health-head">
+      <div className="oml-row oml-sp">
         <h2 className="oml-h2 oml-section-title" id="saude-evolucao-titulo">
           <span className="oml-section-icon" aria-hidden="true">
             <TrendingUp size={15} strokeWidth={1.8} />
@@ -125,8 +125,8 @@ export function HealthScreenContent({
       ) : null}
       {notice}
 
-      <section className="health-hero" aria-labelledby="saude-nota-titulo" data-health="summary">
-        <div className="health-hero-text">
+      <section className="oml-hero oml-hero-wide health-hero" aria-labelledby="saude-nota-titulo" data-health="summary">
+        <div className="oml-hero-panel health-hero-text">
           <h2 className="health-hero-label" id="saude-nota-titulo">
             {t("scoreLabel")}
           </h2>
@@ -221,8 +221,8 @@ export function NoProfile({ t }: { t: Translate }) {
 
 export function NoReading({ name, t, reading }: { name: string; t: Translate; reading: ReactNode }) {
   return (
-    <section className="health-hero" aria-labelledby="saude-primeira-titulo" data-health="no-reading">
-      <div className="health-hero-text">
+    <section className="oml-hero oml-hero-wide health-hero" aria-labelledby="saude-primeira-titulo" data-health="no-reading">
+      <div className="oml-hero-panel health-hero-text">
         <h2 className="health-hero-pitch" id="saude-primeira-titulo">
           {t("firstTitle")}
         </h2>

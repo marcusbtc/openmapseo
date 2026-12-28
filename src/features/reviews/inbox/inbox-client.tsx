@@ -41,7 +41,7 @@ export function BulkDraftForm({
       <input type="hidden" name="key" value={draftKey} />
       <input type="hidden" name="expected" value={cost} />
       {canDraft ? (
-        <div className={`oml-soft oml-row ${styles.bar}`}>
+        <div className={`oml-soft oml-row ${styles.bar} ${styles.barEnds}`}>
           <span className={`oml-s ${styles.cost}`} aria-live="polite">
             {count ? t("selectedCost", { count, credits: cost }) : t("selectHint")}
           </span>

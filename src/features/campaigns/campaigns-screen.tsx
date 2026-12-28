@@ -75,7 +75,7 @@ function ScheduleCard({ t, campaign: c, locale, canEdit, elsewhere, number }: { 
   const actionTexts = { edit: t("edit"), pause: t("pause"), resume: t("resume"), remove: t("delete"), confirmRemove: t("confirmDelete"), keep: t("keep"), failed: t("actionFailed"), actionsLabel: t("colActions") };
   const titleId = `cp-${c.id}`;
   return (
-    <li className="oml-card cp-card" aria-labelledby={titleId} data-campaign-id={c.id} data-active={c.active ? "true" : "false"}>
+    <li className="oml-card" aria-labelledby={titleId} data-campaign-id={c.id} data-active={c.active ? "true" : "false"}>
       <div className="cp-card-head">
         <div className="cp-card-title">
           <h2 id={titleId} className="oml-h3">
@@ -136,7 +136,7 @@ export function CampaignsScreen({ t, picker, tabs, campaigns, openBusiness = nul
   ) : null;
 
   return (
-    <div className="oml-page gr cp" data-campaigns="list">
+    <div className="oml-page gr" data-campaigns="list">
       <PageHeader title={t("title")} lede={t("lede")}>
         {picker}
         {campaigns.length ? create : null}

@@ -33,7 +33,7 @@ export function CampaignRowActions({ id, active, t, label }: { id: string; activ
     <div className="cp-actions" role="group" aria-label={`${t.actionsLabel}: ${label}`} aria-busy={pending}>
       {confirming ? (
         <>
-          <button type="button" className="oml-btn2 oml-sm cp-danger" disabled={pending} onClick={() => run(() => deleteCampaignAction(id))} data-campaign="confirm-delete">
+          <button type="button" className="oml-btn oml-danger oml-sm" disabled={pending} onClick={() => run(() => deleteCampaignAction(id))} data-campaign="confirm-delete">
             {t.confirmRemove}
           </button>
           <button type="button" className="oml-btn3 oml-sm" disabled={pending} onClick={() => setConfirming(false)}>

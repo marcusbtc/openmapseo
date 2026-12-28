@@ -16,7 +16,7 @@ function Side({ service, label, absent, fresh }: { service: GoogleService | null
   const t = useTranslations("app.fichaGoogle");
   const locale = useLocale();
   return (
-    <div className={fresh ? "oml-col fg-side fg-side--new" : "oml-col fg-side"}>
+    <div className={fresh ? "oml-soft fg-side--new" : "oml-soft"}>
       <p className="oml-k">{label}</p>
       {service ? (
         <dl className="oml-col">
@@ -44,7 +44,7 @@ function Change({ change }: { change: ServiceChange }) {
   return (
     <li className="oml-col" data-service-change={change.type}>
       <p className="oml-h3">{t(`serviceChange.${change.type}`, { name })}</p>
-      <div className="oml-g2 fg-compare">
+      <div className="oml-g2 oml-g-stack fg-compare">
         <Side service={change.before} label={t("before")} absent={t("serviceNotOnGoogle")} fresh={false} />
         <Side service={change.after} label={t("after")} absent={t("serviceLeavesGoogle")} fresh />
       </div>

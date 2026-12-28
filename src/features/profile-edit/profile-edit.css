@@ -1,9 +1,11 @@
 .pe-fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
-.pe-results { margin: 0; padding: 0; list-style: none; gap: var(--space-1); }
-.pe-result { gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--oml-line); font-size: var(--text-base); }
-.pe-history { margin: 0; padding: 0; list-style: none; gap: var(--space-3); }
-.pe-history-item { gap: var(--space-1); padding-bottom: var(--space-3); border-bottom: 1px solid var(--oml-line); }
-.pe-card { gap: var(--space-3); }
+.pe-results { margin: 0; padding: 0; list-style: none; }
+.pe-result { gap: var(--space-2); padding: var(--space-3) 0; font-size: var(--text-base); }
+.pe-result:has(> .pe-check) { padding: 0; }
+.pe-result + .pe-result { border-top: 1px solid var(--oml-line); }
+.pe-history { margin: 0; padding: 0; list-style: none; }
+.pe-history-item { gap: var(--space-1); }
+.pe-history-item + .pe-history-item { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--oml-line); }
 .pe-fieldset > legend { padding: 0; }
 .pe-check { gap: var(--space-2); align-items: center; min-height: 44px; }
 .pe-select { width: auto; min-width: 9rem; }

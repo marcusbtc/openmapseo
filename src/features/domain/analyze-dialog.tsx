@@ -13,8 +13,8 @@ export function AnalyzeDialog({ label, title, close, className, ...form }: Compo
       <button type="button" className={className} onClick={() => dialog.current?.showModal()}>
         {label}
       </button>
-      <dialog ref={dialog} className="oml-dialog dom-dialog" aria-labelledby={heading}>
-        <div className="dom-dialog-head">
+      <dialog ref={dialog} className="oml-dialog" aria-labelledby={heading}>
+        <div className="oml-dialog-head">
           <h2 className="oml-h2" id={heading}>
             {title}
           </h2>

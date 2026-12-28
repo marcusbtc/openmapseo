@@ -44,7 +44,7 @@ function ActionsSection({ view }: { view: InsightsView }) {
   const perHundred = i.current.vistas ? Math.round((i.current.acoes / i.current.vistas) * 1000) / 10 : null;
   return (
     <section className="ins-section" aria-labelledby="ins-acoes">
-      <div className="oml-sp ins-head">
+      <div className="oml-row oml-sp">
         <h2 id="ins-acoes" className="oml-h2">
           {t("actions")}
         </h2>
@@ -123,7 +123,7 @@ function TermsSection({ view, formatMonth }: { view: InsightsView; formatMonth: 
   );
   return (
     <section className="oml-card" aria-labelledby="ins-termos">
-      <div className="oml-sp ins-head">
+      <div className="oml-row oml-sp">
         <h2 id="ins-termos" className="oml-h2">
           {t("terms")}
         </h2>
@@ -167,7 +167,7 @@ function Ready({ state, meta, t, language }: { state: Extract<StoredInsightsStat
         </span>
       </p>
       {state.connected ? null : (
-        <div className="oml-notice ins-dropped" data-tone="warn" role="note">
+        <div className="oml-notice" data-tone="warn" role="note">
           <span>{t("dropped")}</span>
           <ConnectLink oauth={state.oauth} t={t} />
         </div>

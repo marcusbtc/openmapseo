@@ -28,7 +28,7 @@ export function NextScan({ texts, planTexts, lang, name, place, run, formKey, re
   const nextCenter = place.position ?? { ...reading.center, source: "exact" as const };
   const samePlan = run.size === oddSize(reading.size);
   return (
-    <section id="gr-next" className="oml-card gr-next" aria-labelledby="gr-next-title" data-grid="next">
+    <section id="gr-next" className="oml-card" aria-labelledby="gr-next-title" data-grid="next">
       <div className="gr-who-head">
         <h2 id="gr-next-title" className="oml-h2">
           {texts.nextTitle}

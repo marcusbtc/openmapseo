@@ -55,8 +55,8 @@ type PulseHeroProps = { name: string; pulse: Pulse; total: number; nextScheduled
 
 export function PulseHero({ name, pulse, total, nextScheduled, locale, t, source }: PulseHeroProps) {
   return (
-    <section className="pa-hero" aria-labelledby="pa-pulse">
-      <div className="pa-panel">
+    <section className="oml-hero pa-hero" aria-labelledby="pa-pulse">
+      <div className="oml-hero-panel">
         <p className="pa-name">{name}</p>
         <Score pulse={pulse} total={total} t={t} />
         <PaceLine pace={pulse.pace} t={t} />
@@ -77,8 +77,8 @@ export function PulseHero({ name, pulse, total, nextScheduled, locale, t, source
 
 export function UnreadHero({ name, title, text, stripTitle, stripText, children }: { name: string; title: string; text: string; stripTitle: string; stripText: string; children: ReactNode }) {
   return (
-    <section className="pa-hero" aria-labelledby="pa-unread">
-      <div className="pa-panel">
+    <section className="oml-hero pa-hero" aria-labelledby="pa-unread">
+      <div className="oml-hero-panel">
         <p className="pa-name">{name}</p>
         <h2 className="pa-unread-title" id="pa-unread">
           {title}

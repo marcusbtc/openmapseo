@@ -105,8 +105,8 @@ function PropertySteps({ account, site, properties, t }: { account: string; site
 
 function NoticeHero({ title, text, action, children }: { title: string; text: string; action: ReactNode; children: ReactNode }) {
   return (
-    <div className="rk-hero sc-missing">
-      <section className="rk-panel" aria-labelledby="sc-missing-title">
+    <div className="oml-hero sc-missing">
+      <section className="oml-hero-panel" aria-labelledby="sc-missing-title">
         <h2 className="sc-missing-title" id="sc-missing-title">
           {title}
         </h2>

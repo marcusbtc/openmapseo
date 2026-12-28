@@ -13,7 +13,7 @@ export function NoList({ setup, missing }: { setup: BoardSetup; missing: boolean
   const { lists, canWrite } = setup;
   return (
     <>
-      <PageHeader className="oml-head-plain" title={t("title")} lede={t("lede")}>
+      <PageHeader title={t("title")} lede={t("lede")}>
         {lists.length ? <ListSwitcher lists={lists} openId={null} onNew={null} /> : null}
       </PageHeader>
       {missing ? (

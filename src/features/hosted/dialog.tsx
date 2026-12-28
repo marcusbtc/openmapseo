@@ -13,7 +13,7 @@ import type { HostedView } from "./view";
 async function KeyForm({ address }: { address: string }) {
   const [t, panel] = await Promise.all([getTranslations("app.hosted.dialog"), getTranslations("app.telas.apiPanel")]);
   return (
-    <div className="hs-key">
+    <div className="oml-form">
       <p className="oml-s">{t("keyBody", { permission: panel("scopeInstall") })}</p>
       <div className="oml-row">
         <a className="oml-btn2 oml-sm" href={`${address}/app/connections?tab=api`} target="_blank" rel="noreferrer">

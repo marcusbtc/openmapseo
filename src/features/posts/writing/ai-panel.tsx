@@ -51,7 +51,7 @@ export function AiPanel({
     <details className="oml-fold oml-fold-box" open={open || undefined} data-ai-panel="">
       <summary>{t("title")}</summary>
       {aiOn ? (
-        <div className="oml-col ap-ai-body">
+        <div className="oml-form">
           <p className="oml-s">{t("lede")}</p>
           <label className="oml-lb" htmlFor={`${id}-topic`}>
             {t("topicLabel")}
@@ -88,7 +88,7 @@ export function AiPanel({
               </select>
             </label>
           </div>
-          <div className="oml-row ap-ai-actions">
+          <div className="oml-row ap-actions">
             <button type="button" className="oml-btn2" disabled={disabled || pending || !topic.trim()} onClick={write}>
               {pending ? t("writing") : t("submitButton")}
             </button>

@@ -46,7 +46,7 @@ export function AccessMapView({ members, clients, onOpen }: { members: MemberVie
   const [active, setActive] = useState<number | null>(null);
   if (!clients.length) {
     return (
-      <div className="oml-empty" data-align="center">
+      <div className="oml-empty team-no-clients" data-align="center">
         <MapPin size={22} strokeWidth={1.75} aria-hidden="true" />
         <p className="oml-p">{t("clientsNone")}</p>
         <Link className="oml-btn" href="/app/connections">

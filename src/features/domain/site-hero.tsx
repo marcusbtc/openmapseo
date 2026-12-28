@@ -26,8 +26,8 @@ export function SiteHero({ analysis, previous, readAt, number, t, children }: { 
   const items = strongestFirst(links?.items ?? []);
   const bands = countBands(items);
   return (
-    <section className="dom-hero" aria-labelledby="dom-strength">
-      <div className="dom-panel">
+    <section className="oml-hero dom-hero" aria-labelledby="dom-strength">
+      <div className="oml-hero-panel">
         {links ? (
           <>
             <p className="dom-score">

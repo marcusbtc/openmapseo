@@ -8,7 +8,7 @@ export function AlertFacts({ facts }: { facts: Fact[] }) {
       {facts.map((fact) => (
         <div key={fact.label}>
           <dt className="oml-s">{fact.label}</dt>
-          <dd className={fact.words ? "oml-h2 al-fact-words" : "oml-num oml-num-s"}>{fact.value}</dd>
+          <dd className={fact.words ? "oml-h2" : "oml-num oml-num-s"}>{fact.value}</dd>
           <dd className={fact.tone === "bad" ? "oml-s oml-bad" : "oml-s"}>{fact.note}</dd>
         </div>
       ))}

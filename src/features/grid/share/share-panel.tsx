@@ -35,9 +35,12 @@ export function GridSharePanel({ gridId, initialUrl, pdfHref }: { gridId: string
 
   return (
     <section className="oml-card gr-share" aria-labelledby="gr-share-title" data-grid="share">
-      <h2 id="gr-share-title" className="oml-h3">
-        {t("title")}
-      </h2>
+      <div className="gr-who-head">
+        <h2 id="gr-share-title" className="oml-h3">
+          {t("title")}
+        </h2>
+        {url ? null : <p className="oml-s">{t("lede")}</p>}
+      </div>
       {url ? (
         <>
           <label className="oml-lb">
@@ -58,17 +61,14 @@ export function GridSharePanel({ gridId, initialUrl, pdfHref }: { gridId: string
           </div>
         </>
       ) : (
-        <>
-          <p className="oml-s">{t("lede")}</p>
-          <div className="oml-row">
-            <button type="button" className="oml-btn2 oml-sm" onClick={create} disabled={pending} aria-busy={pending}>
-              {t("create")}
-            </button>
-            <a className="oml-btn2 oml-sm" href={pdfHref} target="_blank" rel="noopener">
-              {t("pdf")}
-            </a>
-          </div>
-        </>
+        <div className="oml-row">
+          <button type="button" className="oml-btn2 oml-sm" onClick={create} disabled={pending} aria-busy={pending}>
+            {t("create")}
+          </button>
+          <a className="oml-btn2 oml-sm" href={pdfHref} target="_blank" rel="noopener">
+            {t("pdf")}
+          </a>
+        </div>
       )}
       {notice ? (
         <p className={`oml-s ${notice.tone === "ok" ? "oml-ok" : "oml-bad"}`} role={notice.tone === "ok" ? "status" : "alert"}>

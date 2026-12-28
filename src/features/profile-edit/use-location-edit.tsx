@@ -181,7 +181,7 @@ function AddressFields({ phase, pending, change, submit, close }: { phase: Extra
           {t("streetHint")}
         </span>
       </label>
-      <div className="oml-g2">
+      <div className="oml-g2 oml-g-stack">
         {part("sublocality", t("district"), ADDRESS_PART_MAX)}
         {part("locality", t("city"), ADDRESS_PART_MAX)}
         {part("administrativeArea", t("state"), ADDRESS_PART_MAX)}
@@ -191,7 +191,7 @@ function AddressFields({ phase, pending, change, submit, close }: { phase: Extra
       <fieldset className="oml-col fg-field pe-fieldset">
         <legend className="oml-lb">{t("serviceAreas")}</legend>
         {places.length ? (
-          <ul className="oml-col pe-results">
+          <ul className="pe-results">
             {places.map((p) => {
               const key = placeKey(p);
               return (
@@ -239,7 +239,7 @@ function AttributeFields({ phase, pending, change, submit, close }: { phase: Ext
       <p className="oml-s">{t("attributesHint")}</p>
       {!loaded.length ? <p className="oml-s">{t("noAttributes")}</p> : null}
       {groups.map((group) => (
-        <fieldset key={group || "other"} className="oml-col fg-field pe-fieldset">
+        <fieldset key={group || "other"} className="pe-fieldset">
           <legend className="oml-lb">{group || t("otherAttributes")}</legend>
           {loaded
             .filter((a) => a.group === group)

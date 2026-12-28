@@ -119,7 +119,7 @@ function InboxFilters({ sp, filter, anyFilter, profiles, t }: { sp: InboxSearch;
         {t("filters.to")}
         <input className="oml-in" type="date" name="to" defaultValue={one(sp.to) ?? ""} />
       </label>
-      <div className={`oml-row ${styles.filterActions}`}>
+      <div className={`oml-row ${styles.buttons}`}>
         <button className="oml-btn2" type="submit">
           {t("filters.apply")}
         </button>

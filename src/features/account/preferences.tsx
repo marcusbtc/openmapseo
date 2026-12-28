@@ -34,7 +34,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
   }
 
   return (
-    <section className="oml-card ma-list" aria-labelledby="ma-preferences">
+    <section className="oml-card oml-compact ma-list" aria-labelledby="ma-preferences">
       <h2 id="ma-preferences" className="oml-h2">
         {t("preferences")}
       </h2>
@@ -70,7 +70,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
             </span>
           ) : null}
         </span>
-        <button type="button" role="switch" className="ma-switch" aria-checked={emailOn} aria-labelledby="ma-email" aria-describedby="ma-email-hint" aria-busy={saving} disabled={saving} onClick={switchEmail} />
+        <button type="button" role="switch" className="oml-switch" aria-checked={emailOn} aria-labelledby="ma-email" aria-describedby="ma-email-hint" aria-busy={saving} disabled={saving} onClick={switchEmail} />
       </div>
     </section>
   );

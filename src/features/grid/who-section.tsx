@@ -27,7 +27,7 @@ function WhoTable({
   const depth = LEVEL_DEPTH[view.level];
   return (
     <div className="oml-t-scroll">
-      <table className="oml-t oml-t-fixed oml-t-min-m oml-t-rowhead oml-t-open gr-table" aria-label={label} aria-labelledby={label ? undefined : "gr-quem-titulo"}>
+      <table className="oml-t oml-t-fixed oml-t-min-xl oml-t-rowhead oml-t-open gr-table" aria-label={label} aria-labelledby={label ? undefined : "gr-quem-titulo"}>
         <thead>
           <tr>
             <th scope="col" className="gr-c-pos">

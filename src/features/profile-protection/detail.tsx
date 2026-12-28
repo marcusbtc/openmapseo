@@ -24,7 +24,7 @@ function Difference({ change, t, locale, canAct }: { change: ChangeView; t: Tran
   const busy = change.status === "restoring" || change.status === "keeping";
   return (
     <li className="oml-tile pp-change" data-change-id={change.id} data-field={change.field} data-status={change.status}>
-      <div className="oml-row oml-sp pp-change-head">
+      <div className="oml-row oml-sp">
         <h3 className="oml-h3">{fieldName}</h3>
         <span className="oml-chip" data-tone={change.source === "google" ? "warn" : undefined} title={t(`sourceHint.${change.source}`)}>
           {t(`source.${change.source}`)}
@@ -32,11 +32,11 @@ function Difference({ change, t, locale, canAct }: { change: ChangeView; t: Tran
       </div>
       <p className="oml-hint">{t(`sourceHint.${change.source}`)}</p>
       <div className="pp-compare">
-        <div className="oml-soft pp-side" data-side="approved">
+        <div className="oml-soft oml-compact pp-side" data-side="approved">
           <p className="oml-s">{t("approvedValue")}</p>
           <Value lines={valueLines(change.field, change.before, locale, t)} t={t} />
         </div>
-        <div className="oml-soft pp-side" data-side="live">
+        <div className="oml-soft oml-compact pp-side" data-side="live">
           <p className="oml-s">{t("liveValue")}</p>
           <Value lines={valueLines(change.field, change.after, locale, t)} t={t} />
         </div>
@@ -83,7 +83,7 @@ export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, p
       </PageHeader>
 
       {!on ? (
-        <section className="oml-card pp-card" aria-label={t("turnOnFree")}>
+        <section className="oml-card" aria-label={t("turnOnFree")}>
           {summary.status === "paused" ? (
             <p className="oml-notice" data-tone="warn">
               {t("pausedBalance")}
@@ -123,9 +123,9 @@ export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, p
             </WhenBilling>
           </section>
 
-          <section className="oml-card pp-card" aria-labelledby="pp-auto">
+          <section className="oml-card" aria-labelledby="pp-auto">
             <div className="oml-row oml-sp pp-auto-row">
-              <div className="oml-col">
+              <div className="pp-title">
                 <h2 id="pp-auto" className="oml-h3">
                   {summary.autoRestore ? t("autoOn") : t("autoOff")}
                 </h2>
@@ -140,7 +140,7 @@ export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, p
             </div>
           </section>
 
-          <section className="oml-card pp-card" aria-labelledby="pp-diffs" data-protection="differences">
+          <section className="oml-card" aria-labelledby="pp-diffs" data-protection="differences">
             <h2 id="pp-diffs" className="oml-h2">
               {t("differencesTitle")}
             </h2>
@@ -160,7 +160,7 @@ export function ProtectionDetailScreen({ t, detail, locale, canManage, canAct, p
         </>
       )}
 
-      <section className="oml-card pp-card" aria-labelledby="pp-history" data-protection="history">
+      <section className="oml-card" aria-labelledby="pp-history" data-protection="history">
         <h2 id="pp-history" className="oml-h3">
           {t("historyTitle")}
         </h2>

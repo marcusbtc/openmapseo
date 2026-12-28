@@ -56,7 +56,7 @@ function Starters({ words, picked, onPick, t }: { words: readonly string[]; pick
       <ul className="ks-list">
         {words.map((word) => (
           <li key={word}>
-            <button type="button" className="ks-chip pk-starter" aria-pressed={foldKey(word) === foldKey(picked)} onClick={() => onPick(word)} data-keywords-starter={word}>
+            <button type="button" className="ks-chip" aria-pressed={foldKey(word) === foldKey(picked)} onClick={() => onPick(word)} data-keywords-starter={word}>
               <span className="ks-word">{word}</span>
             </button>
           </li>

@@ -31,8 +31,8 @@ function GuideSteps({ item, products, titleId }: { item: OfferItem; products: Pr
   const common = useTranslations("app.ofertas");
   const { busy, error, mark, edit, closeGuide } = products;
   return (
-    <div className="shelf-form">
-      <header className="shelf-dialog-top">
+    <div className="oml-form">
+      <header className="oml-dialog-head">
         <div>
           <h2 className="oml-h2 oml-h2-lg" id={titleId}>
             {t(item.onGoogle ? "guide.titleOn" : "guide.title", { name: item.name })}
@@ -77,10 +77,7 @@ function GuideSteps({ item, products, titleId }: { item: OfferItem; products: Pr
       </ol>
       <ProductProblem error={error} />
       <footer className="shelf-dialog-end">
-        <button type="button" className="oml-btn3" onClick={() => edit(item)} disabled={busy}>
-          {common("edit")}
-        </button>
-        <div className="shelf-dialog-main">
+        <div className="oml-row">
           {item.onGoogle ? (
             <button type="button" className="oml-btn2" onClick={() => mark(item, false)} disabled={busy}>
               {t("guide.unmark")}
@@ -90,6 +87,9 @@ function GuideSteps({ item, products, titleId }: { item: OfferItem; products: Pr
               {t("guide.mark")}
             </button>
           )}
+          <button type="button" className="oml-btn3" onClick={() => edit(item)} disabled={busy}>
+            {common("edit")}
+          </button>
         </div>
       </footer>
     </div>

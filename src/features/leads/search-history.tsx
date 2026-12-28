@@ -15,7 +15,7 @@ export function LeadsHistory({ history, leads, titleId: historyTitle }: { histor
   const { pending, open } = leads;
 
   return (
-    <section className="oml-card cx-leads-history" aria-labelledby={historyTitle}>
+    <section className="oml-card" aria-labelledby={historyTitle}>
       <h2 id={historyTitle} className="oml-h3 oml-section-title">
         <span className="oml-section-icon" aria-hidden="true">
           <Clock size={15} strokeWidth={1.8} />

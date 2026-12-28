@@ -227,7 +227,7 @@ export function ReportOptions({ row, month, emailOn }: SectionProps & { month: s
         {t("options")}
       </button>
       <dialog ref={dialog} className="oml-dialog rl-dialog" aria-labelledby={title}>
-        <div className="rl-dialog-head">
+        <div className="oml-dialog-head">
           <h2 className="oml-h2" id={title}>
             {row.name}
           </h2>

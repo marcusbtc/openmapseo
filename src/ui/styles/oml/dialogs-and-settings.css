@@ -1,4 +1,5 @@
 .oml-dialog {
+  --focus-ring: var(--color-navy);
   background: var(--oml-card);
   color: var(--oml-ink);
   border: 0;
@@ -12,6 +13,12 @@
 }
 .oml-dialog::backdrop { background: var(--color-scrim); }
 
+.oml-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.oml-dialog-head > button { flex: none; }
+.oml-dialog-head:has(> div) { align-items: flex-start; }
+.oml-dialog-head > div { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding-top: var(--space-2); overflow-wrap: anywhere; }
+:is(.oml-form, .oml-dialog > div) > .oml-dialog-head { margin-bottom: 0; }
+
 .oml-settings {
   --cx-ink-2: var(--navy-800);
   --cx-ink-3: var(--navy-600);
@@ -20,7 +27,6 @@
   --cx-red: var(--color-error);
   --cx-yellow: var(--color-notice);
   --cx-card: var(--color-ghost);
-  max-width: 1120px;
 }
 .oml-settings :is(.oml-card, .oml-tile, .oml-soft, .oml-dialog) {
   --cx-ink-2: var(--navy-850);
@@ -40,6 +46,7 @@
 }
 
 @media (max-width: 720px) {
+  .oml-t-scroll:has(> .oml-t-stack) { margin-inline: 0; }
   table.oml-t.oml-t-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table.oml-t.oml-t-stack,
   table.oml-t.oml-t-stack tbody { display: block; min-width: 0; }
@@ -71,16 +78,13 @@
   .oml-dialog {
     animation: none;
   }
+  .oml-switch,
+  .oml-switch::after { transition: none; }
 }
 
 @media (max-width: 640px) {
   .oml-h1 { font-size: var(--text-title-small); }
   .oml-tile.oml-action-bar.oml-sticky { bottom: calc(74px + env(safe-area-inset-bottom)); }
-  .oml-tile.oml-phone-compact { padding: var(--space-4); }
-  .oml-card,
-  .oml-empty { padding: var(--space-4-5); }
-  .oml-empty.oml-inline { padding: var(--space-3) var(--space-4); }
-  .oml-empty[data-align="center"] { padding: var(--space-7) var(--space-4-5); }
   .oml-fold > summary { min-height: 44px; }
   .oml-fold-box > summary { min-height: 48px; }
   .oml-sm,

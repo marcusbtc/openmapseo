@@ -35,8 +35,8 @@ export function ProductsHero({ overview, products, businessName, locked }: Props
   }
 
   return (
-    <section className="shelf-hero" data-queue={queue.length > 1 ? "" : undefined} aria-labelledby="shelf-standing">
-      <div className="shelf-panel">
+    <section className="oml-hero shelf-hero" data-queue={queue.length > 1 ? "" : undefined} aria-labelledby="shelf-standing">
+      <div className="oml-hero-panel">
         <p className="shelf-score">
           {published}
           {total ? <span>{t("scoreOf", { total })}</span> : null}

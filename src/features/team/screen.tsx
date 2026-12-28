@@ -139,8 +139,8 @@ export function TeamScreen({ me, members, invites, clients, actions }: { me: str
       </PageHeader>
       {outcome ? <Outcome result={outcome} /> : null}
 
-      <section className="team-hero" aria-label={t("heroLabel")}>
-        <div className="team-hero-text">
+      <section className="oml-hero oml-hero-wide team-hero" aria-label={t("heroLabel")}>
+        <div className="oml-hero-panel team-hero-text">
           {solo ? (
             <>
               <h2 className="team-hero-pitch">{t("soloTitle")}</h2>

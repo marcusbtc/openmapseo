@@ -108,7 +108,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         {none ? null : source}
       </PageHeader>
       <ReviewTabs current="profile" queued={queued} />
-      {google.type === "caiu" ? <p className="oml-notice">{t("googleDropped")}</p> : null}
+      {google.type === "caiu" ? <p className="oml-notice" data-tone="warn">{t("googleDropped")}</p> : null}
       {notLinked && !none ? <p className="oml-notice">{t("notLinked", { name: business.name })}</p> : null}
       {fetched !== null ? (
         <p className="oml-notice" data-tone="ok" role="status">

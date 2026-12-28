@@ -63,7 +63,7 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
           </div>
         </WhenBilling>
       </section>
-      <section className="oml-card pp-card" aria-labelledby="pp-table">
+      <section className="oml-card" aria-labelledby="pp-table">
         <h2 id="pp-table" className="oml-h3">
           {t("tableTitle")}
         </h2>
@@ -71,7 +71,7 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
           <p className="oml-s">{t("priceNote", { credits: prices.base, autoCredits: prices.auto })}</p>
         </WhenBilling>
         <div className="oml-t-scroll" tabIndex={0} role="region" aria-labelledby="pp-table">
-          <table className="oml-t pp-table">
+          <table className="oml-t">
             <thead>
               <tr>
                 <th scope="col">{t("colBusiness")}</th>

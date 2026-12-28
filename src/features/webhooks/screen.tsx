@@ -319,11 +319,11 @@ export function WebhooksScreen({ rows, locale, canAdd, startKind }: { rows: Row[
   return (
     <div className="wh-layout">
       <AddDestination key={startKind} texts={texts} canAdd={canAdd} startKind={startKind} />
-      <section className="oml-col wh-list" aria-labelledby="wh-list">
+      <section className={rows.length ? "oml-col wh-list" : "oml-card"} aria-labelledby="wh-list">
         <h2 id="wh-list" className="oml-h2">
           {texts.listTitle}
         </h2>
-        {rows.length ? rows.map((row) => <Endpoint key={row.id} row={row} texts={texts} locale={locale} />) : <p className="oml-empty oml-inline">{texts.empty}</p>}
+        {rows.length ? rows.map((row) => <Endpoint key={row.id} row={row} texts={texts} locale={locale} />) : <p className="oml-s">{texts.empty}</p>}
       </section>
     </div>
   );

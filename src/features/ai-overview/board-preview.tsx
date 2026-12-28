@@ -8,7 +8,7 @@ import type { MotorIa } from "./read";
 export function BoardPreview({ business, searches, engines }: { business: string; searches: string[]; engines: MotorIa[] }) {
   const t = useTranslations("app.aiOverview");
   return (
-    <section className="ai-hero ai-preview" aria-labelledby="ai-preview">
+    <section className="oml-hero oml-hero-solo ai-preview" aria-labelledby="ai-preview">
       <div className="ai-title">
         <h2 id="ai-preview">{t("previewTitle")}</h2>
         <p>{t("previewText", { name: business })}</p>

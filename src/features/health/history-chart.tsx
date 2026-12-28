@@ -72,7 +72,7 @@ export function ScoreLine({ points, t, width, className }: { points: readonly Ch
 
 export function ScoreTable({ points, t }: { points: readonly ChartPoint[]; t: Translate }) {
   return (
-    <details className="oml-fold health-points-fold" data-health="chart-table">
+    <details className="oml-fold" data-health="chart-table">
       <summary>{t("history.tableSummary")}</summary>
       <div className="oml-t-scroll" role="region" aria-label={t("historyAria")} tabIndex={0}>
         <table className="oml-t health-points">

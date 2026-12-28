@@ -43,7 +43,7 @@ export function PeopleList({ me, members, invites, clients, resending, onEdit, o
     return own.length <= 2 ? own.join(", ") : t("clientsMany", { a: own[0]!, n: own.length - 1 });
   };
   return (
-    <section className="oml-card" aria-labelledby="team-people">
+    <section className="oml-card oml-compact" aria-labelledby="team-people">
       <h2 id="team-people" className="oml-h2">
         {t("membersTitle")}
       </h2>

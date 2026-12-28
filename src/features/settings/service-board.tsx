@@ -46,8 +46,8 @@ export async function ServiceBoard({ services }: { services: Service[] }) {
   const on = services.filter((service) => service.on).length;
   const missing = firstMissing(services);
   return (
-    <section className="set-hero" aria-labelledby="set-hero-title">
-      <div className="set-hero-text">
+    <section className="oml-hero oml-hero-wide" aria-labelledby="set-hero-title">
+      <div className="oml-hero-panel set-hero-text">
         <p className="set-hero-label">{t("servicesOn")}</p>
         <p className="set-hero-count">
           <strong>{on}</strong> {t("ofTotal", { total: services.length })}

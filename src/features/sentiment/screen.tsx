@@ -212,11 +212,13 @@ export function ThemesScreen({
           {result.message}
         </p>
       ) : null}
-      <section className="oml-card rt-card" aria-labelledby="rt-own">
-        <h2 id="rt-own" className="oml-h2">
-          {texts.ownTitle}
-        </h2>
-        <p className="oml-p">{texts.ownLede}</p>
+      <section className="oml-card" aria-labelledby="rt-own">
+        <div className="oml-col rt-head">
+          <h2 id="rt-own" className="oml-h2">
+            {texts.ownTitle}
+          </h2>
+          <p className="oml-p">{texts.ownLede}</p>
+        </div>
         {!aiOn ? (
           <p className="oml-notice">{texts.aiOff}</p>
         ) : ownQuote.reviews === 0 ? (
@@ -242,11 +244,13 @@ export function ThemesScreen({
           ) : null
         ) : null}
       </section>
-      <section className="oml-card rt-card" aria-labelledby="rt-compare">
-        <h2 id="rt-compare" className="oml-h2">
-          {texts.compareTitle}
-        </h2>
-        <p className="oml-p">{texts.compareLede}</p>
+      <section className="oml-card" aria-labelledby="rt-compare">
+        <div className="oml-col rt-head">
+          <h2 id="rt-compare" className="oml-h2">
+            {texts.compareTitle}
+          </h2>
+          <p className="oml-p">{texts.compareLede}</p>
+        </div>
         {!competitors.length ? (
           <p className="oml-s">
             {texts.noCompetitors}{" "}

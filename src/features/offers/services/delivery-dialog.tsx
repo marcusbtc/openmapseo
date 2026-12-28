@@ -28,12 +28,12 @@ export function DeliveryDialog({ services }: { services: GoogleServices }) {
           </ul>
           <p className="oml-s">{ts("sendText", { n: delivery.services.length - delivery.newServices.length, structured: delivery.structuredCount })}</p>
           <div className="sv-dialog-foot">
-            <span className="sv-dialog-actions">
-              <button type="button" className="oml-btn3" disabled={googleBusy} onClick={() => setDelivery(null)}>
-                {t("cancel")}
-              </button>
+            <span className="oml-row">
               <button type="button" className="oml-btn" disabled={googleBusy} aria-busy={googleBusy} onClick={() => confirmSend(delivery)} data-offers-confirm-send="">
                 {googleBusy ? t("sending") : t("sendConfirm")}
+              </button>
+              <button type="button" className="oml-btn3" disabled={googleBusy} onClick={() => setDelivery(null)}>
+                {t("cancel")}
               </button>
             </span>
           </div>

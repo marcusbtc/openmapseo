@@ -16,7 +16,7 @@ export function AuditFixes({ view, reading, copy, t, ts, language }: { view: Aud
   const closed = VIEW_CHECKS[view].flatMap((id) => checks.filter((check) => check.id === id && (check.state === "ok" || check.state === "sem_dados")));
   return (
     <section className="oml-card" aria-labelledby="site-fixes-title" data-audit="fixes">
-      <div className="oml-sp site-card-head">
+      <div className="oml-row oml-sp site-card-head">
         <h2 className="oml-h2" id="site-fixes-title">
           {fixes.length ? t("fixTitle") : t("fixNone")}
         </h2>

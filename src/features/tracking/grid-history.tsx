@@ -114,7 +114,7 @@ export function GridHistory({
         <nav className="tracking-keywords" aria-label={t("otherKeywords")}>
           <span className="oml-s">{t("otherKeywords")}</span>
           {others.map((o) => (
-            <Link key={o.keyword} className="oml-chip" href={`/app/grid?n=${o.size}&q=${encodeURIComponent(o.keyword)}`}>
+            <Link key={o.keyword} className="oml-chip tracking-also" href={`/app/grid?n=${o.size}&q=${encodeURIComponent(o.keyword)}`}>
               {o.keyword}
             </Link>
           ))}

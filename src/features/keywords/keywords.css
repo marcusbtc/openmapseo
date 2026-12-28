@@ -1,5 +1,4 @@
-.keywords, .keywords-result, .keywords-list { display: flex; flex-direction: column; gap: var(--space-4-5); min-width: 0; }
-.keywords-list { gap: var(--space-4); }
+.keywords, .keywords-result, .keywords-list { display: flex; flex-direction: column; gap: var(--gap-surface); min-width: 0; }
 
 .pk-width { max-width: 90ch; }
 
@@ -16,10 +15,11 @@
   cursor: pointer;
 }
 .pk-link:hover { color: var(--oml-link-h); text-decoration-thickness: 2px; }
-.pk-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+.pk-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
 
 .pk .pk-form { gap: var(--space-3); }
 .pk-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.pk-line .pk-submit { margin-bottom: calc((var(--control-height) - var(--control-height-small)) / 2); }
 .pk-service { flex: 1 1 280px; max-width: 520px; }
 .pk-country { flex: 0 1 240px; }
 .pk-market { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -29,16 +29,15 @@
 .pk-market-option > input { position: absolute; opacity: 0; pointer-events: none; }
 .pk-market-card { flex: 1; }
 .pk-market-card > svg { flex: none; margin-top: var(--space-0-5); }
-.pk-market-text { display: flex; flex-direction: column; gap: var(--space-0-5); }
+.pk-market-text { display: flex; flex-direction: column; gap: var(--space-1); }
 .pk-market-name { font-size: var(--text-base); font-weight: 500; }
-.pk .pk-starter { align-items: center; }
 .pk-no-city { align-items: flex-start; }
 .pk-city strong { font-weight: 500; color: var(--oml-ink); }
 .pk .pk-fields { align-items: start; }
 
 .pk-notes { display: flex; flex-direction: column; gap: var(--space-1); max-width: 90ch; margin: 0; padding-left: var(--space-4-5); }
 
-.keywords-top { display: flex; flex-direction: column; gap: var(--space-2); }
+.keywords-top { display: flex; flex-direction: column; gap: var(--space-1); }
 .keywords-stat-note { overflow-wrap: anywhere; }
 
 .pk .keywords-more { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
@@ -59,7 +58,7 @@
 .keywords-phrase-mark { margin-top: var(--space-1); }
 .keywords-volume { display: flex; flex-direction: column; gap: var(--space-1-5); max-width: 120px; }
 .keywords-phrase { display: block; font-weight: 500; overflow-wrap: anywhere; }
-.keywords-badge { background: var(--color-accent-soft); color: var(--color-navy); border: 1px solid color-mix(in srgb, var(--color-navy) 14%, transparent); font-weight: 500; }
+.keywords-badge { background: var(--color-accent-soft); color: var(--color-navy); font-weight: 500; }
 .keywords-muted { color: var(--oml-t3); }
 .keywords-trend { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--oml-ink); }
 .keywords-trend svg { display: block; flex: none; overflow: visible; }

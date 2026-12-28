@@ -53,7 +53,7 @@ function ActiveProfile({ setting, price, canEdit, back, t }: { setting: Active; 
         {blocked ? <Reason reason={state.reason} price={price} t={t} /> : null}
       </div>
       {canEdit ? (
-        <div className="oml-row">
+        <div className={`oml-row ${styles.buttons}`}>
           {blocked && state.reason === "price_changed" ? (
             <form action={turnOnAutoReplyAction}>
               <TurnOnFields price={price} back={back}>

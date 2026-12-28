@@ -86,7 +86,7 @@ export function Identity({ user, children }: { user: MenuUser; children: ReactNo
   }
 
   return (
-    <section className="ma-identity" aria-label={t("yourData")}>
+    <section className="oml-hero-panel ma-identity" aria-label={t("yourData")}>
       <Avatar u={{ ...user, photo }} size={88} />
       {editing ? (
         <form

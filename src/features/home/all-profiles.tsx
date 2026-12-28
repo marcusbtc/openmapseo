@@ -56,7 +56,7 @@ function ProfileCard({ card: { profile, map, step, needsYou }, main, texts }: { 
           <span className="cl-name">
             <strong className="ap-name">{profile.name}</strong>
             {needsYou ? (
-              <span className="oml-chip ap-chip" data-tone="warn">
+              <span className="oml-chip cl-chip" data-tone="warn">
                 {home("needsYou")}
               </span>
             ) : null}
@@ -94,7 +94,7 @@ function AccountNotice({ connected, balance, home }: { connected: boolean; balan
       : null;
   if (!missing) return null;
   return (
-    <section className="oml-card ap-account" data-home="account">
+    <section className="oml-tile oml-action-bar" data-home="account">
       <p className="ap-account-text">
         <strong>{missing.title}</strong>
         <span className="oml-s">{missing.body}</span>
@@ -113,7 +113,7 @@ export async function AllProfiles({ accountId, greeting, viewSwitch }: { account
   const lede = needing ? home("ledeNeeds", { n: needing, total, name: first ?? "" }) : unread ? home("ledeUnread", { n: unread }) : home("ledeClear");
   return (
     <div className="oml-page in-home">
-      <PageHeader className="oml-head-plain" title={greeting} lede={lede}>
+      <PageHeader title={greeting} lede={lede}>
         {viewSwitch}
         {managesAccount ? (
           <Link className="oml-btn2" href="/app/connections/businesses">

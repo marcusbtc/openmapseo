@@ -51,7 +51,7 @@ export function Summary({ count, ts }: { count: Count; ts: Translate }) {
 
 export function More({ summary, children }: { summary: ReactNode; children: ReactNode }) {
   return (
-    <details className="state-more">
+    <details className="oml-fold oml-fold-line">
       <summary>{summary}</summary>
       {children}
     </details>

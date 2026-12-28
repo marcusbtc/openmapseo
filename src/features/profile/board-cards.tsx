@@ -42,7 +42,7 @@ export function BoardCard({ id, state, edits, action, children }: { id: IdItem; 
   const edit = edits.can(id) ? <EditButton item={id} title={title} edits={edits} /> : null;
   return (
     <section className="oml-card bp-card" id={ITEM_ATTR[id]} aria-labelledby={`bp-${ITEM_ATTR[id]}`} data-state={STATE_ATTR[state]}>
-      <div className="oml-row oml-sp bp-card-head">
+      <div className="oml-row oml-sp">
         <h2 className="oml-h2 oml-section-title" id={`bp-${ITEM_ATTR[id]}`}>
           <span className="oml-section-icon" aria-hidden="true">
             <ItemIcon id={id} size={15} />

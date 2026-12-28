@@ -21,7 +21,7 @@ export function OAuthFrame({ texts, children }: { texts: OAuthFrameTexts; childr
 
 export function OAuthMessage({ title, lede, children }: { title: string; lede: string; children?: ReactNode }) {
   return (
-    <section className="oml-card ma-card" aria-labelledby="ma-title">
+    <section className="oml-card" aria-labelledby="ma-title">
       <div className="oml-col ma-head">
         <h1 className="oml-h1 ma-title" id="ma-title">
           {title}

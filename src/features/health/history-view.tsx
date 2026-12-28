@@ -177,7 +177,7 @@ export function ReadingHistory({
   );
   return (
     <section className="oml-card health-history" aria-labelledby="saude-historico-titulo" data-health="past-readings">
-      <div className="oml-sp health-head">
+      <div className="oml-row oml-sp">
         <h2 className="oml-h2 oml-section-title" id="saude-historico-titulo">
           <span className="oml-section-icon" aria-hidden="true">
             <History size={15} strokeWidth={1.8} />

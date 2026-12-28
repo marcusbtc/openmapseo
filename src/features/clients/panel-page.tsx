@@ -38,7 +38,7 @@ function ledeOf(locations: readonly PanelLocation[], t: T, lang: string): string
 function More({ report, ai, t, lang }: Pick<PanelDetail, "report" | "ai"> & { t: T; lang: string }) {
   if (!report && !ai) return null;
   return (
-    <section className="oml-card db-steps" aria-labelledby="pn-more">
+    <section className="oml-card oml-compact" aria-labelledby="pn-more">
       <h2 id="pn-more" className="oml-h2">
         {t("more")}
       </h2>
