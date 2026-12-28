@@ -155,6 +155,48 @@ describe("webhook deliveries", () => {
     assert.equal(mock.sent.length, 6);
   });
 
+  it("closes a delivery whose last attempt was interrupted, without sending it again", async () => {
+    const accountId = await account();
+    const hook = await store.createEndpoint(accountId, { kind: "webhook", url: "https://hooks.example.com/stopped" }, { production: true });
+    assert.ok(hook.ok);
+    const mock = sender([{ status: 503, error: "http 503", permanent: false }]);
+    await store.emitEvent(accountId, "post.failed", "post:stopped", sample, { send: mock.send, now: () => NOW });
+    await db.webhookDelivery.updateMany({ where: { endpointId: hook.endpoint.id }, data: { attempts: 6, claimedUntil: new Date(NOW.getTime() + 60_000) } });
+    await store.retryDue({ send: mock.send, now: () => new Date(NOW.getTime() + 30_000) });
+    assert.equal((await store.deliveryLog(accountId, hook.endpoint.id))[0].status, "pending");
+    await store.retryDue({ send: mock.send, now: () => new Date(NOW.getTime() + 61_000) });
+    const [log] = await store.deliveryLog(accountId, hook.endpoint.id);
+    assert.deepEqual([log.status, log.error, mock.sent.length], ["failed", "interrupted", 1]);
+  });
+
+  for (const [late, final] of [["a failure", { status: 503, error: "http 503", permanent: false }], ["a success", { status: 200, error: null, permanent: false }]] as const) {
+    it(`keeps a delivery delivered when an older attempt ends late with ${late}`, async () => {
+      const accountId = await account();
+      const hook = await store.createEndpoint(accountId, { kind: "webhook", url: "https://hooks.example.com/slow" }, { production: true });
+      assert.ok(hook.ok);
+      const newer = sender();
+      let release = () => {};
+      const waiting = new Promise<void>((resolve) => void (release = resolve));
+      let started = () => {};
+      const sending = new Promise<void>((resolve) => void (started = resolve));
+      const first = store.emitEvent(accountId, "review.new", `review:${late}`, sample, {
+        now: () => NOW,
+        send: async () => {
+          started();
+          await waiting;
+          return final;
+        },
+      });
+      await sending;
+      await store.retryDue({ send: newer.send, now: () => new Date(NOW.getTime() + 61_000) });
+      release();
+      await first;
+      await store.retryDue({ send: newer.send, now: () => new Date(NOW.getTime() + 86_400_000) });
+      const [log] = await store.deliveryLog(accountId, hook.endpoint.id);
+      assert.deepEqual([log.status, log.attempts, newer.sent.length], ["delivered", 2, 1]);
+    });
+  }
+
   it("reports a retry that breaks on our side, with the job and the account, and goes on with the batch", async () => {
     const sent: Array<{ error: unknown; tags: Record<string, string> | undefined }> = [];
     const restore = replaceJobReporter(async (error, ctx) => {

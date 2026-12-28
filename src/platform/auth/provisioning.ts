@@ -43,29 +43,27 @@ export function createProvisioning(db: PrismaClient, open: () => boolean = signu
     return admission({ installed, open: open(), invited }) === "closed" ? SIGN_IN_ERRORS.closed : null;
   }
 
-  async function claimInvite(person: NewPerson, cookieHeader: string | null): Promise<Placement | null> {
+  async function invitedPlace(person: NewPerson, cookieHeader: string | null): Promise<Placement | null> {
     const invite = chosenInvite(await pendingInvites(person.email), invitedHash(cookieHeader));
     if (!invite) return null;
-    const claimed = await db.teamInvite.updateMany({ where: { id: invite.id, acceptedAt: null }, data: { acceptedAt: new Date() } });
-    if (claimed.count !== 1) return null;
     return { accountId: invite.accountId, role: readRole(invite.role) };
   }
 
   async function place(person: NewPerson, cookieHeader: string | null): Promise<Placement> {
-    const invited = await claimInvite(person, cookieHeader);
+    const invited = await invitedPlace(person, cookieHeader);
     if (invited) return invited;
     const account = await db.account.create({ data: { name: person.name, email: person.email }, select: { id: true } });
     return { accountId: account.id, role: "dono" };
   }
 
   async function welcome(user: { id: string; email: string; accountId: string }): Promise<void> {
-    const invite = await db.teamInvite.findFirst({ where: { email: user.email, accountId: user.accountId, acceptedAt: { not: null } }, orderBy: { acceptedAt: "desc" } });
+    const invite = await db.teamInvite.findFirst({ where: { email: user.email, accountId: user.accountId, acceptedAt: null }, orderBy: { expiresAt: "desc" } });
     if (!invite) return;
     const role = readRole(invite.role);
     const ids = asksClients(role) ? readProfilesJson(invite.profilesJson) : [];
-    if (ids.length === 0) return;
-    const profiles = await db.googleProfile.findMany({ where: { accountId: user.accountId, id: { in: ids } }, select: { id: true } });
+    const profiles = ids.length ? await db.googleProfile.findMany({ where: { accountId: user.accountId, id: { in: ids } }, select: { id: true } }) : [];
     for (const profile of profiles) await db.profileAccess.create({ data: { userId: user.id, profileId: profile.id } });
+    await db.teamInvite.updateMany({ where: { id: invite.id, acceptedAt: null }, data: { acceptedAt: new Date() } });
   }
 
   return { refusal, place, welcome };
