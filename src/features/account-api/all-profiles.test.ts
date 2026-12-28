@@ -35,6 +35,7 @@ const REVIEWS: Record<string, unknown[]> = {
   ],
   [LOCATIONS[2]!]: [{ name: `${LOCATIONS[2]}/reviews/s1`, starRating: "FIVE", comment: "Warm bread", createTime: "2027-01-09T10:00:00Z", reviewer: { displayName: "Eva" } }],
 };
+let livePosts: Json[] = [];
 const googleCalls: Array<{ method: string; path: string; body: unknown }> = [];
 
 globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => {
@@ -51,6 +52,7 @@ globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => 
     googleCalls.push({ method, path: route, body });
     if (method === "GET" && route.endsWith("/reviews")) return new Response(JSON.stringify({ reviews: REVIEWS[route.replace(/\/reviews$/, "")] ?? [] }), { status: 200 });
     if (method === "PUT" && route.endsWith("/reply")) return new Response(JSON.stringify({ comment: (body as { comment: string }).comment }), { status: 200 });
+    if (method === "GET" && route.endsWith("/localPosts")) return new Response(JSON.stringify({ localPosts: livePosts }), { status: 200 });
     if (method === "POST" && route.endsWith("/localPosts")) return new Response(JSON.stringify({ name: `${route}/p${googleCalls.length}`, topicType: "STANDARD", state: "LIVE", summary: (body as { summary: string }).summary }), { status: 200 });
   }
   return new Response("{}", { status: 404 });
@@ -289,6 +291,21 @@ describe("account API: posts for several profiles", () => {
     assert.ok((await changeAccountSchedule(accountId, { tipo: "criar", id: "loose-post", postType: "novidade", titulo: "Rolls", texto: "Warm rolls at noon.", dia: day, cta: { tipo: "nenhum" } })).ok);
     assert.ok((await changeAccountSchedule(accountId, { tipo: "aprovar", id: "loose-post", now: new Date().toISOString() })).ok);
     assert.deepEqual(await failure(call("publish_google_post", { post_id: "loose-post", profile_id: profileIds[1], confirm: true })), [409, "other_business"]);
+  });
+
+  it("publish_google_post does not repeat a scheduled post whose answer was lost the day before", async () => {
+    const day = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "criar", id: "lost-post", postType: "novidade", titulo: "Cakes", texto: "Carrot cake all day.", dia: day, cta: { tipo: "nenhum" }, profileId: profileIds[2] })).ok);
+    assert.ok((await changeAccountSchedule(accountId, { tipo: "aprovar", id: "lost-post", now: new Date().toISOString() })).ok);
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+    await db.scheduledPost.create({ data: { accountId, postId: "lost-post", profileId: profileIds[2], publishAt: daysAgo(1), localDay: day, localTime: "09:00", timeZone: "UTC", language: "en", status: "failed", errorCode: "indisponivel", nextAttemptAt: daysAgo(1), createdAt: daysAgo(3) } });
+    livePosts = [{ name: `${LOCATIONS[2]}/localPosts/lost`, topicType: "STANDARD", state: "LIVE", summary: "Carrot cake all day.", createTime: daysAgo(1).toISOString() }];
+    const before = googleCalls.length;
+    const done = await call("publish_google_post", { post_id: "lost-post", confirm: true });
+    livePosts = [];
+    assert.equal(googleCalls.slice(before).filter((c) => c.method === "POST").length, 0);
+    assert.equal(done.name, `${LOCATIONS[2]}/localPosts/lost`);
+    assert.equal((await db.scheduledPost.findFirstOrThrow({ where: { accountId, postId: "lost-post" } })).status, "published");
   });
 
   it("schedule_post refuses the key of an analyst, and itself refuses a post of a business that person may not see", async () => {
