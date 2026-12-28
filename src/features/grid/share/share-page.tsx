@@ -125,7 +125,7 @@ export function GridSharePage({ grid, brand, texts, lang, pdfHref }: { grid: Gri
       </header>
 
       <div className="rp-body">
-        <section className="gs-block" aria-labelledby="gs-map-title">
+        <section aria-labelledby="gs-map-title">
           <h2 id="gs-map-title" className="rp-section-title">
             {texts.mapTitle}
           </h2>
@@ -147,7 +147,7 @@ export function GridSharePage({ grid, brand, texts, lang, pdfHref }: { grid: Gri
           </p>
         </section>
 
-        <section className="gs-block" aria-labelledby="gs-ahead-title">
+        <section aria-labelledby="gs-ahead-title">
           <h2 id="gs-ahead-title" className="rp-section-title">
             {texts.aheadTitle}
           </h2>

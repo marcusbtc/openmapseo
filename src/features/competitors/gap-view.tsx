@@ -105,7 +105,7 @@ function Table({ reading, readAt, t, locale }: { reading: GapReading; readAt: Da
         </table>
       </div>
       {rest > 0 ? (
-        <details className="cc-gap-more">
+        <details className="oml-fold oml-fold-line">
           <summary>{t("gapShowMore", { n: rest })}</summary>
           <div className="oml-t-scroll">
             <table className="oml-t oml-t-tabular oml-t-open oml-t-stack oml-t-stack-3 cc-table cc-gap-table" aria-label={t("gapTableRest")}>

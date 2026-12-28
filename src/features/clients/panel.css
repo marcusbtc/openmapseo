@@ -1,6 +1,6 @@
 .pn { background: var(--color-page); }
 .pn-width { width: 100%; max-width: 1168px; margin: 0 auto; padding: 0 var(--space-5); }
-.pn-top { border-top: 4px solid var(--rp-accent); border-bottom: 1px solid var(--color-line); background: var(--color-ghost); color: var(--color-navy); }
+.pn-top { border-top: 4px solid var(--rp-accent); border-bottom: 1px solid var(--oml-line); background: var(--color-ghost); color: var(--color-navy); }
 .pn-top > .pn-width { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 64px; }
 .pn .rp-brand-dot { flex: none; }
 .pn-body { container: conteudo / inline-size; padding-top: var(--space-6); padding-bottom: var(--space-6); }
@@ -8,7 +8,7 @@
 .pn-picker { display: block; width: min(320px, 100%); }
 .pn-body .db-panel { align-self: flex-start; }
 .pn-places { margin: 0; padding: 0; list-style: none; }
-.pn-places > li + li { border-top: 1px solid var(--color-line); }
+.pn-places > li + li { border-top: 1px solid var(--oml-line); }
 .pn-place { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) 72px 110px; align-items: center; gap: var(--space-2) var(--space-5); padding: var(--space-3) 0; color: var(--color-navy); text-decoration: none; }
 .pn-places > li:last-child > .pn-place { padding-bottom: 0; }
 .pn-place > span { min-width: 0; }
@@ -21,7 +21,7 @@
 .pn-share-word { grid-column: 1 / -1; }
 .pn-share-bar { height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--mist-500); }
 .pn-share-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--color-success); }
-.pn-score { display: flex; align-items: center; gap: var(--space-1-5); font-size: var(--text-sm); white-space: nowrap; color: var(--navy-800); }
+.pn-score { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); white-space: nowrap; color: var(--navy-800); }
 .pn-foot { padding-bottom: var(--space-7); font-size: var(--text-sm); line-height: 1.6; color: var(--navy-600); }
 .pn-foot > p:first-child { font-weight: 500; color: var(--color-navy); }
 

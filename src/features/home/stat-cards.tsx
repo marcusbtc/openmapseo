@@ -36,11 +36,11 @@ function Stat({ icon: Icon, label, href, title, children }: { icon: LucideIcon; 
     </>
   );
   return href ? (
-    <Link className="oml-card db-stat" href={href} title={title}>
+    <Link className="oml-tile db-stat" href={href} title={title}>
       {content}
     </Link>
   ) : (
-    <div className="oml-card db-stat">{content}</div>
+    <div className="oml-tile db-stat">{content}</div>
   );
 }
 

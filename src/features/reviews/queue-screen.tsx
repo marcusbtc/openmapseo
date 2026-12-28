@@ -134,7 +134,7 @@ export async function QueueScreen({ sp, access, business }: { sp: InboxSearch; a
           {t("queue.recent")}
         </h2>
         {recent.length ? (
-          <ul className={styles.syncList}>
+          <ul className={styles.list}>
             {recent.map((row) => (
               <li key={row.id} className={styles.publishedRow} data-published-row="">
                 <span className="oml-s">

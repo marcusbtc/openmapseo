@@ -147,7 +147,7 @@ export async function SitePages({ state, groups, view, indexed, quickPages }: { 
   const diff = done?.diff ?? null;
   return (
     <section className="oml-card" aria-labelledby="site-pages-title" data-site-crawl="">
-      <div className="oml-sp site-card-head">
+      <div className="oml-row oml-sp site-card-head">
         <h2 className="oml-h2" id="site-pages-title">
           {t("title")}
         </h2>

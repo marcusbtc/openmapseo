@@ -40,7 +40,7 @@ export async function OtherConnections({ accountId }: { accountId: string }) {
       <ul className="cn-links">
         {tools.map(({ key, href, Icon, state }) => (
           <li key={key}>
-            <Link className="oml-tile cn-link" href={href} data-connection={key}>
+            <Link className="oml-card oml-compact cn-link" href={href} data-connection={key}>
               <span className="oml-tile-icon" aria-hidden="true">
                 <Icon size={16} strokeWidth={1.75} />
               </span>

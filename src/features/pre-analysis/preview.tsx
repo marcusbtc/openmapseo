@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 export function PreAnalysisPreview() {
   const t = useTranslations("app.pre");
   return (
-    <aside className="oml-card cx-pre-analysis-preview" aria-label={t("previewTitle")}>
+    <aside className="oml-card" aria-label={t("previewTitle")}>
       <div className="cx-pre-analysis-preview-head">
         <span className="cx-pre-analysis-preview-icon" aria-hidden="true">
           <FileText size={20} strokeWidth={1.75} />

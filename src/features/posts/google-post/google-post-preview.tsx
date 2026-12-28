@@ -34,7 +34,7 @@ export function GooglePostPreview({ phase, editor, posts, data, texts, card }: {
     [texts.sumImage, r.image ? texts.sumWithImage : texts.sumNoImage],
   ];
   return (
-    <section className="cx-post-board cx-post-preview" data-preview-post="" aria-describedby="postagem-confirmar-texto">
+    <section className="cx-post-preview" data-preview-post="" aria-describedby="postagem-confirmar-texto">
       <div className="cx-post-preview-stage">
         <p className="cx-post-preview-label">{texts.previewTitle}</p>
         <PostCard p={viewOf(r, original?.createdAt ?? null, original?.link ?? null)} data={data(original?.createdAt ?? null)} texts={card} />
@@ -42,7 +42,7 @@ export function GooglePostPreview({ phase, editor, posts, data, texts, card }: {
       <div className="cx-post-preview-side">
         <div className="cx-post-dialog-head">
           <h3 id="postagem-confirmar-titulo" className="oml-h2">{texts.confirmTitle}</h3>
-          <button type="button" className="oml-btn3 cx-post-close" aria-label={texts.cancel} disabled={pending} onClick={close}>
+          <button type="button" className="oml-btn3" aria-label={texts.cancel} disabled={pending} onClick={close}>
             <X size={18} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>

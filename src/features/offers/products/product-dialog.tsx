@@ -30,7 +30,7 @@ function ProductForm({ draft, products, businessName, titleId }: { draft: Produc
   const placeholder = useTranslations("app.offers")("pricePlaceholder");
   const { busy, error, confirmRemoval, change, save, remove, closeDraft } = products;
   return (
-    <form className="shelf-form" onSubmit={save} noValidate>
+    <form className="oml-form" onSubmit={save} noValidate>
       <header className="shelf-dialog-top">
         <h2 className="oml-h2 oml-h2-lg" id={titleId}>
           {t(draft.id ? "editTitle" : "newTitle")}
@@ -40,7 +40,7 @@ function ProductForm({ draft, products, businessName, titleId }: { draft: Produc
         </button>
       </header>
       <div className="shelf-form-columns">
-        <div className="shelf-form-fields">
+        <div className="oml-form">
           <PhotoField draft={draft} products={products} />
           <label className="oml-lb">
             {common("name")}

@@ -33,7 +33,7 @@ export async function NextSteps({ steps, ago }: { steps: Step[]; ago: (date: Dat
     return { title: t(`fix.${text}`), body: t("fixBody", { points: step.points, score: step.score }), action: t(`fixAction.${action}`), href };
   };
   return (
-    <section className="oml-card db-steps" aria-labelledby="db-steps-title">
+    <section className="oml-card oml-compact" aria-labelledby="db-steps-title">
       <h2 id="db-steps-title" className="oml-h2">
         {t("stepsTitle")}
       </h2>

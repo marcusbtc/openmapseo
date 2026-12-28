@@ -34,7 +34,7 @@ export function ClientCard({ card, url, profiles, t, locale }: { card: ClientCar
       <div className="cl-body">
         <div className="cl-name">
           <h2 className="oml-h2">{client.name}</h2>
-          <span className="oml-chip" data-tone={url ? "ok" : undefined}>
+          <span className="oml-chip cl-chip" data-tone={url ? "ok" : undefined}>
             {t(url ? "linkOn" : "linkOff")}
           </span>
         </div>

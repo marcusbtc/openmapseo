@@ -44,9 +44,8 @@ export default async function MyAccountPage() {
 
   return (
     <div className="oml-page">
-      <PageHeader title={t("title")} lede={t("lede")}>
-        <AccountTabs current="/app/account" account={t("title")} settings={t("settings")} extension={t("extension")} aria={t("aria")} admin={session.user.role === "SUPER_ADMIN"} />
-      </PageHeader>
+      <PageHeader title={t("title")} lede={t("lede")} />
+      <AccountTabs current="/app/account" account={t("title")} settings={t("settings")} extension={t("extension")} aria={t("aria")} admin={session.user.role === "SUPER_ADMIN"} />
       <div className="ma-hero">
         <Identity user={{ name, email: user.email, photo: user.profilePhoto }}>
           <p className="ma-since">{overview.credits ? `${role} · ${since}` : since}</p>

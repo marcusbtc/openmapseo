@@ -29,7 +29,7 @@ function RatingCard({ summary, own, sp, t, locale }: Shared & { own: OwnRating; 
   const partial = own.reviewCount !== null && own.reviewCount > summary.total;
   const chosen = firstValue(sp.e);
   return (
-    <section className={`oml-card ${styles.rating}`} aria-labelledby="reviews-rating-title">
+    <section className="oml-card" aria-labelledby="reviews-rating-title">
       <h2 id="reviews-rating-title" className="oml-h2">
         {t("overview.ratingTitle")}
       </h2>
@@ -147,7 +147,7 @@ function ThemesCard({ themes, t, themeT }: { themes: readonly ThemeShare[]; t: T
       </div>
     ) : null;
   return (
-    <section className={`oml-card ${styles.themes}`} aria-labelledby="reviews-themes-title">
+    <section className="oml-card" aria-labelledby="reviews-themes-title">
       <div className={styles.themesHead}>
         <h2 id="reviews-themes-title" className="oml-h2">
           {t("overview.themesTitle")}

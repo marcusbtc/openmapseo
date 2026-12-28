@@ -14,5 +14,5 @@
 @media print {
   .cx-card-qr-target, .cx-print { display: none; }
   .cx-card-qr-column { margin: 0 auto; }
-  .cx-card-qr-column .cx-card-qr { break-inside: avoid; border: 1px solid var(--mist-500); box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cx-card-qr-column .cx-card-qr { break-inside: avoid; border: 1px solid var(--oml-line); box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

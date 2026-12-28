@@ -99,7 +99,7 @@ export function PostForm({ setup, calendar }: { setup: CalendarSetup; calendar: 
         ai={imageAi ? { ...imageAi, subject: imageSubject(fields.title, fields.text), language: setup.defaultLanguage, startOpen: studioOpen } : null}
         onChange={(imageUrl) => setFields((current) => ({ ...current, imageUrl }))}
       />
-      <div className="oml-row">
+      <div className="oml-row ap-actions">
         {post && !locked ? (
           <button type="button" className="oml-btn" disabled={pending} onClick={() => applyCommand({ tipo: "aprovar", id: post.id, now: new Date().toISOString() })}>
             {t("approve")}

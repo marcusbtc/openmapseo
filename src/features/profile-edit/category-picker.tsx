@@ -101,7 +101,7 @@ export function CategoryPicker({
         </span>
       </label>
       {found && found.length ? (
-        <ul className="oml-col pe-results" data-profile-edit-results="">
+        <ul className="pe-results" data-profile-edit-results="">
           {found.map((c) => (
             <li key={c.name} className="oml-row oml-sp pe-result">
               <span>{c.displayName}</span>

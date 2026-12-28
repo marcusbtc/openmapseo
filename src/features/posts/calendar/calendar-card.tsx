@@ -56,7 +56,7 @@ export function CalendarCard({ setup, calendar, scheduling }: { setup: CalendarS
   const keptDay = calendarView === "month" || calendarView === "list" ? defaultDay : focus;
 
   return (
-    <section className="oml-card ap-cal" aria-label={t("titleCalendar")}>
+    <section className="oml-card" aria-label={t("titleCalendar")}>
       <div className="oml-row oml-sp ap-cal-toolbar">
         <div className="oml-row ap-cal-month">
           <Link href={before.href} className="oml-btn3 ap-arrow" aria-label={before.label} scroll={false}>

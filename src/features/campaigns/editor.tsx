@@ -42,7 +42,7 @@ export async function CampaignEditor({ id, business, keyword, size, keywords: li
   );
   if (!scope || !can(scope.role, "gerirConta")) {
     return (
-      <div className="oml-page cp">
+      <div className="oml-page">
         <PageHeader title={title}>{picker}</PageHeader>
         <section className="oml-empty">
           <p className="oml-p">{t("ownerOnly")}</p>
@@ -56,7 +56,7 @@ export async function CampaignEditor({ id, business, keyword, size, keywords: li
   const visible = campaign ? await editorBusinesses(scope, campaign.profileId) : business ? [{ id: business.id, name: business.name, city: business.city }] : [];
   if (missing || visible.length === 0) {
     return (
-      <div className="oml-page cp">
+      <div className="oml-page">
         <PageHeader title={title}>{picker}</PageHeader>
         <section className="oml-empty">
           <p className="oml-p">{missing ? t("notFound") : t("noBusiness")}</p>
@@ -149,7 +149,7 @@ export async function CampaignEditor({ id, business, keyword, size, keywords: li
     weekdays: weekdayNames(locale),
   };
   return (
-    <div className="oml-page gr cp" data-campaigns={id ? "edit" : "new"}>
+    <div className="oml-page gr" data-campaigns={id ? "edit" : "new"}>
       <PageHeader title={title} lede={t("formLede")}>
         {picker}
       </PageHeader>

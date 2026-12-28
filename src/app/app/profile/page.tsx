@@ -106,13 +106,11 @@ export default async function IdentityPage({ searchParams }: { searchParams: Pro
         <CategoriesSection accountId={user.accountId} profileId={profile.id} businessName={profile.nome} saved={saved} canEdit={canWrite} />
       </Suspense>
 
-      <div className="oml-col profile-folds">
+      <div className="oml-folds">
         {canAdd ? (
-          <details className="profile-fold">
+          <details className="oml-fold oml-fold-box profile-fold">
             <summary>{form.title}</summary>
-            <div className="profile-fold-body">
-              <ProfileFormFields initialName={account?.name ?? ""} t={form} embedded />
-            </div>
+            <ProfileFormFields initialName={account?.name ?? ""} t={form} embedded />
           </details>
         ) : null}
         <Identifiers card={card} t={t} locale={locale} />

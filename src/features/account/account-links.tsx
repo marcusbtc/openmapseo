@@ -25,7 +25,7 @@ export async function AccountLinks({ overview: { profiles, team, google } }: { o
   const t = await getTranslations("app.telas.account");
   const googleText = (link: GoogleLink) => (link.state === "connected" ? link.email ? <ProtectedEmailText address={link.email} /> : link.name : t(`google.${link.state}`));
   return (
-    <section className="oml-card ma-list" aria-labelledby="ma-here">
+    <section className="oml-card oml-compact ma-list" aria-labelledby="ma-here">
       <h2 id="ma-here" className="oml-h2">
         {t("here")}
       </h2>

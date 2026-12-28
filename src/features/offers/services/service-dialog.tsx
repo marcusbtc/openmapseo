@@ -26,7 +26,7 @@ export function ServiceDialog({ offers, connected, titleId }: { offers: OffersSt
             <h2 className="oml-h2" id={titleId}>
               {editing.id ? ts("editTitle") : ts("newTitle")}
             </h2>
-            <button type="button" className="sv-pencil" onClick={close} aria-label={t("close")}>
+            <button type="button" className="oml-btn3" onClick={close} aria-label={t("close")}>
               <X size={16} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </div>

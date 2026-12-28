@@ -48,7 +48,7 @@ export function RankTable({ rows, t, day, setting }: { rows: RankRow[]; t: RankT
 
   return (
     <section className="oml-card cx-report-card-table" aria-labelledby="rk-table">
-      <div className="rk-title rk-words-head">
+      <div className="rk-title">
         <h2 id="rk-table" className="oml-h2">
           {t("tableLabel")}
         </h2>

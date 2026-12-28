@@ -22,7 +22,7 @@
 .qz-head { display: flex; flex-direction: column; gap: var(--space-2); }
 .qz-title { font-size: var(--text-title); line-height: 1.1; font-weight: 500; }
 
-.qz-options { display: grid; gap: var(--space-2-5); margin: 0; padding: 0; border: 0; min-width: 0; }
+.qz-options { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
 .qz-options-compact, .qz-options-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .qz-options legend { padding: 0 0 var(--space-1-5); font-size: var(--text-sm); font-weight: 500; color: var(--oml-t2); }
 .qz-option { position: relative; min-height: 52px; }
@@ -31,12 +31,12 @@
 .qz-option:has(:focus-visible), .qz-chip:has(:focus-visible) { outline: var(--focus-width) solid var(--focus-ring); outline-offset: 2px; }
 .qz-radio { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .qz-radio:disabled { cursor: not-allowed; }
-.qz-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-control); background: var(--oml-card); color: var(--color-navy); }
+.qz-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--oml-card); color: var(--color-navy); }
 .qz-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-0-5); }
 .qz-option-title { font-size: var(--text-md); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
 .qz-option-sub { font-size: var(--text-sm); line-height: 1.4; color: var(--oml-t2); }
-.qz-mark { flex: none; width: 20px; height: 20px; border: 1.5px solid var(--oml-line-3); border-radius: var(--radius-pill); transition: border-width var(--duration-short) var(--curve), border-color var(--duration-short) var(--curve); }
-:checked ~ .qz-mark { border: 6px solid var(--color-navy); }
+.qz-mark { flex: none; width: 20px; height: 20px; border: 1.5px solid var(--oml-line-3); border-radius: var(--radius-pill); transition: border-color var(--duration-short) var(--curve), box-shadow var(--duration-short) var(--curve); }
+:checked ~ .qz-mark { border-color: var(--color-navy); box-shadow: inset 0 0 0 4.5px var(--color-navy); }
 
 .qz-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
 .qz-chip {
@@ -46,7 +46,7 @@
   min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid var(--oml-line-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--oml-card);
   font-size: var(--text-md);
   transition: background-color var(--duration-short) var(--curve), box-shadow var(--duration-short) var(--curve), transform var(--duration-short) var(--curve);
@@ -90,9 +90,9 @@
 @keyframes qz-rise { from { opacity: 0; transform: translateY(8px); } }
 
 .qz-plan { list-style: none; margin: 0; }
-.qz-plan-step { display: flex; align-items: center; gap: var(--space-3-5); padding: var(--space-4); }
+.qz-plan-step { --num: 30px; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--pad-card); }
 .qz-plan-step + .qz-plan-step { border-top: 1px solid var(--oml-line); }
-.qz-plan-step .qz-num { width: 30px; height: 30px; font-size: var(--text-sm); background: var(--oml-washed); }
+.qz-plan-step .qz-num { width: var(--num); height: var(--num); font-size: var(--text-sm); background: var(--oml-washed); }
 .qz-plan-step .qz-num[data-state="current"] { background: var(--color-accent); color: var(--color-navy); }
 
 .qz-answers { margin: 0; display: grid; gap: var(--space-4); }
@@ -115,8 +115,8 @@
   .qz-dots { display: none; }
   .qz-foot :is(a, button), .qz-top-end a, .qz-swap { min-height: 44px; }
   .qz-plan-step { flex-wrap: wrap; }
-  .qz-plan-step .qz-option-text { flex: 1 1 calc(100% - 60px); }
-  .qz-plan-step :is(a) { min-height: 44px; margin-left: 44px; }
+  .qz-plan-step .qz-option-text { flex: 1 1 calc(100% - var(--num) - var(--space-3)); }
+  .qz-plan-step :is(a) { min-height: 44px; margin-left: calc(var(--num) + var(--space-3)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .qz-side-list li { animation: none; }

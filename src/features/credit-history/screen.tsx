@@ -57,7 +57,7 @@ export async function CreditHistoryScreen({ accountId, filter }: { accountId: st
         ) : null}
       </PageHeader>
       {billing ? (
-        <section className="oml-tile ch-balance" aria-label={t("balance")}>
+        <section className="oml-card oml-compact ch-balance" aria-label={t("balance")}>
           <p className="oml-s">{t("balance")}</p>
           <p className="oml-num" data-credit-balance="">
             {t("balanceValue", { n: data.balance })}

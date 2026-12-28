@@ -73,7 +73,7 @@ export function ImagePicker({
         <div className="ap-image-thumb">
           <PostImage key={value ?? "none"} src={value} alt={texts.alt} notice={texts.none} />
         </div>
-        <div className="oml-row ap-image-actions">
+        <div className="oml-row ap-actions">
           <button type="button" className="oml-btn2 oml-sm" disabled={disabled || busy} onClick={() => file.current?.click()}>
             {state.kind === "busy" && state.what === "upload" ? texts.uploading : texts.upload}
           </button>

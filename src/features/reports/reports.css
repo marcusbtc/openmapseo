@@ -3,34 +3,32 @@
 .oml-page .cx-report-text { gap: var(--space-1); flex: 1 1 220px; }
 .oml-page .cx-report-list { margin: 0; padding: 0; list-style: none; }
 
-.oml-page table.oml-t tr:last-child td { border-bottom: 0; }
-
-.oml-page .cx-report-form-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }
+.oml-page .cx-report-form-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); }
 .oml-page fieldset.oml-lb > legend { padding: 0; margin-bottom: var(--space-1-5); }
 .oml-page .cx-report-form-two:has(.cx-report-options) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .oml-page .cx-report-options { width: max-content; max-width: 100%; }
 .oml-page .cx-report-option { position: relative; display: inline-flex; }
 .oml-page .cx-report-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .oml-page .cx-report-option span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-3-5); border-radius: var(--radius-sm); font-size: var(--text-base); font-weight: 400; color: var(--oml-t2); }
-.oml-page .cx-report-option input:checked + span { background: var(--oml-card); color: var(--oml-ink); font-weight: 500; }
+.oml-page .cx-report-option input:checked + span { background: var(--oml-card); color: var(--oml-ink); font-weight: 500; box-shadow: inset 0 0 0 1px var(--oml-line); }
 .oml-page .cx-report-option input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.oml-page .cx-report-mark { display: flex; align-items: flex-start; gap: var(--space-2-5); font-size: var(--text-base); color: var(--oml-ink); cursor: pointer; }
+.oml-page .cx-report-mark { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--text-base); color: var(--oml-ink); cursor: pointer; }
 .oml-page .cx-report-mark input { width: 18px; height: 18px; margin: var(--space-0-5) 0 0; flex: none; accent-color: var(--oml-ink); }
 .oml-page .cx-report-error { font-weight: 500; }
 .oml-page .cx-report-reply { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-.oml-page .cx-tool-marks .cx-engine-pill { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-2) var(--space-3-5); border: 1px solid var(--oml-line-2); border-radius: var(--radius-sm); background: var(--oml-card); font-size: var(--text-sm); font-weight: 500; color: var(--oml-t2); cursor: pointer; user-select: none; transition: border-color var(--duration-short) var(--curve), background-color var(--duration-short) var(--curve), color var(--duration-short) var(--curve), box-shadow 160ms var(--oml-ease-out), transform 140ms var(--oml-ease-out); }
-.oml-page .cx-tool-marks .cx-engine-pill:hover { border-color: var(--color-navy); color: var(--oml-ink); transform: translateY(-1px); box-shadow: var(--oml-shadow-sm); }
+.oml-page .cx-tool-marks .cx-engine-pill { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: var(--space-2) var(--space-3-5); border: 1px solid var(--oml-line-2); border-radius: var(--radius-control); background: var(--oml-card); font-size: var(--text-sm); font-weight: 500; color: var(--oml-t2); cursor: pointer; user-select: none; transition: border-color var(--duration-short) var(--curve), background-color var(--duration-short) var(--curve), color var(--duration-short) var(--curve), box-shadow 160ms var(--oml-ease-out), transform 140ms var(--oml-ease-out); }
+.oml-page .cx-tool-marks .cx-engine-pill:hover { border-color: var(--oml-line-3); color: var(--oml-ink); transform: translateY(-1px); box-shadow: var(--oml-shadow-sm); }
 .oml-page .cx-tool-marks .cx-engine-pill:active { transform: scale(0.98); }
 .oml-page .cx-tool-marks .cx-engine-pill svg { flex: none; color: var(--oml-t3); transition: color var(--duration-short) var(--curve); }
 .oml-page .cx-tool-marks .cx-engine-pill:hover svg { color: var(--color-navy); }
 .oml-page .cx-tool-marks .cx-engine-pill input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--color-navy); }
-.oml-page .cx-tool-marks .cx-engine-pill[data-checked="true"] { border-color: var(--color-navy); background: var(--color-accent-soft); color: var(--color-navy); }
+.oml-page .cx-tool-marks .cx-engine-pill[data-checked="true"] { border-color: var(--color-navy); background: var(--color-accent-soft); color: var(--color-navy); box-shadow: inset 0 0 0 1px var(--color-navy); }
 .oml-page .cx-tool-marks .cx-engine-pill[data-checked="true"] svg { color: var(--color-navy); }
 .oml-page .cx-tool-marks .cx-engine-pill:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 @media (max-width: 640px) {
   .oml-page .cx-report-option span { min-height: 44px; }
   .oml-page .cx-report-mark { padding: var(--space-3) 0; }
-  .oml-page .cx-tool-marks .cx-engine-pill { min-height: 44px; padding: var(--space-2-5) var(--space-3-5); }
+  .oml-page .cx-tool-marks .cx-engine-pill { min-height: 44px; }
 }

@@ -22,7 +22,7 @@ export function LeadsSearchForm({ setup, leads, errorId }: { setup: LeadsSetup; 
 
   return (
     <form
-      className="oml-card cx-leads-form"
+      className="oml-card"
       aria-label={t("search")}
       onSubmit={(e) => {
         e.preventDefault();

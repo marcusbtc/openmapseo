@@ -10,7 +10,7 @@ export async function PlanCard({ plan }: { plan: OpenPlan }) {
   const t = (await getTranslations("onboarding")) as unknown as QuizTranslate;
   const next = plan.steps.findIndex((step) => !step.done);
   return (
-    <section className="oml-card in-plan" aria-labelledby="in-plan-h">
+    <section className="oml-card oml-compact" aria-labelledby="in-plan-h">
       <div className="oml-row in-plan-head">
         <h2 id="in-plan-h" className="oml-h2 oml-section-title">
           <span className="oml-section-icon" aria-hidden="true">
@@ -30,7 +30,7 @@ export async function PlanCard({ plan }: { plan: OpenPlan }) {
           </form>
         </span>
       </div>
-      <ol className="in-steps-list">
+      <ol>
         {plan.steps.map((step, i) => {
           const title = t(step.titleKey, step.values);
           return (

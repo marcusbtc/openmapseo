@@ -25,7 +25,7 @@ function Progress({ points, origin, locale, t }: { points: readonly ChartPoint[]
   const delta = last.score - first.score;
   return (
     <section className="oml-card" aria-labelledby="saude-evolucao-titulo" data-health="history">
-      <div className="oml-sp health-head">
+      <div className="oml-row oml-sp">
         <h2 className="oml-h2 oml-section-title" id="saude-evolucao-titulo">
           <span className="oml-section-icon" aria-hidden="true">
             <TrendingUp size={15} strokeWidth={1.8} />

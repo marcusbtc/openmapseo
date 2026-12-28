@@ -1,8 +1,8 @@
 
 
 .ap .ap-tabs { width: fit-content; max-width: 100%; }
+.ap legend { margin-bottom: var(--space-1-5); padding: 0; }
 
 .ap .cx-post-window { width: min(880px, calc(100vw - 32px)); padding: 0; }
-.ap .cx-post-window .cx-post-board { max-width: none; border: 0; border-radius: 0; background: transparent; }
 .ap .cx-post-window .cx-post-preview-stage { background: var(--mist-200); }
 

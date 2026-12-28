@@ -105,10 +105,12 @@ export async function AiGridResult({ run, engine, business, day }: { run: AiGrid
       </div>
       {summary.competitors.length ? (
         <section className="oml-card" aria-labelledby="ai-grid-voice" data-ai="grid-voice">
-          <h2 id="ai-grid-voice" className="oml-h3">
-            {t("voiceTitle")}
-          </h2>
-          <p className="oml-s">{t("voiceLede")}</p>
+          <div className="gr-who-head">
+            <h2 id="ai-grid-voice" className="oml-h3">
+              {t("voiceTitle")}
+            </h2>
+            <p className="oml-s">{t("voiceLede")}</p>
+          </div>
           <div className="oml-t-scroll" role="region" aria-label={t("voiceTitle")} tabIndex={0}>
             <table className="oml-t">
               <thead>

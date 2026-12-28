@@ -101,7 +101,7 @@ export function AiImagePanel({ profileId, setup, current, disabled, errorText, o
           <span>{t("logo")}</span>
         </label>
       ) : null}
-      <div className="oml-row ap-ai-actions">
+      <div className="oml-row ap-actions">
         <button type="button" className="oml-btn2" disabled={blocked || !ready} aria-busy={pending} onClick={generate} data-ai-image-generate="">
           {pending ? t("generating") : t(made.length ? "retry" : "generate", { credits: price })}
         </button>

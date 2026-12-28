@@ -49,7 +49,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
 
   if (!connection) {
     return (
-      <div className="oml-page biz-oml-page">
+      <div className="oml-page">
         {top}
         <section className="oml-empty" aria-labelledby="emp-sem-conexao" data-businesses="no-connection">
           <h2 className="oml-h3" id="emp-sem-conexao">
@@ -70,7 +70,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
 
   if (expired) {
     return (
-      <div className="oml-page biz-oml-page">
+      <div className="oml-page">
         {top}
         <section className="oml-empty" aria-labelledby="emp-expirado" data-businesses="expired">
           <h2 className="oml-h3" id="emp-expirado">
@@ -91,7 +91,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
   if (list.locations.length === 0) {
     const readWithoutErrors = !!view.listedAt && !view.listError && view.accounts.every((a) => !a.error);
     return (
-      <div className="oml-page biz-oml-page">
+      <div className="oml-page">
         {top}
         {readWithoutErrors ? (
           <section className="oml-empty" aria-labelledby="emp-vazio" data-businesses="empty">
@@ -107,7 +107,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: P
   }
 
   return (
-    <div className="oml-page biz-oml-page">
+    <div className="oml-page">
       {top}
       <section className="biz-oml-body" id={LIST_ID} aria-label={t("title")}>
         <BusinessPicker

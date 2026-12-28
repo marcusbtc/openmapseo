@@ -35,9 +35,8 @@ export function GridEmpty({
 }) {
   return (
     <div className="oml-page gr" lang={lang}>
-      <PageHeader title={texts.title} />
+      <PageHeader title={texts.title}>{business}</PageHeader>
       {tabs}
-      {business}
       {notice}
     </div>
   );
@@ -138,7 +137,6 @@ export function GridScreen({
   return (
     <div className="oml-page gr" lang={lang}>
       <PageHeader
-        className="oml-head-top"
         title={texts.title}
         lede={
           <span className="gr-about">
@@ -152,6 +150,7 @@ export function GridScreen({
           </span>
         }
       >
+        {business}
         {form ?? (
           <form className="gr-form" method="get" action="/app/grid">
             <label className="oml-lb gr-field gr-field--keyword">
@@ -191,7 +190,6 @@ export function GridScreen({
       </PageHeader>
 
       {tabs}
-      {business}
       {notice}
 
       <div className="gr-body">

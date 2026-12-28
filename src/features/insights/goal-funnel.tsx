@@ -56,7 +56,7 @@ export function GoalFunnel({ view, meta }: { view: InsightsView; meta: Meta }) {
 
   return (
     <div className="ins-funnel-block" role="group" aria-labelledby="ins-funil">
-      <div className="oml-sp ins-head ins-head--top">
+      <div className="oml-row oml-sp ins-head--top">
         <div className="ins-top">
           <h3 id="ins-funil" className="oml-s">
             {t("funnelTitle", { goal: meta })}
@@ -77,7 +77,7 @@ export function GoalFunnel({ view, meta }: { view: InsightsView; meta: Meta }) {
       <Funnel stages={stages} language={language} aria={t("funnelAria", { steps: stages.map((e) => `${e.label}: ${n(e.value)}`).join(", ") })} />
       <dl className="ins-stages">
         {stages.map((e, ix) => (
-          <div key={e.key} className="ins-stage-card">
+          <div key={e.key} className="oml-soft oml-compact ins-stage-card">
             <dt>
               <i className={`ins-swatch ins-stage--${ix === stages.length - 1 ? "meta" : ix}`} aria-hidden="true" />
               {e.label}

@@ -34,7 +34,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
   }
 
   return (
-    <section className="oml-card ma-list" aria-labelledby="ma-preferences">
+    <section className="oml-card oml-compact ma-list" aria-labelledby="ma-preferences">
       <h2 id="ma-preferences" className="oml-h2">
         {t("preferences")}
       </h2>

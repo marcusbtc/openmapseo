@@ -31,7 +31,7 @@ function GuideSteps({ item, products, titleId }: { item: OfferItem; products: Pr
   const common = useTranslations("app.ofertas");
   const { busy, error, mark, edit, closeGuide } = products;
   return (
-    <div className="shelf-form">
+    <div className="oml-form">
       <header className="shelf-dialog-top">
         <div>
           <h2 className="oml-h2 oml-h2-lg" id={titleId}>

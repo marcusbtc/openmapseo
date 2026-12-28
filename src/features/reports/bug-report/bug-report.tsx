@@ -81,7 +81,7 @@ function Form({ email, details, origin, lockout, again }: BugReportProps & { aga
         choose(firstImage(e.dataTransfer.files));
       }}
     >
-      <div className="oml-card bug-fields">
+      <div className="oml-card">
         <label className="oml-lb">
           {t("whatLabel")}
           <textarea className="oml-in" name="oQue" rows={5} required minLength={MIN_TEXT} maxLength={MAX_TEXT} placeholder={t("whatPlaceholder")} value={what} onChange={(e) => setWhat(e.target.value)} />
