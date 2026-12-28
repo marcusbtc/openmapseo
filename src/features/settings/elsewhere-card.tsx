@@ -2,6 +2,7 @@ import { ChevronRight, Palette, Plug, UserRound, Users, type LucideIcon } from "
 import { getTranslations } from "next-intl/server";
 
 import Link from "@/ui/app/link";
+import { OpenOnly } from "@/ui/app/opens";
 
 export async function ElsewhereCard({ people }: { people: number }) {
   const t = await getTranslations("app.telas.settings");
@@ -19,18 +20,20 @@ export async function ElsewhereCard({ people }: { people: number }) {
       </h2>
       <ul className="set-links">
         {screens.map(({ href, Icon, name, about }) => (
-          <li key={href}>
-            <Link href={href} className="set-link">
-              <span className="set-link-icon">
-                <Icon size={20} aria-hidden="true" />
-              </span>
-              <span className="set-link-text">
-                <strong>{name}</strong>
-                <span>{about}</span>
-              </span>
-              <ChevronRight size={16} aria-hidden="true" />
-            </Link>
-          </li>
+          <OpenOnly key={href} to={href}>
+            <li>
+              <Link href={href} className="set-link">
+                <span className="set-link-icon">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <span className="set-link-text">
+                  <strong>{name}</strong>
+                  <span>{about}</span>
+                </span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </Link>
+            </li>
+          </OpenOnly>
         ))}
       </ul>
     </section>

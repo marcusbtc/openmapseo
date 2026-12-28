@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { PageHeader } from "@/ui/app/page-header";
 
 import type { BoardSetup } from "./list-setup";
@@ -14,6 +15,7 @@ export function NoList({ setup, missing }: { setup: BoardSetup; missing: boolean
   return (
     <>
       <PageHeader title={t("title")} lede={t("lede")}>
+        <BusinessSelect />
         {lists.length ? <ListSwitcher lists={lists} openId={null} onNew={null} /> : null}
       </PageHeader>
       {missing ? (

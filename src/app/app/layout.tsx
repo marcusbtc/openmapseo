@@ -21,6 +21,7 @@ import { parseLocale } from "@/platform/i18n/locale";
 import { freshHostedState } from "@/platform/hosted/account";
 import { HOSTED_SERVICES, usesHosted } from "@/platform/hosted/state";
 
+import { RoleProvider } from "@/ui/app/opens";
 import { WriterProvider } from "@/ui/app/writer";
 import { context } from "@/platform/app-context";
 import "@/ui/styles/app.css";
@@ -93,6 +94,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <ClientTexts locale={parseLocale(locale)}>
     <BillingProvider on={isBillingOn()} hosted={HOSTED_SERVICES.filter(usesHosted)}>
     <BusinessProvider businesses={businesses} saved={chosen?.state === "found" ? chosen.business.id : null}>
+    <RoleProvider role={role}>
     <WriterProvider canWrite={can(role, "escrever")}>
     <div className="app cx">
       <a className="cx-skip oml-btn" href="#content">
@@ -109,6 +111,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <MobileTabs />
     </div>
     </WriterProvider>
+    </RoleProvider>
     </BusinessProvider>
     </BillingProvider>
     </ClientTexts>

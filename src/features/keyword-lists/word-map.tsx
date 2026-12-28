@@ -11,6 +11,7 @@ import { MapStage } from "@/features/home/map-stage";
 import { stageOf, type StageArea } from "@/features/home/street-map";
 import { foldKey } from "@/features/keywords/types";
 import Link from "@/ui/app/link";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 
 import { intentOf } from "./cluster";
 import type { ListSetup } from "./list-setup";
@@ -121,9 +122,11 @@ function UnmeasuredWord({ item, setup, reading }: { item: KeywordItem; setup: Li
       <Facts item={item} setup={setup} average={null} />
       <div className="db-panel-end">
         {!businessId ? (
-          <Link className="oml-btn" href="/app/connections/businesses">
-            {dashboard("startChoose")}
-          </Link>
+          <OpenOnly to="/app/connections/businesses" instead={<AskManager className="db-panel-text" />}>
+            <Link className="oml-btn" href="/app/connections/businesses">
+              {dashboard("startChoose")}
+            </Link>
+          </OpenOnly>
         ) : canWrite ? (
           <Measure setup={setup} reading={reading} />
         ) : (

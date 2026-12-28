@@ -91,10 +91,11 @@ export async function AuthorizeScreen({ search }: { search: Search }) {
   const busy = search.busy === "1";
   const request = busy ? null : await consentRequest(search);
   if (!request) {
+    const visitor = busy ? null : await signedInPerson();
     return (
       <OAuthFrame texts={frame}>
         <OAuthMessage title={t(busy ? "busy.title" : "invalid.title")} lede={t(busy ? "busy.lede" : "invalid.lede")}>
-          {busy ? null : (
+          {busy || visitor?.mayConnect === false ? null : (
             <Link className="oml-btn" href="/app/connections">
               {t("invalid.next")}
             </Link>

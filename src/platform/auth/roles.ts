@@ -29,6 +29,7 @@ const ROUTES: Array<{ prefix: string; permission: Permission }> = [
   { prefix: "/app/connections", permission: "gerirConta" },
   { prefix: "/app/alerts", permission: "gerirConta" },
   { prefix: "/app/credits", permission: "gerirConta" },
+  { prefix: "/api/app/connect", permission: "gerirConta" },
 ];
 
 export function routePermission(path: string): Permission | null {

@@ -5,6 +5,7 @@ import { useRef } from "react";
 
 import { BusinessSelect } from "@/features/businesses/business-select";
 import Link from "@/ui/app/link";
+import { useCanOpen } from "@/ui/app/opens";
 import { PageHeader } from "@/ui/app/page-header";
 import { WriterOnly } from "@/ui/app/writer";
 
@@ -28,7 +29,8 @@ export function PostCalendar({ imageAi = null, profiles = [], calendarView = "mo
   const fill = useRef<HTMLDialogElement>(null);
   const { view, schedule, post, empty, savedZone, statusFor, error, notice, setNotice, goTo } = calendar;
   const writing = view === "escrever";
-  const overview = postsOverview({ posts: schedule.posts, statusFor, today, connected });
+  const mayConnect = useCanOpen()("/app/connections");
+  const overview = postsOverview({ posts: schedule.posts, statusFor, today, connected: connected || !mayConnect });
   const openFill = () => fill.current?.showModal();
 
   return (

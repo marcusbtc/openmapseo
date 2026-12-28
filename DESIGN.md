@@ -195,6 +195,7 @@ A member of the team with the role of reader opens every screen and changes noth
 - Wrap a button or a form that writes in `WriterOnly` from `src/ui/app/writer.tsx`, or read `useCanWrite()` inside a component.
 - When the whole tool is a form, pass `instead={<ViewOnlyNote />}`. The note says why the tool is missing and whom to ask.
 - Keep what they can read: results, history, downloads and links to other screens. A link that says "Reply" says "See it" for them.
+- A link to a screen that the role cannot open is a trap too: Connections, Team, Brand, Clients, Alerts and Credits. Wrap it in `OpenOnly` from `src/ui/app/opens.tsx`, with `instead={<AskManager />}` when the person needs that step, or read `useCanOpen()` and pick the next step that they can do. `src/ui/app/opens.test.tsx` finds a file that forgets it.
 - The top bar says "View only" on every screen. `src/features/shell/view-only.test.tsx` renders the screens as a reader. Add yours there.
 
 ## With a keyboard, a screen reader or a big zoom
@@ -455,7 +456,7 @@ The report is what the client opens at `/report/[token]`, as a PDF and in the em
 - The only pear button is the next step, in this order: write the first post, connect Google, see what stopped, review the next draft, fill the empty weeks, write another.
 - "Create with AI" holds one tile for each way to create. The tiles share the row, so a new way is one more tile.
 - In the calendar the color is the status of the post: dashed for a draft, navy for scheduled, green for published, red for failed. The icon and tint of a picture without a photo are the type of the post.
-- The month, the week, the day and the list are views of the same calendar, never shown twice. On phones the month shows a bar for each post and the list below it.
+- The month, the week, the day and the list are views of the same calendar, never shown twice. On phones the month shows a bar for each post and the list below it, and the whole day is one link to its day view, at least 44px wide.
 
 ## New screens (Open Map SEO, December 2026)
 

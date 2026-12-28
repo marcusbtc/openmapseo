@@ -1,4 +1,5 @@
 import Link from "@/ui/app/link";
+import { AskManager, OpenOnly } from "@/ui/app/opens";
 import { getLocale, getTranslations } from "next-intl/server";
 import { randomUUID } from "node:crypto";
 
@@ -229,9 +230,11 @@ export async function InboxScreen({ sp, access }: { sp: InboxSearch; access: Inb
       {profiles.length === 0 ? (
         <section className="oml-empty">
           <p className="oml-p">{t("emptyProfiles")}</p>
-          <Link className="oml-btn" href="/app/connections/businesses">
-            {t("connectProfiles")}
-          </Link>
+          <OpenOnly to="/app/connections/businesses" instead={<AskManager className="oml-s" />}>
+            <Link className="oml-btn" href="/app/connections/businesses">
+              {t("connectProfiles")}
+            </Link>
+          </OpenOnly>
         </section>
       ) : (
         <>

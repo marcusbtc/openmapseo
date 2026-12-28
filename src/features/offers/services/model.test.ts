@@ -20,6 +20,7 @@ describe("next step of the services screen", () => {
   it("asks for the connection only once there is a service to compare", () => {
     assert.equal(nextServiceStep([], "disconnected"), "add");
     assert.equal(nextServiceStep([item("a")], "disconnected"), "connect");
+    assert.equal(nextServiceStep([item("a")], "disconnected", false), "add");
     assert.equal(nextServiceStep([item("a")], "dropped"), "reconnect");
     assert.equal(nextServiceStep([item("a")], "unlinked"), "link");
     assert.equal(nextServiceStep([item("a")], "sample"), "add");

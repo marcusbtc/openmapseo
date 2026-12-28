@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
+import { BusinessSelect } from "@/features/businesses/business-select";
 import { DEFAULT_SIZE } from "@/features/grid/model";
 import { DEFAULT_SPACING, spacingKm } from "@/features/grid/lattice";
 import { useMapReading } from "@/features/home/use-map-reading";
@@ -29,6 +30,7 @@ export function ListScreen({ setup }: { setup: ListSetup }) {
   return (
     <div className="kl-screen" data-keyword-list={list.id}>
       <PageHeader title={t("title")} lede={<Summary setup={setup} />}>
+        <BusinessSelect />
         <ListSwitcher lists={lists} openId={list.id} onNew={canWrite ? () => setPanel("new") : null} />
         {canWrite && list.items.length ? (
           <button type="button" className="oml-btn2" aria-expanded={panel === "add"} onClick={() => togglePanel("add")} data-keyword-list-open-add="">

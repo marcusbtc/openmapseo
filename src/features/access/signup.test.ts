@@ -77,12 +77,14 @@ describe("Google sign-in screens", () => {
     for (const name of ["en", "pt-BR", "es"]) assert.deepEqual(Object.keys(catalog(name).acesso.googleError).sort(), [...codes].sort(), name);
   });
 
-  it("the access pages offer Continue with Google and no password, and only login and sign-up offer email", () => {
+  it("the access pages offer Continue with Google and no password, and login, sign-up and an invitation offer email", () => {
     for (const page of ["app/login/page.tsx", "app/signup/page.tsx", "app/setup/page.tsx", "app/invite/[token]/page.tsx"]) {
       const source = read(page);
       assert.match(source, /<GoogleSignIn intent=/, page);
       assert.doesNotMatch(source, /type="password"|name="senha"|name="email"/, page);
     }
+    assert.match(read("app/invite/[token]/page.tsx"), /<EmailSection locale=\{[^}]+\} invite=\{\{ email: invite\.email, token \}\}/);
+    assert.doesNotMatch(read("app/setup/page.tsx"), /<EmailSection/);
     const signup = read("app/signup/page.tsx");
     assert.match(signup, /if \(!signupOpen\(\)\) redirect\(localizedPath\("\/login", locale\)\)/);
     for (const page of ["app/login/page.tsx", "app/signup/page.tsx"]) {

@@ -25,7 +25,7 @@ import "@/ui/app/reviews-posts.css";
 import { BUSINESS_PARAM } from "@/ui/app/business-address";
 import { businessScreen } from "@/features/businesses/business-screen";
 import { BusinessSelect } from "@/features/businesses/business-select";
-import { ConnectGoogle, ReviewsWithoutBusiness } from "@/features/reviews/connect-google";
+import { errorBesideGap, googleGap, GoogleGapNotice, ReviewsWithoutBusiness } from "@/features/reviews/connect-google";
 import { ReviewTabs } from "@/features/reviews/tabs";
 import { reviewsOf } from "@/features/reviews/review-scope";
 import { queuedCount } from "@/features/reviews/inbox/inbox-store";
@@ -73,8 +73,8 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
     knownRatingOf(ctx.accountId, business.id),
     latestSentiments(ctx.accountId, business.id),
   ]);
-  const notLinked = google.type === "conectado" && business.googleLocation === null;
-  const errorCode = errorKey(firstValue(sp.erro));
+  const gap = googleGap(google, business.googleLocation);
+  const errorCode = errorBesideGap(errorKey(firstValue(sp.erro)), gap);
   const fetched = fetchedCount(sp);
   const error = errorCode ? t(errorCode) : null;
   const starLabel = (n: number) => t("stars", { n });
@@ -87,13 +87,9 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const shown = list.slice(0, shownOf(sp));
   const back = hrefOf(sp, {});
   const none = state.avaliacoes.length === 0;
-  const canReply = google.type === "conectado" && !notLinked;
+  const canReply = gap === null;
   const fetchLook = canReply && summary.waiting > 0 ? "oml-btn2" : "oml-btn";
-  const source = notLinked ? (
-    <Link className="oml-btn" href="/app/connections">
-      {t("openConnections")}
-    </Link>
-  ) : google.type === "conectado" ? (
+  const fetchReviews = canReply ? (
     <WriterOnly>
       <ActionForm action={searchGoogleAction}>
         <input type="hidden" name="volta" value={back} />
@@ -103,22 +99,17 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         </PendingButton>
       </ActionForm>
     </WriterOnly>
-  ) : (
-    <WriterOnly>
-      <ConnectGoogle google={google} t={t} />
-    </WriterOnly>
-  );
+  ) : null;
 
   return (
     <div className="oml-page ap">
       <PageHeader title={t("title")} lede={t("lede")}>
         <BusinessSelect />
-        {none ? null : source}
+        {none ? null : fetchReviews}
       </PageHeader>
       <ReviewTabs current="profile" queued={queued} />
       <CleanAddress params={SAID_ONCE} />
-      {google.type === "caiu" ? <p className="oml-notice" data-tone="warn">{t("googleDropped")}</p> : null}
-      {notLinked && !none ? <p className="oml-notice">{t("notLinked", { name: business.name })}</p> : null}
+      {gap ? <GoogleGapNotice gap={gap} google={google} name={business.name} alone={none} t={t} /> : null}
       {fetched !== null ? (
         <p className="oml-notice" data-tone="ok" role="status">
           {t("fetchDone", { n: fetched })}
@@ -129,12 +120,13 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
           {error}
         </p>
       ) : null}
-      {none ? (
+      {none && canReply ? (
         <section className="oml-empty">
-          <p className="oml-p">{notLinked ? t("notLinked", { name: business.name }) : google.type === "conectado" ? t("emptyConnected") : t("emptyDisconnected")}</p>
-          {source}
+          <p className="oml-p">{t("emptyConnected")}</p>
+          {fetchReviews}
         </section>
-      ) : (
+      ) : null}
+      {none ? null : (
         <ReviewsOverview summary={summary} own={own} themes={sentiments.own?.status === "ready" ? sentiments.own.themes : []} sp={sp} main={canReply} t={t} themeT={themeT as unknown as Translate} locale={locale} />
       )}
       <ReviewGoalSection accountId={ctx.accountId} profileId={business.id} />

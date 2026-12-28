@@ -24,12 +24,13 @@ function ledeOf(dashboard: Dashboard, connected: boolean) {
 export type BusinessHomeProps = { accountId: string; business: DashboardBusiness; greeting: string; actions: ReactNode; plan: ReactNode; now: Date };
 
 export async function BusinessHome({ accountId, business, greeting, actions, plan, now }: BusinessHomeProps) {
-  const [t, home, dashboard, write, schedule] = await Promise.all([
+  const [t, home, dashboard, write, schedule, connect] = await Promise.all([
     getTranslations("app.dashboard"),
     readAccountHome(accountId, { id: { in: [business.id] } }),
     readDashboard(accountId, business),
     hasPermission("escrever"),
     canSchedule(),
+    hasPermission("gerirConta"),
   ]);
   const profile = home.profiles[0];
   if (!profile) return null;
@@ -42,7 +43,7 @@ export async function BusinessHome({ accountId, business, greeting, actions, pla
       <PageHeader title={greeting} lede={t(ledeOf(dashboard, connected), { name: profile.name })}>
         {actions}
       </PageHeader>
-      <BusinessDashboard profile={profile} dashboard={dashboard} steps={steps} connectHref={connectHref} balance={home.balance} rights={{ write, schedule }} now={now} />
+      <BusinessDashboard profile={profile} dashboard={dashboard} steps={steps} connectHref={connectHref} balance={home.balance} rights={{ write, schedule, connect }} now={now} />
       {plan}
     </div>
   );

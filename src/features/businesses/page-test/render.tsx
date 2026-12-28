@@ -5,7 +5,9 @@ import { PathnameContext, SearchParamsContext } from "next/dist/shared/lib/hooks
 import type { ReactNode } from "react";
 import { renderToPipeableStream } from "react-dom/server";
 
+import type { TeamRole } from "@/platform/auth/roles";
 import type { MenuBusiness } from "@/ui/app/business-context";
+import { RoleProvider } from "@/ui/app/opens";
 import { BusinessProvider } from "@/features/businesses/current-business";
 
 import { messages } from "./intl-stub";
@@ -32,7 +34,7 @@ function toHtml(tree: ReactNode): Promise<string> {
   });
 }
 
-export async function openPage(page: PageModule, address: string, businesses: MenuBusiness[], params: Record<string, string> = {}): Promise<string> {
+export async function openPage(page: PageModule, address: string, businesses: MenuBusiness[], params: Record<string, string> = {}, role: TeamRole = "dono"): Promise<string> {
   const url = new URL(address, "https://example.com");
   const content = await page.default({ params: Promise.resolve(params), searchParams: Promise.resolve(Object.fromEntries(url.searchParams)) });
   return toHtml(
@@ -41,7 +43,7 @@ export async function openPage(page: PageModule, address: string, businesses: Me
         <SearchParamsContext value={url.searchParams}>
           <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
             <BusinessProvider businesses={businesses} saved={null}>
-              {content}
+              <RoleProvider role={role}>{content}</RoleProvider>
             </BusinessProvider>
           </NextIntlClientProvider>
         </SearchParamsContext>
