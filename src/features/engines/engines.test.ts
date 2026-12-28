@@ -172,6 +172,18 @@ describe("billing flow", () => {
     assert.equal(await advance("outra-conta", id, m.deps), null);
   });
 
+  it("an analysis that stopped before the provider took the job ends after the time limit, with the credits back", async () => {
+    const w = world(100, {});
+    w.deps.call = () => new Promise(() => {});
+    void start({ accountId: "c", motor: "avaliacoes", alvo: PLACE, chave: "stopped", confirmedCost: engineCost("avaliacoes", PLACE) }, w.deps);
+    await new Promise((resolve) => setImmediate(resolve));
+    const [{ id }] = w.entries;
+    assert.equal((await advance("c", id, w.deps))?.status, "rodando");
+    w.clock.now = new Date(w.clock.now.getTime() + 3 * 3_600_000 + 1);
+    assert.equal((await advance("c", id, w.deps))?.status, "falhou");
+    assert.equal(w.balance(), 100);
+  });
+
   it("a task that comes back with an error refunds the credits", async () => {
     const m = world(50, {
       "my_business_updates/task_post": posted("tarefa-postagens-1"),
