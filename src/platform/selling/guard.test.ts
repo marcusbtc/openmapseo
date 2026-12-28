@@ -19,6 +19,7 @@ const GUARD_HOMES: Record<string, string> = {
   canViewProfile: "features/team/scope.ts",
   requirePermission: "features/team/scope.ts",
   businessForAction: "features/businesses/scoped-business.ts",
+  businessOrNoneForAction: "features/businesses/scoped-business.ts",
   userIsAdmin: "features/admin/admin-access.ts",
   blockUnlessAdmin: "features/admin/admin-access.ts",
   requireAccountOwner: "features/connections/owner-guard.ts",
