@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { builtProviderMismatch, databaseUrl, providerOf } from "../src/platform/db/database-url.mjs";
+import { deleteOrphanRows } from "./orphan-rows.mjs";
 import { readBaseSchema } from "./prisma-schema.mjs";
 import { migrateStoredJson, STORED_JSON_SIGNATURE } from "./stored-json.mjs";
 
@@ -52,6 +53,8 @@ if (hasFlag("--if-needed") && lastSignature === signature && clientExists) proce
 
 console.log(`\n▸ Database: ${provider === "sqlite" ? `local SQLite (${url.replace(/^file:\.\//, "").replace(/^file:/, "")})` : "Postgres"}`);
 if (!hasFlag("--no-generate")) run("npx prisma generate");
+const orphans = await deleteOrphanRows({ url });
+if (orphans > 0) console.log(`Deleted ${orphans} row(s) left behind by deleted accounts.`);
 run("npx prisma db push");
 const rewritten = await migrateStoredJson({ url });
 if (rewritten > 0) console.log(`Renamed the keys of ${rewritten} stored JSON value(s) to English.`);
