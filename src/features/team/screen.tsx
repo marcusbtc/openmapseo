@@ -2,7 +2,7 @@
 
 import { ArrowRight, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { PageHeader } from "@/ui/app/page-header";
 
@@ -12,6 +12,7 @@ import { EditDialog, InviteDialog, type FormAction } from "./forms";
 import { PeopleList } from "./people-list";
 import { RoleIcon } from "./role-icon";
 import { asksClients, ROLES, type TeamRole } from "@/platform/auth/roles";
+import { useWork } from "@/ui/state/use-work";
 import { firstName, nextStep, type ClientView, type InviteRow, type MemberView } from "./view";
 
 type Actions = {
@@ -100,7 +101,7 @@ export function TeamScreen({ me, members, invites, clients, actions }: { me: str
   const [open, setOpen] = useState<Open>(null);
   const [outcome, setOutcome] = useState<TeamResult>(null);
   const [resending, setResending] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
+  const [, startTransition] = useWork();
   const solo = members.length === 1;
   const step = nextStep(members.filter((m) => asksClients(m.role)), invites, clients);
   const editing = open?.kind === "edit" ? members.find((m) => m.id === open.id) : undefined;

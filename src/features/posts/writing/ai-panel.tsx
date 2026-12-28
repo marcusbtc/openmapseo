@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 
 import { TONES, TOPIC_MAX, WRITING_LANGUAGES, type AiPost, type Tone, type WritingLanguage } from "../ai-writer";
 import { writePostDraftAction } from "../actions";
 import type { PostKind } from "../model";
+import { useWork } from "@/ui/state/use-work";
 
 export function AiPanel({
   profileId,
@@ -32,7 +33,7 @@ export function AiPanel({
   const [language, setLanguage] = useState<WritingLanguage>(defaultLanguage);
   const [tone, setTone] = useState<Tone>("friendly");
   const [message, setMessage] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
 
   function write() {
     setMessage(null);

@@ -3,9 +3,10 @@
 import { WhenBilling } from "@/features/credits/when-billing";
 import { dateFormatter } from "@/platform/i18n/dates";
 import Link from "@/ui/app/link";
+import { useWork } from "@/ui/state/use-work";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 
 import { advanceThemesAction, runCompetitorThemesAction, runOwnThemesAction, type SentimentActionResult } from "./actions";
 import type { SentimentView } from "./run";
@@ -180,7 +181,7 @@ export function ThemesScreen({
 }) {
   const texts = useThemesTexts(profileName);
   const router = useRouter();
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const [result, setResult] = useState<SentimentActionResult | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const when = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });

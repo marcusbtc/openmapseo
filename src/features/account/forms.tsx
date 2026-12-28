@@ -3,9 +3,11 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { deleteAccount, saveProfile, type AccountResult } from "@/features/account/actions";
+import { useWork } from "@/ui/state/use-work";
+import { ActionForm } from "@/ui/state/action-form";
 
 function Notice({ r }: { r: AccountResult | null }) {
   if (!r) return null;
@@ -22,9 +24,10 @@ export function ProfileForm({ nome, email }: { nome: string; email: string }) {
   const ts = useTranslations("app.telas.settings");
   const router = useRouter();
   const [r, setR] = useState<AccountResult | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   return (
-    <form
+    <ActionForm
+      keepTyped
       className="st-form"
       aria-label={t("yourData")}
       action={(f) =>
@@ -52,16 +55,17 @@ export function ProfileForm({ nome, email }: { nome: string; email: string }) {
         </button>
         <Notice r={r} />
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
 export function DeleteAccountForm({ dono, plan = false }: { dono: boolean; plan?: boolean }) {
   const t = useTranslations("app.telas.accountForms");
   const [r, setR] = useState<AccountResult | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   return (
-    <form
+    <ActionForm
+      keepTyped
       className="st-form"
       action={(f) =>
         start(async () => {
@@ -89,6 +93,6 @@ export function DeleteAccountForm({ dono, plan = false }: { dono: boolean; plan?
       ) : (
         <p className="oml-s">{t("deleteOwnerOnly")}</p>
       )}
-    </form>
+    </ActionForm>
   );
 }

@@ -1,17 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { buildAllNow } from "../actions";
 import { STATE_ORDER, type NextAction, type SentState } from "./report-list-model";
 import type { ReportLanguage } from "../monthly/report-period";
+import { useAnswer } from "@/ui/state/use-work";
 
 type HeroProps = { month: string; monthFull: string; counts: Record<SentState, number>; next: NextAction | null; language: ReportLanguage; children: ReactNode };
 
 function NextButton({ next, language }: { next: NextAction; language: ReportLanguage }) {
   const t = useTranslations("app.clientReports");
-  const [result, build, building] = useActionState(buildAllNow, null);
+  const [result, build, building] = useAnswer(buildAllNow, null);
   if (next.kind !== "build")
     return (
       <a className="oml-btn" href={next.page} target="_blank" rel="noopener">

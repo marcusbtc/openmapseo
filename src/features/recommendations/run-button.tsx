@@ -1,15 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { runRecommendationsAction } from "./actions";
+import { useWork } from "@/ui/state/use-work";
 
 export type RunButtonTexts = { label: string; running: string; errors: Record<string, string> };
 
 export function RunRecommendations({ profileId, texts }: { profileId: string; texts: RunButtonTexts }) {
   const router = useRouter();
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [error, setError] = useState<string | null>(null);
   const run = () =>
     begin(async () => {

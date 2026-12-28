@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition, type ChangeEvent, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 
 import type { BrandResult } from "./brand-actions";
 import { brandForReport, DEFAULT_COLOR, validColor, type SavedBrand } from "./brand-model";
@@ -11,6 +11,7 @@ import { ReportStage } from "./report-sheet";
 import { SaveLine } from "./save-line";
 import { Switch } from "./switch";
 import { useLogoColors } from "./use-logo-colors";
+import { useWork } from "@/ui/state/use-work";
 
 const NEW_BRAND: SavedBrand = { name: "", logoUrl: null, color: DEFAULT_COLOR, site: null, email: null, phone: null, footer: null, hideOpenMap: false };
 
@@ -21,7 +22,7 @@ export function AgencyEditor({ save, initial, accountName, clientName }: { save:
   const { logo, pick, remove, stored } = useLogo(initial?.logoUrl ?? null);
   const fromLogo = useLogoColors();
   const [result, setResult] = useState<BrandResult | null>(null);
-  const [saving, startSaving] = useTransition();
+  const [saving, startSaving] = useWork();
 
   const change = (part: Partial<SavedBrand>) => {
     setBrand((current) => ({ ...current, ...part }));

@@ -1,13 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { setPrimaryAction } from "@/features/businesses/actions";
+import { useWork } from "@/ui/state/use-work";
 
 export function MakeMain({ businessId, name }: { businessId: string; name: string }) {
   const t = useTranslations("app.business");
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const [failed, setFailed] = useState(false);
   return (
     <>

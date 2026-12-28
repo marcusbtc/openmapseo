@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { withBusiness } from "@/ui/app/business-address";
+import { useWork } from "@/ui/state/use-work";
 
 import { changePostAction } from "../actions";
 import type { WritingLanguage } from "../ai-writer";
@@ -65,7 +66,7 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
   const [notice, setNotice] = useState<string | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   if (base !== initialSchedule) {
     setBase(initialSchedule);
     setSchedule(initialSchedule);
@@ -111,16 +112,19 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
     window.scrollTo({ top: 0 });
   }
 
-  function persist(command: Command) {
-    if (!canStore) return;
+  function persist(command: Command, before: PostSchedule) {
     start(async () => {
       const stored = await changePostAction(command);
       if (stored.error) setError(stored.error);
       router.refresh();
-    });
+    }, () => setSchedule(before));
   }
 
   function applyCommand(command: Command): PostSchedule | null {
+    if (!canStore) {
+      setError(t("unreadable"));
+      return null;
+    }
     const result = apply(schedule, command);
     if (!result.ok) {
       setError(messageOf(result.error));
@@ -128,7 +132,7 @@ export function usePostCalendar({ initialSchedule, canStore, month, today, initi
     }
     setSchedule(result.schedule);
     setError(null);
-    persist(command);
+    persist(command, schedule);
     return result.schedule;
   }
 

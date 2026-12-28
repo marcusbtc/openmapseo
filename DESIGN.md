@@ -168,6 +168,15 @@ A card has a shadow and no border. An inset has a border and no shadow. Nothing 
 - **The text of a table lines up with the title of its card.** `oml-t-scroll` takes care of it.
 - **Every screen has the same width**, so the right edge never moves between two screens.
 
+## Every action answers
+
+A person who presses something must see at once that it was heard, and then what came of it. `src/ui/state/` holds the pieces, and the lint rule `local/answers` fails when a screen goes around them.
+
+- **It is running.** `useWork` replaces `useTransition`, `useAnswer` replaces `useActionState`, and `ActionForm` with `PendingButton` replaces a form that calls an action. A busy button is disabled, has `aria-busy` and turns a ring.
+- **A page is on its way.** Every link of `@/ui/app/link` moves a pear line along the top of the window until the page arrives. It covers a change of screen, of filter and of business.
+- **No answer came.** When the connection drops or the server fails, the screen stays as it was, with what the person typed, and one message says to try again. Pass a second function to the `start` of `useWork` to undo what the screen already showed as done.
+- **A page crashed.** `error.tsx` keeps the menu, says it in one sentence, and offers another try and the way home.
+
 ## Shared pieces
 
 Every signed-in screen is built from these classes. `src/ui/styles/oml.css` imports them from `src/ui/styles/oml/`, one file for each subject. Do not restyle them from a feature stylesheet; add a modifier there instead. A feature stylesheet may place a piece (flex, width, margin, grid cell) only through its own class on the same element, never by selecting the `oml-*` class. `src/ui/styles/design-system.test.ts` fails on a feature rule whose last compound names an `oml-*` class. It also fails when an app stylesheet gives its own class the look of a shared piece (a bordered, filled, padded box; a pear fill; an `*-empty`, `*-notice`, `*-table`, `*-field` or `*-button` class with its own look), and when a `data-*` hook value in the markup is Portuguese.

@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { dismissPlanAction, markToolDoneAction } from "@/features/onboarding/actions";
 import type { QuizTranslate } from "@/features/onboarding/copy";
 import type { OpenPlan } from "@/features/onboarding/open-plan";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
 
 export async function PlanCard({ plan }: { plan: OpenPlan }) {
   const t = (await getTranslations("onboarding")) as unknown as QuizTranslate;
@@ -18,11 +19,11 @@ export async function PlanCard({ plan }: { plan: OpenPlan }) {
           <Link className="oml-btn3 oml-sm" href="/setup/plan">
             {t("home.answers")}
           </Link>
-          <form action={dismissPlanAction}>
-            <button type="submit" className="oml-btn3 oml-sm">
+          <ActionForm action={dismissPlanAction}>
+            <PendingButton className="oml-btn3 oml-sm">
               {t("home.hide")}
-            </button>
-          </form>
+            </PendingButton>
+          </ActionForm>
         </span>
       </div>
       <ol>
@@ -40,11 +41,11 @@ export async function PlanCard({ plan }: { plan: OpenPlan }) {
               {step.done ? null : (
                 <span className="oml-row in-plan-actions">
                   {step.tool === "connect" ? null : (
-                    <form action={markToolDoneAction.bind(null, step.tool)}>
-                      <button type="submit" className="oml-btn3 oml-sm" aria-label={t("home.markDoneLabel", { step: title })}>
+                    <ActionForm action={markToolDoneAction.bind(null, step.tool)}>
+                      <PendingButton className="oml-btn3 oml-sm" aria-label={t("home.markDoneLabel", { step: title })}>
                         {t("home.markDone")}
-                      </button>
-                    </form>
+                      </PendingButton>
+                    </ActionForm>
                   )}
                   <Link className="oml-btn2 oml-sm" href={step.href} aria-label={`${t("open")}: ${title}`}>
                     {t("open")}

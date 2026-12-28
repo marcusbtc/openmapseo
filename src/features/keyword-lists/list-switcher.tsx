@@ -2,16 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
 
 import type { ListLink } from "./list-setup";
+import { useWork } from "@/ui/state/use-work";
 
 const NEW_LIST = "new";
 
 export function ListSwitcher({ lists, openId, onNew }: { lists: ListLink[]; openId: string | null; onNew: (() => void) | null }) {
   const t = useTranslations("app.keywordLists");
   const router = useRouter();
-  const [moving, start] = useTransition();
+  const [moving, start] = useWork();
 
   function choose(value: string) {
     if (value === NEW_LIST) {

@@ -2,7 +2,7 @@
 
 import Link from "@/ui/app/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { withBusiness } from "@/ui/app/business-address";
@@ -15,6 +15,7 @@ import { readPoints } from "@/features/grid/point-stream";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { KeywordSuggestions, type SuggestConfig } from "@/features/keyword-suggestions/chips";
 import { fill } from "@/platform/i18n/fill";
+import { useWork } from "@/ui/state/use-work";
 
 export type { LevelOption, SpacingOption };
 
@@ -81,7 +82,7 @@ export type RunGridProps = {
 export function RunGrid({ profileId, t, keyword: initialKeyword, size: initialSize, spacing: initialSpacing, sizes, spacings, levels, regularText = "", balance, plan, suggest }: RunGridProps) {
   const router = useRouter();
   const [scanning, setScanning] = useState(false);
-  const [opening, open] = useTransition();
+  const [opening, open] = useWork();
   const pending = scanning || opening;
   const [keyword, setKeyword] = useState(initialKeyword);
   const [ownSize, setOwnSize] = useState(initialSize);

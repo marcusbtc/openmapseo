@@ -3,11 +3,12 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { WhenBilling } from "@/features/credits/when-billing";
 import { verifyCitationsAction, type CitationsActionOutcome } from "@/features/citations/actions";
+import { useWork } from "@/ui/state/use-work";
 
 type Notice = { tone: "ok" | "bad"; text: string; topUp?: boolean };
 
@@ -16,7 +17,7 @@ const ERROR_TEXT = { sem_acesso: "errorNoAccess", sem_perfil: "errorNoProfile", 
 export function VerifyNow({ profileId, credits, balance, freeRepeatMinutes, lastCheck }: { profileId: string; credits: number; balance: number; freeRepeatMinutes: number; lastCheck: string | null }) {
   const t = useTranslations("app.citations");
   const router = useRouter();
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [notice, setNotice] = useState<Notice | null>(null);
   const key = useRef<string | null>(null);
 

@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { advanceEngine, startEngine } from "@/features/engines/actions";
+import { useWork } from "@/ui/state/use-work";
 
 export type PanelTexts = {
   run: string;
@@ -31,7 +32,7 @@ function newKey() {
 export function EnginePanel({ engine, params, cost, balance, running, texts, quiet = false }: { engine: string; params: Record<string, string>; cost: number; balance: number; running: string | null; texts: PanelTexts; quiet?: boolean }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>(running ? { type: "rodando", id: running } : { type: "parado" });
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const keyRef = useRef<string | null>(null);
   const swap = (t: string) => t.replace("{n}", String(cost)).replace("{balance}", String(balance));
 

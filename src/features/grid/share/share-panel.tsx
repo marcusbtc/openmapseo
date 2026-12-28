@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { createGridLink, revokeGridLink, type ShareLinkResult } from "./share-actions";
+import { useWork } from "@/ui/state/use-work";
 
 type Notice = { tone: "ok" | "bad"; text: string } | null;
 
@@ -11,7 +12,7 @@ export function GridSharePanel({ gridId, initialUrl, pdfHref }: { gridId: string
   const t = useTranslations("app.gridLink");
   const [url, setUrl] = useState(initialUrl);
   const [notice, setNotice] = useState<Notice>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
 
   const apply = (result: ShareLinkResult, done: string) => {
     if (!result.ok) {

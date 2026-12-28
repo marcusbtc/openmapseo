@@ -2,9 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { withBusiness } from "@/ui/app/business-address";
+import { useWork } from "@/ui/state/use-work";
 
 import { clusterKeywordListAction, deleteKeywordListAction, keywordListVolumeAction, updateKeywordListAction, type ListAnswer } from "./actions";
 
@@ -25,7 +26,7 @@ export function useListEditor(list: { id: string; name: string }, businessId: st
   const t = useTranslations("app.keywordLists");
   const errorText = useListErrors();
   const router = useRouter();
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const [panel, setPanel] = useState<ListPanel | null>(null);
   const [status, setStatus] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
 

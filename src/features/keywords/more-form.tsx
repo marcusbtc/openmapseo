@@ -1,8 +1,8 @@
 import { BUSINESS_PARAM } from "@/ui/app/business-address";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
 
 import { fill, type KeywordTexts } from "./copy";
 import type { SearchFormValues } from "./search-form";
-import { SearchButton } from "./submit";
 import type { RelatedKeywords } from "./types";
 
 export const MORE_FAILURES = ["balance", "provider", "place"] as const;
@@ -45,7 +45,7 @@ export function MoreKeywords({
   const paid = credits > 0;
   if (related) return <Outcome related={related} paid={paid} t={t} nf={nf} />;
   return (
-    <form className="oml-card keywords-more" action={action} aria-label={t.moreTitle} data-keywords-more="offer">
+    <ActionForm className="oml-card keywords-more" action={action} aria-label={t.moreTitle} data-keywords-more="offer">
       {businessId ? <input type="hidden" name={BUSINESS_PARAM} value={businessId} /> : null}
       {SENT_FIELDS.map((name) => (
         <input key={name} type="hidden" name={name} value={values[name]} />
@@ -55,12 +55,14 @@ export function MoreKeywords({
         <p className="oml-p">{t.moreText}</p>
         <p className="oml-s">{paid ? `${t.moreCost} ${fill(t.balance, { balance: nf.format(balance) })}` : t.moreOwnKey}</p>
       </div>
-      <SearchButton label={paid ? fill(t.moreButton, { credits: nf.format(credits) }) : t.moreButtonFree} busy={t.moreSearching} secondary />
+      <PendingButton className="oml-btn2 pk-submit" pendingLabel={t.moreSearching}>
+        {paid ? fill(t.moreButton, { credits: nf.format(credits) }) : t.moreButtonFree}
+      </PendingButton>
       {failure ? (
         <p className="oml-notice keywords-more-failure" data-tone="bad" role="alert">
           {t[FAILURE_TEXT[failure]]}
         </p>
       ) : null}
-    </form>
+    </ActionForm>
   );
 }

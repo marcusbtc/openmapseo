@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { dateFormatter } from "@/platform/i18n/dates";
 import { docsHref } from "@/platform/public-site/links";
+import { useAnswer, useWork } from "@/ui/state/use-work";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useActionState, useState, useTransition } from "react";
+import { useState } from "react";
 
 import { addWebhookAction, deleteWebhookAction, rotateWebhookSecretAction, saveWebhookAction, testWebhookAction, type WebhookActionResult } from "./actions";
 import { EVENT_ATTR, WEBHOOK_EVENTS, WEBHOOK_KINDS, type WebhookEvent, type WebhookKind } from "./events";
@@ -123,7 +124,7 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
   const router = useRouter();
   const [events, setEvents] = useState<WebhookEvent[]>(row.events);
   const [result, setResult] = useState<WebhookActionResult | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const when = dateFormatter(locale, { dateStyle: "medium", timeStyle: "short" });
   const run = (action: () => Promise<WebhookActionResult>) =>
     start(async () => {
@@ -235,13 +236,13 @@ function Endpoint({ row, texts, locale }: { row: Row; texts: WebhookTexts; local
 
 function AddDestination({ texts, canAdd, startKind }: { texts: WebhookTexts; canAdd: boolean; startKind: WebhookKind }) {
   const [kind, setKind] = useState<WebhookKind>(startKind);
-  const [result, submit, pending] = useActionState(addWebhookAction, null);
+  const [result, submit, pending, keepTyped] = useAnswer(addWebhookAction, null);
   return (
     <section className="oml-card" aria-labelledby="wh-add">
       <h2 id="wh-add" className="oml-h2">
         {texts.addTitle}
       </h2>
-      <form action={submit} className="oml-col wh-form">
+      <form action={submit} onReset={keepTyped} className="oml-col wh-form">
         <fieldset className="wh-kinds">
           <legend className="oml-s">{texts.kind}</legend>
           {KIND_ORDER.map((option) => {

@@ -4,11 +4,12 @@ import { WhenBilling } from "@/features/credits/when-billing";
 import { discounted, type Discount } from "@/platform/selling/discount";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { trackRankAction, type TrackActionResult } from "@/features/organic-rank/actions";
 import { DEVICES, clearKeywords, MAX_KEYWORDS, MAX_KEYWORD_LENGTH, COUNTRIES, DEPTH, type Device, type Country } from "@/features/organic-rank/read";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { useWork } from "@/ui/state/use-work";
 
 function newKey(): string {
   return `p${crypto.randomUUID().replace(/-/g, "")}`;
@@ -68,7 +69,7 @@ export function TrackRank({
   const [text, setText] = useState(initialKeywords.join("\n"));
   const [country, setCountry] = useState<Country>(initialCountry);
   const [device, setDevice] = useState<Device>(initialDevice);
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [notice, setNotice] = useState<Notice | null>(null);
   const key = useRef<string | null>(null);
 

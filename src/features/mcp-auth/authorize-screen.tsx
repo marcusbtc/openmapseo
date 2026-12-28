@@ -9,6 +9,7 @@ import { shownScopes } from "@/platform/auth/agents/oauth-scopes";
 import { SIGN_IN_HANDOFF_PATH } from "@/platform/auth/agents/paths";
 import { signedInPerson, type Person } from "./person";
 import { isLocalRedirect, redirectHost } from "@/platform/auth/agents/redirect-uri";
+import { PendingButton } from "@/ui/state/action-form";
 import { agentClient } from "./store";
 import { oauthTexts, type Translate } from "./texts";
 
@@ -19,13 +20,13 @@ function Decision({ signed, t, approve }: { signed: string; t: Translate; approv
     <form className="ma-actions">
       <input type="hidden" name="oauth_query" value={signed} />
       {approve ? (
-        <button type="submit" className="oml-btn" formAction={approveAgent}>
+        <PendingButton className="oml-btn" formAction={approveAgent}>
           {t("consent.approve")}
-        </button>
+        </PendingButton>
       ) : null}
-      <button type="submit" className="oml-btn2" formAction={declineAgent}>
+      <PendingButton className="oml-btn2" formAction={declineAgent}>
         {approve ? t("consent.cancel") : t("role.back")}
-      </button>
+      </PendingButton>
     </form>
   );
 }
