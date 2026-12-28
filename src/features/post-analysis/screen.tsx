@@ -58,7 +58,7 @@ function PostsTitle({ t }: { t: PostTexts }) {
 
 function PostsCard({ children }: { children: ReactNode }) {
   return (
-    <section className="oml-card pa-posts" id={POSTS_ANCHOR} aria-labelledby="pa-posts-title">
+    <section className="oml-card" id={POSTS_ANCHOR} aria-labelledby="pa-posts-title">
       {children}
     </section>
   );

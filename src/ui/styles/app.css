@@ -54,6 +54,11 @@
 
 :where(table) { position: relative; }
 
+.cx-skip { position: fixed; top: var(--space-2); left: var(--space-2); z-index: calc(var(--z-modal) + 1); transform: translateY(-200%); }
+.app .cx-skip:focus { transform: none; }
+.app #content:focus { outline: 0; }
+html:has(.cx) { scroll-padding: calc(52px + var(--space-4)) 0 var(--space-4); }
+
 .cx {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
@@ -355,6 +360,7 @@
 
 .cx-tabs { display: none; }
 @media (max-width: 640px) {
+  html:has(.cx-tabs) { scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
   .cx-tabs {
     --cx-ink-3: var(--navy-600);
     position: fixed;

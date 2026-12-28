@@ -15,7 +15,7 @@ export function MakeMain({ businessId, name }: { businessId: string; name: strin
       <button
         type="button"
         className="oml-btn3 oml-sm"
-        aria-label={t("makeMainOf", { name })}
+        aria-label={`${t("makeMain")}: ${name}`}
         aria-busy={pending}
         disabled={pending}
         onClick={() =>

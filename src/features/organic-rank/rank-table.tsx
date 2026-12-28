@@ -1,6 +1,7 @@
 import { band, change, DEPTH, urlPath, type Point, type RankRow } from "@/features/organic-rank/read";
 import { pageOf } from "@/features/organic-rank/standing";
 import { rowAnchor, type RankTexts } from "@/features/organic-rank/texts";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import { MoveMark } from "./move";
 
@@ -56,7 +57,7 @@ export function RankTable({ rows, t, day, setting }: { rows: RankRow[]; t: RankT
           {setting} · {latest}
         </p>
       </div>
-      <div className="oml-t-scroll" role="region" aria-label={t("tableLabel")} tabIndex={0}>
+      <TableScroll label={t("tableLabel")}>
         <table className="oml-t oml-t-rowhead oml-t-open oml-t-min-xl oml-t-stack">
           <thead>
             <tr>
@@ -134,7 +135,7 @@ export function RankTable({ rows, t, day, setting }: { rows: RankRow[]; t: RankT
             })}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       {rows.some((row) => row.history.length > 1) ? <p className="oml-s rk-words-key">{t("historyNote")}</p> : null}
     </section>
   );

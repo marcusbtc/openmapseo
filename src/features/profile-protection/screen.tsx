@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { PageHeader } from "@/ui/app/page-header";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import { CheckNowButton } from "./controls";
 import type { ProtectionOverview, ProtectionSummary } from "./overview";
@@ -70,7 +71,7 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
         <WhenBilling>
           <p className="oml-s">{t("priceNote", { credits: prices.base, autoCredits: prices.auto })}</p>
         </WhenBilling>
-        <div className="oml-t-scroll" tabIndex={0} role="region" aria-labelledby="pp-table">
+        <TableScroll labelledBy="pp-table">
           <table className="oml-t">
             <thead>
               <tr>
@@ -118,7 +119,7 @@ export function ProtectionScreen({ t, overview, locale, canEdit, balance, prices
               })}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </section>
     </div>
   );

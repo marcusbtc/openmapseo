@@ -1,6 +1,7 @@
 import { apiDate } from "./read";
 import type { AnalysisView, DomainState } from "./store";
 import type { DomainTexts } from "./texts";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 export function AllNumbers({ analysis, number, usd, day, t }: { analysis: AnalysisView; number: Intl.NumberFormat; usd: Intl.NumberFormat; day: Intl.DateTimeFormat; t: DomainTexts }) {
   const organic = analysis.overview?.organic;
@@ -44,7 +45,7 @@ export function EarlierAnalyses({ history, number, day, t }: { history: DomainSt
   return (
     <details className="oml-fold oml-fold-box">
       <summary>{t("historyTitle")}</summary>
-      <div className="oml-t-scroll" role="region" aria-label={t("historyTitle")} tabIndex={0}>
+      <TableScroll label={t("historyTitle")}>
         <table className="oml-t oml-t-min-s oml-t-rowhead oml-t-open oml-t-tabular">
           <thead>
             <tr>
@@ -67,7 +68,7 @@ export function EarlierAnalyses({ history, number, day, t }: { history: DomainSt
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </details>
   );
 }

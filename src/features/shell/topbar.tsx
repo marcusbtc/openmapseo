@@ -67,7 +67,6 @@ export function Topbar({
           type="button"
           className="cx-topbar-search"
           onClick={openCommandPalette}
-          aria-label={t("nav.commandOpen")}
           title={`${t("nav.commandOpen")} (⌘K)`}
         >
           <Search size={16} aria-hidden="true" />
@@ -76,7 +75,7 @@ export function Topbar({
         </button>
 
         {canPurchase ? (
-          <Link href={creditsHref} className="cx-topbar-credits">
+          <Link href={creditsHref} className="cx-topbar-credits" aria-current={pathname === creditsHref ? "page" : undefined}>
             <Coins size={16} aria-hidden="true" />
             <span>{creditsLabel}</span>
           </Link>

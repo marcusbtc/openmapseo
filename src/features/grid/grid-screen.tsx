@@ -195,12 +195,12 @@ export function GridScreen({
       <div className="gr-body">
         <GridMap view={view} texts={texts} lang={lang} />
 
-        <aside className="gr-side">
+        <div className="gr-side">
           <GridNumbers view={view} texts={texts} lang={lang} />
           {repeat}
           {share}
           {previous}
-        </aside>
+        </div>
       </div>
 
       <WhoSection view={view} texts={texts} lang={lang} />

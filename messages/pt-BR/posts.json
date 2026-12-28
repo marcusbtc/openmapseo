@@ -294,7 +294,6 @@
         "inWeeks": "Daqui a {n} semanas",
         "gap": "Nada planejado",
         "more": "{n, plural, one {e mais #} other {e mais #}}",
-        "writeForWeek": "Escrever um post para a semana de {week}",
         "writeForDay": "Escrever um post para {day}",
         "scoreOf": "de {total}",
         "scoreText": "semanas com post publicado ou agendado",

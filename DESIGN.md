@@ -186,6 +186,14 @@ A member of the team with the role of reader opens every screen and changes noth
 - Keep what they can read: results, history, downloads and links to other screens. A link that says "Reply" says "See it" for them.
 - The top bar says "View only" on every screen. `src/features/shell/view-only.test.tsx` renders the screens as a reader. Add yours there.
 
+## With a keyboard, a screen reader or a big zoom
+
+- The first press of Tab on every screen shows "Skip to the content". Without it, 47 presses stand between a person and the page.
+- `scroll-padding` on `html` keeps the thing that has the focus out from under the top bar and the bottom tabs, and an anchor link stops below the bar. Do not add `scroll-margin-top` in a feature.
+- What opens takes the focus, closes with Escape and gives the focus back. A `<dialog>` with `showModal()` does it alone.
+- The name of a button starts with the words on it. Write `aria-label={`${t("edit")}: ${name}`}`, never a different sentence, so a person who speaks to the screen can say what they see.
+- A table goes in `TableScroll`. The arrow keys reach it only when it scrolls.
+
 ## Shared pieces
 
 Every signed-in screen is built from these classes. `src/ui/styles/oml.css` imports them from `src/ui/styles/oml/`, one file for each subject. Do not restyle them from a feature stylesheet; add a modifier there instead. A feature stylesheet may place a piece (flex, width, margin, grid cell) only through its own class on the same element, never by selecting the `oml-*` class. `src/ui/styles/design-system.test.ts` fails on a feature rule whose last compound names an `oml-*` class. It also fails when an app stylesheet gives its own class the look of a shared piece (a bordered, filled, padded box; a pear fill; an `*-empty`, `*-notice`, `*-table`, `*-field` or `*-button` class with its own look), and when a `data-*` hook value in the markup is Portuguese.
@@ -200,7 +208,7 @@ Every signed-in screen is built from these classes. `src/ui/styles/oml.css` impo
 | Number | `oml-num` (28px); sizes `oml-num-s` (20px), `oml-num-xl` (48px) |
 | Heading | `oml-h1`, `oml-h2` (`oml-h2-lg` is 20px), `oml-h3` |
 | Tag and chip | `oml-tag`, `oml-chip`; tone with `data-tone` (`"ok"` and `"warn"` on tags, `"ok"`, `"warn"` and `"bad"` on chips); `oml-chip-m` sets 13px text |
-| Table | `table.oml-t` inside `oml-t-scroll`. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/l/xl` (560, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
+| Table | `table.oml-t` inside `TableScroll` from `src/ui/app/table-scroll.tsx`, with a label. A table that does not fit scrolls in its own box, and the arrow keys reach it. Modifiers: `oml-t-rowhead` (row headers in body text), `oml-t-open` (no line under the last row), `oml-t-tabular` (tabular figures), `oml-t-fixed` (fixed layout), `oml-t-min-s/l/xl` (560, 760, 860px minimum width inside the scroller), `oml-t-stack` (rows become 2-column cards on phones, `oml-t-stack-3` for 3; cells label themselves with `data-label`) |
 | Navy card | `oml-hero` with an `oml-hero-panel`: one number and the next step in the panel, and what explains it beside the panel. `oml-hero-wide` gives the panel more room, and `oml-hero-solo` has no panel. A white block inside it sets `--focus-ring` back to navy |
 | Dialog head | `oml-dialog-head`: the title and the close button |
 | Empty state | `oml-empty`: one sentence (`oml-p`) and the main action of the screen. A form inside it goes in `oml-form` |

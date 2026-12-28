@@ -48,15 +48,16 @@ function RatingCard({ summary, own, sp, t, locale }: Shared & { own: OwnRating; 
           const current = chosen === String(stars);
           return (
             <li key={stars}>
-              <Link className={styles.ratingRow} href={`${hrefOf(sp, { e: current ? null : String(stars) })}${LIST_ANCHOR}`} aria-current={current ? "true" : undefined} aria-label={t("overview.ratingRow", { stars, n: count, percent })}>
-                <span className={styles.ratingName}>
+              <Link className={styles.ratingRow} href={`${hrefOf(sp, { e: current ? null : String(stars) })}${LIST_ANCHOR}`} aria-current={current ? "true" : undefined}>
+                <span className="cx-only-reader">{t("overview.ratingRow", { stars, n: count, percent })}</span>
+                <span className={styles.ratingName} aria-hidden="true">
                   {stars}
                   <Star size={16} fill="var(--color-star)" color="var(--color-star)" aria-hidden="true" />
                 </span>
                 <span className="oml-bar">
                   <i style={{ width: `${percent}%` }} />
                 </span>
-                <span className={styles.ratingCount}>{count.toLocaleString(locale)}</span>
+                <span className={styles.ratingCount} aria-hidden="true">{count.toLocaleString(locale)}</span>
               </Link>
             </li>
           );

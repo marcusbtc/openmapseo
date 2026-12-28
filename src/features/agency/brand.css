@@ -31,7 +31,7 @@
 .br-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 44px; font-size: var(--text-base); color: var(--oml-ink); cursor: pointer; }
 .br-switch > span { display: grid; gap: var(--space-0-5); min-width: 0; }
 
-.br-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); min-width: 0; padding: var(--space-6) var(--space-5); color: var(--navy-600); }
+.br-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); min-width: 0; padding: var(--space-6) var(--space-5); color: var(--navy-700); }
 .br-stage-caption { margin: 0; font-size: var(--text-sm); }
 
 .br-sheet { width: 100%; max-width: 560px; margin: 0; overflow: hidden; border-radius: var(--radius-tile); background: var(--color-ghost); color: var(--color-navy); box-shadow: var(--oml-shadow-card); }

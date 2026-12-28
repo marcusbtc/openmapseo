@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { Translate } from "@/features/health/types";
 import { compare, distanceKm, readingMap, segmentAverage, type Comparison, type CompetitorsReading, type Tone } from "@/features/competitors/model";
 import Link from "@/ui/app/link";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 const TONE_CLASS: Record<Tone, string> = { ok: "oml-ok", aviso: "oml-warn", ruim: "oml-bad" };
 
@@ -168,7 +169,7 @@ function Table({ reading, t, locale }: { reading: CompetitorsReading; t: Transla
   return (
     <section className="oml-card" aria-labelledby="cc-tabela-titulo">
       <h2 id="cc-tabela-titulo" className="oml-h2">{t("tableTitle")}</h2>
-      <div className="oml-t-scroll">
+      <TableScroll labelledBy="cc-tabela-titulo">
         <table className="oml-t oml-t-tabular cc-table">
           <thead>
             <tr>
@@ -244,7 +245,7 @@ function Table({ reading, t, locale }: { reading: CompetitorsReading; t: Transla
             </tr>
           </tfoot>
         </table>
-      </div>
+      </TableScroll>
     </section>
   );
 }

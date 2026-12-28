@@ -45,12 +45,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Layout({ children }: { children: ReactNode }) {
-  const [c, hosted, locale, tAccount, tTitles] = await Promise.all([
+  const [c, hosted, locale, tAccount, tTitles, tNav] = await Promise.all([
     context(),
     freshHostedState(),
     getLocale(),
     getTranslations("app.home"),
     getTranslations("app.titles"),
+    getTranslations("app.nav"),
   ]);
   if (!c) {
     return (
@@ -94,10 +95,13 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <BusinessProvider businesses={businesses} saved={chosen?.state === "found" ? chosen.business.id : null}>
     <WriterProvider canWrite={can(role, "escrever")}>
     <div className="app cx">
+      <a className="cx-skip oml-btn" href="#content">
+        {tNav("skip")}
+      </a>
       <Sidebar plan={planRow} user={user} admin={admin} role={role} />
       <main className="cx-main">
         <Topbar creditsLabel={creditsLabel} canPurchase={credits && can(role, "gerirConta")} />
-        <div className="cx-content">
+        <div className="cx-content" id="content" tabIndex={-1}>
           <HostedNotice state={hosted} admin={admin} />
           {children}
         </div>

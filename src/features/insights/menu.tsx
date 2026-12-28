@@ -30,8 +30,9 @@ export function MenuInsights({ label, value, aria, small, items }: { label?: str
   }, []);
   return (
     <details ref={ref} className={`ins-menu${small ? " ins-menu--small" : ""}`}>
-      <summary className={small ? "oml-btn2 oml-sm" : "oml-btn2"} aria-label={aria}>
-        <span className="ins-menu-text">
+      <summary className={small ? "oml-btn2 oml-sm" : "oml-btn2"}>
+        <span className="cx-only-reader">{aria}</span>
+        <span className="ins-menu-text" aria-hidden="true">
           {label ? <span className="ins-menu-label">{label}</span> : null}
           <span className="ins-menu-value">{value}</span>
         </span>

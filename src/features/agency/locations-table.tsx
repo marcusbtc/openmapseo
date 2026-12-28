@@ -6,6 +6,7 @@ import { withBusiness } from "@/ui/app/business-address";
 import { MakeMain } from "@/features/businesses/make-main";
 import { dateFormatter } from "@/platform/i18n/dates";
 import Link from "@/ui/app/link";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 type T = Awaited<ReturnType<typeof getTranslations<"app.locais">>>;
 
@@ -32,7 +33,7 @@ export function LocationsTable({
 }) {
   const data = dateFormatter(locale, { day: "2-digit", month: "short" });
   return (
-    <div className="oml-t-scroll">
+    <TableScroll label={t("colLocation")}>
       <table className="oml-t lc-t" data-locations="table">
         <thead>
           <tr>
@@ -115,6 +116,6 @@ export function LocationsTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }

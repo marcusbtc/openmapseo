@@ -1,4 +1,5 @@
 import Link from "@/ui/app/link";
+import { TableScroll } from "@/ui/app/table-scroll";
 
 import type { Comparison } from "./history-model";
 import { CheckWord, checkNames } from "./history-view";
@@ -8,7 +9,7 @@ import type { Translate } from "./types";
 
 function ChangeTable({ comparison, t, ts, locale, rows, label }: { comparison: Comparison; t: Translate; ts: Translate; locale: string; rows: Comparison["changed"]; label: string }) {
   return (
-    <div className="oml-t-scroll" role="region" aria-label={label} tabIndex={0}>
+    <TableScroll label={label}>
       <table className="oml-t health-points">
         <thead>
           <tr>
@@ -31,7 +32,7 @@ function ChangeTable({ comparison, t, ts, locale, rows, label }: { comparison: C
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 

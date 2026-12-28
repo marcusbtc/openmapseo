@@ -85,7 +85,6 @@
 .rk-legend > li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 3px; }
 
 .rk-words-key { padding-bottom: var(--space-3); }
-.rk-row { scroll-margin-top: 80px; }
 .rk-row:target > * { background: var(--color-accent-soft); }
 .rk-word { max-width: 24ch; }
 .rk-word > span { display: block; font-weight: 400; }

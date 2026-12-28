@@ -91,7 +91,7 @@
 .dom-links [data-band] { --band: var(--color-chart); color: var(--color-ghost); }
 .dom-links [data-band="strong"] { --band: var(--color-success); }
 .dom-links [data-band="medium"] { --band: var(--color-notice); }
-.dom-links > li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; scroll-margin-top: 80px; }
+.dom-links > li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; }
 .dom-links > li + li { border-top: 1px solid var(--oml-line); }
 .dom-links > li:first-child { padding-top: 0; }
 .dom-links > li:last-child { padding-bottom: 0; }

@@ -53,7 +53,7 @@ export function ReviewGoalCalculator({ start, rivals, competitorsHref, heading =
             {t("rivalsTitle")}
           </Heading>
           {gaps.length ? (
-            <div className={c.scroll}>
+            <div className={c.scroll} role="group" aria-labelledby={`${id}-rivals`} tabIndex={0}>
               <table className={c.table}>
                 <thead>
                   <tr>

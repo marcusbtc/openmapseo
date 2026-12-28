@@ -21,6 +21,7 @@
   },
   "app": {
     "nav": {
+      "skip": "Pular para o conteúdo",
       "tabs": "Principal",
       "tabHome": "Início",
       "tabGrid": "Grade",

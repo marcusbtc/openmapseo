@@ -167,7 +167,6 @@
       "openPage": "Open the page without it",
       "noneTitle": "No business is open to you yet",
       "makeMain": "Make main",
-      "makeMainOf": "Make {name} the main business",
       "makeMainFailed": "Couldn't change the main business. Try again."
     }
   }
