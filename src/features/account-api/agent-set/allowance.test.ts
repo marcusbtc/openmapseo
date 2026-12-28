@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { context, db } from "../live-test-account";
 
 const { costOnce, fixedPrice, whatItDoes } = await import("./approval-question");
-const { creditsFrom, hasAgentThatAsks, readAllowance, setAllowance, takeFromAllowance } = await import("./allowance");
+const { creditsFrom, hasAgentThatAsks, offerAllowance, readAllowance, setAllowance, takeFromAllowance } = await import("./allowance");
 const { ACCOUNT_ACTIONS } = await import("../tools");
 
 const DAY_MS = 24 * 3600_000;
@@ -23,6 +23,10 @@ describe("credits that agents may spend without asking", () => {
     const { id } = await db.agentApproval.create({ data: { accountId, agentId: "agent", agentName: "Agent", callHash: "hash", requestJson: "{}" } });
     assert.equal(await hasAgentThatAsks(accountId), true);
     await db.agentApproval.delete({ where: { id } });
+    await offerAllowance(accountId);
+    assert.equal(await hasAgentThatAsks(accountId), true);
+    assert.deepEqual(await readAllowance(accountId), { creditsPerDay: 0, left: 0 });
+    await db.agentAllowance.delete({ where: { accountId } });
   });
 
   it("stops at the limit, also with many calls at once, and starts again after a day", async () => {

@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { WindowAnswer } from "./action";
 import type { NeedsApproval } from "./agent-set/approval";
 
 export type McpId = string | number | null | undefined;
@@ -49,9 +50,10 @@ export function approvalWindow({ question, pass }: NeedsApproval) {
   };
 }
 
-export function approvedCode(message: McpMessage): string | "declined" | undefined {
+export function windowAnswer(message: McpMessage): WindowAnswer | undefined {
   const { inputResponses, requestState } = message.params ?? {};
   if (!inputResponses || !canAskPerson(message)) return undefined;
   const answer = (inputResponses as Record<string, { action?: string }>)[APPROVAL];
-  return answer?.action === "accept" && typeof requestState === "string" ? requestState : "declined";
+  if (answer?.action === "accept" && typeof requestState === "string") return { accepted: requestState };
+  return answer?.action === "decline" ? "declined" : "unanswered";
 }

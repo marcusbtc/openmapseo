@@ -10,9 +10,9 @@ import type { AccountAction, AccountContext } from "../action";
 import { AccountApiError } from "../failures";
 import { replayOnce } from "../idempotency";
 import { databaseReplayStore } from "../idempotency-store";
-import { takeFromAllowance } from "./allowance";
+import { offerAllowance, takeFromAllowance } from "./allowance";
 import { costOnce, whatItDoes, withBalance } from "./approval-question";
-import { decisionOn, LINK_HOURS } from "./approval-request";
+import { decisionOn, forgetUnused, isDecided, LINK_HOURS } from "./approval-request";
 
 type Arguments = Record<string, unknown>;
 
@@ -37,11 +37,14 @@ const WHAT_TO_DO = (url: string) =>
 const ASKS_FIRST = " First tell the person the cost in credits and wait for a yes.";
 const ASKS_ON_A_PAGE = " The first call only asks, unless the daily limit of the person covers it: it runs when sent again after they approved on a page.";
 const DECLINED = "The person declined, so nothing was done. Do not try it again unless they ask.";
-export const declined = () => new AccountApiError(409, "declined", DECLINED);
+const DECLINED_IN_WINDOW = "The window of the app answered no, so nothing was done. Say so. When the person did not see a window, or wants it after all, send the same call again.";
+const WINDOW_CLOSED = "The window of the app closed without an answer, which is not a no. ";
+const declined = () => new AccountApiError(409, "declined", DECLINED);
+export const declinedInWindow = () => new AccountApiError(409, "declined", DECLINED_IN_WINDOW);
 
 export class NeedsApproval extends AccountApiError {
-  constructor(readonly question: string, readonly pass: string | null, url?: string, again = false) {
-    super(409, "confirmation_required", `Nothing was done yet. ${again ? STILL_WAITING : ""}${question}${url ? `\n${WHAT_TO_DO(url)}` : ""}`);
+  constructor(readonly question: string, readonly pass: string | null, readonly url?: string, before = "") {
+    super(409, "confirmation_required", `Nothing was done yet. ${before}${question}${url ? `\n${WHAT_TO_DO(url)}` : ""}`);
   }
 }
 
@@ -101,18 +104,25 @@ export function withApproval(action: AccountAction, way: ApprovalWay): AccountAc
       const asked = await whatItDoes(context, action, args);
       const call = { context, action, args, what: asked.text };
       const once = (key: string) => (REPEATS_WITHOUT_HARM.has(action.name) ? run() : replayOnce(databaseReplayStore, { accountId: context.accountId, action: `approved:${action.name}`, key }, run));
-      const code = way === "dialog" ? context.approval : pressed;
-      if (typeof code === "string" && codeHolds(call, code)) return once(code);
+      const hash = callHash(call);
+      const answer = way === "dialog" ? context.approval : undefined;
+      const code = way === "link" ? pressed : typeof answer === "object" ? answer.accepted : undefined;
+      if (typeof code === "string" && codeHolds(call, code)) {
+        if (way === "dialog") await forgetUnused(context, hash);
+        return once(code);
+      }
       const cost = costOnce(asked);
-      if (way === "dialog") {
+      const closed = answer === "unanswered";
+      if (way === "dialog" && !closed && !(await isDecided(context, hash))) {
         if (cost && (await takeFromAllowance(context.accountId, cost))) return run();
+        await offerAllowance(context.accountId);
         throw new NeedsApproval(await withBalance(context, asked), approvalCode(call));
       }
-      const decision = await decisionOn(context, { shown: asked.shown, hash: callHash(call) });
+      const decision = await decisionOn(context, { shown: asked.shown, hash });
       if (decision.state === "approved") return once(decision.id);
       if (decision.state === "declined") throw declined();
       if (cost && (await takeFromAllowance(context.accountId, cost))) return run();
-      throw new NeedsApproval(await withBalance(context, asked), PUBLISHED_FROM_A_CARD.has(action.name) ? approvalCode(call) : null, decision.url, decision.again);
+      throw new NeedsApproval(await withBalance(context, asked), way === "link" && PUBLISHED_FROM_A_CARD.has(action.name) ? approvalCode(call) : null, decision.url, `${closed ? WINDOW_CLOSED : ""}${decision.again ? STILL_WAITING : ""}`);
     },
   };
 }

@@ -72,7 +72,7 @@ export async function ConnectedAgents({ accountId }: { accountId: string | null 
         </ul>
       )}
       {asks && can(scope.role, "gerirConta") ? (
-        <form action={setAllowanceAction} className="ma-limit" id="ma-limit">
+        <ActionForm action={setAllowanceAction} className="ma-limit" id="ma-limit">
           <div className="oml-col">
             <h3 className="cx-api-name">{t("limit.title")}</h3>
             <p className="oml-s" id="ma-limit-note">
@@ -84,12 +84,12 @@ export async function ConnectedAgents({ accountId }: { accountId: string | null 
           </label>
           <div className="ma-limit-row">
             <input id="ma-limit-credits" className="oml-in oml-in-s" name="credits" type="number" min={0} max={MAX_CREDITS_PER_DAY} step={1} defaultValue={allowance.creditsPerDay} aria-describedby="ma-limit-note" />
-            <button type="submit" className="oml-btn2 oml-sm">
+            <PendingButton className="oml-btn2 oml-sm">
               {t("limit.save")}
-            </button>
+            </PendingButton>
             {allowance.creditsPerDay ? <span className="oml-s">{t("limit.left", { left: allowance.left })}</span> : null}
           </div>
-        </form>
+        </ActionForm>
       ) : null}
     </section>
   );

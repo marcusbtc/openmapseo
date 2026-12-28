@@ -138,6 +138,40 @@ describe("approval before a call that spends or publishes", () => {
     assert.equal(await campaigns(), before + 1);
   });
 
+  const inWindow = (keyword: string, action?: string, requestState?: string) =>
+    call("create_campaign", wanted(keyword), { _meta: DIALOG, ...(action ? { requestState, inputResponses: { approval: { action } } } : {}) });
+
+  it("gives the page when the window closed without an answer, and never calls it a no", async () => {
+    const before = await campaigns();
+    const { requestState } = await inWindow("closed");
+    const closed = await inWindow("closed", "cancel", requestState);
+    assert.equal(errorOf(closed), "confirmation_required");
+    assert.match(closed.content[0]!.text, /closed without an answer, which is not a no/);
+    assert.equal((await inWindow("closed")).resultType, "input_required");
+    await approve(linkIn(closed));
+    assert.equal(await campaigns(), before);
+    assert.equal((await inWindow("closed")).isError, false);
+    assert.equal(await campaigns(), before + 1);
+    assert.equal((await inWindow("closed")).resultType, "input_required");
+  });
+
+  it("runs once when the person says yes in the window and on the page", async () => {
+    const before = await campaigns();
+    const { requestState } = await inWindow("both");
+    const link = linkIn(await inWindow("both", "cancel", requestState));
+    const second = await inWindow("both");
+    await approve(link);
+    assert.equal((await inWindow("both", "accept", second.requestState)).isError, false);
+    assert.equal((await inWindow("both")).resultType, "input_required");
+    assert.equal(await campaigns(), before + 1);
+  });
+
+  it("does not run after a no on the page that followed a closed window", async () => {
+    const { requestState } = await inWindow("no on the page");
+    await approve(linkIn(await inWindow("no on the page", "cancel", requestState)), false);
+    assert.equal(errorOf(await inWindow("no on the page")), "declined");
+  });
+
   it("covers every tool that can spend credits", () => {
     const loose = ACCOUNT_ACTIONS.filter((action) => action.method === "POST" && !needsApproval(action) && /(costs?|charges?) .*credit/i.test(action.description)).map((action) => action.name);
     assert.deepEqual(loose.filter((name) => !FREE_TOOLS_THAT_MENTION_CREDITS.includes(name)), []);

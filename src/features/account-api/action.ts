@@ -5,7 +5,9 @@ import type { AccountApiKey as AccountKey } from "@/generated/prisma/client";
 
 import type { AccountScope } from "@/platform/auth/agents/account-scopes";
 
-export type AccountContext = { accountId: string; key: AccountKey; locked: boolean; approval?: string };
+export type WindowAnswer = { accepted: string } | "declined" | "unanswered";
+
+export type AccountContext = { accountId: string; key: AccountKey; locked: boolean; approval?: WindowAnswer };
 
 type Idempotency = "native" | "replay";
 

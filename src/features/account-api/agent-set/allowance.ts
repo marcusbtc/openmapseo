@@ -18,6 +18,11 @@ export async function hasAgentThatAsks(accountId: string): Promise<boolean> {
   return Boolean(allowance ?? approval);
 }
 
+export async function offerAllowance(accountId: string): Promise<void> {
+  if (await hasAgentThatAsks(accountId)) return;
+  await db.agentAllowance.upsert({ where: { accountId }, create: { accountId, creditsPerDay: 0, left: 0 }, update: { updatedAt: new Date() } });
+}
+
 export function creditsFrom(value: unknown): number | null {
   const text = String(value ?? "").trim() || "0";
   const credits = Number(text);

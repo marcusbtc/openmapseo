@@ -82,6 +82,7 @@ const FIXED_PRICES: Record<string, PriceItem> = {
   run_citations: "citacoes",
   run_lead_search: "leads",
   run_keyword_gap: "lacunaPalavras",
+  run_question_search: "questionSearch",
   find_business: "businessSearch",
   get_keyword_volume: "palavrasVolume",
   add_keyword_list_volume: "palavrasVolume",

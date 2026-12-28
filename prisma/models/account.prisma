@@ -324,7 +324,7 @@ model AgentAllowance {
   creditsPerDay Int      @map("credits_per_day")
   left          Int
   startedAt     DateTime @default(now()) @map("started_at")
-  changedById   String   @map("changed_by_id")
+  changedById   String?  @map("changed_by_id")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
   @@map("agent_allowances")

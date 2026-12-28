@@ -10,6 +10,7 @@ import { formatDate } from "@/platform/i18n/dates";
 import { approveRequests, declineRequests } from "./approval-actions";
 import { OAuthFrame, OAuthMessage } from "./frame";
 import { signedInPerson } from "./person";
+import { PendingButton } from "@/ui/state/action-form";
 import { oauthTexts, type Translate } from "./texts";
 
 type Search = { id?: string | string[]; done?: string | string[] };
@@ -109,7 +110,7 @@ function Waiting({ id, agentName, requests, balance, words }: { id: string; agen
   const { t } = words;
   const total = totalOf(requests);
   return (
-    <form className="oml-card ma-card" aria-labelledby="ma-title">
+    <form className="oml-card" aria-labelledby="ma-title">
       <input type="hidden" name="id" value={id} />
       <div className="oml-col ma-head">
         <h1 className="oml-h1 ma-title" id="ma-title">
@@ -124,12 +125,12 @@ function Waiting({ id, agentName, requests, balance, words }: { id: string; agen
       </ul>
       {total ? <p className="oml-p">{t("approval.total", { credits: total, balance })}</p> : null}
       <div className="ma-actions">
-        <button type="submit" className="oml-btn" formAction={approveRequests}>
+        <PendingButton className="oml-btn" formAction={approveRequests}>
           {t("approval.approve", { count: requests.length })}
-        </button>
-        <button type="submit" className="oml-btn2" formAction={declineRequests}>
+        </PendingButton>
+        <PendingButton className="oml-btn2" formAction={declineRequests}>
           {t("approval.decline")}
-        </button>
+        </PendingButton>
       </div>
     </form>
   );

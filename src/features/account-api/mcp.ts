@@ -1,9 +1,9 @@
 import "server-only";
 
 import { errorBody, INTERNAL_ERROR } from "./failures";
-import { declined, NeedsApproval } from "./agent-set/approval";
+import { declinedInWindow, NeedsApproval } from "./agent-set/approval";
 import { agentSet, innerCall, type AgentSet } from "./agent-set/sets";
-import { approvalWindow, approvedCode, cacheable, canAskPerson, completed, discovered, refusedVersion, type McpId, type McpMessage } from "./mcp-stateless";
+import { approvalWindow, cacheable, canAskPerson, completed, discovered, refusedVersion, windowAnswer, type McpId, type McpMessage } from "./mcp-stateless";
 import { AccountApiError, inputJsonSchema, outputJsonSchema, type AccountContext } from "./tools";
 import { runAccountAction } from "./run";
 import { listWidgetResources, readWidgetResource } from "@/features/mcp-widgets/resources";
@@ -74,14 +74,14 @@ async function callTool(context: AccountContext, message: McpMessage, set: Agent
   try {
     if ("refused" in call) throw new AccountApiError(400, "invalid_params", call.refused);
     const { action, args } = call;
-    const approval = approvedCode(message);
-    if (approval === "declined") throw declined();
+    const approval = windowAnswer(message);
+    if (approval === "declined") throw declinedInWindow();
     const data = await runAccountAction({ ...context, approval }, action, await set.prepared(context, args));
     const text = action.format === "csv" ? (data as { csv: string }).csv : JSON.stringify(data);
     const image = imageBlock(action.image?.(data) ?? null);
     return mcpResult(message.id, { content: [{ type: "text", text }, ...image], structuredContent: data, isError: false, ...(action.card ? { _meta: { [CARD_DATA]: await action.card(context, data) } } : {}) });
   } catch (error) {
-    if (error instanceof NeedsApproval && canAskPerson(message)) return mcpResult(message.id, approvalWindow(error));
+    if (error instanceof NeedsApproval && !error.url) return mcpResult(message.id, approvalWindow(error));
     if (!(error instanceof AccountApiError)) console.error("[account-mcp]", error);
     const body = errorBody(error instanceof AccountApiError ? error : INTERNAL_ERROR);
     return mcpResult(message.id, { content: [{ type: "text", text: `${body.code}: ${body.message}` }], _meta: { error: body, ...(error instanceof NeedsApproval && error.pass ? { [CARD_APPROVAL]: error.pass } : {}) }, isError: true });

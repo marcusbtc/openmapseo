@@ -49,6 +49,16 @@ export async function decisionOn(context: AccountContext, request: Request, now 
   return { state: "waiting", again: Boolean(waiting), url: `${(await publicUrl()).replace(/\/+$/, "")}${APPROVAL_PATH}?id=${id}` };
 }
 
+const unusedOf = ({ accountId, key }: AccountContext, hash: string) => ({ accountId, agentId: key.id, callHash: hash, usedAt: null });
+
+export async function isDecided(context: AccountContext, hash: string, now = Date.now()): Promise<boolean> {
+  return (await db.agentApproval.count({ where: { ...unusedOf(context, hash), decidedAt: { not: null }, createdAt: { gt: new Date(now - LINK_MS) } } })) > 0;
+}
+
+export async function forgetUnused(context: AccountContext, hash: string): Promise<void> {
+  await db.agentApproval.deleteMany({ where: unusedOf(context, hash) });
+}
+
 export type WaitingRequest = { id: string; shown: Shown; earlier: boolean };
 export type WaitingPage = { agentName: string; requests: WaitingRequest[] } | { state: "decided" | "expired" };
 

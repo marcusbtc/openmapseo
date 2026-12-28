@@ -52,10 +52,10 @@ The short list of tools (`/api/account/mcp?tools=best`) never spends, publishes,
 
 | The app of the agent | What the person sees |
 | --- | --- |
-| Can open a form in a window (protocol 2026-07-28 with form elicitation) | A window of that app with what the call does and costs |
+| Can open a form in a window (protocol 2026-07-28 with form elicitation) | A window of that app with what the call does and costs. When it closes without an answer, `confirmation_required` with the link of the next row |
 | Any other | `confirmation_required` with a link to `/oauth/approval?id=…`, where the person checks what they want and approves or declines |
 
 - The page needs a signed-in person of the account who may manage it. It shows every request that the same agent made within half an hour. The ones older than the last answer of the agent start without a check.
 - The yes is stored in `agent_approvals` for one exact call: tool, arguments, agent and what it does. The agent sends that call again and it runs once. The link lasts 24 hours, and the same call can be repeated for 30 minutes after it ran, with the same result and no new charge.
-- **Connections → API and MCP → Daily limit without asking** lets agents spend a number of credits every 24 hours without a yes. It starts at 0, and the setting appears after an agent asked for the first approval. It covers one-off readings with a fixed price, and never a campaign, a publication or a deletion. The limit is reserved before the call and does not come back when the call fails.
+- **Connections → API and MCP → Daily limit without asking** lets agents spend a number of credits every 24 hours without a yes. It starts at 0, and the setting appears after an agent asked for the first approval, in a window or on the page. It covers one-off readings with a fixed price, and never a campaign, a publication or a deletion. The limit is reserved before the call and does not come back when the call fails.
 - No tool can approve a request or change the limit.
