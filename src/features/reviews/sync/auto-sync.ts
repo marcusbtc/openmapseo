@@ -58,13 +58,14 @@ async function dueAccounts(now: Date, limit: number): Promise<DueAccount[]> {
   return due.sort((a, b) => (a.lastRunAt?.getTime() ?? 0) - (b.lastRunAt?.getTime() ?? 0)).slice(0, limit);
 }
 
-async function claim(accountId: string, now: Date): Promise<boolean> {
+async function claim(accountId: string, now: Date): Promise<Date | null> {
+  const claimedUntil = new Date(now.getTime() + CLAIM_MS);
   await db.reviewAutoSync.upsert({ where: { accountId }, create: { accountId }, update: { accountId } });
   const claimed = await db.reviewAutoSync.updateMany({
     where: { accountId, OR: [{ claimedUntil: null }, { claimedUntil: { lt: now } }] },
-    data: { claimedUntil: new Date(now.getTime() + CLAIM_MS) },
+    data: { claimedUntil },
   });
-  return claimed.count === 1;
+  return claimed.count === 1 ? claimedUntil : null;
 }
 
 function leftForNextRun(done: SyncSummary, now: Date): boolean {
@@ -81,7 +82,8 @@ export async function runReviewAutoSync(deps: SyncDeps = realSyncDeps(), options
   for (const account of due) {
     if (out.accounts > 0 && Date.now() - started >= (options.budgetMs ?? DEFAULT_BUDGET_MS)) break;
     const now = deps.now();
-    if (!(await claim(account.accountId, now))) continue;
+    const claimedUntil = await claim(account.accountId, now);
+    if (!claimedUntil) continue;
     out.accounts += 1;
     let lastError: string | null = null;
     let finished = true;
@@ -100,7 +102,7 @@ export async function runReviewAutoSync(deps: SyncDeps = realSyncDeps(), options
       out.errors += 1;
       await reportJobError("review-auto-sync", error, { accountId: account.accountId });
     }
-    await db.reviewAutoSync.update({ where: { accountId: account.accountId }, data: { claimedUntil: null, lastError, ...(finished ? { lastRunAt: now } : {}) } });
+    await db.reviewAutoSync.updateMany({ where: { accountId: account.accountId, claimedUntil }, data: { claimedUntil: null, lastError, ...(finished ? { lastRunAt: now } : {}) } });
   }
   return out;
 }
