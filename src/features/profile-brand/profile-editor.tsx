@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { brandForReport, validColor, type SavedBrand } from "@/features/agency/brand-model";
 import { ColorInput } from "@/features/agency/color-input";
@@ -10,6 +10,7 @@ import { ReportStage } from "@/features/agency/report-sheet";
 import { SaveLine } from "@/features/agency/save-line";
 import { Switch } from "@/features/agency/switch";
 import { useLogoColors } from "@/features/agency/use-logo-colors";
+import { useWork } from "@/ui/state/use-work";
 
 import type { ProfileBrandResult } from "./actions";
 import { ReferencePhotos, type PhotoActions } from "./reference-photos";
@@ -28,7 +29,7 @@ export function ProfileEditor({ save, photos, initial, agency, accountName, clie
   const { logo, pick, remove, stored } = useLogo(initial.logoUrl);
   const fromLogo = useLogoColors();
   const [result, setResult] = useState<ProfileBrandResult | null>(null);
-  const [saving, startSaving] = useTransition();
+  const [saving, startSaving] = useWork();
   const edited = <T,>(set: (value: T) => void) => (value: T) => {
     set(value);
     setResult(null);

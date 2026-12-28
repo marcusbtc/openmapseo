@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { saveTrackingAction } from "@/features/tracking/actions";
+import { useWork } from "@/ui/state/use-work";
 
 export type ScheduleTexts = {
   title: string;
@@ -42,7 +43,7 @@ export function TrackingSchedule({
   canEdit: boolean;
 }) {
   const [choice, setChoice] = useState<Choice>(current);
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string } | null>(null);
   const options: Array<{ value: Choice; label: string }> = [
     { value: "desligado", label: t.off },

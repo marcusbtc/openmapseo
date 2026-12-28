@@ -10,6 +10,7 @@ import { whenLabel } from "@/features/reviews/ui";
 import { AutoReplyNote, AutoReplyTag } from "@/features/reviews/auto-reply/auto-reply-note";
 import type { AutoProgress } from "@/features/reviews/auto-reply/auto-reply-model";
 import { originalReviewText } from "@/platform/google-business/review-text";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
 
 const STATUS_TONE: Record<ReviewStatus, "ok" | "warn" | undefined> = { waiting: "warn", draft: undefined, approved: undefined, answered: "ok" };
 
@@ -67,45 +68,45 @@ export function ProfileReviewItem({
         {auto ? <AutoReplyNote auto={auto} shown={a.respostaGoogle ?? (a.fase.tipo === "publicada" ? a.fase.texto : null)} t={inboxT} /> : null}
         <div className={`oml-row ${styles.actions}`}>
           {a.fase.tipo === "sem_rascunho" ? (
-            <form action={requestDraftAction}>
+            <ActionForm action={requestDraftAction}>
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="volta" value={back} />
               <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-              <button className={`${status === "answered" ? "oml-btn3" : "oml-btn2"} oml-sm`} type="submit">
+              <PendingButton className={`${status === "answered" ? "oml-btn3" : "oml-btn2"} oml-sm`}>
                 {t("draftButton", { credits: ctx.price })}
-              </button>
-            </form>
+              </PendingButton>
+            </ActionForm>
           ) : null}
           {a.fase.tipo === "aguardando" ? (
             <>
-              <form action={approveAction}>
+              <ActionForm action={approveAction}>
                 <input type="hidden" name="id" value={a.id} />
                 <input type="hidden" name="volta" value={back} />
                 <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-                <button className="oml-btn2 oml-sm" type="submit">
+                <PendingButton className="oml-btn2 oml-sm">
                   {t("approve")}
-                </button>
-              </form>
-              <form action={rejectAction}>
+                </PendingButton>
+              </ActionForm>
+              <ActionForm action={rejectAction}>
                 <input type="hidden" name="id" value={a.id} />
                 <input type="hidden" name="volta" value={back} />
                 <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-                <button className="oml-btn3 oml-sm" type="submit">
+                <PendingButton className="oml-btn3 oml-sm">
                   {t("decline")}
-                </button>
-              </form>
+                </PendingButton>
+              </ActionForm>
             </>
           ) : null}
           {canPublish && a.fase.tipo === "aprovada" ? (
-            <form action={publishGoogleAction}>
+            <ActionForm action={publishGoogleAction}>
               <input type="hidden" name="id" value={a.id} />
               <input type="hidden" name="texto" value={a.fase.texto} />
               <input type="hidden" name="volta" value={back} />
               <input type="hidden" name={BUSINESS_PARAM} value={businessId} />
-              <button className="oml-btn2 oml-sm" type="submit">
+              <PendingButton className="oml-btn2 oml-sm">
                 {t("publishGoogle")}
-              </button>
-            </form>
+              </PendingButton>
+            </ActionForm>
           ) : null}
         </div>
       </div>

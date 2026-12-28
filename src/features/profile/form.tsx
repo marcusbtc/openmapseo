@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { withBusiness } from "@/ui/app/business-address";
 import { connectProfileAction } from "@/features/gbp/identity-actions";
+import { useWork } from "@/ui/state/use-work";
 
 export type FormTexts = {
   title: string;
@@ -32,7 +33,7 @@ export function ProfileFormFields({ initialName, t, embedded = false }: { initia
   const [link, setLink] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [searching, startSearch] = useTransition();
+  const [searching, startSearch] = useWork();
 
   function send(e: React.FormEvent) {
     e.preventDefault();

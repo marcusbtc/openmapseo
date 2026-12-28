@@ -2,13 +2,15 @@
 
 import { KeyRound, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, useTransition, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import type { NewKeyResult, RevokeResult } from "@/features/account-api/actions";
 import { ConnectCard } from "@/features/account-api/connect-card";
 import { CopyButton } from "@/features/account-api/copy-button";
 import { offeredScopes, type AccountScope, type GrantScope } from "@/platform/auth/agents/account-scopes";
 import { formatDate } from "@/platform/i18n/dates";
+import { useWork } from "@/ui/state/use-work";
+import { ActionForm } from "@/ui/state/action-form";
 
 type AccountKeySummary = {
   id: string;
@@ -117,7 +119,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
   const [newKey, setNewKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useWork();
 
   function revoke(keyId: string) {
     startTransition(async () => {
@@ -187,7 +189,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
         {canEdit ? (
           <details className="oml-fold">
             <summary>{t("createKey")}</summary>
-            <form className="cx-api-form" autoComplete="off" action={create}>
+            <ActionForm className="cx-api-form" autoComplete="off" action={create}>
               <label className="oml-lb">
                 {t("keyName")}
                 <input name="name" className="oml-in" required minLength={2} maxLength={60} placeholder={t("keyNamePlaceholder")} />
@@ -207,7 +209,7 @@ export function AccountApiPanel({ accountKeys, tools, base, canEdit, now, action
               <button type="submit" className="oml-btn" disabled={pending}>
                 {pending ? t("creating") : t("createKey")}
               </button>
-            </form>
+            </ActionForm>
           </details>
         ) : (
           <p className="oml-s">{t("ownerOnly")}</p>

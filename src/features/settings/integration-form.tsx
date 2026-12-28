@@ -2,12 +2,13 @@
 
 import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useRef, type FormEvent } from "react";
+import { startTransition, useRef, type FormEvent } from "react";
 
 import { saveIntegrationAction, type IntegrationResult } from "@/features/settings/integration-actions";
 import type { Field, GroupId, Provider } from "@/platform/integration-catalog";
 import type { FieldSummary } from "@/platform/config";
 import { protectedAddress } from "@/features/site/protected-email";
+import { useAnswer } from "@/ui/state/use-work";
 
 function SaveButton({ pending, tested }: { pending: boolean; tested: boolean }) {
   const t = useTranslations("app.telas.integrations");
@@ -29,7 +30,7 @@ function inputType(field: Field): string {
 export function IntegrationForm({ group, provider, summary }: { group: GroupId; provider: Provider; summary?: Record<string, FieldSummary> }) {
   const t = useTranslations("app.telas.integrations");
   const formRef = useRef<HTMLFormElement>(null);
-  const [result, submit, pending] = useActionState<IntegrationResult, FormData>(async (previous, form) => {
+  const [result, submit, pending] = useAnswer<IntegrationResult, FormData>(async (previous, form) => {
     const next = await saveIntegrationAction(group, provider.id, previous, form);
     if (next?.ok) formRef.current?.reset();
     return next;

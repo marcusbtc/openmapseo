@@ -1,5 +1,13 @@
 {
   "acesso": {
+    "answers": {
+      "lost": "Isso não foi enviado. Confira a conexão e tente de novo.",
+      "opening": "Abrindo a página",
+      "crashTitle": "Esta página não carregou",
+      "crashBody": "Algo deu errado do nosso lado. Seus dados estão salvos. Tente de novo ou volte ao início.",
+      "retry": "Tentar de novo",
+      "home": "Ir para o início"
+    },
     "back": "Voltar para a página inicial",
     "loginTitle": "Entrar",
     "loginSub": "Use o seu e-mail ou a sua conta Google",

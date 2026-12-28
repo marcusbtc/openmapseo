@@ -1,15 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
 
 import { unlockReport } from "./unlock-action";
+import { useAnswer } from "@/ui/state/use-work";
 
 export type LockTexts = { title: string; lede: string; label: string; submit: string; checking: string; wrong: string; throttled: string };
 
 export function ReportLock({ token, texts }: { token: string; texts: LockTexts }) {
-  const [result, send, pending] = useActionState(unlockReport, null);
+  const [result, send, pending, keepTyped] = useAnswer(unlockReport, null);
   return (
-    <form action={send} className="rp-lock">
+    <form action={send} onReset={keepTyped} className="rp-lock">
       <h1 className="rp-lock-title">{texts.title}</h1>
       <p className="rp-lock-lede">{texts.lede}</p>
       <input type="hidden" name="token" value={token} />

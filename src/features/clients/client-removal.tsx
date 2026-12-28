@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { deleteClientAction, revokeClientAction } from "./actions";
 import type { EditedClient } from "./client-dialog";
+import { useWork } from "@/ui/state/use-work";
 
 type Removal = "revoke" | "delete";
 
@@ -17,7 +18,7 @@ const TEXTS = {
 export function ClientRemoval({ client, onDone }: { client: EditedClient; onDone: () => void }) {
   const t = useTranslations("app.clients");
   const [asking, setAsking] = useState<Removal | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
 
   const confirm = (removal: Removal) =>
     start(async () => {

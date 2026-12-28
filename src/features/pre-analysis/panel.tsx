@@ -3,7 +3,7 @@
 import { FileText, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useEffectEvent, useId, useRef, useState, useTransition, type RefObject } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 
 import { BUSINESS_PARAM, withBusiness } from "@/ui/app/business-address";
@@ -16,6 +16,7 @@ import type { HistoryEntry, OpenedPreAnalysis } from "@/features/pre-analysis/hi
 import type { PreAnalysisView } from "@/features/pre-analysis/view";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { WhenBilling } from "@/features/credits/when-billing";
+import { useWork } from "@/ui/state/use-work";
 
 import { generatePreAnalysis } from "./actions";
 import { BusinessLookupFields, useBusinessLookup, type SearchDefaults } from "./business-lookup";
@@ -240,7 +241,7 @@ export function PreAnalysisPanel({
   const [depth, setDepth] = useStart<Depth>(saved?.depth ?? (parameters.get("depth") === "full" ? "completa" : "rapida"));
   const [fresh, setFresh] = useState<Fresh | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const lookup = useBusinessLookup(searchDefaults, setError);
 
   const shown = shownReading(fresh, saved);

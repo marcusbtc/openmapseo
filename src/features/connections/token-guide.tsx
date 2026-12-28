@@ -2,7 +2,7 @@
 
 import { Check, LoaderCircle, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { BrandLogo, NETWORK_BRANDS } from "@/features/connections/brands";
 import { networkCatalog, type CredentialField } from "@/features/connections/catalog";
@@ -11,6 +11,7 @@ import { GuideSteps } from "@/features/connections/guide-steps";
 import type { Translate } from "@/platform/i18n/translator";
 import type { ConnectionResult, ConnectionSummary, ConnectionTestResult } from "@/features/connections/accounts";
 import { dateFormatter } from "@/platform/i18n/dates";
+import { useWork } from "@/ui/state/use-work";
 
 const DAY_MS = 86_400_000;
 const EXPIRY_WARNING_DAYS = 7;
@@ -78,8 +79,8 @@ export function TokenGuide({ network, connection, canEdit, now, test, connect, c
   const form = useRef<HTMLFormElement>(null);
   const [testResult, setTestResult] = useState<ConnectionTestResult | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [testing, startTest] = useTransition();
-  const [saving, startSave] = useTransition();
+  const [testing, startTest] = useWork();
+  const [saving, startSave] = useWork();
   const status = tokenStatus(connection, now, t as unknown as Translate, locale);
 
   useEffect(() => {

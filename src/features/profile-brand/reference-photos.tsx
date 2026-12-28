@@ -2,9 +2,10 @@
 
 import { Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 
 import { PHOTO_TYPES, shrinkPhoto } from "@/features/posts/images/photo-shrink";
+import { useWork } from "@/ui/state/use-work";
 
 import type { ReferenceResult } from "./actions";
 import { REFERENCES_MAX } from "./model";
@@ -16,7 +17,7 @@ export function ReferencePhotos({ add, remove, initial }: PhotoActions & { initi
   const id = useId();
   const [references, setReferences] = useState(initial);
   const [problem, setProblem] = useState<string | null>(null);
-  const [working, startWorking] = useTransition();
+  const [working, startWorking] = useWork();
 
   const failed = t("failed");
   const settle = (answer: ReferenceResult) => {

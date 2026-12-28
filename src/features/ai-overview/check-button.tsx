@@ -6,12 +6,13 @@ import type { Discount } from "@/platform/selling/discount";
 import { engineRunCost } from "@/features/ai-overview/engine-cost";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { verifyAiOverviewAction, type VerifyActionResult } from "@/features/ai-overview/actions";
 import { clearSearches, MAX_SEARCHES, MAX_SEARCH_LENGTH, AI_ENGINES, AI_COUNTRIES, type MotorIa, type AiCountry } from "@/features/ai-overview/read";
 import { BoardPreview } from "@/features/ai-overview/board-preview";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { useWork } from "@/ui/state/use-work";
 
 function newKey(): string {
   return `v${crypto.randomUUID().replace(/-/g, "")}`;
@@ -92,7 +93,7 @@ export function VerifyAi({
   const [text, setText] = useState(initialSearches.join("\n"));
   const [engines, setEngines] = useState<MotorIa[]>(initialEngines.length ? initialEngines : [...AI_ENGINES]);
   const [country, setCountry] = useState<AiCountry>(initialCountry);
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [notice, setNotice] = useState<Notice | null>(null);
   const key = useRef<string | null>(null);
 

@@ -3,10 +3,11 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { docsHref } from "@/platform/public-site/links";
 import { CopyButton } from "@/ui/app/copy-button";
+import { useWork } from "@/ui/state/use-work";
 
 import { createFeedTokenAction, revokeFeedTokenAction } from "./actions";
 
@@ -23,7 +24,7 @@ export function DataFeedPanel({ canEdit, base, tables, active, dates }: FeedPane
   const router = useRouter();
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
 
   const create = () =>
     begin(async () => {

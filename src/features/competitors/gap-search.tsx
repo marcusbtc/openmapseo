@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { searchGapAction } from "@/features/competitors/actions";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
 import { fill } from "@/platform/i18n/fill";
+import { useWork } from "@/ui/state/use-work";
 
 export type GapSearchTexts = {
   label: string;
@@ -35,7 +36,7 @@ function newKey(): string {
 
 export function SearchGap({ profileId, t, options, initial, lowBalance = false }: { profileId: string; t: GapSearchTexts; options: GapOption[]; initial: string | null; lowBalance?: boolean }) {
   const router = useRouter();
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [preferred, setPreferred] = useState(initial);
   const chosen = options.some((o) => o.placeId === preferred) ? preferred! : (options[0]?.placeId ?? "");
   const [notice, setNotice] = useState<{ tone: "ok" | "erro"; text: string; balance?: boolean } | null>(null);

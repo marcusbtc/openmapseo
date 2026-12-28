@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import type { ScheduleActionResult } from "./schedule-actions";
+import { useWork } from "@/ui/state/use-work";
 
 type Notice = { ok: boolean; text: string; balance?: boolean } | null;
 
@@ -12,7 +13,7 @@ export function useScheduleActions() {
   const ta = useTranslations("app.aiOverview");
   const [confirm, setConfirm] = useState<"run" | "delete" | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
 
   const explain = (r: ScheduleActionResult, done: string): Notice => {
     if (r.ok) return { ok: true, text: r.done !== undefined ? ta("done", { done: r.done, cited: r.cited ?? 0, credits: r.charged ?? 0 }) : done };

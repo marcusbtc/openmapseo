@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { removeOffer } from "@/features/offers/actions";
 import { readInput, removeItem, saveItem, type OfferItem } from "@/features/offers/model";
 import { PHOTO_ORIGINAL_MAX, PHOTO_TYPES, shrinkPhoto } from "@/features/posts/images/photo-shrink";
+import { useWork } from "@/ui/state/use-work";
 
 import { markProductAction, saveProductAction, type ProductError, type ProductResult } from "./actions";
 
@@ -38,7 +39,7 @@ export function useProducts({ businessId, products, sample }: Setup) {
   const [confirmRemoval, setConfirmRemoval] = useState(false);
   const [error, setError] = useState<ProductError | null>(null);
   const [notice, setNotice] = useState<ProductNotice | null>(null);
-  const [busy, start] = useTransition();
+  const [busy, start] = useWork();
   const items = sample ? sampleItems : products;
 
   function reset() {

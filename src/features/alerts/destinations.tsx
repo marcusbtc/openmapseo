@@ -3,13 +3,14 @@
 import { Mail } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useActionState, useState, useTransition, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { saveEmailAction, testAlertsAction } from "@/features/alerts/actions";
 import { SettingsForm } from "@/features/settings/settings-form";
 import { testWebhookAction, type WebhookActionResult } from "@/features/webhooks/actions";
 import type { WebhookKind } from "@/features/webhooks/events";
 import { KIND_ICONS, KIND_ORDER } from "@/features/webhooks/kinds";
+import { useAnswer, useWork } from "@/ui/state/use-work";
 
 export type EmailView = { ready: boolean; enabled: boolean; to: string; recipients: string[]; price: number };
 export type HookView = { id: string; kind: WebhookKind; name: string; urlHint: string; active: boolean; last: { status: "delivered" | "pending" | "failed"; when: string; code: number | null } | null };
@@ -49,7 +50,7 @@ function Row({ icon, name, state, detail, note, actions, result, children }: { i
 function EmailRow({ email }: { email: EmailView }) {
   const t = useTranslations("app.alerts");
   const [editing, setEditing] = useState(false);
-  const [result, test, pending] = useActionState(testAlertsAction, null);
+  const [result, test, pending] = useAnswer(testAlertsAction, null);
   const on = email.ready && email.enabled;
   const state: State = !email.ready ? { tone: "warn", text: t("notSetUp") } : email.enabled ? { tone: "ok", text: t("on") } : { tone: undefined, text: t("off") };
   const detail = !email.ready ? t("emailOff") : email.recipients.length ? email.recipients.join(", ") : t("noRecipients");
@@ -99,7 +100,7 @@ function HookRow({ hook }: { hook: HookView }) {
   const t = useTranslations("app.alerts");
   const kinds = useTranslations("app.webhooks.kinds");
   const [result, setResult] = useState<WebhookActionResult | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const Icon = KIND_ICONS[hook.kind];
   const last = !hook.last ? t("neverSent") : hook.last.status === "delivered" ? t("lastDelivered", { when: hook.last.when }) : t("lastFailed", { when: hook.last.when, code: hook.last.code ?? 0 });
   return (

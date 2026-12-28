@@ -10,6 +10,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { LANGUAGE_NAMES, LanguageItems, clickedByKeyboard } from "@/ui/app/language-items";
 import { useLanguageChoice } from "@/ui/app/language-switch";
+import { ActionForm } from "@/ui/state/action-form";
 
 export type MenuUser = { name: string; email: string; photo: string | null };
 
@@ -140,12 +141,12 @@ export function AccountMenu({ user, admin = false }: { user: MenuUser; admin?: b
                 <ChevronRight size={16} aria-hidden="true" />
               </button>
               <span className="cx-account-sep" role="separator" />
-              <form action={signOut} onSubmit={() => setSigningOut(true)}>
+              <ActionForm action={signOut} onSubmit={() => setSigningOut(true)}>
                 <button type="submit" role="menuitem" className="cx-account-item" aria-disabled={signingOut}>
                   <LogOut size={16} aria-hidden="true" />
                   {signingOut ? t("signingOut") : t("signOut")}
                 </button>
-              </form>
+              </ActionForm>
             </>
           )}
         </div>

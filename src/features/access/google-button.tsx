@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { continueWithGoogle } from "@/features/access/actions";
 import { googleSignInError, isGoogleSignInEnabled } from "@/platform/auth/google-sign-in";
 import type { SignInIntent } from "@/features/access/intent";
+import { PendingButton } from "@/ui/state/action-form";
 
 function GoogleMark() {
   return (
@@ -29,10 +30,10 @@ export async function GoogleSignIn({ intent, error }: { intent: SignInIntent; er
         <form action={continueWithGoogle}>
           <input type="hidden" name="intent" value={intent.kind} />
           {intent.kind === "invite" ? <input type="hidden" name="invite" value={intent.token} /> : null}
-          <button type="submit" className="ac-google-button">
+          <PendingButton className="ac-google-button">
             <GoogleMark />
             {t("googleContinue")}
-          </button>
+          </PendingButton>
         </form>
       ) : (
         <p className="ac-notice ac-notice--error">{t("googleMissing")}</p>

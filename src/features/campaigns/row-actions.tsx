@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import Link from "@/ui/app/link";
+import { useWork } from "@/ui/state/use-work";
 
 import { deleteCampaignAction, setCampaignActiveAction } from "./actions";
 
@@ -11,7 +12,7 @@ export type RowActionTexts = { edit: string; pause: string; resume: string; remo
 
 export function CampaignRowActions({ id, active, t, label }: { id: string; active: boolean; t: RowActionTexts; label: string }) {
   const router = useRouter();
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
 

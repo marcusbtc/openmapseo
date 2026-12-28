@@ -1,11 +1,12 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { startTransition, useEffect, useMemo, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import { startTransition, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { chooseBusinessAction } from "@/features/businesses/actions";
 import { businessInAddress, pickedAddress } from "@/ui/app/business-address";
 import { CurrentBusinessContext, type MenuBusiness } from "@/ui/app/business-context";
+import { useWork } from "@/ui/state/use-work";
 
 const TAB_KEY = "app:business";
 const TAB_EVENT = "openmapseo-business";
@@ -53,7 +54,7 @@ export function useBusinessChoice(onChosen?: () => void) {
   const pathname = usePathname() ?? "";
   const query = useSearchParams();
   const router = useRouter();
-  const [choosing, startChoosing] = useTransition();
+  const [choosing, startChoosing] = useWork();
   const [failed, setFailed] = useState(false);
 
   const choose = (businessId: string) =>

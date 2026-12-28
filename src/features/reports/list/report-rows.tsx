@@ -2,12 +2,13 @@
 
 import { ArrowDown, ArrowUp, Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { buildNow } from "../actions";
 import { ReportCallback } from "../report-callback";
 import type { ReportRow, ReportState, RowNumber } from "./report-list-model";
 import { ReportOptions } from "./report-options";
+import { useAnswer } from "@/ui/state/use-work";
 
 const TONE: Record<ReportState, "ok" | "warn" | "bad" | undefined> = { opened: "ok", sent: undefined, ready: "warn", missing: undefined, failed: "bad" };
 const ARROWS = { up: ArrowUp, down: ArrowDown, same: null } as const;
@@ -70,7 +71,7 @@ function CopyLink({ url, client }: { url: string; client: string }) {
 
 function BuildButton({ row }: { row: ReportRow }) {
   const t = useTranslations("app.clientReports");
-  const [result, build, building] = useActionState(buildNow, null);
+  const [result, build, building] = useAnswer(buildNow, null);
   return (
     <form action={build}>
       <input type="hidden" name="perfilId" value={row.id} />

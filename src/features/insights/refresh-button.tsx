@@ -2,14 +2,15 @@
 
 import { RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { refreshInsightsAction } from "./actions";
+import { useAnswer } from "@/ui/state/use-work";
 
 export function RefreshButton({ business, first = false }: { business: string; first?: boolean }) {
   const t = useTranslations("app.insightsPerfil");
-  const [result, refresh, pending] = useActionState(refreshInsightsAction, null);
+  const [result, refresh, pending] = useAnswer(refreshInsightsAction, null);
   useEffect(() => {
     if (!result) return;
     if (result.error) toast.error(t(`errors.${result.error}`));

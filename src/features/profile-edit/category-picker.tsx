@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 
 import type { GoogleCategory } from "@/platform/google-business/location-fields-api";
+import { useWork } from "@/ui/state/use-work";
 
 import { searchProfileCategoriesAction, type LoadedFields } from "./actions";
 import { categoryLabel } from "./live-categories";
@@ -31,7 +32,7 @@ export function CategoryPicker({
   const [term, setTerm] = useState(firstTerm);
   const [found, setFound] = useState<GoogleCategory[] | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
-  const [searching, startSearch] = useTransition();
+  const [searching, startSearch] = useWork();
   const chosen = new Set([form.primary?.name, ...form.additional.map((c) => c.name)]);
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export function CategoryPicker({
       });
     }, 350);
     return () => clearTimeout(timer);
-  }, [term, profileId, loaded.regionCode, locale, t]);
+  }, [term, profileId, loaded.regionCode, locale, t, startSearch]);
 
   const pick = (c: GoogleCategory, asPrimary: boolean) => {
     const ref = { name: c.name, displayName: c.displayName };

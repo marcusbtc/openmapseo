@@ -2,14 +2,14 @@
 
 import { ArrowUpRight, Copy, Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { shareClientAction } from "./actions";
+import { useWork } from "@/ui/state/use-work";
 
 export function ClientShare({ clientId, url }: { clientId: string; url: string | null }) {
   const t = useTranslations("app.clients");
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
 
   const share = () =>
     start(async () => {

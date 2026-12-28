@@ -7,6 +7,7 @@ import { formatDate } from "@/platform/i18n/dates";
 
 import { revokeAgentAction } from "./agents-actions";
 import { redirectHost } from "@/platform/auth/agents/redirect-uri";
+import { ActionForm, PendingButton } from "@/ui/state/action-form";
 import { activeAgents } from "./store";
 
 import "./agents.css";
@@ -56,12 +57,12 @@ export async function ConnectedAgents({ accountId }: { accountId: string | null 
                   ))}
                 </ul>
                 {owner || agent.userId === scope.userId ? (
-                  <form action={revokeAgentAction}>
+                  <ActionForm action={revokeAgentAction}>
                     <input type="hidden" name="id" value={agent.id} />
-                    <button type="submit" className="oml-btn2 oml-sm">
+                    <PendingButton className="oml-btn2 oml-sm">
                       {t("revoke")}
-                    </button>
-                  </form>
+                    </PendingButton>
+                  </ActionForm>
                 ) : null}
               </li>
             );

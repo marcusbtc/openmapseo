@@ -3,13 +3,14 @@
 import { Languages, Mail } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { savePreferences } from "@/features/account/actions";
 import type { AlertEmailRoute } from "@/features/account/overview";
 import { LOCALES } from "@/platform/i18n/locale";
 import { LANGUAGE_NAMES } from "@/ui/app/language-items";
 import { useLanguageChoice } from "@/ui/app/language-switch";
+import { useWork } from "@/ui/state/use-work";
 
 export function Preferences({ emailNotifications, alertEmails, emailPrice }: { emailNotifications: boolean; alertEmails: AlertEmailRoute; emailPrice: number }) {
   const t = useTranslations("app.telas.account");
@@ -17,7 +18,7 @@ export function Preferences({ emailNotifications, alertEmails, emailPrice }: { e
   const language = useLanguageChoice(useLocale());
   const [emailOn, setEmailOn] = useState(emailNotifications);
   const [problem, setProblem] = useState<string | null>(null);
-  const [saving, startSaving] = useTransition();
+  const [saving, startSaving] = useWork();
 
   function switchEmail() {
     const next = !emailOn;

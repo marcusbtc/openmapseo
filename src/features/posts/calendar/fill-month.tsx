@@ -3,10 +3,11 @@
 import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, useTransition, type RefObject } from "react";
+import { useId, useState, type RefObject } from "react";
 
 import { FILL_MONTH_MAX, TONES, TOPIC_MAX, WRITING_LANGUAGES, type Tone, type WritingLanguage } from "../ai-writer";
 import { fillMonthAction } from "../actions";
+import { useWork } from "@/ui/state/use-work";
 
 const COUNTS = Array.from({ length: FILL_MONTH_MAX }, (_, index) => index + 1);
 
@@ -27,7 +28,7 @@ export function FillMonth({ dialog, onDone, profileId, price, imagePrice, defaul
   const [tone, setTone] = useState<Tone>("friendly");
   const [withImage, setWithImage] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const names = weekdayNames(locale);
   const images = imagePrice !== null && withImage;
   const total = (price + (images ? imagePrice : 0)) * count;

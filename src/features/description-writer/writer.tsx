@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 
 import { ChangeReview } from "@/features/profile-edit/edit-window";
 import { previewProfileFieldsAction, saveProfileFieldsAction, type DiffLine } from "@/features/profile-edit/actions";
 import { Window } from "@/features/profile/google-listing-window";
+import { useWork } from "@/ui/state/use-work";
 
 import { writeDescriptionAction } from "./actions";
 import { DESCRIPTION_MAX, NOTES_MAX, descriptionProblems } from "./model";
@@ -32,7 +33,7 @@ export function DescriptionWriter({ profileId, businessName, price, open, close,
   const [notes, setNotes] = useState("");
   const [language, setLanguage] = useState<(typeof LANGUAGES)[number]>("auto");
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const errorOf = (code: string, detail?: string | null) =>
     code === "recusado" && detail ? te("errors.refusedBy", { detail }) : t.has(`errors.${code}`) ? t(`errors.${code}`) : te.has(`errors.${code}`) ? te(`errors.${code}`) : t("errors.ai");
 

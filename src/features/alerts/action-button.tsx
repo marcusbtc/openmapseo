@@ -1,18 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 
 import type { SettingsResult } from "@/features/settings/actions";
-
-function Button({ label, busy, variant }: { label: string; busy: string; variant: "secondary" | "text" }) {
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className={`${variant === "text" ? "oml-btn3" : "oml-btn2"} oml-sm`} disabled={pending} aria-busy={pending}>
-      {pending ? busy : label}
-    </button>
-  );
-}
+import { PendingButton } from "@/ui/state/action-form";
+import { useAnswer } from "@/ui/state/use-work";
 
 export function ActionButton({
   action,
@@ -25,10 +16,12 @@ export function ActionButton({
   busy: string;
   variant?: "secondary" | "text";
 }) {
-  const [r, send] = useActionState(action, null);
+  const [r, send] = useAnswer(action, null);
   return (
     <form action={send} className="al-button">
-      <Button label={label} busy={busy} variant={variant} />
+      <PendingButton className={`${variant === "text" ? "oml-btn3" : "oml-btn2"} oml-sm`} pendingLabel={busy}>
+        {label}
+      </PendingButton>
       {r ? (
         <p role={r.ok ? "status" : "alert"} className={`oml-s al-result ${r.ok ? "oml-ok" : "oml-bad"}`} data-tone={r.ok ? "ok" : "bad"}>
           {r.message}

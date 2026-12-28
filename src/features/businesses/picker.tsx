@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 
 import type { BusinessesResult } from "@/features/businesses/actions";
 import { BrandLogo, NETWORK_BRANDS } from "@/features/connections/brands";
 import { groupByAccount, matchesSearch, type ListedLocation } from "@/platform/google-business/locations-selection";
+import { useWork } from "@/ui/state/use-work";
 
 import { AccountSection } from "./account-section";
 
@@ -36,7 +37,7 @@ export function BusinessPicker({
   const base = useMemo(() => new Set([...rawBase].filter((id) => currentIds.has(id))), [rawBase, currentIds]);
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState<Notice | null>(listNotice);
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
 
   const shown = useMemo(() => locations.filter((l) => matchesSearch(l, search)), [locations, search]);
   const groups = useMemo(() => groupByAccount(shown), [shown]);

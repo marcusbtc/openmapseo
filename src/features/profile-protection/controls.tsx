@@ -2,9 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
+import { useWork } from "@/ui/state/use-work";
 import {
   checkAllNowAction,
   checkProtectionNowAction,
@@ -29,7 +30,7 @@ function failureText(t: T, r: Extract<ProtectionActionResult, { ok: false }>): s
 
 function useAction() {
   const router = useRouter();
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const [outcome, setOutcome] = useState<Outcome>(null);
   function run(task: () => Promise<ProtectionActionResult>, onDone: (r: ProtectionActionResult) => Outcome) {
     if (pending) return;

@@ -2,9 +2,10 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useId, useRef } from "react";
+import { useId, useRef } from "react";
 
 import Link from "@/ui/app/link";
+import { useAnswer } from "@/ui/state/use-work";
 
 import { buildNow, clearReportPassword, saveClientView, saveReportPassword, saveSchedule, sendNow } from "../actions";
 import { PASSWORD_MAX, PASSWORD_MIN } from "../shared-report/password-length";
@@ -30,7 +31,7 @@ function Profile({ row, report = false }: { row: ReportRow; report?: boolean }) 
 
 function ClientViewChoice({ row }: { row: ReportRow }) {
   const t = useTranslations("app.clientReports");
-  const [result, save, saving] = useActionState(saveClientView, null);
+  const [result, save, saving] = useAnswer(saveClientView, null);
   return (
     <section className="rl-option">
       <h3 className="oml-h3">{t("view.title")}</h3>
@@ -56,8 +57,8 @@ function ClientViewChoice({ row }: { row: ReportRow }) {
 
 function MonthlySending({ row, emailOn }: SectionProps) {
   const t = useTranslations("app.clientReports");
-  const [sent, send, sending] = useActionState(sendNow, null);
-  const [saved, save, saving] = useActionState(saveSchedule, null);
+  const [sent, send, sending] = useAnswer(sendNow, null);
+  const [saved, save, saving, keepSchedule] = useAnswer(saveSchedule, null);
   const emails = row.schedule?.emails.split(",").filter(Boolean).join(", ") ?? "";
   return (
     <section className="rl-option">
@@ -67,7 +68,7 @@ function MonthlySending({ row, emailOn }: SectionProps) {
           {t("emailOff")}
         </p>
       )}
-      <form action={save} className="oml-form" data-report="schedule">
+      <form action={save} onReset={keepSchedule} className="oml-form" data-report="schedule">
         <Profile row={row} />
         <label className="oml-lb">
           {t("emailsLabel")}
@@ -124,15 +125,15 @@ function MonthlySending({ row, emailOn }: SectionProps) {
 
 function LinkPassword({ row }: { row: ReportRow }) {
   const t = useTranslations("app.clientReports");
-  const [locked, lock, locking] = useActionState(saveReportPassword, null);
-  const [unlocked, unlock, unlocking] = useActionState(clearReportPassword, null);
+  const [locked, lock, locking, keepPassword] = useAnswer(saveReportPassword, null);
+  const [unlocked, unlock, unlocking] = useAnswer(clearReportPassword, null);
   if (!row.report) return null;
   return (
     <details className="oml-fold oml-fold-line" data-report="password">
       <summary>
         {t("passwordTitle")} <span className="oml-tag">{row.report.locked ? t("passwordOn") : t("passwordOff")}</span>
       </summary>
-      <form action={lock} className="oml-form">
+      <form action={lock} onReset={keepPassword} className="oml-form">
         <Profile row={row} report />
         <label className="oml-lb">
           {row.report.locked ? t("passwordChange") : t("passwordLabel")}
@@ -161,7 +162,7 @@ function LinkPassword({ row }: { row: ReportRow }) {
 
 function OtherMonths({ row }: { row: ReportRow }) {
   const t = useTranslations("app.clientReports");
-  const [built, build, building] = useActionState(buildNow, null);
+  const [built, build, building] = useAnswer(buildNow, null);
   return (
     <details className="oml-fold oml-fold-line" data-report="months">
       <summary>{t("months")}</summary>

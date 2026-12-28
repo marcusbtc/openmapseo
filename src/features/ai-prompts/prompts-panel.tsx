@@ -2,10 +2,11 @@
 
 import Link from "@/ui/app/link";
 import { useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 
 import { WhenBilling } from "@/features/credits/when-billing";
 import { PURCHASE_PATH } from "@/features/credits/purchase-path";
+import { useWork } from "@/ui/state/use-work";
 
 import { researchPromptsAction, savePromptsAction } from "./actions";
 import { cleanPrompts, MAX_PROMPTS } from "./model";
@@ -20,7 +21,7 @@ export function PromptsPanel({ profileId, initial, researchOn, price, balance, l
   const t = useTranslations("app.aiPrompts");
   const ta = useTranslations("app.aiOverview");
   const [text, setText] = useState(initial.join("\n"));
-  const [pending, start] = useTransition();
+  const [pending, start] = useWork();
   const [notice, setNotice] = useState<Notice | null>(null);
   const key = useRef<string | null>(null);
   const prompts = cleanPrompts(text.split("\n"));

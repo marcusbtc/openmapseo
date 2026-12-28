@@ -2,10 +2,11 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { Window } from "@/features/profile/google-listing-window";
 import { refusalKind } from "@/platform/google-business/location-fields";
+import { useWork } from "@/ui/state/use-work";
 
 import { loadProfileAddressAction, loadProfileAttributesAction, previewProfileFieldsAction, saveProfileFieldsAction, type DiffLine, type LoadedAddress, type LoadedAttribute } from "./actions";
 import { ChangeReview } from "./edit-window";
@@ -55,7 +56,7 @@ export function useLocationEdit(profileId: string, businessName: string): Locati
   const locale = useLocale();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
-  const [pending, begin] = useTransition();
+  const [pending, begin] = useWork();
   const errorOf = (code: string, detail?: string | null) => {
     if (code === "recusado" && detail) {
       const kind = refusalKind(detail);
