@@ -1,6 +1,8 @@
 import "server-only";
 
 import { firstSlot, slotAfter } from "@/features/campaigns/model";
+import { hourlyRunBudgetMs } from "@/platform/cron/budget";
+import { forEachLimited } from "@/platform/cron/pool";
 import { db } from "@/platform/db/db";
 import { reportJobError } from "@/platform/observability/jobs";
 
@@ -180,6 +182,8 @@ export async function runAiScheduleNow(accountId: string, profileId: string, con
   return { ok: true, result, schedule };
 }
 
+const CHECKS_PER_CALL = 400;
+const CHECKS_AT_ONCE = 3;
 const CHECK_LEASE_MS = 30 * 60_000;
 const unclaimed = (now: Date) => ({ OR: [{ claimedAt: null }, { claimedAt: { lte: new Date(now.getTime() - CHECK_LEASE_MS) } }] });
 
@@ -195,27 +199,27 @@ export async function runDueAiSchedules(options: { now?: () => Date; clock?: () 
   const clock = options.clock ?? (() => Date.now());
   const check = options.check ?? liveCheck;
   const runGrid = options.grid ?? liveGrid;
-  const budgetMs = options.budgetMs ?? 50_000;
-  const max = options.max ?? 20;
+  const budgetMs = options.budgetMs ?? hourlyRunBudgetMs();
+  const max = options.max ?? CHECKS_PER_CALL;
   const started = clock();
   const from = now();
   const due = await db.aiVisibilitySchedule.findMany({ where: { active: true, nextAt: { lte: from }, ...unclaimed(from) }, orderBy: { nextAt: "asc" }, take: max });
   const summary: DueSummary = { due: due.length, ran: 0, ok: 0, balance: 0, failed: 0, stoppedBy: "empty" };
-  for (const row of due) {
+  await forEachLimited(due, CHECKS_AT_ONCE, async (row) => {
     if (clock() - started >= budgetMs) {
       summary.stoppedBy = "budget";
-      break;
+      return;
     }
     const at = now();
     const claimed = await db.aiVisibilitySchedule.updateMany({ where: { id: row.id, active: true, nextAt: row.nextAt, ...unclaimed(at) }, data: { claimedAt: at } });
-    if (claimed.count !== 1) continue;
+    if (claimed.count !== 1) return;
     const status = statusOf(await runOnce(row, row.nextAt, check, runGrid));
     await finishDue(row, at, slotAfter(scheduleOf(row), row.nextAt, at), status);
     summary.ran += 1;
     if (status === "ok" || status === "partial") summary.ok += 1;
     else if (status === "balance") summary.balance += 1;
     else summary.failed += 1;
-  }
+  });
   if (summary.stoppedBy === "empty" && due.length >= max) summary.stoppedBy = "max";
   return summary;
 }
