@@ -6,6 +6,7 @@ import { readBalance } from "@/features/gbp/balance";
 import { runProfileGrid, storeDeps as gridStoreDeps } from "@/features/grid/store";
 import { storedGridCenter } from "@/features/grid/grid-center";
 import { spacingKm, storedLevel, type Center, type PinOffset } from "@/features/grid/model";
+import { hourlyRunBudgetMs } from "@/platform/cron/budget";
 import { db } from "@/platform/db/db";
 import { reportJobError } from "@/platform/observability/jobs";
 
@@ -41,12 +42,8 @@ type RunFinishedNotice = { campaignId: string; profileId: string; slotAt: Date }
 
 export type SchedulerOptions = { maxGrids: number; budgetMs: number; concurrency: number; campaignId?: string; dueLimit: number };
 
-const ENDS_BEFORE_THE_NEXT_HOURLY_RUN_MS = 45 * 60_000;
-const ENDS_BEFORE_VERCEL_STOPS_THE_REQUEST_MS = 50_000;
-
 function schedulerDefaults(): SchedulerOptions {
-  const budgetMs = process.env.VERCEL ? ENDS_BEFORE_VERCEL_STOPS_THE_REQUEST_MS : ENDS_BEFORE_THE_NEXT_HOURLY_RUN_MS;
-  return { maxGrids: 400, budgetMs, concurrency: 4, dueLimit: 200 };
+  return { maxGrids: 400, budgetMs: hourlyRunBudgetMs(), concurrency: 4, dueLimit: 200 };
 }
 
 const LEASE_MS = 10 * 60_000;
