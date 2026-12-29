@@ -42,7 +42,7 @@ function drawnRoutes(): Map<string, { time: string; calls: string[] }> {
 
 const namesIn = (drawing: string) => [
   ...[...drawing.matchAll(/\w+(?:\[\(|\[)"([^"]+)"/g)].map(([, name]) => name!),
-  ...[...drawing.matchAll(/^ {2}(?:actor|participant) \w+ as (.+)$/gm)].map(([, name]) => name!),
+  ...[...drawing.matchAll(/^ {2}(?:actor|participant) \w+ as (.+)$/gm)].map(([, name]) => name!.replaceAll("<br/>", "")),
 ];
 
 describe("docs/diagrams.md", () => {
