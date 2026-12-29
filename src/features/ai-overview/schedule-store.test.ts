@@ -195,6 +195,61 @@ describe("AI visibility schedules", () => {
     assert.equal((await runDueAiSchedules({ now: () => nextAt, check })).ran, 2);
   });
 
+  async function dueSchedules(count: number): Promise<Date> {
+    await db.aiVisibilitySchedule.deleteMany();
+    let nextAt = MONDAY;
+    for (let index = 0; index < count; index += 1) {
+      const { accountId, profileId } = await account();
+      ({ nextAt } = await saveAiSchedule(accountId, profileId, INPUT, MONDAY));
+    }
+    return nextAt;
+  }
+
+  async function hourOfMinuteLongChecks(count: number) {
+    const slot = await dueSchedules(count);
+    let elapsed = 0;
+    const check: Check = async () => {
+      elapsed += 60_000;
+      return { ok: false, codigo: "api" };
+    };
+    return runDueAiSchedules({ now: () => slot, clock: () => elapsed, check });
+  }
+
+  it("finish 30 due checks of a minute each in one hourly run, and stop early on Vercel", async () => {
+    const vercel = process.env.VERCEL;
+    try {
+      delete process.env.VERCEL;
+      const hourly = await hourOfMinuteLongChecks(30);
+      assert.deepEqual([hourly.ran, hourly.stoppedBy], [30, "empty"]);
+      process.env.VERCEL = "1";
+      const short = await hourOfMinuteLongChecks(30);
+      assert.deepEqual([short.ran <= 3, short.stoppedBy], [true, "budget"]);
+    } finally {
+      if (vercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = vercel;
+    }
+  });
+
+  it("run three checks at a time, each schedule once", async () => {
+    const slot = await dueSchedules(7);
+    const seen: string[] = [];
+    let running = 0;
+    let peak = 0;
+    let release = () => {};
+    const threeRunning = new Promise<void>((resolve) => void (release = resolve));
+    const check: Check = async (_account, profileId) => {
+      seen.push(profileId);
+      running += 1;
+      peak = Math.max(peak, running);
+      if (running === 3) release();
+      await threeRunning;
+      running -= 1;
+      return { ok: false, codigo: "api" };
+    };
+    const summary = await runDueAiSchedules({ now: () => slot, check });
+    assert.deepEqual([summary.ran, seen.length, new Set(seen).size, peak], [7, 7, 7, 3]);
+  });
+
   it("keep one row when the first schedule of a profile is saved twice at once", async () => {
     const { accountId, profileId } = await account();
     const saved = await Promise.all([saveAiSchedule(accountId, profileId, INPUT, MONDAY), saveAiSchedule(accountId, profileId, INPUT, MONDAY)]);
