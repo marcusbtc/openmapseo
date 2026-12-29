@@ -11,11 +11,12 @@
   <a href="https://openmapseo.com/es/docs/self-host"><img src="https://img.shields.io/badge/self--host-Docker-0db7ed" alt="Alójalo con Docker"></a>
 </p>
 
-<p align="center"><b>SEO local para Google Maps, en código abierto.</b><br>Mira dónde aparece un Perfil de Empresa en Google, por qué, y cuánto cuesta cada lectura antes de gastar un crédito.</p>
+<p align="center"><b>SEO local para Google Maps, en código abierto.</b><br>Mira dónde aparece un Perfil de Empresa en Google, por qué, y cuánto cuesta cada lectura antes de gastar un crédito — en la app o desde tu agente de IA por MCP.</p>
 
 <p align="center">
   <a href="https://openmapseo.com/es"><b>Usar en la nube</b></a> ·
   <a href="https://openmapseo.com/es/demo">Demo en vivo</a> ·
+  <a href="#para-agentes-de-ia-servidor-mcp-y-api-rest">MCP y API</a> ·
   <a href="https://openmapseo.com/es/docs">Documentación</a> ·
   <a href="#alójalo-tú-mismo">Alojarlo tú mismo</a>
 </p>
@@ -26,7 +27,7 @@
 
 # Open Map SEO
 
-Open Map SEO es una alternativa de código abierto a GBP Check, BrightLocal y Local Falcon. Lee datos públicos de Google Maps, evalúa un perfil de empresa frente a los competidores cercanos, sigue las posiciones en una cuadrícula sobre el mapa y redacta el trabajo: respuestas a reseñas, publicaciones e informes mensuales para el cliente. Nada se publica sin tu aprobación, salvo respuestas a reseñas si activas la respuesta automática.
+Open Map SEO es una alternativa de código abierto a GBP Check, BrightLocal y Local Falcon. Lee datos públicos de Google Maps, evalúa un perfil de empresa frente a los competidores cercanos, sigue las posiciones en una cuadrícula sobre el mapa, revisa la visibilidad en respuestas de IA y redacta el trabajo: respuestas a reseñas, publicaciones e informes mensuales para el cliente. Nada se publica sin tu aprobación, salvo respuestas a reseñas si activas la respuesta automática.
 
 **Open Map SEO Cloud**, en [openmapseo.com](https://openmapseo.com/es), es la versión alojada: sin servidor, sin cuenta en un proveedor de datos, y cada lectura se paga con créditos prepagos. La misma app es abierta bajo la AGPL-3.0, así que también puedes [ejecutarlo en tu propio servidor](#alójalo-tú-mismo) con tus claves.
 
@@ -37,36 +38,67 @@ Open Map SEO no tiene relación, respaldo ni afiliación con Google, GBP Check, 
 - **Paga por los datos, no por usuario.** Sin cuota mensual por usuario, hagas una lectura o mil. En la nube compras créditos; si lo alojas tú, pagas cada llamada de datos desde tu propio saldo en DataForSEO.
 - **Todo costo se ve antes.** Cada lectura paga muestra su precio antes de ejecutarse y queda en un registro que puedes revisar.
 - **Nada sale sin ti.** Las respuestas a reseñas, las publicaciones y los cambios en el perfil quedan como borrador hasta que los apruebes. La única excepción es la respuesta automática, y la activas tú.
-- **Hecho para agencias.** Roles en el equipo, marca propia e informes de cliente con enlace privado y PDF.
-- **Listo para agentes.** Las herramientas de la cuenta están disponibles por MCP y por una API REST.
+- **Hecho para agencias.** Roles en el equipo, marca propia, paneles en vivo para clientes e informes mensuales con enlace privado y PDF.
+- **Hecho para agentes de IA.** 214 acciones de la cuenta sobre un servidor MCP Streamable HTTP (con OAuth 2.1 + PKCE, tarjetas MCP Apps y aprobaciones humanas) y una API REST equivalente con claves con alcances.
 - **Tus datos siguen siendo tuyos.** Borra la cuenta entera cuando quieras, o guarda todo en tu propio servidor.
+
+## Para agentes de IA: servidor MCP y API REST
+
+Todas las funciones de la app con sesión iniciada (214 acciones) están disponibles para agentes de IA y scripts a través de dos transportes generados desde un único registro de esquemas Zod:
+
+- **Servidor MCP (`/api/account/mcp`)** — Streamable HTTP (`POST`, JSON-RPC 2.0) con `inputSchema`, `outputSchema` y `structuredContent` tipados, además de tarjetas interactivas de **MCP Apps** (`text/html;profile=mcp-app`) para mapas de posiciones, competidores, reseñas y publicaciones en clientes compatibles.
+- **API REST (`/api/account/v1`)** — Las mismas acciones, entradas, códigos de error y encabezados de límite (`X-RateLimit-*`) sobre rutas `GET` y `POST`.
+- **OAuth 2.1 + PKCE en el navegador o claves con alcances** — Los clientes MCP compatibles con OAuth (Claude, Claude Code, ChatGPT, Cursor, Codex, Gemini CLI, VS Code, Perplexity y otros) se registran dinámicamente (`/oauth/register`) e inician sesión en el navegador sin clave. Los scripts y clientes sin OAuth usan claves de cuenta (`oms_...`, creadas en **Conexiones → API y MCP**) con alcances `read`, `write` o `run` (más `billing` en openmapseo.com), ligadas al rol de quien las creó.
+- **Gasto y publicación seguros** — Las llamadas pagas o de creación aceptan `idempotency_key` para que un reintento nunca cobre dos veces; las ediciones admiten `dry_run: true` y requieren `confirm: true` antes de publicar en Google; el conjunto curado para agentes (`/api/account/mcp?tools=best`) pausa gastos, publicaciones o eliminaciones hasta aprobación humana (mediante formulario MCP o enlaces `/oauth/approval`, con límite diario opcional de créditos).
+- **Skill lista para agentes** — Carga los pasos de conexión y las reglas de uso desde `/openmapseo.md` o descarga el paquete de la skill en `/integrations/agent-skill.zip`.
+
+<p align="center"><img src="docs/screenshots/api-mcp.webp" alt="Pantalla de Conexiones mostrando las pestañas de API y MCP, la dirección del servidor MCP, la descarga de la skill del agente y agentes OAuth conectados con sus alcances" width="900"></p>
+
+Conéctalo desde Claude Code (inicio de sesión OAuth, sin necesidad de clave):
+
+```bash
+claude mcp add --transport http openmapseo https://openmapseo.com/api/account/mcp
+```
+
+O llama al servidor MCP directamente con una clave con alcances:
+
+```bash
+curl -X POST https://openmapseo.com/api/account/mcp \
+  -H "Authorization: Bearer $OPENMAPSEO_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+En openmapseo.com, un agente también puede [preparar una compra de créditos](https://openmapseo.com/es/docs/buy-credits). En una instalación propia, reemplaza `openmapseo.com` por tu dominio. Referencias completas: [`docs/account-api.md`](docs/account-api.md), [`docs/mcp-sign-in.md`](docs/mcp-sign-in.md) y [openmapseo.com/es/docs/mcp](https://openmapseo.com/es/docs/mcp).
 
 ## Funciones
 
 | Función | Qué hace |
 | --- | --- |
-| **Salud del perfil** | Conecta una empresa por su nombre o enlace de Maps y evalúa el perfil frente a los competidores cercanos. |
-| **Cuadrícula de posiciones** | La posición de una palabra clave en una cuadrícula sobre el mapa alrededor de la empresa, una vez o con agenda. |
-| **Categorías y palabras clave** | Análisis de categorías a partir de los primeros resultados, volumen local de Google Ads y las palabras que tienen los competidores y tú no. |
-| **Posición en Google** | Posiciones orgánicas del sitio de la empresa en Google. |
-| **Reseñas y publicaciones** | Borradores de respuesta con el tono de la marca y un calendario mensual de publicaciones. |
-| **Alertas del perfil** | Reseñas nuevas o negativas, cambios en la ficha y suspensiones, por correo. |
-| **Auditoría del sitio y Search Console** | Velocidad, revisiones en la página y rendimiento de búsqueda del sitio de la empresa. |
-| **Búsqueda de leads** | Empresas en Maps para una búsqueda y una ciudad, con enlace al análisis previo de cada una. |
-| **Agencias** | Ubicaciones, roles en el equipo, marca propia e informes mensuales para el cliente. |
-| **Extensión de Chrome** | Análisis rápido o completo de un negocio, con un clic en la Búsqueda de Google o en Google Maps. |
-| **MCP y API** | Llama a las mismas herramientas desde Claude, otro agente o tu propio código. |
+| **Salud y protección del perfil** | Evalúa el perfil frente a competidores cercanos, edita campos con vista previa y vigila la ficha cada hora con restauración automática de cambios no aprobados. |
+| **Cuadrícula de posiciones** | Sigue posiciones de una palabra clave en una cuadrícula sobre el mapa (ARP, ATRP, SoLV) alrededor de cualquier punto, una vez o en campañas semanales/mensuales, con enlace público y PDF. |
+| **Visibilidad en IA** | Revisa si Google AI Overviews, Google AI Mode, ChatGPT, Gemini, Claude y Perplexity nombran la empresa — por pregunta, con agenda o en una cuadrícula sobre el mapa. |
+| **Categorías, palabras clave y preguntas** | Análisis de categorías desde los primeros resultados de Maps, volumen local de Google Ads, brecha de palabras frente a competidores, listas guardadas e investigación de preguntas en Google. |
+| **Posición en Google, citas y dominio** | Posiciones orgánicas en Google, revisión y seguimiento de citas NAP en directorios y vista general de dominio y backlinks. |
+| **Reseñas y publicaciones** | Bandeja única de reseñas de todos los perfiles, borradores de respuesta en lote con IA (con respuesta automática opcional), imágenes de publicación con IA y calendario que publica en los perfiles conectados. |
+| **Alertas del perfil y webhooks** | Reseñas nuevas o negativas, cambios en la ficha, cambios de posición y fallos entregados por correo, webhooks firmados con HMAC-SHA256, Slack o Discord. |
+| **Auditoría del sitio y Search Console** | Rastreo de múltiples páginas del sitio, PageSpeed, revisiones en la página frente al perfil de Google y rendimiento en vivo de Google Search Console. |
+| **Búsqueda de leads y análisis previo** | Encuentra negocios en Maps por rubro y ciudad, ejecuta un análisis previo rápido o completo y exporta un PDF para la propuesta. |
+| **Agencias** | Selector de varias ubicaciones, roles de equipo, marca propia de agencia y por cliente, paneles en vivo de solo lectura, informes mensuales (enlace + PDF) y feeds de datos para Google Sheets y Looker Studio. |
+| **Extensión de Chrome** | Análisis rápido o completo de un negocio con un clic desde la Búsqueda de Google o Google Maps, además de captura de listas de leads. |
+| **MCP y API REST** | 214 acciones con alcances sobre servidor MCP Streamable HTTP (con OAuth 2.1 + PKCE y tarjetas MCP Apps) y API REST. |
 
 ### Pantallas
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="docs/screenshots/competitors.webp"><img src="docs/screenshots/competitors.webp" alt="Competidores"></a><br><b>Competidores</b><br>Quién aparece a tu alrededor, con notas y número de reseñas.</td>
-    <td width="50%" valign="top"><a href="docs/screenshots/posts.webp"><img src="docs/screenshots/posts.webp" alt="Calendario de publicaciones"></a><br><b>Calendario de publicaciones</b><br>El mes de publicaciones de Google, del borrador a lo publicado.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/competitors.webp"><img src="docs/screenshots/competitors.webp" alt="Competidores"></a><br><b>Competidores</b><br>Quién aparece a tu alrededor en Maps, con notas, reseñas y distancia.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/posts.webp"><img src="docs/screenshots/posts.webp" alt="Calendario de publicaciones"></a><br><b>Publicaciones y calendario</b><br>Las próximas semanas de un vistazo y el calendario del mes, del borrador a lo publicado.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="docs/screenshots/ai-overview.webp"><img src="docs/screenshots/ai-overview.webp" alt="Resumen de IA"></a><br><b>Resumen de IA</b><br>Si las respuestas de IA nombran la empresa y a quién más nombran.</td>
-    <td width="50%" valign="top"><a href="docs/screenshots/client-report.webp"><img src="docs/screenshots/client-report.webp" alt="Informe del cliente"></a><br><b>Informe del cliente</b><br>Una página mensual y un PDF con el nombre de tu agencia, listos para compartir.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/ai-overview.webp"><img src="docs/screenshots/ai-overview.webp" alt="Resumen de IA"></a><br><b>Resumen de IA</b><br>Si seis motores de IA nombran la empresa, en qué lugar y a quién más nombran.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/client-report.webp"><img src="docs/screenshots/client-report.webp" alt="Informe del cliente"></a><br><b>Informe del cliente</b><br>Una página mensual y un PDF con la marca de tu agencia, listos para compartir.</td>
   </tr>
 </table>
 
@@ -78,22 +110,9 @@ Un recorrido con datos de ejemplo corre en [openmapseo.com/es/demo](https://open
 
 1. Crea una cuenta en [openmapseo.com](https://openmapseo.com/es).
 2. Conecta tu empresa por su nombre o enlace de Google Maps. Conectar no gasta créditos.
-3. Ejecuta una lectura de salud o una cuadrícula de posiciones. El botón muestra el costo en créditos antes de ejecutar.
+3. Ejecuta una lectura de salud o una cuadrícula de posiciones — o conecta tu agente de IA en **Conexiones → API y MCP**. Cada lectura paga muestra su costo en créditos antes de ejecutarse.
 
 ¿Prefieres alojarlo tú? Ve a [Alójalo tú mismo](#alójalo-tú-mismo).
-
-## Úsalo con tu agente
-
-Open Map SEO habla el [Model Context Protocol](https://modelcontextprotocol.io). En la app, abre **Conexiones → API y MCP** y crea una clave. Empieza con `oms_` y se muestra una sola vez. La misma pantalla muestra un comando listo para Claude y un bloque JSON para otros clientes MCP.
-
-```bash
-curl -X POST https://openmapseo.com/api/account/mcp \
-  -H "Authorization: Bearer $OPENMAPSEO_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
-```
-
-Las herramientas son las acciones de la cuenta que permite el alcance de la clave, como `get_account`, `list_profiles`, `get_credits`, `run_grid` y `run_health`. La clave tiene alcances: `read` para datos guardados, `write` para cambiarlos, `run` para lecturas que gastan créditos. Los mismos nombres funcionan como API REST en `/api/account/v1`. Una clave solo alcanza su propia cuenta. En openmapseo.com, un agente también puede [preparar una compra de créditos](https://openmapseo.com/es/docs/buy-credits). En una instalación propia, usa tu dominio en lugar de `openmapseo.com`.
 
 ## Alójalo tú mismo
 
@@ -104,7 +123,7 @@ git clone https://github.com/marcusbtc/openmapseo openmapseo && cd openmapseo
 docker compose up -d
 ```
 
-Abre http://localhost:3000 y crea la cuenta del dueño. Eso es todo: la base de datos, el secreto de cifrado y las tareas programadas (rondas de la cuadrícula, alertas del perfil, informes de cliente) quedan listos dentro de los contenedores. Pon el usuario y la contraseña de DataForSEO y las demás claves en un archivo `.env` junto al `docker-compose.yml` (copia el [`.env.example`](.env.example)) y ejecuta `docker compose up -d` otra vez.
+Abre http://localhost:3000 y crea la cuenta del dueño. Eso es todo: la base de datos, el secreto de cifrado y las tareas programadas (rondas de la cuadrícula, alertas del perfil, informes de cliente, publicaciones programadas y protección del perfil) quedan listos dentro de los contenedores. Pon el usuario y la contraseña de DataForSEO y las demás claves en un archivo `.env` junto al `docker-compose.yml` (copia el [`.env.example`](.env.example)) y ejecuta `docker compose up -d` otra vez.
 
 Los datos de mapa, posiciones y palabras vienen de [DataForSEO](https://dataforseo.com), que cobra cada llamada desde un saldo prepago: crea una cuenta, carga saldo y pon el usuario y la contraseña de API de su panel en `DATAFORSEO_LOGIN` y `DATAFORSEO_PASSWORD`. No hay suscripción.
 
@@ -142,7 +161,7 @@ npm run build
 npm start
 ```
 
-Abre http://localhost:3000. En una instalación nueva, `/` y `/login` llevan a `/setup`, que crea la cuenta del dueño con "Continuar con Google"; así que define antes `GOOGLE_OAUTH_CLIENT_ID` y `GOOGLE_OAUTH_CLIENT_SECRET` (URI de redirección `APP_URL` + `/api/auth/callback/google`). Para usar otro puerto, ejecuta `npm start -- -p 3143`. Sin las credenciales de DataForSEO no se ejecuta ninguna lectura paga, y pantallas como la cuadrícula de posiciones y la salud del perfil muestran datos de ejemplo, así que puedes explorar gratis.
+Abre http://localhost:3000. En una instalación nueva, `/` y `/login` llevan a `/setup`, que crea la cuenta del dueño con "Continuar con Google"; así que define antes `GOOGLE_OAUTH_CLIENT_ID` y `GOOGLE_OAUTH_CLIENT_SECRET` (URI de redirección `APP_URL` + `/api/auth/callback/google`). Tras la instalación, `/login` y `/signup` también aceptan un correo y el código de 6 dígitos enviado a él. Para usar otro puerto, ejecuta `npm start -- -p 3143`. Sin las credenciales de DataForSEO no se ejecuta ninguna lectura paga, y pantallas como la cuadrícula de posiciones y la salud del perfil muestran datos de ejemplo, así que puedes explorar gratis.
 
 Para trabajar en el código, ejecuta `npm run dev` en lugar de los pasos 3 y 4. `npm run setup` es una alternativa interactiva al paso 2: pregunta si es SQLite o Postgres y la dirección pública, escribe el `.env` con un `APP_SECRET` nuevo y crea la base de datos. Cuando ya existe un `.env`, cambia solo las respuestas que des y conserva el secreto en uso y todas las demás líneas.
 
@@ -160,7 +179,7 @@ Todas las variables están explicadas en [`.env.example`](.env.example). Las que
 | `OPENMAPSEO_ADMINS` | Correos de los admins, separados por comas. Ven las pantallas de admin y reciben los reportes de errores. |
 | `BUG_REPORTS_EMAIL`, `TELEGRAM_BOT_TOKEN`, `BUG_REPORTS_TELEGRAM_CHAT_ID` | Opcional. A dónde llega "Informar un error": correos separados por comas (vacío: `OPENMAPSEO_ADMINS`) y un grupo de Telegram. El bot debe estar en el grupo, y el id del grupo empieza con `-`. |
 | `CRON_SECRET` | Protege las rutas programadas de abajo |
-| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | "Continuar con Google", la única forma de registrarse y entrar, y "Conectar con Google" (Perfil de Empresa y Search Console). URIs de redirección: `/api/auth/callback/google` y `/api/app/connect/google-empresa/callback` |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | "Continuar con Google" (necesario en el `/setup` inicial, opcional junto al código de 6 dígitos por correo en `/login`) y "Conectar con Google" (Perfil de Empresa y Search Console). URIs de redirección: `/api/auth/callback/google` y `/api/app/connect/google-empresa/callback` |
 | `BETTER_AUTH_SECRET` | Firma las sesiones de inicio de sesión. 32+ caracteres aleatorios. Vacío: derivado de `APP_SECRET`. |
 | `SOURCE_CODE_URL` | Enlace a tu código fuente en el pie del sitio (sección 13 de la AGPL) |
 | `SCRIPT_HOSTS` | Direcciones de los scripts que tu proxy añade a las páginas, separadas por comas, como `https://static.cloudflareinsights.com`. El navegador ejecuta solo los scripts de la app y estos. |
@@ -205,7 +224,7 @@ Con Docker, pon `docker compose exec sistema` delante de esa línea. Cada motivo
 
 **Errores.** Los errores del servidor salen por stderr, una línea JSON por error.
 
-**Admins.** Todos entran con Google. Pon el correo de Google del admin en `OPENMAPSEO_ADMINS`; no hay contraseña que restablecer.
+**Admins.** Pon los correos de los admins en `OPENMAPSEO_ADMINS`. La instalación inicial usa Google, y las personas inician sesión con Google o con un código de 6 dígitos enviado por correo; no hay contraseñas que restablecer.
 
 ## Código abierto o nube
 
@@ -220,6 +239,19 @@ Open Map SEO es abierto bajo la [AGPL-3.0](LICENSE). Las dos versiones son la mi
 | Rondas programadas, alertas e informes | Listos | Incluidos en Docker, o con tu cron |
 | Actualizaciones y copias de seguridad | Las hacemos nosotros | Tú actualizas y haces las copias |
 | Dónde viven tus datos | En nuestros servidores | En tu servidor, SQLite o Postgres |
+
+## Stack técnico
+
+| Capa | Tecnología |
+| --- | --- |
+| **App e interfaz** | Next.js 16 (App Router, Server Actions), React 19, TypeScript 6, `next-intl` (en, pt-BR, es), `lucide-react`, `sonner` |
+| **Base de datos** | Prisma 7 con SQLite (`better-sqlite3` vía `@prisma/adapter-better-sqlite3`) o PostgreSQL (`pg` vía `@prisma/adapter-pg`) |
+| **Autenticación y OAuth MCP** | Better Auth y `@better-auth/oauth-provider` (Google OAuth, códigos de 6 dígitos por correo, OAuth 2.1 + PKCE + Dynamic Client Registration) |
+| **API y MCP** | MCP Streamable HTTP (`/api/account/mcp`) y REST (`/api/account/v1`) desde un único registro de acciones en Zod 4, más tarjetas HTML de MCP Apps |
+| **IA y medios** | Clientes HTTP directos para Anthropic, OpenAI y Google Gemini (texto y generación de imágenes), `sharp`, `qrcode` |
+| **Datos externos y entrega** | DataForSEO, APIs de Google Business Profile y Search Console, PageSpeed Insights, OpenStreetMap, Resend, webhooks HMAC-SHA256 |
+| **Extensión y pruebas** | Extensión de Chrome (`extension/`), Node.js `node:test`, `fast-check`, `jsdom`, `tsx`, ESLint 10 con reglas propias de arquitectura |
+| **Despliegue** | Docker y Docker Compose (`node:22.24-bookworm-slim`, `prepare` para el esquema, contenedor `agenda` en Alpine para cron, Cloudflare Tunnel opcional) |
 
 ## Desarrollo
 
@@ -244,19 +276,20 @@ npx next build
 src/
   app/          solo las rutas de Next.js: páginas, layouts y route handlers
   features/     una carpeta por función del producto: pantallas, server actions, lógica, estilos y pruebas juntos
-                (health, grid, reviews, posts, competitors, keywords, credits, connections, team, site, ...)
+                (shell, account-api, mcp-auth, mcp-widgets, grid, ai-overview, reviews, posts, competitors, ...)
   platform/     infraestructura común: login y sesión, base de datos, i18n, cifrado de secretos,
-                cliente de la API de Google Business, cliente de DataForSEO, correo, uploads, config
-  ui/           el armazón de la app (barra lateral, encabezados, íconos), estados comunes y estilos globales
-  demo/         datos y componentes de ejemplo de las páginas de demostración
+                cliente de la API de Google Business, cliente de DataForSEO, clientes de IA, correo, uploads, config
+  ui/           piezas comunes de la interfaz (enlaces, íconos, encabezados, pestañas móviles), estados comunes y estilos globales
+  demo/         auxiliar de título del navegador para las pantallas de la app
   generated/    cliente de Prisma, generado por scripts/db.mjs (no se edita a mano)
 messages/       textos de la interfaz en en, pt-BR y es
-prisma/         schema de la base de datos
-scripts/        scripts de instalación, base de datos, copias y admin
+prisma/         schema de la base de datos (schema.base.prisma + prisma/models/)
+docs/           arquitectura, diagramas, mapa de pantallas, referencia de Account API/MCP y especificación de OAuth
+scripts/        scripts de instalación, base de datos, copias, reglas de lint y admin
 extension/      la extensión de Chrome
 ```
 
-Una función importa de `platform/` y `ui/`, y de otra función solo a través de las funciones que exporta. Las pruebas están junto al archivo que prueban, como `*.test.ts`, y `npm test` las encuentra solo. El código está en inglés; la interfaz sale en inglés, portugués y español (`messages/`). Las notas de arquitectura están en [`docs/architecture.md`](docs/architecture.md).
+Una función importa de `platform/` y `ui/`, y de otra función solo a través de las funciones que exporta. Las pruebas están junto al archivo que prueban, como `*.test.ts`, y `npm test` las encuentra solo. El código está en inglés; la interfaz sale en inglés, portugués y español (`messages/`). Las notas de arquitectura y los diagramas del sistema están en [`docs/architecture.md`](docs/architecture.md) y [`docs/diagrams.md`](docs/diagrams.md).
 
 ## Contribuciones
 
