@@ -4,40 +4,7 @@ This page describes the code that runs today. Credit prices are the catalog in `
 
 ## Overview
 
-```mermaid
-flowchart LR
-  browser[Browser]
-  agent["Agent or script, oms_ key"]
-  extension[Chrome extension]
-  next[Next.js]
-  site["Sign-in pages"]
-  app["/app"]
-  api["/api"]
-  prisma[Prisma client]
-  database["SQLite file dados/app.db or Postgres"]
-  dfs["DataForSEO"]
-  google["Google OAuth, Business Profile, Search Console, PageSpeed"]
-  mail["Resend or the outbox folder"]
-  ai["Anthropic, OpenAI or Gemini"]
-  hosted["openmapseo.com, when the owner connects an account"]
-  cron["Cron: docker agenda service or your crontab"]
-
-  browser --> next
-  agent --> api
-  extension --> api
-  cron --> api
-  next --> site
-  next --> app
-  next --> api
-  app --> prisma
-  api --> prisma
-  prisma --> database
-  app --> dfs
-  app --> google
-  app --> ai
-  app --> hosted
-  app --> mail
-```
+The drawings are in [`diagrams.md`](diagrams.md): what runs and who it talks to, a paid read from start to end, the scheduled work and the tables.
 
 This repository has no marketing pages. `/` redirects to `/setup` when there is no user, to `/login` when the visitor is logged out, and to `/app` when the visitor is logged in. Until the first user exists, `/login` also redirects to `/setup`. `src/platform/public-site/` is the one place that knows whether an install has public pages next to the app: here it says there are none, so links to pricing, terms and privacy are left out and links to the documentation go to `https://openmapseo.com`.
 
@@ -201,40 +168,9 @@ The lint rule `local/no-selling` (`scripts/no-selling-rule.mjs`) stops payment c
 
 ## Data
 
-`Config` and `Account` are in `prisma/schema.base.prisma`. The other models are in `prisma/models/`, one file for each subject. These have a relation on `Account`:
+`Config` and `Account` are in `prisma/schema.base.prisma`. The other models are in `prisma/models/`, one file for each subject. [`diagrams.md`](diagrams.md#data) draws every table with its owners.
 
-```mermaid
-erDiagram
-  Account ||--o{ User : users
-  Account ||--o{ TeamInvite : teamInvites
-  Account ||--o| AgencyBrand : agencyBrand
-  Account ||--o{ ConnectedAccount : connectedAccounts
-  Account ||--o{ AiKey : aiKeys
-  Account ||--o{ AccountApiKey : accountApiKeys
-  Account ||--o{ GoogleProfile : googleProfiles
-  Account ||--o{ GoogleLocation : googleLocations
-  Account ||--o{ HealthReading : healthReadings
-  Account ||--o{ GridReading : gridReadings
-  Account ||--o{ ScheduledRun : scheduledRuns
-  Account ||--o{ GridCampaign : gridCampaigns
-  GridCampaign ||--o{ GridCampaignRun : runs
-  Account ||--o{ CompetitorReading : competitorReadings
-  Account ||--o{ KeywordGapReading : keywordGapReadings
-  Account ||--o{ CitationCheck : citationChecks
-  Account ||--o{ QuestionSearch : questionSearches
-  Account ||--o{ DomainAnalysis : domainAnalyses
-  Account ||--o{ OrganicRank : organicRanks
-  Account ||--o{ AiOverviewCheck : aiOverviewChecks
-  Account ||--o{ EngineAnalysis : engineAnalyses
-  Account ||--o{ LeadSearch : leadSearches
-  Account ||--o| CreditBalance : creditBalance
-  Account ||--o{ CreditMovement : creditMovements
-  Account ||--o{ CreditTopUp : creditTopUps
-  Account ||--o{ StripeEvent : stripeEvents
-  Account ||--o{ ProviderCall : providerCalls
-```
-
-These carry an account id without a relation on `Account`: `OfferList`, `SiteAudit`, `ClientReport`, `ReportSchedule`, `AlertPreference`, `ProfileWatch`, `ProfileAlert`, `GridCampaignRun` (it also goes with its campaign).
+Every table with an `accountId` has a relation on `Account`, so deleting an account removes its rows. `src/features/account/delete-account.test.ts` fails for a table without it.
 
 `ProfileAccess` ties a user to a profile. `AuthSession`, `AuthAccount` and `AuthVerification` are the Better Auth tables for sign-in; the `AuthOAuth*` tables hold the MCP agents (clients, consents, hashed tokens). `PasswordToken`, `AccessAttempt` and the `OAuth*` tables of the old sign-in are no longer read and stay only so an older release can still start. These are not tied to an account: `Config`, `StoredFile`.
 
