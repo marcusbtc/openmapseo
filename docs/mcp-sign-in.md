@@ -17,7 +17,7 @@ An MCP client that follows the MCP authorization spec can connect to `https://op
 
 | Path | Use |
 | --- | --- |
-| `/.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/api/account/mcp` | Protected resource metadata |
+| `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/api/account/mcp` and `/.well-known/oauth-protected-resource/api/account/mcp/directory` | Protected resource metadata |
 | `/.well-known/oauth-authorization-server` | Authorization server metadata |
 | `/oauth/register` | Dynamic client registration |
 | `/oauth/authorize` | Sign-in and consent (the consent screen is `/oauth/consent`) |
@@ -35,7 +35,7 @@ openmapseo.com offers one more, `install`, for an Open Map SEO on its own server
 ## Tokens and people
 
 - Only hashes of tokens are stored; access tokens start with `omsat_` and refresh tokens with `omsrt_`. Codes are single-use and last five minutes. A refresh token works once: the answer carries the next one.
-- A token is issued for `…/api/account/mcp` (or the site address) and is refused anywhere else.
+- A token is issued for `…/api/account/mcp`, `…/api/account/mcp/directory` (or the site address) and is refused anywhere else.
 - A token acts as the person who approved it, inside their account, like an account key that person created. Only an owner or a manager may approve an agent. If the person leaves the account or loses that role, the token stops working, and so do the account keys that person created.
 - On openmapseo.com, an account that has not paid yet reaches only the actions that let it buy. Every action opens with the same token after the first payment. An install locks no account.
 - The agents a person approved are listed under **Connections → API and MCP → Connected agents**. The person who approved one, or an account owner, can disconnect it there.
@@ -46,9 +46,18 @@ openmapseo.com offers one more, `install`, for an Open Map SEO on its own server
 
 The MCP server instructions tell the agent the order for a new person: sign in, connect Google, choose businesses, then use the tools. On openmapseo.com they also say how to [buy credits](https://openmapseo.com/docs/buy-credits) when the account is locked.
 
+## The address for the directories of AI apps
+
+`https://openmapseo.com/api/account/mcp/directory` is for the listings in the directories of Claude and ChatGPT. The other two lists stay as they were. This one follows the rules that both directories publish:
+
+- One fixed list, in `src/features/account-api/agent-set/directory.ts`. Every tool has a title and says whether it reads, whether it replaces, deletes or spends, and whether it reaches the public web.
+- No tool that runs another tool, makes images or sells credits. An account that has not paid gets `account_not_active`, without a step to buy.
+- What spends, publishes or deletes asks for a yes, as in [the short list](#approving-what-an-agent-asks).
+- It has its own protected resource metadata, whose `resource` is this address, and it does not offer the `billing` scope. A token of one MCP address works on the other: the account and the person are the same.
+
 ## Approving what an agent asks
 
-The short list of tools (`/api/account/mcp?tools=best`) never spends, publishes, writes to other people or deletes on the word of the agent. The full list, a REST call and a script with a key work as before, without this step.
+The short list of tools (`/api/account/mcp?tools=best`) and the list for the directories never spends, publishes, writes to other people or deletes on the word of the agent. The full list, a REST call and a script with a key work as before, without this step.
 
 | The app of the agent | What the person sees |
 | --- | --- |

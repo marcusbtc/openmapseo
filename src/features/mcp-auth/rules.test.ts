@@ -91,9 +91,9 @@ describe("redirect URIs", () => {
 const REDIRECTS = ["http://localhost:1/cb", "http://localhost:1/cb"];
 
 describe("resource indicators", () => {
-  it("accept this server's origin and MCP address, in any letter case and with a trailing slash", () => {
+  it("accept this server's origin and MCP addresses, in any letter case and with a trailing slash", () => {
     const base = "https://oms.example";
-    assert.deepEqual(acceptedResources(base), ["https://oms.example", "https://oms.example/api/account/mcp"]);
+    assert.deepEqual(acceptedResources(base), ["https://oms.example", "https://oms.example/api/account/mcp", "https://oms.example/api/account/mcp/directory"]);
     assert.equal(canonicalResource("HTTPS://OMS.EXAMPLE/api/account/mcp/"), "https://oms.example/api/account/mcp");
     assert.equal(resourceAccepted(base, "https://oms.example/api/account/mcp"), true);
     assert.equal(resourceAccepted(base, "https://other.example/api/account/mcp"), false);

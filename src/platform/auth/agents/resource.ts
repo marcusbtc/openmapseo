@@ -1,4 +1,5 @@
 import { mcpResource, trimBase } from "./metadata";
+import { DIRECTORY_MCP_PATH } from "./paths";
 
 export function canonicalResource(value: string): string | null {
   let url: URL;
@@ -13,7 +14,7 @@ export function canonicalResource(value: string): string | null {
 }
 
 export function acceptedResources(base: string): string[] {
-  return [canonicalResource(trimBase(base)), canonicalResource(mcpResource(base))].filter((value): value is string => value !== null);
+  return [trimBase(base), mcpResource(base), mcpResource(base, DIRECTORY_MCP_PATH)].map(canonicalResource).filter((value): value is string => value !== null);
 }
 
 export function resourceAccepted(base: string, stored: string): boolean {
