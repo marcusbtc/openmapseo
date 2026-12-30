@@ -30,8 +30,8 @@ export const DIRECTORY_TOOLS: Record<string, Listing> = {
       "The locations of the account, 25 at a time: id, city, category, rating, review count, reviews without a reply in total and by stars, health score, and for each keyword the latest rank map with its size, spacing, level, SoLV and average rank now and in the reading before. query filters by name or city, sort puts the worst ones first, and total says how many match. The keywords of a location come with the most followed one first.",
   },
   list_profiles: { title: "List business profiles" },
-  get_google_listing: { title: "Read the Google listing" },
-  get_profile_insights: { title: "Read Google performance" },
+  get_google_listing: { title: "Read the Google listing", openWorld: true },
+  get_profile_insights: { title: "Read Google performance", openWorld: true },
   get_credits: { title: "Read the credit balance" },
   list_grids: { title: "List rank grids" },
   get_grid: {
@@ -69,6 +69,7 @@ export const DIRECTORY_TOOLS: Record<string, Listing> = {
   },
   sync_reviews: {
     title: "Fetch reviews from Google",
+    openWorld: true,
     description:
       "Fetch reviews from Google and store them. Free. Needs Google Business Profile connected. With all_profiles=true every connected profile is fetched, at most every 10 minutes per profile and at most 20 profiles per call, so Google's limits hold; another call fetches the rest.",
   },
@@ -83,8 +84,8 @@ export const DIRECTORY_TOOLS: Record<string, Listing> = {
     description:
       "The post calendar of the account: drafts, approved, scheduled, published, failed and paused posts with the day of each one and its schedule.",
   },
-  list_profile_photos: { title: "List photos on Google" },
-  upload_post_photo: { title: "Upload a post photo" },
+  list_profile_photos: { title: "List photos on Google", openWorld: true },
+  upload_post_photo: { title: "Upload a post photo", openWorld: true },
   create_post_draft: { title: "Create a post draft" },
   update_post_draft: {
     title: "Change a post draft",
@@ -98,7 +99,7 @@ export const DIRECTORY_TOOLS: Record<string, Listing> = {
     description:
       "Schedule a calendar post to go to the connected Google Business Profile at a local day and time. A draft is approved by this call. A second call with a new day and time moves a post that is still waiting. With profile_ids it goes to several connected profiles: the post goes to the first one and a copy is scheduled for each other one. The scheduler publishes each once, retries up to 3 times when Google does not answer, then marks it failed and sends an alert. Publishing is free. It goes out only while Google stays connected.",
   },
-  list_google_posts: { title: "List posts on Google" },
+  list_google_posts: { title: "List posts on Google", openWorld: true },
   publish_google_post: {
     title: "Publish a post on Google",
     openWorld: true,

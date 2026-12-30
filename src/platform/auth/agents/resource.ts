@@ -1,5 +1,5 @@
-import { mcpResource, trimBase } from "./metadata";
-import { DIRECTORY_MCP_PATH } from "./paths";
+import { mcpResource, trimBase, type McpPath } from "./metadata";
+import { DIRECTORY_MCP_PATH, MCP_PATH } from "./paths";
 
 export function canonicalResource(value: string): string | null {
   let url: URL;
@@ -13,10 +13,10 @@ export function canonicalResource(value: string): string | null {
   return `${url.protocol}//${url.host}${path}${url.search}`;
 }
 
-export function acceptedResources(base: string): string[] {
-  return [trimBase(base), mcpResource(base), mcpResource(base, DIRECTORY_MCP_PATH)].map(canonicalResource).filter((value): value is string => value !== null);
+export function acceptedResources(base: string, paths: McpPath[] = [MCP_PATH, DIRECTORY_MCP_PATH]): string[] {
+  return [trimBase(base), ...paths.map((path) => mcpResource(base, path))].map(canonicalResource).filter((value): value is string => value !== null);
 }
 
-export function resourceAccepted(base: string, stored: string): boolean {
-  return acceptedResources(base).includes(stored);
+export function resourceAccepted(base: string, stored: string, path: McpPath): boolean {
+  return acceptedResources(base, [path]).includes(stored);
 }

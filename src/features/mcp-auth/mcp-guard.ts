@@ -33,9 +33,9 @@ function agentKey(access: AgentAccess): AccountApiKey {
   };
 }
 
-export async function agentContext(token: string, base: string): Promise<AccountContext | null> {
+export async function agentContext(token: string, base: string, path: McpPath = MCP_PATH): Promise<AccountContext | null> {
   const access = await accessGrant(token);
-  if (!access || !access.resources.every((resource) => resourceAccepted(base, resource))) return null;
+  if (!access || !access.resources.every((resource) => resourceAccepted(base, resource, path))) return null;
   if (!(await mayConnectAgents(access.userId, access.accountId))) return null;
   return { accountId: access.accountId, key: agentKey(access), locked: await accountLocked(access.accountId) };
 }
@@ -45,7 +45,7 @@ export async function authenticateMcp(request: Request, path: McpPath = MCP_PATH
   const header = request.headers.get("authorization");
   const token = /^Bearer\s+(\S+)\s*$/i.exec(header ?? "")?.[1] ?? null;
   if (token?.startsWith(AGENT_TOKEN_PREFIXES.access)) {
-    const context = await agentContext(token, base);
+    const context = await agentContext(token, base, path);
     return context ? { ok: true, context } : { ok: false, message: TOKEN_REFUSED, challenge: bearerChallenge(base, path, "invalid_token") };
   }
   try {

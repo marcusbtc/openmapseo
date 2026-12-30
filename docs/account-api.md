@@ -1448,7 +1448,7 @@ Returns:
 | `latest.you.latitude` | number \| null |  |
 | `latest.you.longitude` | number \| null |  |
 | `latest.competitors` | object[] |  |
-| `latest.competitors[].placeId` | string | Pass it to run_keyword_gap as competitor_place_id. |
+| `latest.competitors[].placeId` | string | The id of the business on Google Maps, the competitor_place_id of a keyword gap. |
 | `latest.competitors[].name` | string |  |
 | `latest.competitors[].address` | string \| null |  |
 | `latest.competitors[].category` | string \| null |  |
@@ -1498,7 +1498,7 @@ Returns:
 | `you.latitude` | number \| null |  |
 | `you.longitude` | number \| null |  |
 | `competitors` | object[] |  |
-| `competitors[].placeId` | string | Pass it to run_keyword_gap as competitor_place_id. |
+| `competitors[].placeId` | string | The id of the business on Google Maps, the competitor_place_id of a keyword gap. |
 | `competitors[].name` | string |  |
 | `competitors[].address` | string \| null |  |
 | `competitors[].category` | string \| null |  |
@@ -3990,7 +3990,7 @@ Returns:
 | `reviews[].phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `reviews[].draft` | string \| null | The reply text. null in phase no_draft. |
 | `reviews[].publishedAt` | string \| null |  |
-| `reviews[].canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
+| `reviews[].canPublish` | boolean | true when the approved reply can go to Google. |
 | `reviews[].profile` | object \| null | The profile the review belongs to. Set with all_profiles; null otherwise. |
 | `reviews[].profile.id` | string \| null |  |
 | `reviews[].profile.name` | string |  |
@@ -4036,7 +4036,7 @@ Returns:
 | `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `draft` | string \| null | The reply text. null in phase no_draft. |
 | `publishedAt` | string \| null |  |
-| `canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
+| `canPublish` | boolean | true when the approved reply can go to Google. |
 | `profile` | object \| null | The profile the review belongs to. Set with all_profiles; null otherwise. |
 | `profile.id` | string \| null |  |
 | `profile.name` | string |  |
@@ -4188,7 +4188,7 @@ Returns:
 | `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `draft` | string \| null | The reply text. null in phase no_draft. |
 | `publishedAt` | string \| null |  |
-| `canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
+| `canPublish` | boolean | true when the approved reply can go to Google. |
 | `profile` | object \| null | The profile the review belongs to. Set with all_profiles; null otherwise. |
 | `profile.id` | string \| null |  |
 | `profile.name` | string |  |
@@ -4232,7 +4232,7 @@ Returns:
 | `phase` | no_draft \| awaiting_approval \| approved \| published \| publishing \| failed | Where the reply draft is. |
 | `draft` | string \| null | The reply text. null in phase no_draft. |
 | `publishedAt` | string \| null |  |
-| `canPublish` | boolean | true when publish_review_reply can send the approved reply to Google. |
+| `canPublish` | boolean | true when the approved reply can go to Google. |
 | `profile` | object \| null | The profile the review belongs to. Set with all_profiles; null otherwise. |
 | `profile.id` | string \| null |  |
 | `profile.name` | string |  |
@@ -6980,7 +6980,7 @@ Returns:
 | `profile` | object |  |
 | `profile.id` | string |  |
 | `profile.name` | string |  |
-| `actions` | object[] | 5 to 8 actions, most impact first. Empty until run_profile_recommendations runs. |
+| `actions` | object[] | 5 to 8 actions, most impact first. Empty until the actions are written. |
 | `actions[].title` | string |  |
 | `actions[].detail` | string | Why, citing the reading that motivates it. |
 | `actions[].screen` | profile \| categories \| services \| products \| posts \| reviews \| reviewCard \| grid \| campaigns \| competitors \| citations \| siteAudit \| health \| insights \| keywords \| protection | Screen of the app that does it. |
@@ -7018,7 +7018,7 @@ Returns:
 | `profile` | object |  |
 | `profile.id` | string |  |
 | `profile.name` | string |  |
-| `actions` | object[] | 5 to 8 actions, most impact first. Empty until run_profile_recommendations runs. |
+| `actions` | object[] | 5 to 8 actions, most impact first. Empty until the actions are written. |
 | `actions[].title` | string |  |
 | `actions[].detail` | string | Why, citing the reading that motivates it. |
 | `actions[].screen` | profile \| categories \| services \| products \| posts \| reviews \| reviewCard \| grid \| campaigns \| competitors \| citations \| siteAudit \| health \| insights \| keywords \| protection | Screen of the app that does it. |

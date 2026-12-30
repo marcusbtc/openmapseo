@@ -28,5 +28,5 @@ const LIMITS: Partial<Record<AccountScope, string>> = {
 
 export function limitsOf(context: AccountContext): string[] {
   const missing = ACCOUNT_SCOPES.filter((scope) => LIMITS[scope] && !scopesOf(context.key).includes(scope)).map((scope) => LIMITS[scope]);
-  return missing.length ? [`The person connected this assistant without permission to ${missing.join(" or to ")}. When they ask for that, say that this connection has no permission for it, and that they can connect again and allow it, or do it in the app. A search does not find those tools.`] : [];
+  return missing.length ? [`The person connected this assistant without permission to ${missing.join(" or to ")}. When they ask for that, say that this connection has no permission for it, and that they can connect again and allow it, or do it in the app.`] : [];
 }
