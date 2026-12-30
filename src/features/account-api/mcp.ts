@@ -2,8 +2,10 @@ import "server-only";
 
 import { errorBody, INTERNAL_ERROR } from "./failures";
 import { declinedInWindow, NeedsApproval } from "./agent-set/approval";
-import { agentSet, innerCall, type AgentSet } from "./agent-set/sets";
+import type { AgentSet } from "./agent-set/agent-set";
+import { agentSet, innerCall } from "./agent-set/sets";
 import { approvalWindow, cacheable, canAskPerson, completed, discovered, refusedVersion, windowAnswer, type McpId, type McpMessage } from "./mcp-stateless";
+import type { AccountAction } from "./action";
 import { AccountApiError, inputJsonSchema, outputJsonSchema, type AccountContext } from "./tools";
 import { runAccountAction } from "./run";
 import { listWidgetResources, readWidgetResource } from "@/features/mcp-widgets/resources";
@@ -50,13 +52,24 @@ function leanSchema(node: unknown): unknown {
   );
 }
 
+function annotations(action: AccountAction) {
+  return {
+    ...(action.title ? { title: action.title } : {}),
+    readOnlyHint: action.method === "GET",
+    destructiveHint: action.destructive === true,
+    idempotentHint: action.method === "GET" || action.idempotency !== undefined,
+    ...(action.openWorld === undefined ? {} : { openWorldHint: action.openWorld }),
+  };
+}
+
 async function listTools(context: AccountContext, message: McpMessage, set: AgentSet) {
   const tools = (await set.listed(context)).map((action) => ({
     name: action.name,
+    ...(action.title ? { title: action.title } : {}),
     description: action.description,
     inputSchema: leanSchema(inputJsonSchema(action)),
     outputSchema: outputJsonSchema(action),
-    annotations: { readOnlyHint: action.method === "GET", destructiveHint: action.destructive === true, idempotentHint: action.method === "GET" || action.idempotency !== undefined },
+    annotations: annotations(action),
     ...toolUi(action.name),
   }));
   return mcpResult(message.id, { tools, ...cacheable(message) });
@@ -83,7 +96,7 @@ async function callTool(context: AccountContext, message: McpMessage, set: Agent
   } catch (error) {
     if (error instanceof NeedsApproval && !error.url) return mcpResult(message.id, approvalWindow(error));
     if (!(error instanceof AccountApiError)) console.error("[account-mcp]", error);
-    const body = errorBody(error instanceof AccountApiError ? error : INTERNAL_ERROR);
+    const body = errorBody(error instanceof AccountApiError ? (set.explained?.(error) ?? error) : INTERNAL_ERROR);
     return mcpResult(message.id, { content: [{ type: "text", text: `${body.code}: ${body.message}` }], _meta: { error: body, ...(error instanceof NeedsApproval && error.pass ? { [CARD_APPROVAL]: error.pass } : {}) }, isError: true });
   }
 }

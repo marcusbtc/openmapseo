@@ -457,6 +457,9 @@ describe("the MCP endpoint", () => {
     assert.ok(refused.challenge?.includes('error="invalid_token"'));
     await db.authOAuthAccessToken.updateMany({ where, data: { resources: JSON.stringify([mcpUrl]) } });
     assert.equal((await mcp(String(tokens.access_token), "tools/list")).status, 200);
+    await db.authOAuthAccessToken.updateMany({ where, data: { resources: JSON.stringify([`${mcpUrl}/directory`]) } });
+    assert.equal((await mcp(String(tokens.access_token), "tools/list")).status, 401);
+    await db.authOAuthAccessToken.updateMany({ where, data: { resources: JSON.stringify([mcpUrl]) } });
     await db.authOAuthAccessToken.updateMany({ where, data: { expiresAt: new Date(Date.now() - 1000) } });
     assert.equal((await mcp(String(tokens.access_token), "tools/list")).status, 401);
   });

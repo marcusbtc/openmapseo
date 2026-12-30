@@ -91,14 +91,21 @@ describe("redirect URIs", () => {
 const REDIRECTS = ["http://localhost:1/cb", "http://localhost:1/cb"];
 
 describe("resource indicators", () => {
-  it("accept this server's origin and MCP address, in any letter case and with a trailing slash", () => {
+  it("accept this server's origin and MCP addresses, in any letter case and with a trailing slash", () => {
     const base = "https://oms.example";
-    assert.deepEqual(acceptedResources(base), ["https://oms.example", "https://oms.example/api/account/mcp"]);
+    assert.deepEqual(acceptedResources(base), ["https://oms.example", "https://oms.example/api/account/mcp", "https://oms.example/api/account/mcp/directory"]);
     assert.equal(canonicalResource("HTTPS://OMS.EXAMPLE/api/account/mcp/"), "https://oms.example/api/account/mcp");
-    assert.equal(resourceAccepted(base, "https://oms.example/api/account/mcp"), true);
-    assert.equal(resourceAccepted(base, "https://other.example/api/account/mcp"), false);
-    assert.equal(resourceAccepted(base, "https://oms.example/api/account/v1"), false);
+    assert.equal(resourceAccepted(base, "https://oms.example/api/account/mcp", "/api/account/mcp"), true);
+    assert.equal(resourceAccepted(base, "https://other.example/api/account/mcp", "/api/account/mcp"), false);
+    assert.equal(resourceAccepted(base, "https://oms.example/api/account/v1", "/api/account/mcp"), false);
     assert.equal(canonicalResource("https://oms.example/mcp#x"), null);
+  });
+
+  it("keep a token of one MCP address out of the other", () => {
+    const base = "https://oms.example";
+    const paths = ["/api/account/mcp", "/api/account/mcp/directory"] as const;
+    for (const path of paths) for (const other of paths) assert.equal(resourceAccepted(base, `${base}${other}`, path), path === other, `${other} at ${path}`);
+    for (const path of paths) assert.equal(resourceAccepted(base, base, path), true);
   });
 });
 

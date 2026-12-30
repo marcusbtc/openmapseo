@@ -28,7 +28,7 @@ const action = z.object({
 
 const recommendationsOutput = z.object({
   profile: z.object({ id: z.string(), name: z.string() }),
-  actions: z.array(action).describe("5 to 8 actions, most impact first. Empty until run_profile_recommendations runs."),
+  actions: z.array(action).describe("5 to 8 actions, most impact first. Empty until the actions are written."),
   language: z.enum(["en", "pt-BR", "es"]).nullable(),
   builtAt: isoDate.nullable(),
   upToDate: z.boolean().describe("true when no reading arrived after the list was built, so running again answers the same list for free."),

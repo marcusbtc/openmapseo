@@ -99,6 +99,8 @@ export function fixedPrice(tool: string, args: Arguments): number | null {
   return item ? quote(item) : null;
 }
 
+const highestPrice = (tool: string, args: Arguments) => (tool === "research_keywords" ? quote(args.more ? "moreKeywords" : "palavrasLocal") : fixedPrice(tool, args));
+
 const PUBLISHES = new Set(["publish_google_post", "save_google_listing", "send_google_services", "update_profile_fields", "write_business_description", "restore_profile_change", "set_review_auto_reply", "schedule_post"]);
 
 function actOf(tool: string, price: string): Act {
@@ -124,11 +126,12 @@ async function nameOfItem({ accountId }: AccountContext, tool: string, id: unkno
 const written = (value: unknown) => (typeof value === "string" ? value : JSON.stringify(value));
 
 async function otherCall(context: AccountContext, action: AccountAction, args: Arguments, business: string | null): Promise<Asked> {
-  const price = priceSentences(action.description);
+  const credits = highestPrice(action.name, args);
+  const price = priceSentences(action.description) || (credits ? `Costs up to ${credits} credits.` : "");
   const about = await nameOfItem(context, action.name, args.id);
   const details = Object.entries(args).filter(([name, value]) => value !== undefined && !HIDDEN_DETAILS.has(name)).map(([name, value]): [string, string] => [name, SECRETS.has(name) ? "•••" : written(value)]);
   const what = `It runs ${action.name}${business ? ` for ${business}` : ""}${about ? ` on ${JSON.stringify(about)}` : ""} with ${JSON.stringify(Object.fromEntries(details))}.`;
-  return { text: [what, price].filter(Boolean).join(" "), shown: { kind: "other", tool: action.name, act: actOf(action.name, price), business, about, credits: fixedPrice(action.name, args), price, details } };
+  return { text: [what, price].filter(Boolean).join(" "), shown: { kind: "other", tool: action.name, act: actOf(action.name, price), business, about, credits, price, details } };
 }
 
 export async function whatItDoes(context: AccountContext, action: AccountAction, args: Arguments): Promise<Asked> {

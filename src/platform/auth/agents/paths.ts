@@ -1,6 +1,7 @@
 import type { OAuthTarget } from "@/platform/google-connection/oauth-targets";
 
 export const MCP_PATH = "/api/account/mcp";
+export const DIRECTORY_MCP_PATH = "/api/account/mcp/directory";
 export const AUTHORIZE_PATH = "/oauth/authorize";
 export const TOKEN_PATH = "/oauth/token";
 export const REGISTER_PATH = "/oauth/register";

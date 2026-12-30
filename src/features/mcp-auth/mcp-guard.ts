@@ -7,7 +7,8 @@ import type { AccountApiKey } from "@/generated/prisma/client";
 
 import { AGENT_TOKEN_PREFIXES } from "@/platform/auth/agents/agent-rules";
 import { oauthBase } from "./base";
-import { bearerChallenge } from "@/platform/auth/agents/metadata";
+import { bearerChallenge, type McpPath } from "@/platform/auth/agents/metadata";
+import { MCP_PATH } from "@/platform/auth/agents/paths";
 import { mayConnectAgents } from "./person";
 import { resourceAccepted } from "@/platform/auth/agents/resource";
 import { accessGrant, type AgentAccess } from "./store";
@@ -32,25 +33,25 @@ function agentKey(access: AgentAccess): AccountApiKey {
   };
 }
 
-export async function agentContext(token: string, base: string): Promise<AccountContext | null> {
+export async function agentContext(token: string, base: string, path: McpPath = MCP_PATH): Promise<AccountContext | null> {
   const access = await accessGrant(token);
-  if (!access || !access.resources.every((resource) => resourceAccepted(base, resource))) return null;
+  if (!access || !access.resources.every((resource) => resourceAccepted(base, resource, path))) return null;
   if (!(await mayConnectAgents(access.userId, access.accountId))) return null;
   return { accountId: access.accountId, key: agentKey(access), locked: await accountLocked(access.accountId) };
 }
 
-export async function authenticateMcp(request: Request): Promise<McpAuthentication> {
+export async function authenticateMcp(request: Request, path: McpPath = MCP_PATH): Promise<McpAuthentication> {
   const base = await oauthBase(request);
   const header = request.headers.get("authorization");
   const token = /^Bearer\s+(\S+)\s*$/i.exec(header ?? "")?.[1] ?? null;
   if (token?.startsWith(AGENT_TOKEN_PREFIXES.access)) {
-    const context = await agentContext(token, base);
-    return context ? { ok: true, context } : { ok: false, message: TOKEN_REFUSED, challenge: bearerChallenge(base, "invalid_token") };
+    const context = await agentContext(token, base, path);
+    return context ? { ok: true, context } : { ok: false, message: TOKEN_REFUSED, challenge: bearerChallenge(base, path, "invalid_token") };
   }
   try {
     return { ok: true, context: await authenticateAccount(request) };
   } catch (error) {
-    if (!header) return { ok: false, message: SIGN_IN_NEEDED, challenge: bearerChallenge(base) };
-    return { ok: false, message: error instanceof Error ? error.message : TOKEN_REFUSED, challenge: bearerChallenge(base, "invalid_token") };
+    if (!header) return { ok: false, message: SIGN_IN_NEEDED, challenge: bearerChallenge(base, path) };
+    return { ok: false, message: error instanceof Error ? error.message : TOKEN_REFUSED, challenge: bearerChallenge(base, path, "invalid_token") };
   }
 }

@@ -16,7 +16,7 @@ const competitorsRead = {
   you: z.object({ name: z.string(), rank: z.number().nullable().describe("null when the profile was not in the results."), rating: z.number().nullable(), reviewCount: z.number().nullable(), hasSite: z.boolean(), latitude: z.number().nullable(), longitude: z.number().nullable() }),
   competitors: z.array(
     z.object({
-      placeId: z.string().describe("Pass it to run_keyword_gap as competitor_place_id."),
+      placeId: z.string().describe("The id of the business on Google Maps, the competitor_place_id of a keyword gap."),
       name: z.string(),
       address: z.string().nullable(),
       category: z.string().nullable(),

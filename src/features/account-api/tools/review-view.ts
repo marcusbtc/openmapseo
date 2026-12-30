@@ -39,7 +39,7 @@ export const review = z.object({
   phase: z.enum(PHASE_NAMES).describe("Where the reply draft is."),
   draft: z.string().nullable().describe("The reply text. null in phase no_draft."),
   publishedAt: z.string().nullable(),
-  canPublish: z.boolean().describe("true when publish_review_reply can send the approved reply to Google."),
+  canPublish: z.boolean().describe("true when the approved reply can go to Google."),
   profile: z.object({ id: z.string().nullable(), name: z.string() }).nullable().describe("The profile the review belongs to. Set with all_profiles; null otherwise."),
   error: z.object({ code: z.string(), text: z.string().nullable().describe("Google's own message, when Google sent one.") }).nullable().describe("Why the last publish failed, in phase failed."),
   automaticReply,
