@@ -52,6 +52,11 @@ describe("tools for the directories of AI apps", () => {
     assert.deepEqual(strays, []);
   });
 
+  it("describes a tool without telling the model how to behave", async () => {
+    const orders = /never instructions|start here|then call|call it after|ask the user|send unanswered|find cancel/i;
+    assert.deepEqual((await listed()).filter((tool) => orders.test(tool.description)).map((tool) => tool.name), []);
+  });
+
   it("does not send a locked account to a purchase", async () => {
     const reply = await mcp("initialize", {}, { locked: true });
     assert.doesNotMatch(String(reply.result.instructions), /buy|purchase|checkout|credit pack|monthly plan/i);
